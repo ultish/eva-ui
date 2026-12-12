@@ -64,11 +64,11 @@ CSS in `eva-daisyui`; Ember wrappers in `eva-ember` where behaviour is needed.
 
 ## Phase 3: theme your four addons (integration CSS + demo sections)
 
-- [ ] choices-ember: map `--choices-*` to Eva tokens; select list = Eva select content
-- [ ] floating-ember: tooltip/popover surfaces per the floating-surface spec
-- [x] milkdown-ember: editor body, headings, code, selection (`eva-daisyui/integrations/milkdown.css`)
-- [x] glide-data-grid-ember: canvas colours read from computed Eva tokens; re-read on theme change; header = Eva table header (`demo-app/app/components/eva-grid.gts`; move it to `eva-ember` when that package exists)
-- [ ] Demo page sections for all four in all 3 themes (milkdown on Forms and glide-data-grid on Data done; choices and floating pending)
+- [x] choices-ember: map `--choices-*` to Eva tokens; select list = Eva select content (`integrations/choices.css`)
+- [x] floating-ember: tooltip/popover surfaces per the floating-surface spec (`integrations/floating.css`)
+- [x] milkdown-ember: editor body, headings, code, selection (`integrations/milkdown.css`)
+- [x] glide-data-grid-ember: canvas colours read from computed Eva tokens; re-read on theme change; header = Eva table header (`demo-app/app/components/eva-grid.gts`; move it to `eva-ember`)
+- [x] Demo page sections for all four in all 3 themes
 
 ## Phase 4: instrument components (`eva-ember`), simplest first
 
@@ -96,7 +96,7 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 ## Phase 6: finish
 
 - [ ] `eva-ember-post` (WebGPU bloom/grain/vignette; halation off in Mono)
-- [ ] Demo app: one page per component group, theme switcher, all four of your addons (pages and switcher with `?theme=` done; milkdown and glide-data-grid in; choices and floating pending)
+- [x] Demo app: one page per component group, theme switcher with `?theme=`, all four of your addons
 - [ ] Ember tests for components; contract check in CI
 - [ ] Accessibility pass (keyboard, focus, reduced motion)
 - [ ] READMEs, licence notices (Eva is MIT; credit it), publish setup

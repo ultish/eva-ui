@@ -1,6 +1,7 @@
 import { pageTitle } from 'ember-page-title';
 import MilkdownEditor from 'milkdown-ember/components/milkdown-editor';
 import Specimen from '../components/specimen.gts';
+import ChoicesDemo from '../components/choices-demo.gts';
 import { rangeFill } from 'eva-ember';
 
 const BRIEFING = `# Operation Yashima
@@ -44,6 +45,10 @@ const sync = 41.3; // percent
           <option>Tokyo-3</option>
         </select>
       </fieldset>
+    </Specimen>
+
+    <Specimen @name="choices" @title="Select list (choices-ember)">
+      <ChoicesDemo />
     </Specimen>
 
     <Specimen @name="checkbox" @title="Checkbox">

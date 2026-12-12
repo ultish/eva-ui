@@ -1,5 +1,10 @@
 @import "tailwindcss";
 @plugin "daisyui";
 @import "eva-daisyui";
+/* Addon base CSS, below Tailwind utilities so Eva's integration rules win */
+@import "choices.js/public/assets/styles/choices.css" layer(components);
+@import "floating-ember/styles/floating.css" layer(components);
+@import "milkdown-ember/styles/chrome.css" layer(components);
+@import "milkdown-ember/styles/theme.css" layer(components);
 /* Tailwind must scan the workspace packages too */
 @source "../../../packages";

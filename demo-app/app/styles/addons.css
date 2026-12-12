@@ -1,7 +1,0 @@
-/* The addons' CSS below utilities, the Eva skin in utilities.eva. A separate file, imported from
- * app.ts after app.css: the dev server also serves app.css raw through a <link>, where deeper
- * @imports like these fail. */
-@import "milkdown-ember/styles/chrome.css" layer(components);
-@import "milkdown-ember/styles/theme.css" layer(components);
-@import "eva-daisyui/integrations/milkdown.css";
-@import "eva-daisyui/integrations/glide-data-grid.css";

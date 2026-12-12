@@ -2,112 +2,133 @@ import {
   click,
   find,
   findAll,
-  triggerEvent,
+  triggerKeyEvent,
   visit,
   waitUntil,
 } from '@ember/test-helpers';
 import { module, test } from 'qunit';
+import { openPopover, openTooltip } from 'floating-ember/test-support';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
 
-type Rgb = [number, number, number];
+// What a user sees in each theme. Surfaces are THEME-GUIDE section 8 rule 4;
+// list items are Eva's select content (evangelion.css and the data-fui overrides).
+const NONE = 'rgba(0, 0, 0, 0)';
+const OVERLAY_SHADOW = 'rgba(0, 0, 0, 0.75) 0px 16px 48px 0px';
 
-// Values from EVA-UI's tokens (vars.css) as the Eva table header and cells show them.
-const EXPECTED: Record<
-  string,
-  {
-    page: Rgb;
-    header: Rgb;
-    headerText: Rgb;
-    accent: Rgb;
-    ink: Rgb;
-    body: RegExp;
-    mono: RegExp;
-  }
-> = {
+const THEMES = {
   'eva-original': {
-    page: [6, 4, 5],
-    header: [18, 9, 10],
-    headerText: [240, 135, 36],
-    accent: [240, 135, 36],
-    ink: [244, 232, 220],
-    body: /^"?Barlow Condensed/,
-    mono: /^"?Share Tech Mono/,
+    surface: {
+      'background-color': 'rgb(11, 6, 7)',
+      'border-top-width': '2px',
+      'border-top-color': 'rgb(240, 135, 36)',
+      'box-shadow': 'rgba(240, 135, 36, 0.42) 0px 0px 12px 0px',
+    },
+    trigger: {
+      'background-color': 'rgb(11, 6, 7)',
+      'border-top-color': 'rgb(240, 135, 36)',
+      'border-bottom-color': 'rgb(240, 135, 36)',
+    },
+    highlighted: {
+      'background-color': 'rgb(240, 135, 36)',
+      color: 'rgb(6, 4, 5)',
+    },
+    selected: {
+      'background-color': 'rgb(18, 9, 10)',
+      color: 'rgb(240, 135, 36)',
+    },
+    chip: {
+      'background-color': 'rgb(11, 6, 7)',
+      'border-top-color': 'rgb(240, 135, 36)',
+      color: 'rgb(240, 135, 36)',
+    },
   },
   'eva-modern': {
-    page: [9, 9, 11],
-    header: [9, 9, 11],
-    headerText: [138, 115, 63],
-    accent: [213, 180, 101],
-    ink: [250, 250, 250],
-    body: /^"?Geist"?,/,
-    mono: /^"?Geist Mono/,
+    surface: {
+      'background-color': 'rgb(15, 15, 18)',
+      'border-top-width': '1px',
+      'border-top-color': 'rgba(255, 255, 255, 0.1)',
+      'box-shadow': OVERLAY_SHADOW,
+    },
+    trigger: {
+      'background-color': NONE,
+      'border-top-color': NONE,
+      'border-bottom-color': 'rgba(255, 255, 255, 0.15)',
+    },
+    highlighted: {
+      'background-color': 'color(srgb 0.835294 0.705882 0.396078 / 0.1)',
+      color: 'rgb(213, 180, 101)',
+    },
+    selected: { 'background-color': NONE, color: 'rgb(213, 180, 101)' },
+    chip: {
+      'background-color': NONE,
+      'border-top-color': 'rgba(255, 255, 255, 0.15)',
+      color: 'rgb(250, 250, 250)',
+    },
   },
   'eva-mono': {
-    page: [10, 10, 10],
-    header: [10, 10, 10],
-    headerText: [138, 138, 138],
-    accent: [233, 233, 233],
-    ink: [255, 255, 255],
-    body: /^"?Geist"?,/,
-    mono: /^"?Geist Mono/,
+    surface: {
+      'background-color': 'rgb(14, 14, 14)',
+      'border-top-width': '1px',
+      'border-top-color': 'rgba(255, 255, 255, 0.1)',
+      'box-shadow': OVERLAY_SHADOW,
+    },
+    trigger: {
+      'background-color': NONE,
+      'border-top-color': NONE,
+      'border-bottom-color': 'rgba(255, 255, 255, 0.16)',
+    },
+    highlighted: {
+      'background-color': 'color(srgb 0.913725 0.913725 0.913725 / 0.1)',
+      color: 'rgb(233, 233, 233)',
+    },
+    selected: { 'background-color': NONE, color: 'rgb(233, 233, 233)' },
+    chip: {
+      'background-color': NONE,
+      'border-top-color': 'rgba(255, 255, 255, 0.16)',
+      color: 'rgb(255, 255, 255)',
+    },
   },
 };
 
-const rgb = ([r, g, b]: Rgb) => `rgb(${r}, ${g}, ${b})`;
-
-const style = (selector: string, pseudo?: string) =>
-  getComputedStyle(find(selector)!, pseudo);
-
-const GRID = '[data-component="data-grid"]';
-
-/**
- * Counts canvas pixels of a colour between two heights (CSS px) of the painted
- * grid. The header is the top of the grid, the rows are below it.
- */
-function painted(colour: Rgb, top: number, bottom: number) {
-  let count = 0;
-  for (const canvas of findAll(`${GRID} canvas`) as HTMLCanvasElement[]) {
-    const scale = canvas.width / parseFloat(canvas.style.width || '0');
-    if (!canvas.width || !Number.isFinite(scale)) continue;
-    const height =
-      Math.min(canvas.height, Math.ceil(bottom * scale)) - top * scale;
-    if (height < 1) continue;
-    const { data } = canvas
-      .getContext('2d')!
-      .getImageData(0, top * scale, canvas.width, height);
-    for (let i = 0; i < data.length; i += 4) {
-      if (
-        data[i + 3] === 255 &&
-        colour.every((c, k) => Math.abs(data[i + k]! - c) <= 3)
-      )
-        count++;
-    }
-  }
-  return count;
+function styles(element: Element, expected: Record<string, string>) {
+  const computed = getComputedStyle(element);
+  return Object.fromEntries(
+    Object.keys(expected).map((p) => [p, computed.getPropertyValue(p)]),
+  );
 }
 
-const header = (colour: Rgb) => painted(colour, 2, 28);
-const rows = (colour: Rgb) => painted(colour, 40, 130);
+// The selected option, and only it, carries Eva's ▶ in a 14px column before the
+// text; every option's text starts 32px in (10px padding, column, 8px gap).
+// Measured on the live Eva select page in all three themes.
+function assertIndicator(assert: Assert, selectedText: string) {
+  const items = findAll(
+    `${SINGLE} .choices__list--dropdown .choices__item--choice`,
+  );
+  assert.deepEqual(
+    items.map((item) => {
+      const glyph = getComputedStyle(item, '::before');
+      return [
+        item.textContent.trim(),
+        getComputedStyle(item).paddingLeft,
+        glyph.content,
+      ];
+    }),
+    items.map((item) => {
+      const text = item.textContent.trim();
+      return [text, '32px', text === selectedText ? '"▶"' : 'none'];
+    }),
+  );
 
-async function assertGridPainted(assert: Assert, name: string) {
-  const want = EXPECTED[name]!;
-  // Thresholds: a background covers thousands of pixels, text a few dozen.
-  const done = () =>
-    header(want.header) > 2000 &&
-    header(want.headerText) > 10 &&
-    rows(want.page) > 5000 &&
-    rows(want.ink) > 10;
-  await waitUntil(done, { timeout: 4000 }).catch(() => {});
-  assert.true(header(want.header) > 2000, `${name}: header background`);
-  assert.true(header(want.headerText) > 10, `${name}: header text`);
-  assert.true(rows(want.page) > 5000, `${name}: cell background`);
-  assert.true(rows(want.ink) > 10, `${name}: cell text`);
+  const selected = items.find((i) => i.textContent.trim() === selectedText)!;
+  const glyph = getComputedStyle(selected, '::before');
+  assert.deepEqual(
+    [glyph.position, glyph.left, glyph.width, glyph.fontSize, glyph.color],
+    ['absolute', '10px', '14px', '9px', getComputedStyle(selected).color],
+  );
 }
 
-const themeButton = (name: string) =>
-  findAll('[aria-label="Theme"] button').find(
-    (b) => b.textContent?.trim() === name,
-  )!;
+const SINGLE = '[data-test-choices="single"]';
+const MULTI = '[data-test-choices="multiple"]';
 
 module('Acceptance | addons', function (hooks) {
   setupApplicationTest(hooks);
@@ -115,92 +136,69 @@ module('Acceptance | addons', function (hooks) {
   hooks.beforeEach(() => localStorage.removeItem('eva-theme'));
   hooks.afterEach(() => localStorage.removeItem('eva-theme'));
 
-  for (const [name, want] of Object.entries(EXPECTED)) {
-    test(`milkdown wears ${name}`, async function (assert) {
+  for (const [name, expected] of Object.entries(THEMES)) {
+    test(`choices in ${name}: picking works and it looks like Eva's select`, async function (assert) {
       await visit(`/forms?theme=${name}`);
-      const editor = '[data-milkdown-ember-editor] .ProseMirror';
 
-      assert.dom(`${editor} h1`).hasText('Operation Yashima');
-      assert.true(want.body.test(style(`${editor} p`).fontFamily), 'body font');
-      assert.strictEqual(style(`${editor} p`).color, rgb(want.ink), 'body ink');
-      assert.true(
-        want.body.test(style(`${editor} h1`).fontFamily),
-        'heading font',
+      const trigger = find(`${SINGLE} .choices__inner`)!;
+      assert.deepEqual(styles(trigger, expected.trigger), expected.trigger);
+
+      await click(`${SINGLE} .choices`);
+      const list = find(`${SINGLE} .choices__list--dropdown`)!;
+      assert.dom(list).isVisible();
+      assert.deepEqual(styles(list, expected.surface), expected.surface);
+
+      assertIndicator(assert, 'Geofront');
+
+      // Move the highlight off the selected option, so both states show.
+      await triggerKeyEvent(`${SINGLE} .choices`, 'keydown', 'ArrowDown');
+      const highlighted = find(
+        `${SINGLE} .choices__list--dropdown .is-highlighted`,
+      )!;
+      assert.dom(highlighted).hasText('Tokyo-3');
+      assert.deepEqual(
+        styles(highlighted, expected.highlighted),
+        expected.highlighted,
       );
-      assert.strictEqual(style(`${editor} h1`).textTransform, 'uppercase');
-      assert.true(
-        want.mono.test(style(`${editor} p code`).fontFamily),
-        'inline code font',
+      const selected = find(`${SINGLE} .choices__list--dropdown .is-selected`)!;
+      assert.dom(selected).hasText('Geofront');
+      assert.deepEqual(styles(selected, expected.selected), expected.selected);
+
+      await triggerKeyEvent(`${SINGLE} .choices`, 'keydown', 'Enter');
+      assert.dom('[data-test-picked]').hasText('tokyo-3');
+
+      await click(`${SINGLE} .choices`);
+      assertIndicator(assert, 'Tokyo-3');
+      await triggerKeyEvent(`${SINGLE} .choices`, 'keydown', 'Escape');
+
+      const chips = findAll(`${MULTI} .choices__list--multiple .choices__item`);
+      assert.deepEqual(
+        chips.map((c) => c.firstChild?.textContent?.trim()),
+        ['EVA-00', 'EVA-01'],
       );
-      // CodeMirror mounts when its block scrolls into view.
-      find(`${editor} .milkdown-code-block`)!.scrollIntoView();
-      await waitUntil(() => find(`${editor} .cm-line span`), { timeout: 8000 });
-      assert.true(
-        want.mono.test(style(`${editor} .cm-content`).fontFamily),
-        'code block font',
-      );
-      // Code highlighting brings no colour of its own.
-      for (const token of findAll(`${editor} .cm-line span`)) {
-        assert.strictEqual(getComputedStyle(token).color, rgb(want.ink));
-      }
-      // The colour the Eva table header has in this theme.
-      assert.strictEqual(
-        style(`${editor} th p`).color,
-        rgb(want.headerText),
-        'table header ink',
-      );
-      assert.strictEqual(
-        style(`${editor} p`, '::selection').backgroundColor,
-        rgb(want.accent),
-        'selection',
-      );
-      assert.strictEqual(
-        style('[data-milkdown-ember-editor]').borderTopLeftRadius,
-        '0px',
-      );
+      assert.deepEqual(styles(chips[0]!, expected.chip), expected.chip);
     });
 
-    test(`the data grid paints in ${name}`, async function (assert) {
-      await visit(`/data?theme=${name}`);
-      await assertGridPainted(assert, name);
+    test(`floating-ember in ${name}: tooltips and popovers are Eva floating surfaces`, async function (assert) {
+      await visit(`/feedback?theme=${name}`);
+
+      for (const trigger of ['modifier', 'component']) {
+        const button = find(`[data-test-tooltip="${trigger}"]`)!;
+        await openTooltip(button);
+        await waitUntil(() => document.querySelector('[role="tooltip"]'));
+        const tip = document.querySelector('[role="tooltip"]')!;
+        assert.strictEqual(tip.id, button.getAttribute('aria-describedby'));
+        assert.deepEqual(styles(tip, expected.surface), expected.surface);
+        await triggerKeyEvent(button, 'keydown', 'Escape');
+        await waitUntil(() => !document.querySelector('[role="tooltip"]'));
+      }
+
+      await openPopover(find('[data-test-popover]')!);
+      const popover = document.querySelector(
+        '[role="dialog"][data-state="open"]',
+      )!;
+      assert.dom('.eva-pop-title', popover).hasText('Entry plug');
+      assert.deepEqual(styles(popover, expected.surface), expected.surface);
     });
   }
-
-  test('switching theme repaints the data grid without a reload', async function (assert) {
-    await visit('/data?theme=eva-original');
-    await assertGridPainted(assert, 'eva-original');
-    const canvas = find(`${GRID} canvas`);
-
-    for (const name of ['eva-modern', 'eva-mono', 'eva-original']) {
-      await click(themeButton(name));
-      await assertGridPainted(assert, name);
-    }
-    assert.strictEqual(find(`${GRID} canvas`), canvas, 'same grid instance');
-    assert.strictEqual(header(EXPECTED['eva-mono']!.headerText), 0);
-  });
-
-  test('the selected cell is tinted with the accent', async function (assert) {
-    await visit('/data?theme=eva-modern');
-    await assertGridPainted(assert, 'eva-modern');
-    // 10% of the Modern accent #d5b465 over its page colour #09090b.
-    const tint: Rgb = [29, 26, 20];
-    assert.strictEqual(rows(tint), 0);
-
-    const grid = find(`${GRID} .gdg-root`)!;
-    grid.scrollIntoView();
-    const box = grid.getBoundingClientRect();
-    // The first cell, under the 38px header. The grid takes these as offsets
-    // from its on-screen box, ignoring the test container's CSS scale.
-    const at = {
-      clientX: box.left + 40,
-      clientY: box.top + 60,
-      button: 0,
-      buttons: 1,
-    };
-    const target = document.elementFromPoint(at.clientX, at.clientY)!;
-    await triggerEvent(target, 'mousedown', at);
-    await triggerEvent(target, 'mouseup', { ...at, buttons: 0 });
-    await waitUntil(() => rows(tint) > 1000, { timeout: 4000 }).catch(() => {});
-    assert.true(rows(tint) > 1000);
-  });
 });

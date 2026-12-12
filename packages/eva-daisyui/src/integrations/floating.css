@@ -1,0 +1,66 @@
+/* floating-ember tooltips and popovers in Eva: the floating-surface spec
+ * (THEME-GUIDE section 8 rule 4) with Eva's .eu-popover / .eu-tooltip sizing.
+ * The addon is headless, so these target the roles it renders; its panels
+ * portal to <body>, so data-theme must sit on <html> or above the portal target.
+ * Matches nothing when the addon is absent. */
+@layer utilities.eva {
+  [data-theme^="eva-"] {
+    :is([role="tooltip"], [role="dialog"])[data-state="open"] {
+      box-sizing: border-box;
+      max-width: 280px;
+      padding: 12px 14px;
+      border: 2px solid var(--eu-accent);
+      background-color: var(--color-base-200);
+      box-shadow: var(--eu-glow);
+      color: var(--eu-ink);
+      font: 400 12px / 1.45 var(--eva-mono);
+      transition:
+        opacity 130ms var(--eu-ease-out),
+        scale 130ms var(--eu-ease-out);
+
+      @starting-style { opacity: 0; scale: 0.95; }
+
+      > [data-floating-arrow] {
+        fill: var(--color-base-200);
+        stroke: var(--eu-accent);
+      }
+    }
+    [role="tooltip"][data-state="open"] {
+      padding: 7px 10px;
+      font: 400 11.5px / 1.4 var(--eva-mono);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :is([role="tooltip"], [role="dialog"])[data-state="open"] { transition: none; }
+    }
+
+    /* popover content: kanji caption, title, description */
+    .eva-pop-jp {
+      margin-bottom: 4px;
+      color: var(--eu-alert);
+      font: 800 18px / 1 var(--eva-mincho);
+      transform: scaleX(0.78);
+      transform-origin: left;
+    }
+    .eva-pop-title {
+      margin: 0 0 6px;
+      color: var(--eu-accent);
+      font: 700 15px / 1 var(--eva-telop);
+      letter-spacing: 0.06em;
+    }
+    .eva-pop-desc { margin: 0; color: var(--eu-muted); }
+  }
+
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) {
+    :is([role="tooltip"], [role="dialog"])[data-state="open"] {
+      border: 1px solid var(--eu-border-soft);
+      box-shadow: 0 16px 48px rgb(0 0 0 / 0.75);
+
+      > [data-floating-arrow] { stroke: var(--eu-border-soft); }
+    }
+    .eva-pop-title {
+      font: 500 11px / 1 var(--eva-telop);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+  }
+}
