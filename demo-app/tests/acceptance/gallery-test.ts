@@ -68,6 +68,11 @@ const PAGES: Record<
     accordion: { '.collapse-title': ['01 Procedures', '02 Safeties'] },
     menu: { '.menu a': ['Dashboard', 'Telemetry', 'Archive'] },
   },
+  Instruments: {
+    'alert-flash': { '.eu-af': 4 },
+    'emergency-hex': { 'svg.eu-hex': 11 },
+    countdown: { '.eu-countdown-chassis': 4 },
+  },
 };
 
 const theme = () => document.documentElement.dataset['theme'];
