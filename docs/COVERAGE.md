@@ -89,4 +89,4 @@ Select list, tooltip and popover comparison (live pages with `?post=0`):
 
 - Select list: the ▶ indicator (9px, item colour, selected item only), 14px column, 8px gap, 32px text start, frame width and item type match.
 - Tooltip and popover: frame width and colour, padding, and the Modern/Mono shadow match. Tooltip type (11.5px mono) matches.
-- Differences: in Modern and Mono the live surfaces (select list, tooltip, popover) are `#18181b` / `#171717` (`--fx-overlay`), while ours are `base-200` (`#0f0f12` / `#0e0e0e`), as `THEME-GUIDE.md` section 8 specifies. In Original the live surfaces show no glow with `?post=0`; ours keep the glow that section 8 specifies. The live popover body is 14px telop; ours sets 12px mono on the surface.
+- Differences: in Modern and Mono the live surfaces (select list, tooltip, popover) are `#18181b` / `#171717` (`--fx-overlay`), while ours are `base-200` (`#0f0f12` / `#0e0e0e`), as `THEME-GUIDE.md` section 8 specifies. In Original the live surfaces show no glow with `?post=0`; ours keep the glow that section 8 specifies.
