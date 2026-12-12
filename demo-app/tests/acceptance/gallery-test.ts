@@ -41,6 +41,7 @@ const PAGES: Record<
   Forms: {
     input: { 'input.input': 1, 'textarea.textarea': 1 },
     select: { 'select.select option': ['Geofront', 'Tokyo-3'] },
+    choices: { '[data-test-choices] .choices': 2 },
     checkbox: {
       'input.checkbox': 2,
       '.eva-row-label': ['LCL Pressurization', 'Umbilical Cable Lock'],
@@ -65,6 +66,8 @@ const PAGES: Record<
     },
     progress: { 'progress.progress': 3 },
     tooltip: { '.tooltip[data-tip="Tooltip"] button': ['Hover target'] },
+    'floating-tooltip': { button: ['Modifier', 'With arrow'] },
+    popover: { button: ['Details'] },
     dialog: {
       'button[data-open]': ['Open dialog'],
       'dialog.modal': 1,
