@@ -74,7 +74,7 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 |---|---|---|---|
 | choices-ember 0.1.7 | Forms | ✅ O M Mo | single and multiple select; `@theme="default"` only (the `daisy` preset's utility classes override the Eva skin). Selected item draws Eva's ▶ in a 14px column; the per-item kanji column is demo content and is not drawn |
 | floating-ember 0.2.0 | Feedback | ✅ O M Mo | tooltip (modifier, component with arrow) and popover; `@modal` and `TooltipGroup` not shown |
-| milkdown-ember 0.2.2 | Forms | ✅ O M Mo | body, headings, code, selection, table, slash menu (seen in O and M); toolbar, link popover, mention, diff and image block styled or inherited but not exercised. Code has no syntax colours (Eva defines none) |
+| milkdown-ember 0.2.2 | Forms | ✅ O M Mo | body, headings, code, selection (text and table cells). Opened and measured in all three themes: selection toolbar, slash menu, block handle, code language list, link preview and edit, table row/column handles and menus, LaTeX editor, image block (empty and loaded). Not in the demo, so never opened: mention, diff, top bar, AI (styled from addon variables or not at all). Code has no syntax colours (Eva defines none) |
 | glide-data-grid-ember 0.6.0 | Data | ✅ O M Mo | header and cell type read from the Eva `.table`; re-read on theme change; read-only cells, so overlay editors are not themed |
 
 ## D. Theme verification

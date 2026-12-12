@@ -110,6 +110,9 @@
       path[fill^="#"] {
         fill: currentColor;
       }
+      .image-icon svg {
+        fill: var(--eu-muted);
+      }
     }
     :is(.toolbar-item, .operation-item, .top-bar-item, .milkdown-slash-menu li)
       svg {
