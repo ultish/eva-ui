@@ -44,6 +44,13 @@ const showModal = (id: string) =>
     </div>
   </Specimen>
 
+  <Specimen @name="hazard" @title="Hazard bar and caption">
+    <div class="max-w-xl space-y-3">
+      <div class="eva-hazard" aria-hidden="true"></div>
+      <div class="eva-jp" lang="ja">非常事態</div>
+    </div>
+  </Specimen>
+
   <Specimen @name="progress" @title="Progress">
     <progress class="progress w-full" value="60" max="100"></progress>
     <progress

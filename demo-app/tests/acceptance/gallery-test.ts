@@ -60,6 +60,7 @@ const PAGES: Record<
         'Emergency · internal battery only',
       ],
     },
+    hazard: { '.eva-hazard': 1, '.eva-jp': ['非常事態'] },
     progress: { 'progress.progress': 3 },
     tooltip: { '.tooltip[data-tip] button': ['A10 nerve'] },
     'floating-tooltip': { button: ['Modifier', 'With arrow'] },
@@ -74,7 +75,12 @@ const PAGES: Record<
     },
   },
   Data: {
-    card: { '.card-title': ['Unit-01'], '.card button': ['Deploy'] },
+    card: {
+      '.card-title': ['Unit-01'],
+      '.card button': ['Deploy'],
+      '.eva-mono-label': ['SOUND ONLY'],
+      '.eva-chamber-name': ['CORTEX·2'],
+    },
     table: {
       'tbody td:first-child': ['EVA-00', 'EVA-01', 'EVA-02'],
     },
