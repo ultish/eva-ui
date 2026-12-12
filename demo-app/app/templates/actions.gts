@@ -1,0 +1,29 @@
+import { pageTitle } from 'ember-page-title';
+import Specimen from '../components/specimen.gts';
+
+<template>
+  {{pageTitle "Actions"}}
+
+  <Specimen @name="button" @title="Buttons">
+    <div class="flex flex-wrap gap-3">
+      <button type="button" class="btn btn-primary">Primary</button>
+      <button type="button" class="btn btn-secondary">Secondary</button>
+      <button type="button" class="btn btn-nominal">Nominal</button>
+      <button type="button" class="btn btn-emergency">Emergency</button>
+      <button type="button" class="btn btn-monolith">Monolith</button>
+      <button type="button" class="btn btn-ghost">Ghost</button>
+      <button type="button" class="btn" disabled>Disabled</button>
+    </div>
+  </Specimen>
+
+  <Specimen @name="badge" @title="Badges">
+    <div class="flex flex-wrap gap-2">
+      <span class="badge">Default</span>
+      <span class="badge badge-info">Blue</span>
+      <span class="badge badge-success">Mint</span>
+      <span class="badge badge-error">Emergency</span>
+      <span class="badge badge-neutral">Monolith</span>
+      <span class="badge badge-plate">Red plate</span>
+    </div>
+  </Specimen>
+</template>

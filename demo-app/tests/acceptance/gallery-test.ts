@@ -95,11 +95,12 @@ module('Acceptance | gallery', function (hooks) {
       for (const [component, specimens] of Object.entries(components)) {
         for (const [selector, expected] of Object.entries(specimens)) {
           const scoped = `[data-component="${component}"] ${selector}`;
-          if (typeof expected === 'number') {
-            assert.dom(scoped).exists({ count: expected }, scoped);
-          } else {
-            assert.deepEqual(texts(scoped), expected, scoped);
-          }
+          // Elements with no text are listed by count instead of by label.
+          const shown =
+            typeof expected === 'number'
+              ? findAll(scoped).length
+              : texts(scoped);
+          assert.deepEqual(shown, expected, scoped);
         }
       }
     }
@@ -113,7 +114,7 @@ module('Acceptance | gallery', function (hooks) {
       );
       await visit(`/forms?theme=${name}`);
       assert.strictEqual(theme(), name);
-      assert.dom('button[aria-pressed="true"]').hasText(name);
+      assert.dom('button[aria-current="true"]').hasText(name);
     });
   }
 

@@ -1,0 +1,67 @@
+import { pageTitle } from 'ember-page-title';
+import Specimen from '../components/specimen.gts';
+import rangeFill from '../modifiers/range-fill.ts';
+
+<template>
+  {{pageTitle "Forms"}}
+
+  <div class="grid gap-8 md:grid-cols-2">
+    <Specimen @name="input" @title="Input and textarea">
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Callsign</legend>
+        <input class="input w-full" placeholder="type here" />
+        <textarea class="textarea w-full" placeholder="notes"></textarea>
+      </fieldset>
+    </Specimen>
+
+    <Specimen @name="select" @title="Select">
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Sector</legend>
+        <select class="select w-full">
+          <option>Geofront</option>
+          <option>Tokyo-3</option>
+        </select>
+      </fieldset>
+    </Specimen>
+
+    <Specimen @name="checkbox" @title="Checkbox">
+      <label class="eva-row">
+        <input type="checkbox" class="checkbox" checked />
+        <span class="eva-row-label">LCL Pressurization</span>
+        <span class="eva-jp">LCL注水</span>
+      </label>
+      <label class="eva-row">
+        <input type="checkbox" class="checkbox" />
+        <span class="eva-row-label">Umbilical Cable Lock</span>
+        <span class="eva-jp">外部電源</span>
+      </label>
+    </Specimen>
+
+    <Specimen @name="radio" @title="Radio">
+      <label class="eva-row">
+        <input type="radio" name="r" class="radio" checked />
+        <span class="eva-row-label">Radio</span>
+        <span class="eva-jp">選択</span>
+      </label>
+    </Specimen>
+
+    <Specimen @name="switch" @title="Switch">
+      <label class="flex items-center gap-3">
+        <input type="checkbox" class="toggle" checked />
+        Toggle
+      </label>
+    </Specimen>
+
+    <Specimen @name="slider" @title="Slider">
+      <input
+        type="range"
+        class="range w-full"
+        min="0"
+        max="100"
+        value="40"
+        aria-label="Slider"
+        {{rangeFill}}
+      />
+    </Specimen>
+  </div>
+</template>
