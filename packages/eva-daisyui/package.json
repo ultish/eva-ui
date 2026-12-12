@@ -19,7 +19,8 @@
     "./fonts.css": "./src/fonts.css",
     "./themes.css": "./src/themes.css",
     "./vars.css": "./src/vars.css",
-    "./components.css": "./src/components.css"
+    "./components.css": "./src/components.css",
+    "./integrations/*": "./src/integrations/*"
   },
   "dependencies": {
     "@fontsource/archivo": "^5.2.0",

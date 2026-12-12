@@ -13,7 +13,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | card | Card | ✅ O M Mo | episode / monolith / chamber variants ⬜ |
 | alert | Alert | ✅ O M Mo | O hazard-stripe emergency variant ⬜ |
 | input, textarea | Input, Textarea | ✅ O M Mo | clear-button group ⬜ |
-| select | Select | ✅ O M Mo | open list styled (customizable select), O/M compared with live Eva; kanji column ⬜; Choices addon ⬜ |
+| select | Select | ✅ O M Mo | open list styled (customizable select), O/M compared with live Eva; kanji column ⬜; Choices addon ✅ (`integrations/choices.css`) |
 | file-input | — | ✅ O M Mo | field rule plus styled button (D7) |
 | checkbox, radio | Checkbox, Radio Group | ✅ O M Mo | O compared with live Eva |
 | toggle | Switch | ✅ O M Mo | |
@@ -21,11 +21,11 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | progress | Progress | ✅ O M Mo | |
 | tab | Tabs | ✅ O M Mo | |
 | table | Table | ✅ O M Mo | |
-| tooltip | Tooltip | ✅ O M Mo | hover exercised by `scripts/popups.mjs` |
+| tooltip | Tooltip | ✅ O M Mo | hover exercised by `scripts/popups.mjs`; floating-ember tooltips opened in the tests |
 | collapse | Accordion, Collapsible | ✅ O M Mo | number/kanji columns ⬜ |
 | menu | — (derived from select item) | ✅ O M Mo | |
 | modal | Dialog, Alert Dialog | ✅ O M Mo | Dialog opened; O/M compared with live Eva. Alert Dialog, kanji caption and hazard bar ⬜ |
-| dropdown | Popover | ✅ O M Mo | opened as a menu dropdown; Eva's popover content layout ⬜ |
+| dropdown | Popover | ✅ O M Mo | opened as a menu dropdown; Eva's popover content layout is shown through floating-ember |
 | kbd, stat, navbar, divider, link, label, fieldset | — | ✅ O M Mo | styled from the guide's rules (D7) |
 | toast | Toast | ⬜ | daisyUI's toast is layout only; Eva toast needs alert-style item + slide-in |
 | validator | — (Eva has no invalid state) | ⬜ | by D4 we add none |
@@ -40,7 +40,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Accordion, Collapsible | `collapse` | ✅ (columns ⬜) |
 | Alert, Alert Dialog, Dialog | `alert`, `modal` | alert ✅, Dialog ✅, Alert Dialog ⬜ |
 | Badge, Button, Card, Checkbox, Input, Textarea, Progress, Radio, Select, Slider, Switch, Table, Tabs, Tooltip | same-named daisyUI | ✅ (see A) |
-| Popover | `dropdown` / floating-ember | 🟡 (dropdown done; popover layout ⬜) |
+| Popover | `dropdown` / floating-ember | ✅ floating-ember (O M Mo); `dropdown` ✅ as a menu |
 | Toast | `toast` + `alert` | ⬜ |
 | Toggle Group | `join` of `btn` + `aria-pressed` | 🟡 (pressed state done) |
 | Segmented Control | `join` of `btn` (new `.eva-seg`) | ⬜ |
@@ -70,12 +70,23 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 
 ## C. Your addons in the demo
 
-choices-ember, glide-data-grid-ember, floating-ember, milkdown-ember: all ⬜ (Phase 2).
+| Addon | Status | Notes |
+|---|---|---|
+| choices-ember 0.1.7 | ✅ O M Mo | single and multiple select; `@theme="default"` only (the `daisy` preset's utility classes override the Eva skin). Selected item draws Eva's ▶ in a 14px column; the per-item kanji column is demo content and is not drawn |
+| floating-ember 0.2.0 | ✅ O M Mo | tooltip (modifier, component with arrow) and popover; `@modal` and `TooltipGroup` not shown |
+| glide-data-grid-ember | ⬜ | Phase 3 |
+| milkdown-ember | ⬜ | Phase 3 |
 
 ## D. Theme verification
 
 | Theme | Gallery seen in browser | Compared against live Eva page | Not yet exercised |
 |---|---|---|---|
-| Original | ✅ | button, checkbox, dialog, select list | toast, focus states |
-| Modern | ✅ | button, dialog, select list | toast, focus states |
-| Mono | ✅ | none | toast, focus states |
+| Original | ✅ | button, checkbox, dialog, select list, tooltip, popover | toast, focus states |
+| Modern | ✅ | button, dialog, select list, tooltip, popover | toast, focus states |
+| Mono | ✅ | select list, tooltip, popover | toast, focus states |
+
+Choices list, floating-ember tooltip and popover comparison (live pages with `?post=0`):
+
+- Choices list: the ▶ indicator (9px, item colour, selected item only), 14px column, 8px gap, 32px text start, frame width and item type match.
+- Tooltip and popover: frame width and colour, padding, and the Modern/Mono shadow match. Tooltip type (11.5px mono) matches.
+- Differences: in Modern and Mono the live surfaces (select list, tooltip, popover) are `#18181b` / `#171717` (`--fx-overlay`), as is our native select list, while the addon surfaces are `base-200` (`#0f0f12` / `#0e0e0e`), as `THEME-GUIDE.md` section 8 specifies. In Original the live surfaces show no glow with `?post=0`; ours keep the glow that section 8 specifies.
