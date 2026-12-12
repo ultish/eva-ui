@@ -1,6 +1,6 @@
 import { pageTitle } from 'ember-page-title';
 import Specimen from '../components/specimen.gts';
-import rangeFill from '../modifiers/range-fill.ts';
+import { rangeFill } from 'eva-ember';
 
 <template>
   {{pageTitle "Forms"}}

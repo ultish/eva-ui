@@ -1,4 +1,3 @@
-import type { ThemeService } from 'eva-ember';
 import { module, test } from 'qunit';
 import { setupTest } from 'demo-app/tests/helpers';
 
@@ -15,7 +14,7 @@ module('Unit | Service | theme', function (hooks) {
   hooks.afterEach(clear);
 
   test('with nothing stored it sets eva-original', function (assert) {
-    const service = this.owner.lookup('service:theme') as ThemeService;
+    const service = this.owner.lookup('service:theme');
     assert.strictEqual(service.current, 'eva-original');
     assert.strictEqual(attribute(), 'eva-original');
     assert.strictEqual(localStorage.getItem('eva-theme'), null);
@@ -23,22 +22,20 @@ module('Unit | Service | theme', function (hooks) {
 
   test('a stored value that is not a theme is ignored', function (assert) {
     localStorage.setItem('eva-theme', 'amber');
-    const service = this.owner.lookup('service:theme') as ThemeService;
+    const service = this.owner.lookup('service:theme');
     assert.strictEqual(service.current, 'eva-original');
     assert.strictEqual(attribute(), 'eva-original');
   });
 
   test('a selected theme is applied and survives a reload', function (assert) {
-    const service = this.owner.lookup('service:theme') as ThemeService;
+    const service = this.owner.lookup('service:theme');
     service.select('eva-mono');
     assert.strictEqual(service.current, 'eva-mono');
     assert.strictEqual(attribute(), 'eva-mono');
 
     // A reload is a new instance that only has what was persisted.
     delete document.documentElement.dataset['theme'];
-    const reloaded = this.owner
-      .factoryFor('service:theme')!
-      .create() as ThemeService;
+    const reloaded = this.owner.factoryFor('service:theme').create();
     assert.strictEqual(reloaded.current, 'eva-mono');
     assert.strictEqual(attribute(), 'eva-mono');
   });
