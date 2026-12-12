@@ -1,7 +1,7 @@
 # Eva for Ember + daisyUI v5: plan and task list
 
 **This is the single task list.** Tick items here and nowhere else.
-Reference docs (not task lists): `docs/THEME-GUIDE.md` (rules, token contract, component map), `docs/COVERAGE.md` (daisyUI/Eva component matrix), `docs/analysis/*` (source analyses).
+Reference docs (not task lists): `docs/DESIGN-SYSTEM.md` (tokens, Eva-to-daisyUI mapping, cookbook), `docs/THEME-GUIDE.md` (per-theme rules, component map), `docs/COVERAGE.md` (daisyUI/Eva component matrix), `docs/analysis/*` (source analyses).
 
 Port of EVA-UI (https://www.ff.bio/ui/evangelion/, MIT, React 19 / shadcn registry) to Ember. Read-only React source: `reference/evangelion-react/`.
 
@@ -10,7 +10,7 @@ Port of EVA-UI (https://www.ff.bio/ui/evangelion/, MIT, React 19 / shadcn regist
 - Ember + Tailwind v4 + daisyUI v5. **No CDN anywhere** (air-gapped): fonts via `@fontsource`, every dependency from npm.
 - Full conversion: all 42 Eva components. Anything daisyUI lacks becomes an Ember addon.
 - Your four addons (choices-ember, glide-data-grid-ember, floating-ember, milkdown-ember) appear in the demo, themed Eva.
-- Eva's own variables (`--eu-*`, `--fx-*`) are the design system. daisyUI keys are defined **by function** from them (contract: THEME-GUIDE §3.2, enforced by `packages/eva-daisyui/scripts/check-contract.mjs`). **Invent no colour Eva lacks.** Extra daisyUI slots alias `primary`. `success` = `--eu-mint` (grey in Modern/Mono).
+- Eva's own variables (`--eu-*`, `--fx-*`) are the design system. daisyUI keys are defined **by function** from them (contract: `docs/DESIGN-SYSTEM.md`, enforced by `pnpm check:contract`). **Invent no colour Eva lacks.** Extra daisyUI slots alias `primary`. `success` = `--eu-mint` (grey in Modern/Mono).
 - Match Eva everywhere: hover on buttons only; page font telop (Original) / Geist (Modern, Mono); bloom/grain/vignette live in the optional post package; Original's unused red/episode-bw/sound-only palettes are not shipped.
 - Verify each component against the **live Eva page** in all three themes, not just the source CSS.
 
