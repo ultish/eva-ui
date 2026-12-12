@@ -20,6 +20,9 @@ const EXPECTED: Record<
     headerText: Rgb;
     accent: Rgb;
     ink: Rgb;
+    surface: Rgb;
+    frame: string;
+    tint: RegExp;
     body: RegExp;
     mono: RegExp;
   }
@@ -30,6 +33,9 @@ const EXPECTED: Record<
     headerText: [240, 135, 36],
     accent: [240, 135, 36],
     ink: [244, 232, 220],
+    surface: [11, 6, 7],
+    frame: '2px rgb(240, 135, 36)',
+    tint: /^color\(srgb 0\.94\d* 0\.529\d* 0\.141\d* \/ 0\.1\)$/,
     body: /^"?Barlow Condensed/,
     mono: /^"?Share Tech Mono/,
   },
@@ -39,6 +45,9 @@ const EXPECTED: Record<
     headerText: [138, 115, 63],
     accent: [213, 180, 101],
     ink: [250, 250, 250],
+    surface: [15, 15, 18],
+    frame: '1px rgba(255, 255, 255, 0.1)',
+    tint: /^color\(srgb 0\.835\d* 0\.705\d* 0\.396\d* \/ 0\.1\)$/,
     body: /^"?Geist"?,/,
     mono: /^"?Geist Mono/,
   },
@@ -48,6 +57,9 @@ const EXPECTED: Record<
     headerText: [138, 138, 138],
     accent: [233, 233, 233],
     ink: [255, 255, 255],
+    surface: [14, 14, 14],
+    frame: '1px rgba(255, 255, 255, 0.1)',
+    tint: /^color\(srgb 0\.913\d* 0\.913\d* 0\.913\d* \/ 0\.1\)$/,
     body: /^"?Geist"?,/,
     mono: /^"?Geist Mono/,
   },
@@ -57,6 +69,35 @@ const rgb = ([r, g, b]: Rgb) => `rgb(${r}, ${g}, ${b})`;
 
 const style = (selector: string, pseudo?: string) =>
   getComputedStyle(find(selector)!, pseudo);
+
+/** Every icon under the selector is filled with the theme's ink. */
+function assertInkIcons(assert: Assert, selector: string, ink: Rgb) {
+  const paths = findAll(`${selector} svg path`);
+  assert.true(paths.length > 0, `${selector}: has icons`);
+  for (const path of paths) {
+    assert.strictEqual(
+      getComputedStyle(path).fill,
+      rgb(ink),
+      `${selector}: icon`,
+    );
+  }
+}
+
+/** Opens the link popover the way a user does: caret in the editor, then hover. */
+async function hoverLink() {
+  const editor = find('[data-milkdown-ember-editor] .ProseMirror')!;
+  const link = find('[data-milkdown-ember-editor] .ProseMirror a')!;
+  (editor as HTMLElement).focus();
+  link.scrollIntoView({ block: 'center' });
+  const box = link.getBoundingClientRect();
+  await triggerEvent(link, 'mousemove', {
+    clientX: box.left + box.width / 2,
+    clientY: box.top + box.height / 2,
+  });
+  await waitUntil(() => find('.milkdown-link-preview[data-show="true"]'), {
+    timeout: 4000,
+  });
+}
 
 const GRID = '[data-component="data-grid"]';
 
@@ -158,6 +199,48 @@ module('Acceptance | editor and data grid', function (hooks) {
         style('[data-milkdown-ember-editor]').borderTopLeftRadius,
         '0px',
       );
+    });
+
+    test(`the link popover icons are readable in ${name}`, async function (assert) {
+      await visit(`/forms?theme=${name}`);
+      await waitUntil(() => find('[data-milkdown-ember-editor] a'));
+      await hoverLink();
+      assertInkIcons(assert, '.milkdown-link-preview .link-preview', want.ink);
+
+      const buttons = findAll('.milkdown-link-preview .button');
+      await triggerEvent(buttons[buttons.length - 2]!, 'pointerdown');
+      await waitUntil(() => find('.milkdown-link-edit .confirm path'), {
+        timeout: 4000,
+      });
+      assertInkIcons(assert, '.milkdown-link-edit .confirm', want.ink);
+    });
+
+    test(`the table menu and cell selection are themed in ${name}`, async function (assert) {
+      await visit(`/forms?theme=${name}`);
+      const table = '[data-milkdown-ember-editor] .milkdown-table-block';
+      await waitUntil(() => find(`${table} .button-group svg`));
+
+      const menu = style(`${table} .button-group`);
+      assert.strictEqual(menu.backgroundColor, rgb(want.surface), 'menu fill');
+      assert.strictEqual(
+        `${menu.borderTopWidth} ${menu.borderTopColor}`,
+        want.frame,
+        'menu frame',
+      );
+      assertInkIcons(assert, `${table} .button-group`, want.ink);
+      for (const handle of findAll(`${table} .cell-handle`)) {
+        assert.strictEqual(
+          getComputedStyle(handle).backgroundColor,
+          rgb(want.surface),
+          'handle fill',
+        );
+      }
+      assertInkIcons(assert, `${table} .cell-handle`, want.ink);
+
+      await click(`${table} [data-role="row-drag-handle"]`);
+      await waitUntil(() => find(`${table} .selectedCell`), { timeout: 4000 });
+      const tint = style(`${table} .selectedCell`, '::after').backgroundColor;
+      assert.true(want.tint.test(tint), `selected cell tint, got ${tint}`);
     });
 
     test(`the data grid paints in ${name}`, async function (assert) {

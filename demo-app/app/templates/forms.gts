@@ -6,7 +6,7 @@ import { rangeFill } from 'eva-ember';
 
 const BRIEFING = `# Operation Yashima
 
-Route **all** power to the positron rifle. Confirm with \`magi.vote()\`.
+Route **all** power to the positron rifle. Confirm with \`magi.vote()\` and the [MAGI log](#magi).
 
 ## Sequence
 
