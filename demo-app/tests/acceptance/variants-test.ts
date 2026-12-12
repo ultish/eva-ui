@@ -9,8 +9,11 @@ import { THEMES } from 'eva-ember';
 const style = (selector: string, pseudo?: string) =>
   getComputedStyle(find(selector)!, pseudo);
 
+type Vote = [vote: string, fill: string, ink: string];
+
 const EVA = {
   'eva-original': {
+    collapsible: 'rgb(11, 6, 7)',
     episode: ['rgb(5, 5, 5)', 'rgb(244, 241, 234)', 2],
     monolith: ['rgb(6, 6, 8)', 'rgba(230, 228, 222, 0.55)', 2],
     epSub: ['11px', '700', 'rgba(244, 241, 234, 0.7)'],
@@ -21,7 +24,7 @@ const EVA = {
       ['approved', 'rgb(94, 233, 147)', 'rgb(6, 10, 8)'],
       ['rejected', 'rgb(184, 22, 12)', 'rgb(44, 4, 2)'],
       ['deliberating', 'rgb(123, 184, 245)', 'rgb(8, 20, 38)'],
-    ],
+    ] as Vote[],
     hazard:
       /repeating-linear-gradient\(-45deg, rgb\(227, 28, 24\).* 12px, rgb\(6, 4, 5\) 12px/,
     badges: {
@@ -31,6 +34,7 @@ const EVA = {
     },
   },
   'eva-modern': {
+    collapsible: 'rgb(39, 39, 42)',
     episode: ['rgb(9, 9, 11)', 'rgba(255, 255, 255, 0.15)', 1],
     monolith: ['rgb(9, 9, 11)', 'rgba(255, 255, 255, 0.15)', 1],
     epSub: ['11px', '500', 'rgba(244, 241, 234, 0.7)'],
@@ -53,7 +57,7 @@ const EVA = {
         'color(srgb 0.194118 0.223529 0.405882)',
         'rgb(143, 155, 220)',
       ],
-    ],
+    ] as Vote[],
     hazard:
       /repeating-linear-gradient\(-45deg, rgb\(224, 54, 28\).* 1px, (transparent|rgba\(0, 0, 0, 0\)) 1px/,
     badges: {
@@ -63,6 +67,7 @@ const EVA = {
     },
   },
   'eva-mono': {
+    collapsible: 'rgb(33, 33, 33)',
     episode: ['rgb(10, 10, 10)', 'rgba(255, 255, 255, 0.16)', 1],
     monolith: ['rgb(10, 10, 10)', 'rgba(255, 255, 255, 0.16)', 1],
     epSub: ['11px', '500', 'rgba(242, 242, 242, 0.7)'],
@@ -85,7 +90,7 @@ const EVA = {
         'color(srgb 0.258824 0.258824 0.258824)',
         'rgb(180, 180, 180)',
       ],
-    ],
+    ] as Vote[],
     hazard:
       /repeating-linear-gradient\(-45deg, rgb\(255, 255, 255\).* 1px, (transparent|rgba\(0, 0, 0, 0\)) 1px/,
     badges: {
@@ -146,6 +151,14 @@ module('Acceptance | card variants, hazard bar, caption, badges', function (hook
         await click(card);
       }
       assert.dom(card).hasAttribute('data-vote', 'approved');
+    });
+
+    test(`${theme}: the collapsible panel is on Eva's surface`, async function (assert) {
+      await visit(`/navigation?theme=${theme}`);
+      assert.strictEqual(
+        style('.eva-collapsible').backgroundColor,
+        eva.collapsible,
+      );
     });
 
     test(`${theme}: the standalone hazard bar and Japanese caption`, async function (assert) {
