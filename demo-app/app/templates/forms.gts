@@ -63,5 +63,20 @@ import { rangeFill } from 'eva-ember';
         {{rangeFill}}
       />
     </Specimen>
+
+    <Specimen @name="file-input" @title="File input">
+      <input type="file" class="file-input w-full" aria-label="Mission file" />
+    </Specimen>
+
+    <Specimen @name="fieldset" @title="Fieldset">
+      <fieldset class="fieldset bg-base-200 border border-base-300 p-4">
+        <legend class="fieldset-legend">Pilot registration</legend>
+        <label class="label" for="pilot-name">Name</label>
+        <input id="pilot-name" class="input w-full" />
+        <label class="label" for="pilot-unit">Unit</label>
+        <input id="pilot-unit" class="input w-full" />
+        <p class="label">Third Child and later.</p>
+      </fieldset>
+    </Specimen>
   </div>
 </template>

@@ -72,6 +72,14 @@
     .select { font: 400 14px / 1 var(--eva-telop); letter-spacing: 0; text-transform: none; }
     .fieldset-legend, .label { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; }
 
+    .file-input::file-selector-button { border: 0; background-color: var(--fx-card-2); color: var(--fx-white); }
+    .select option { font: 400 14px / 1.1 var(--eva-telop); letter-spacing: 0; }
+    .select option:checked { background-color: transparent; color: var(--fx-yellow); }
+    .select option:not(:disabled):is(:hover, :focus-visible) {
+      background-color: color-mix(in srgb, var(--fx-yellow) 10%, transparent);
+      color: var(--fx-yellow);
+    }
+
     /* ---------- Check / radio / switch ---------- */
     .eva-row { background-color: var(--fx-card-2); border-color: transparent; }
     .eva-row-label { font: 400 14px / 1.1 var(--eva-telop); letter-spacing: 0; }
@@ -127,7 +135,7 @@
     .table { font-family: var(--eva-mono); }
 
     /* ---------- Floating surfaces: overlay, 1px line, the theme's only shadow ---------- */
-    .tooltip:before, .dropdown-content, .modal-box {
+    .tooltip:before, .dropdown-content, .modal-box, .select::picker(select) {
       background-color: var(--fx-overlay);
       border: 1px solid var(--fx-line);
       box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
@@ -148,7 +156,10 @@
       box-shadow: inset 2px 0 0 var(--fx-yellow);
     }
 
-    .kbd { border-color: var(--fx-line-2); }
+    .kbd { border-color: var(--fx-line-2); color: var(--eu-muted); }
+    .divider { color: var(--eu-muted); }
+    .stats { background-color: var(--fx-card); border-color: transparent; }
+    .stat-title { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; color: var(--fx-yellow-mid); }
     .navbar { border-bottom-color: var(--fx-line); }
 
     :focus-visible { outline: 1px solid var(--fx-yellow); outline-offset: 2px; }
