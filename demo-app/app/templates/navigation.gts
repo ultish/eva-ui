@@ -5,23 +5,72 @@ import Specimen from '../components/specimen.gts';
   {{pageTitle "Navigation"}}
 
   <Specimen @name="tabs" @title="Tabs">
-    <div role="tablist" class="tabs tabs-box">
-      <a role="tab" class="tab tab-active">Status</a>
-      <a role="tab" class="tab">Log</a>
-      <a role="tab" class="tab">Config</a>
+    <div class="eva-tabs max-w-xl">
+      <div role="tablist" class="tabs tabs-box">
+        <button type="button" role="tab" class="tab tab-active">01 Anatomy</button>
+        <button type="button" role="tab" class="tab">02 Harmonics</button>
+        <button type="button" role="tab" class="tab">03 Core hex</button>
+      </div>
+      <div role="tabpanel" class="eva-tabpanel">Port shoulder pylon integrity
+        34%. Sternal bio-core temperature 139.6°C.</div>
     </div>
   </Specimen>
 
   <Specimen @name="accordion" @title="Accordion">
-    <div class="collapse collapse-arrow">
-      <input type="radio" name="acc" aria-label="01 Procedures" checked />
-      <div class="collapse-title">01 Procedures</div>
-      <div class="collapse-content">Follow the protocol exactly.</div>
+    <div class="eva-accordion max-w-xl">
+      <div class="collapse">
+        <input
+          type="radio"
+          name="acc"
+          aria-label="A.T. Field Neutralization"
+          checked
+        />
+        <div class="collapse-title">
+          <span class="eva-acc-num">01</span>
+          <span>A.T. Field Neutralization</span>
+          <span class="eva-jp">絶対恐怖領域</span>
+        </div>
+        <div class="collapse-content">Deploy opposing phase barrier to erode the
+          hostile Pattern Blue field.</div>
+      </div>
+      <div class="collapse">
+        <input type="radio" name="acc" aria-label="Entry Plug Depth" />
+        <div class="collapse-title">
+          <span class="eva-acc-num">02</span>
+          <span>Entry Plug Depth</span>
+          <span class="eva-jp">プラグ深度</span>
+        </div>
+        <div class="collapse-content">Do not disable the safeties.</div>
+      </div>
     </div>
-    <div class="collapse collapse-arrow">
-      <input type="radio" name="acc" aria-label="02 Safeties" />
-      <div class="collapse-title">02 Safeties</div>
-      <div class="collapse-content">Do not disable the safeties.</div>
+  </Specimen>
+
+  <Specimen @name="collapsible" @title="Collapsible">
+    <div class="collapse eva-collapsible max-w-md">
+      <input
+        type="checkbox"
+        aria-label="Entry plug bio-metrics"
+        checked
+      />
+      <div class="collapse-title">
+        <div>
+          <div class="eva-coll-jp">機密記録 · FILE 4088</div>
+          <div>Entry plug bio-metrics</div>
+        </div>
+        <span class="btn" aria-hidden="true">
+          <span class="eva-when-open">Conceal</span>
+          <span class="eva-when-closed">Reveal</span>
+        </span>
+      </div>
+      <div class="collapse-content">
+        <div class="eva-kv-row"><span>Plug depth</span><strong
+            class="text-error"
+          >−14.6 (negative)</strong></div>
+        <div class="eva-kv-row"><span>LCL oxygenation</span><strong
+            class="text-success"
+          >99.9984%</strong></div>
+        <div class="eva-kv-row"><span>Ego boundary</span><strong>Stable</strong></div>
+      </div>
     </div>
   </Specimen>
 
@@ -33,13 +82,24 @@ import Specimen from '../components/specimen.gts';
     </ul>
   </Specimen>
 
-  <Specimen @name="popover" @title="Dropdown">
+  <Specimen @name="dropdown" @title="Dropdown">
     <div class="dropdown">
       <div tabindex="0" role="button" class="btn">Unit options</div>
       <ul tabindex="-1" class="dropdown-content menu mt-1 w-56">
         <li><button type="button">Recalibrate</button></li>
         <li><button type="button">Eject plug</button></li>
       </ul>
+    </div>
+  </Specimen>
+
+  <Specimen @name="popover" @title="Popover">
+    <div class="dropdown">
+      <div tabindex="0" role="button" class="btn">Inspect sector K4-05</div>
+      <div tabindex="-1" class="dropdown-content eva-popover mt-1">
+        <div class="eva-pop-jp" aria-hidden="true">胸部核隔壁</div>
+        <h3>K4-05 · Sternal bio-core</h3>
+        <p>Core containment integrity at 41%. Recommend immediate coolant flood.</p>
+      </div>
     </div>
   </Specimen>
 

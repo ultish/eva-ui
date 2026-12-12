@@ -10,18 +10,33 @@ const showModal = (id: string) =>
   {{pageTitle "Feedback"}}
 
   <Specimen @name="alert" @title="Alerts">
-    <div class="grid gap-4 md:grid-cols-2">
-      <div class="alert">
-        <span>MAGI consensus pending. Awaiting third vote.</span>
+    <div class="grid max-w-xl gap-4">
+      <div class="alert alert-success" role="status">
+        <div>
+          <div class="eva-alert-head">
+            <span class="eva-jp">通常待機</span>
+            <span class="eva-alert-title">External umbilical nominal</span>
+          </div>
+          <p>Main energy supply grid synchronized at 99.998% LCL purity.</p>
+        </div>
       </div>
-      <div class="alert alert-success">
-        <span>Synchronisation nominal.</span>
+      <div class="alert alert-warning" role="alert">
+        <div>
+          <div class="eva-alert-head">
+            <span class="eva-jp">警戒態勢</span>
+            <span class="eva-alert-title">Blood type: pattern blue detected</span>
+          </div>
+          <p>Unidentified airborne entity approaching Sector 07.</p>
+        </div>
       </div>
-      <div class="alert alert-warning">
-        <span>A.T. field output unstable.</span>
-      </div>
-      <div class="alert alert-error">
-        <span>EMERGENCY: containment breach in sector 7.</span>
+      <div class="alert alert-error" role="alert">
+        <div>
+          <div class="eva-alert-head">
+            <span class="eva-jp">非常事態</span>
+            <span class="eva-alert-title">Emergency · internal battery only</span>
+          </div>
+          <p>Umbilical conduit severed. Active limit 04:58 remaining.</p>
+        </div>
       </div>
     </div>
   </Specimen>
@@ -57,12 +72,39 @@ const showModal = (id: string) =>
     >Open dialog</button>
     <dialog id="dialog" class="modal" aria-labelledby="dialog-title">
       <div class="modal-box">
-        <h3 id="dialog-title">Launch Unit-01?</h3>
-        <p>The umbilical cable will be disconnected. Internal power lasts five
-          minutes.</p>
+        <div class="eva-dialog-jp" aria-hidden="true">挿入管設定</div>
+        <h3 id="dialog-title">Entry plug configuration</h3>
+        <p>Update unit callsign and neural dampening offset before launch
+          confirmation.</p>
+        <form method="dialog" class="modal-action">
+          <button type="submit" class="btn">Close</button>
+          <button type="submit" class="btn btn-primary">Commit</button>
+        </form>
+      </div>
+    </dialog>
+  </Specimen>
+
+  <Specimen @name="alert-dialog" @title="Alert dialog">
+    <button
+      type="button"
+      class="btn btn-emergency"
+      data-open="alert-dialog"
+      {{on "click" (fn showModal "alert-dialog")}}
+    >Sever umbilical cable</button>
+    <dialog
+      id="alert-dialog"
+      class="modal"
+      role="alertdialog"
+      aria-labelledby="alert-dialog-title"
+    >
+      <div class="modal-box eva-emergency">
+        <div class="eva-hazard" aria-hidden="true"></div>
+        <div class="eva-dialog-jp" aria-hidden="true">電源供給切断確認</div>
+        <h3 id="alert-dialog-title">Confirm umbilical cable severance?</h3>
+        <p>Unit-01 will drop immediately to internal battery reserve.</p>
         <form method="dialog" class="modal-action">
           <button type="submit" class="btn">Abort</button>
-          <button type="submit" class="btn btn-primary">Launch</button>
+          <button type="submit" class="btn btn-emergency">Confirm sever</button>
         </form>
       </div>
     </dialog>
