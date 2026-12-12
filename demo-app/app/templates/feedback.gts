@@ -56,9 +56,9 @@ const showModal = (id: string) =>
   </Specimen>
 
   <Specimen @name="tooltip" @title="Tooltip">
-    <div class="pt-8">
-      <div class="tooltip" data-tip="Tooltip">
-        <button type="button" class="btn">Hover target</button>
+    <div class="pt-16 pl-32">
+      <div class="tooltip" data-tip="Mesolimbic neural pathway linking pilot psyche to biomechanical core.">
+        <button type="button" class="btn">A10 nerve</button>
       </div>
     </div>
   </Specimen>
@@ -76,6 +76,10 @@ const showModal = (id: string) =>
         <h3 id="dialog-title">Entry plug configuration</h3>
         <p>Update unit callsign and neural dampening offset before launch
           confirmation.</p>
+        <fieldset class="fieldset">
+          <label class="label" for="dialog-unit">Unit designation</label>
+          <input id="dialog-unit" class="input w-full" value="KESTREL-04" />
+        </fieldset>
         <form method="dialog" class="modal-action">
           <button type="submit" class="btn">Close</button>
           <button type="submit" class="btn btn-primary">Commit</button>

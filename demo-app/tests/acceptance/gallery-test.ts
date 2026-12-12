@@ -60,7 +60,7 @@ const PAGES: Record<
       ],
     },
     progress: { 'progress.progress': 3 },
-    tooltip: { '.tooltip[data-tip="Tooltip"] button': ['Hover target'] },
+    tooltip: { '.tooltip[data-tip] button': ['A10 nerve'] },
     dialog: {
       'button[data-open]': ['Open dialog'],
       'dialog.modal': 1,
@@ -87,7 +87,7 @@ const PAGES: Record<
     collapsible: { '.eva-kv-row': 3 },
     menu: { '.menu a': ['Dashboard', 'Telemetry', 'Archive'] },
     popover: {
-      '.dropdown > [role="button"]': ['Inspect sector K4-05'],
+      '.dropdown > [role="button"]': ['Inspect sector K4-05 ▾'],
       '.eva-popover h3': ['K4-05 · Sternal bio-core'],
     },
     dropdown: {

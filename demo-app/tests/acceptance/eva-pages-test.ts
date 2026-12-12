@@ -125,7 +125,7 @@ module('Acceptance | Eva page parity', function (hooks) {
       assert.strictEqual(list.backgroundColor, eva.surface);
       const item = '.eva-accordion .collapse';
       assert.strictEqual(style(item).borderLeftWidth, '0px');
-      assert.strictEqual(style(`${item} .collapse-title`, '::after').content, '"▶"');
+      assert.strictEqual(style(`${item} .collapse-title`, '::after').content, '"▸"');
       assert.strictEqual(style(`${item} .eva-acc-num`).fontSize, '12px');
       assert.strictEqual(style(`${item} .collapse-content`).paddingLeft, '52px');
     });

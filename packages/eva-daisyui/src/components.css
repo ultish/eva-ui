@@ -404,7 +404,7 @@
     .eva-accordion :is(.collapse-title, .collapse > input) { min-height: 0; padding-block: 12px; padding-inline: 14px; }
     .eva-accordion .collapse-title { display: flex; align-items: center; gap: 10px; }
     .eva-accordion .collapse-title::after {
-      content: "▶";
+      content: "▸";
       font-size: 13px;
       color: var(--eu-accent);
       transition: rotate 120ms var(--eu-ease-out);

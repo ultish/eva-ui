@@ -10,8 +10,8 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 |---|---|---|---|
 | btn (+ join) | Button, Toggle Group (as join) | ✅ O M Mo | O/M compared with live Eva pages; join demoed with a pressed button |
 | badge | Badge | ✅ O M Mo | |
-| card | Card | ✅ O M Mo | episode / monolith / chamber variants ⬜ |
-| alert | Alert | ✅ O M Mo | O hazard-stripe emergency variant ⬜ |
+| card | Card | ✅ O M Mo | base card compared with live Eva; episode / monolith / chamber variants ⬜ |
+| alert | Alert | ✅ O M Mo | compared with live Eva; hazard-stripe emergency (Modern/Mono 1px hatch), kanji + title head |
 | input, textarea | Input, Textarea | ✅ O M Mo | clear-button group ⬜ |
 | select | Select | ✅ O M Mo | open list styled (customizable select), O/M compared with live Eva; kanji column ⬜; Choices addon ⬜ |
 | file-input | — | ✅ O M Mo | field rule plus styled button (D7) |
@@ -19,13 +19,13 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | toggle | Switch | ✅ O M Mo | |
 | range | Slider | ✅ O M Mo | needs `range-fill` modifier for the fill |
 | progress | Progress | ✅ O M Mo | |
-| tab | Tabs | ✅ O M Mo | |
-| table | Table | ✅ O M Mo | |
-| tooltip | Tooltip | ✅ O M Mo | hover exercised by `scripts/popups.mjs` |
-| collapse | Accordion, Collapsible | ✅ O M Mo | number/kanji columns ⬜ |
+| tab | Tabs | ✅ O M Mo | compared with live Eva; `.eva-tabs` panel |
+| table | Table | ✅ O M Mo | compared with live Eva |
+| tooltip | Tooltip | ✅ O M Mo | compared with live Eva; hover exercised by `scripts/popups.mjs` |
+| collapse | Accordion, Collapsible | ✅ O M Mo | compared with live Eva; `.eva-accordion`, `.eva-collapsible` |
 | menu | — (derived from select item) | ✅ O M Mo | |
-| modal | Dialog, Alert Dialog | ✅ O M Mo | Dialog opened; O/M compared with live Eva. Alert Dialog, kanji caption and hazard bar ⬜ |
-| dropdown | Popover | ✅ O M Mo | opened as a menu dropdown; Eva's popover content layout ⬜ |
+| modal | Dialog, Alert Dialog | ✅ O M Mo | compared open with live Eva; alert dialog is `.eva-emergency` + `.eva-hazard` |
+| dropdown | Popover | ✅ O M Mo | compared open with live Eva (`.eva-popover`); floating-ember positioning ⬜ |
 | kbd, stat, navbar, divider, link, label, fieldset | — | ✅ O M Mo | styled from the guide's rules (D7) |
 | toast | Toast | ⬜ | daisyUI's toast is layout only; Eva toast needs alert-style item + slide-in |
 | validator | — (Eva has no invalid state) | ⬜ | by D4 we add none |
@@ -37,10 +37,10 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 
 | Eva component | Via | Status |
 |---|---|---|
-| Accordion, Collapsible | `collapse` | ✅ (columns ⬜) |
-| Alert, Alert Dialog, Dialog | `alert`, `modal` | alert ✅, Dialog ✅, Alert Dialog ⬜ |
+| Accordion, Collapsible | `collapse` | ✅ |
+| Alert, Alert Dialog, Dialog | `alert`, `modal` | ✅ |
 | Badge, Button, Card, Checkbox, Input, Textarea, Progress, Radio, Select, Slider, Switch, Table, Tabs, Tooltip | same-named daisyUI | ✅ (see A) |
-| Popover | `dropdown` / floating-ember | 🟡 (dropdown done; popover layout ⬜) |
+| Popover | `dropdown` / floating-ember | 🟡 (content layout done; floating-ember positioning ⬜) |
 | Toast | `toast` + `alert` | ⬜ |
 | Toggle Group | `join` of `btn` + `aria-pressed` | 🟡 (pressed state done) |
 | Segmented Control | `join` of `btn` (new `.eva-seg`) | ⬜ |
@@ -76,6 +76,6 @@ choices-ember, glide-data-grid-ember, floating-ember, milkdown-ember: all ⬜ (P
 
 | Theme | Gallery seen in browser | Compared against live Eva page | Not yet exercised |
 |---|---|---|---|
-| Original | ✅ | button, checkbox, dialog, select list | toast, focus states |
-| Modern | ✅ | button, dialog, select list | toast, focus states |
-| Mono | ✅ | none | toast, focus states |
+| Original | ✅ | accordion, alert, alert dialog, button, card, checkbox, collapsible, dialog, popover, select list, table, tabs, tooltip | toast, focus states |
+| Modern | ✅ | accordion, alert, alert dialog, button, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast, focus states |
+| Mono | ✅ | accordion, alert, alert dialog, card, collapsible, dialog, popover, table, tabs, tooltip | toast, focus states |

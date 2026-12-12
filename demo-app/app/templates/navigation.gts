@@ -55,7 +55,7 @@ import Specimen from '../components/specimen.gts';
       <div class="collapse-title">
         <div>
           <div class="eva-coll-jp">機密記録 · FILE 4088</div>
-          <div>Entry plug bio-metrics</div>
+          <div>ENTRY PLUG BIO-METRICS</div>
         </div>
         <span class="btn" aria-hidden="true">
           <span class="eva-when-open">Conceal</span>
@@ -63,13 +63,13 @@ import Specimen from '../components/specimen.gts';
         </span>
       </div>
       <div class="collapse-content">
-        <div class="eva-kv-row"><span>Plug depth</span><strong
+        <div class="eva-kv-row"><span>PLUG DEPTH</span><strong
             class="text-error"
-          >−14.6 (negative)</strong></div>
-        <div class="eva-kv-row"><span>LCL oxygenation</span><strong
+          >−14.6 (NEGATIVE)</strong></div>
+        <div class="eva-kv-row"><span>LCL OXYGENATION</span><strong
             class="text-success"
           >99.9984%</strong></div>
-        <div class="eva-kv-row"><span>Ego boundary</span><strong>Stable</strong></div>
+        <div class="eva-kv-row"><span>EGO BOUNDARY</span><strong>STABLE</strong></div>
       </div>
     </div>
   </Specimen>
@@ -93,8 +93,8 @@ import Specimen from '../components/specimen.gts';
   </Specimen>
 
   <Specimen @name="popover" @title="Popover">
-    <div class="dropdown">
-      <div tabindex="0" role="button" class="btn">Inspect sector K4-05</div>
+    <div class="dropdown dropdown-center">
+      <div tabindex="0" role="button" class="btn">Inspect sector K4-05 ▾</div>
       <div tabindex="-1" class="dropdown-content eva-popover mt-1">
         <div class="eva-pop-jp" aria-hidden="true">胸部核隔壁</div>
         <h3>K4-05 · Sternal bio-core</h3>
