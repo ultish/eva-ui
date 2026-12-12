@@ -1,24 +1,15 @@
 import { LinkTo } from '@ember/routing';
 import { pageTitle } from 'ember-page-title';
-import type { TOC } from '@ember/component/template-only';
 import ThemeSwitcher from '../components/theme-switcher.gts';
-import type ApplicationController from '../controllers/application.ts';
-import documentTheme from '../modifiers/document-theme.ts';
 import { PAGES } from '../pages.ts';
 
-export default <template>
+<template>
   {{pageTitle "Eva"}}
-  <div
-    class="mx-auto max-w-5xl space-y-8 p-6"
-    {{documentTheme @controller.activeTheme}}
-  >
+  <div class="mx-auto max-w-5xl space-y-8 p-6">
     <header class="flex flex-wrap items-center justify-between gap-4">
       <h1 class="text-2xl font-bold uppercase tracking-widest text-primary">Eva
         · daisyUI</h1>
-      <ThemeSwitcher
-        @active={{@controller.activeTheme}}
-        @onSelect={{@controller.selectTheme}}
-      />
+      <ThemeSwitcher />
     </header>
 
     <nav aria-label="Component groups">
@@ -40,4 +31,4 @@ export default <template>
       {{outlet}}
     </main>
   </div>
-</template> satisfies TOC<{ Args: { controller: ApplicationController } }>;
+</template>

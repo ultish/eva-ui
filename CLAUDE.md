@@ -14,8 +14,9 @@ Port of EVA-UI (Evangelion component library, React/shadcn, MIT) to **Ember + Ta
 ## Layout
 
 - `packages/eva-daisyui`: CSS only. `vars.css` (Eva tokens per theme), `themes.css` (daisyUI keys), `components.css` (Original + shared overrides), `modern.css` (Modern + Mono structure), `fonts.css`.
+- `packages/eva-ember`: v2 addon. The `theme` service (`data-theme`, persistence, `?theme=`) and the `range-fill` modifier. Built by `pnpm install` and by the demo's scripts.
 - `demo-app`: Vite Ember app, a gallery of every component in all three themes.
-- Planned: `eva-ember`, `eva-ember-flow`, `eva-ember-topo`, `eva-ember-post` (see `PLAN.md`).
+- Planned: `eva-ember-flow`, `eva-ember-topo`, `eva-ember-post` (see `PLAN.md`).
 
 ## Commands
 
@@ -42,7 +43,7 @@ pnpm check:contract          # repo root: validates the Eva-token to daisyUI map
 - Our overrides live in `@layer utilities.eva`, imported **after** `@plugin "daisyui"`. It beats daisyUI's nested layers and loses to Tailwind utility classes.
 - Some daisyUI properties sit outside its nested layers and can't be beaten from a sublayer: `.alert` border width/colour (drive via `--alert-border-color` + a local `--border`; `!important` only if unavoidable), `.join-item` borders (local `--border` on `.join`), `.kbd` shadow. Full list: `docs/analysis/daisyui-v5.md` §2.3.
 - Setting a state variable (`--btn-bg`, `--input-color`) in our layer kills daisyUI's hover/active/checked rewrites of it. Re-declare those states yourself.
-- daisyUI's range fill is a thumb box-shadow and can't be thinner than the thumb. We draw it on the track from `--eva-pct`, kept in sync by the `range-fill` modifier (`demo-app/app/modifiers/`).
+- daisyUI's range fill is a thumb box-shadow and can't be thinner than the thumb. We draw it on the track from `--eva-pct`, kept in sync by the `range-fill` modifier (`packages/eva-ember`).
 - Never use `none` for a variable that is comma-combined into `box-shadow`; use `0 0 0 0 transparent`.
 
 ## Conventions
