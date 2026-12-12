@@ -44,6 +44,7 @@ const PAGES: Record<
     radio: { 'input.radio': 1 },
     switch: { 'input.toggle': 1 },
     slider: { 'input.range': 1 },
+    'markdown-editor': { '.ProseMirror h1': ['Operation Yashima'] },
   },
   Feedback: {
     alert: {
@@ -61,6 +62,10 @@ const PAGES: Record<
     card: { '.card-title': ['Unit-01'], '.card button': ['Deploy'] },
     table: {
       'tbody td:first-child': ['EVA-00', 'EVA-01', 'EVA-02'],
+    },
+    'data-grid': {
+      // The grid's accessible table mirrors the canvas; its probe is hidden.
+      '[role="grid"] [role="columnheader"]': ['UNIT', 'PILOT', 'SYNC'],
     },
   },
   Navigation: {
