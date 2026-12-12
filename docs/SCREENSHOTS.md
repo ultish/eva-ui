@@ -24,6 +24,10 @@ The live pages are captured with `?post=0`, which turns off bloom, grain and vig
 
 A component with no live Eva page (for example `menu`) gets demo screenshots only, and the command says so.
 
+## Compare computed styles
+
+With the demo running, `node scripts/controls.mjs http://localhost:4300` prints size, colour, type and keyboard focus ring of each form control, demo beside live, in all three themes. Lines marked `!` differ. `--shots <dir>` also saves each demo control while it has focus.
+
 ## Options
 
 - `--out <dir>` writes to `<dir>/<component>/` instead of `screenshots/<component>/`.

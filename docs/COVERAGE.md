@@ -8,17 +8,17 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 
 | daisyUI | Eva counterpart | Status | Notes |
 |---|---|---|---|
-| btn (+ join) | Button, Toggle Group (as join) | ✅ O M Mo | O/M compared with live Eva pages; join demoed with a pressed button |
-| badge | Badge | ✅ O M Mo | |
+| btn (+ join) | Button, Toggle Group | ✅ O M Mo | compared with live Eva in all 3 themes; Toggle Group = separate `btn[aria-pressed]`; a joined group is left for Segmented Control |
+| badge | Badge | ✅ O M Mo | compared with live Eva |
 | card | Card | ✅ O M Mo | episode / monolith / chamber variants ⬜ |
 | alert | Alert | ✅ O M Mo | O hazard-stripe emergency variant ⬜ |
-| input, textarea | Input, Textarea | ✅ O M Mo | clear-button group ⬜ |
-| select | Select | ✅ O M Mo | open list styled (customizable select), O/M compared with live Eva; kanji column ⬜; Choices addon ⬜ |
+| input, textarea | Input, Textarea | ✅ O M Mo | compared with live Eva; clear-button group ⬜ |
+| select | Select | ✅ O M Mo | trigger compared with live Eva (all 3), open list O/M; kanji column ⬜; Choices addon ⬜ |
 | file-input | — | ✅ O M Mo | field rule plus styled button (D7) |
-| checkbox, radio | Checkbox, Radio Group | ✅ O M Mo | O compared with live Eva |
-| toggle | Switch | ✅ O M Mo | |
-| range | Slider | ✅ O M Mo | needs `range-fill` modifier for the fill |
-| progress | Progress | ✅ O M Mo | |
+| checkbox, radio | Checkbox, Radio Group | ✅ O M Mo | compared with live Eva |
+| toggle | Switch | ✅ O M Mo | compared with live Eva |
+| range | Slider | ✅ O M Mo | compared with live Eva; needs `range-fill` modifier for the fill; Original fill glow not reproduced |
+| progress | Progress | ✅ O M Mo | compared with live Eva; default = amber tone, `-success` = mint, `-error` = red (`--mtr-*`); label/value/box/indeterminate ⬜ |
 | tab | Tabs | ✅ O M Mo | |
 | table | Table | ✅ O M Mo | |
 | tooltip | Tooltip | ✅ O M Mo | hover exercised by `scripts/popups.mjs` |
@@ -42,7 +42,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Badge, Button, Card, Checkbox, Input, Textarea, Progress, Radio, Select, Slider, Switch, Table, Tabs, Tooltip | same-named daisyUI | ✅ (see A) |
 | Popover | `dropdown` / floating-ember | 🟡 (dropdown done; popover layout ⬜) |
 | Toast | `toast` + `alert` | ⬜ |
-| Toggle Group | `join` of `btn` + `aria-pressed` | 🟡 (pressed state done) |
+| Toggle Group | `btn` + `aria-pressed` | ✅ |
 | Segmented Control | `join` of `btn` (new `.eva-seg`) | ⬜ |
 
 **Not in daisyUI: need new Ember components (`eva-ember` unless noted)**
@@ -76,6 +76,20 @@ choices-ember, glide-data-grid-ember, floating-ember, milkdown-ember: all ⬜ (P
 
 | Theme | Gallery seen in browser | Compared against live Eva page | Not yet exercised |
 |---|---|---|---|
-| Original | ✅ | button, checkbox, dialog, select list | toast, focus states |
-| Modern | ✅ | button, dialog, select list | toast, focus states |
-| Mono | ✅ | none | toast, focus states |
+| Original | ✅ | form controls, dialog, select list | toast |
+| Modern | ✅ | form controls, dialog, select list | toast |
+| Mono | ✅ | form controls | toast |
+
+## E. Form controls against live Eva: differences left on purpose
+
+Button, toggle group, badge, checkbox, radio, switch, slider, progress, input, textarea and select, in all three themes (2026-12-13). `scripts/controls.mjs` prints demo and live computed styles; `pnpm screenshots <name>` shows the pages.
+
+- **Content and width.** The demo specimens use their own labels and fill a narrower column.
+- **Focus.** Rings match (Original 2px ink, Modern/Mono 1px accent, offset 2px). Live Eva's slider focuses a clipped, transparent input, so it shows no ring; the demo rings the range input. Live Eva's toggle and radio groups are one Tab stop with arrow keys; demo toggle buttons are each a Tab stop.
+- **Checkbox.** Eva's mark is a `■` glyph that sits about 1px low; ours is a centred 4px square.
+- **Switch.** The live specimen puts each switch in a titled row; the demo uses a plain label.
+- **Slider.** The Original fill has no glow: it is a gradient on the track.
+- **Progress.** The unmodified daisyUI bar is Eva's amber tone (Eva's component defaults to mint: use `progress-success`). Eva's label, value, box and indeterminate sweep are not built.
+- **Input.** The live specimen wraps the input in a group with a CLR button (still to do, Phase 2). The demo input is framed itself, at the group's 36px.
+- **Select.** 16px more end padding for daisyUI's chevron, drawn as two triangles rather than `▾`. The open list has no kanji column.
+

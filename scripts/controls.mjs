@@ -20,13 +20,15 @@ const LIVE = 'https://www.ff.bio/ui/evangelion/components';
 const THEMES = { 'eva-original': 'original', 'eva-modern': 'modern', 'eva-mono': 'mono' };
 // name, live page, live selector, demo page, demo selector
 const CONTROLS = [
-  ['button', 'button', '.eu-btn[data-variant="primary"]', 'actions', '.btn-primary'],
+  ['button', 'button', '.eu-btn[data-variant="primary"]', 'actions', '[data-component="button"] .btn-primary'],
   ['button-disabled', 'button', '.eu-btn:disabled', 'actions', '[data-component="button"] .btn:disabled'],
-  ['toggle', 'toggle-group', '.eu-toggle', 'actions', '[data-component="toggle-group"] .btn:not([aria-pressed="true"])'],
-  ['badge', 'badge', '.eu-badge', 'actions', '.badge'],
+  ['toggle', 'toggle-group', '.eu-toggle[aria-pressed="false"]', 'actions', '[data-component="toggle-group"] .btn[aria-pressed="false"]'],
+  ['toggle-pressed', 'toggle-group', '.eu-toggle[aria-pressed="true"]', 'actions', '[data-component="toggle-group"] .btn[aria-pressed="true"]'],
+  ['badge', 'badge', '.eu-badge', 'actions', '[data-component="badge"] .badge'],
   ['checkbox', 'checkbox', '.eu-check-box', 'forms', '.checkbox'],
-  ['radio', 'radio', '.eu-radio-btn', 'forms', '.radio'],
-  ['switch', 'switch', '.eu-switch', 'forms', '.toggle'],
+  ['radio', 'radio', '.eu-radio-btn[aria-checked="true"]', 'forms', '.radio'],
+  ['switch', 'switch', '.eu-switch[aria-checked="false"]', 'forms', '.toggle:not(:checked)'],
+  ['switch-on', 'switch', '.eu-switch[aria-checked="true"]', 'forms', '.toggle:checked'],
   ['slider', 'slider', '.eu-slider-thumb', 'forms', '.range'],
   ['progress', 'progress', '.eu-prog-track', 'feedback', '.progress'],
   ['input', 'input', '.eu-input', 'forms', '[data-component="input"] .input'],
@@ -47,6 +49,7 @@ const browser = await puppeteer.launch({
 });
 const page = await browser.newPage();
 await page.setViewport({ width: 1200, height: 900 });
+page.setDefaultNavigationTimeout(90_000);
 
 async function measure(selector) {
   const found = await page.waitForSelector(selector, { timeout: 8000 }).catch(() => null);
@@ -84,10 +87,13 @@ for (const [theme, query] of Object.entries(THEMES)) {
     const b = await measure(demoSel);
     if (values.shots && !b.missing) {
       await mkdir(values.shots, { recursive: true });
-      const section = await page.evaluateHandle(
-        (sel) => document.querySelector(sel).closest('[data-component]'),
-        demoSel,
-      );
+      // the measured control still has keyboard focus, so its ring is in the shot
+      const section = (
+        await page.evaluateHandle(
+          (sel) => document.querySelector(sel).closest('[data-component]'),
+          demoSel,
+        )
+      ).asElement();
       await section.screenshot({ path: path.join(values.shots, `${theme}-${name}-focus.png`) });
     }
     console.log(`\n## ${theme} ${name}`);

@@ -17,6 +17,7 @@ const style = (selector: string, props: string[]): Styles => {
 const pseudo = (selector: string, which: string, prop: string) =>
   getComputedStyle(find(selector)!, which).getPropertyValue(prop);
 
+const primary = '[data-component="button"] .btn-primary';
 const toggle = '[data-component="toggle-group"] .btn';
 const switchOff = '.toggle:not(:checked)';
 
@@ -118,7 +119,7 @@ module('Acceptance | controls', function (hooks) {
       await visit(`/actions?theme=${theme.name}`);
 
       assert.deepEqual(
-        style('.btn-primary', ['padding', 'height']),
+        style(primary, ['padding', 'height']),
         theme.button,
       );
       assert.deepEqual(
@@ -152,10 +153,13 @@ module('Acceptance | controls', function (hooks) {
     test(`${theme.name}: fields`, async function (assert) {
       await visit(`/forms?theme=${theme.name}`);
 
-      assert.deepEqual(
-        style('[data-component="input"] .input', ['padding', 'height']),
-        { padding: '8px 10px', height: '34px' },
-      );
+      const input = style('[data-component="input"] .input', [
+        'padding',
+        'height',
+      ]);
+      // 13px/1.4 text, 8px padding and a 1px frame around it
+      assert.strictEqual(input['padding'], '8px 10px');
+      assert.strictEqual(Math.round(parseFloat(input['height']!)), 36);
       assert.deepEqual(style('.textarea', ['padding']), {
         padding: '8px 10px',
       });
@@ -179,6 +183,9 @@ module('Acceptance | controls', function (hooks) {
         height: '22px',
         padding: '2px',
       });
+      for (const prop of ['width', 'height']) {
+        assert.strictEqual(pseudo(switchOff, '::before', prop), '16px');
+      }
       assert.deepEqual(
         style(switchOff, Object.keys(theme.switchOff)),
         theme.switchOff,
@@ -198,7 +205,7 @@ module('Acceptance | controls', function (hooks) {
 
     test(`${theme.name}: keyboard focus draws Eva's ring`, async function (assert) {
       const pages = {
-        actions: ['.btn-primary', `${toggle}[aria-pressed="false"]`],
+        actions: [primary, `${toggle}[aria-pressed="false"]`],
         forms: [
           '.checkbox',
           '.radio',

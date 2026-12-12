@@ -144,11 +144,11 @@ Eva has **no hover/invalid/checked CSS** for most widgets; "Hover" below is our 
 | **Select** | `select` (native) or choices-ember | frame in accent, caps telop 14px; list = 2px frame + glow; highlight = solid accent | underline trigger; highlight = accent 10% tint | same | custom list → themed Choices |
 | **Slider** | `range` | 5px track, accent fill + glow, 11×18 thumb with accent border | 1px track, 3px run, 6×18 solid tab, ink ring | `#e9e9e9` | do not zero the WebKit thumb shadow (it is the fill) |
 | **Switch** | `toggle` | 44×22 square, accent frame; on = mint frame, 22% mint fill, mint thumb | hairline; on = **solid accent slab**, dark thumb | same, grey | **Eva "Switch" = daisy `toggle`** |
-| **Toggle / Toggle group** | `btn` + `aria-pressed` (`join`) | accent outline on surface; pressed = solid mint | transparent, muted-accent; pressed = accent outline + 8% tint | greys | **Eva "Toggle" is a pressed button, not daisy `toggle`** |
+| **Toggle / Toggle group** | `btn` + `aria-pressed`, `gap-1.5` (not `join`) | 7/11px, soft `--eu-border` outline, accent type; pressed = solid mint | transparent, muted-accent; pressed = accent outline + 8% tint | greys | **Eva "Toggle" is a pressed button, not daisy `toggle`** |
 | **Segmented control** | `join` of `btn` | accent frame, selected = solid accent (tones mint/alert) | `base-300` track, selected = white type + 4.5% tint + hairline | same | new `.eva-seg` |
 | **Tabs** | `tabs` / `tab` | boxed 1.5px frame, selected = solid accent slab | card, selected = white type on tint | same | source has a right-hairline artefact in Modern; do not copy |
 | **Table** | `table` | 1.5px frame, header `base-300` accent caps telop 12px, mono 12.5px cells | frameless, header 11px caps muted-accent, 1px row lines | same | |
-| **Progress** | `progress` | 12px bordered track on `base-100`, fill by tone (accent/mint/alarm) | 5px hatched track, 3px fill | same | meters/level bars are custom |
+| **Progress** | `progress` | 12px bordered track on `base-100`, fill by tone: `--mtr-amber` (default), `-mint` (`progress-success`), `-red` (`progress-error`) | 5px hatched track, 3px fill; mint = yellow, amber = yellow/red mix | grey ramp: amber `#c8c8c8`, mint `#9c9c9c`, red white | meters/level bars are custom |
 | **Popover / Tooltip** | `dropdown-content` / `tooltip` (+ floating-ember) | 2px accent frame, glow, `base-200` | 1px hairline, big shadow | same | |
 | **Toast** | `toast` + `alert` | 2px frame, glow if emergency, slides down 8px | 1px hairline, shadow | same | stack, top |
 | **Kbd** | `kbd` | 1.5px `--eu-border` box, mono | hairline box, muted text | same | not in Eva's widget list (D7) |

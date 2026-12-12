@@ -43,6 +43,11 @@
   --eva-label-size: 13px;
   --eva-label-tracking: 0.08em;
   --eva-frame: 2px;
+
+  /* gauge tones, as in evangelion-meter.css */
+  --mtr-amber: var(--eu-accent);
+  --mtr-mint: var(--eu-mint);
+  --mtr-red: var(--eu-alert);
 }
 
 /* ------------------------------------------------------- Modern (data-fui) */
@@ -101,6 +106,11 @@
   --eva-label-size: 12px;
   --eva-label-tracking: 0.1em;
   --eva-frame: 1px;
+
+  /* gauge tones, as in evangelion-meter.css */
+  --mtr-amber: color-mix(in srgb, var(--fx-yellow) 50%, var(--fx-red));
+  --mtr-mint: var(--fx-yellow);
+  --mtr-red: var(--fx-red);
 }
 
 /* ------------------------------------------------------------------- Mono */
@@ -158,6 +168,11 @@
   --eva-label-size: 12px;
   --eva-label-tracking: 0.1em;
   --eva-frame: 1px;
+
+  /* gauge tones, as in evangelion-meter.css */
+  --mtr-amber: #c8c8c8;
+  --mtr-mint: #9c9c9c;
+  --mtr-red: #ffffff;
 }
 
 [data-theme^="eva-"] {
