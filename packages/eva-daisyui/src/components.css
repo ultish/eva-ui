@@ -377,6 +377,9 @@
     }
     .modal-box p { margin: 8px 0 18px; font: 400 12.5px / 1.55 var(--eva-mono); color: var(--eu-muted); }
     .modal-action { gap: 10px; margin-top: 18px; }
+    /* Eva's plain button (33px) in dialog actions and the collapsible header.
+       :where keeps Modern's 40px block winning */
+    :where(.modal-action, .eva-collapsible > .collapse-title) .btn { height: auto; min-height: 0; padding-block: 8px; --btn-p: 14px; }
     .eva-dialog-jp {
       display: inline-block;
       margin-bottom: 8px;
@@ -432,8 +435,6 @@
       box-shadow: none;
       font-size: 17px;
     }
-    /* Eva's plain button (33px). :where keeps Modern's 40px block winning */
-    :where(.eva-collapsible > .collapse-title) .btn { height: auto; min-height: 0; padding-block: 8px; --btn-p: 14px; }
     .eva-coll-jp { margin-bottom: 3px; font: 800 12px / 1 var(--eva-mincho); color: var(--eu-accent); }
     .eva-collapsible .collapse-content { padding-inline: 14px; }
     .eva-collapsible:is([open], :has(> input:checked)) > .collapse-content {
