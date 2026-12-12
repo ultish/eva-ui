@@ -42,7 +42,7 @@ const showModal = (id: string) =>
 
   <Specimen @name="tooltip" @title="Tooltip">
     <div class="pt-8">
-      <div class="tooltip tooltip-open" data-tip="Tooltip">
+      <div class="tooltip" data-tip="Tooltip">
         <button type="button" class="btn">Hover target</button>
       </div>
     </div>

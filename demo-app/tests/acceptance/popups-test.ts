@@ -1,7 +1,7 @@
 import { click, find, focus, visit, waitUntil } from '@ember/test-helpers';
 import { module, test } from 'qunit';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
-import { THEMES } from 'demo-app/theme';
+import { THEMES } from 'eva-ember';
 
 const style = (selector: string) => getComputedStyle(find(selector)!);
 const isOpen = (selector: string) =>
