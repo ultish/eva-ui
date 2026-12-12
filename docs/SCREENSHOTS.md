@@ -20,6 +20,8 @@ The command starts the demo server itself, on port 4300 or the next free port, a
 | `eva-original-live.png`, `eva-modern-live.png`, `eva-mono-live.png` | the live Eva page for the component |
 | `index.html` | demo and live side by side, per theme. Open it in a browser. |
 
+For `dialog`, `alert-dialog`, `popover` and `tooltip` the script also opens the component on both sides and writes `<theme>-demo-open.png` and `<theme>-live-open.png`.
+
 The live pages are captured with `?post=0`, which turns off bloom, grain and vignette, because the demo does not have them.
 
 A component with no live Eva page (for example `menu`) gets demo screenshots only, and the command says so.
