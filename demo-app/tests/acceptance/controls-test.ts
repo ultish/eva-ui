@@ -1,0 +1,228 @@
+import { find, visit } from '@ember/test-helpers';
+import { module, test } from 'qunit';
+import { setupApplicationTest } from 'demo-app/tests/helpers';
+
+// Expected values are the computed styles of the live Eva pages
+// (https://www.ff.bio/ui/evangelion/components/<name>); scripts/controls.mjs
+// prints them side by side with the demo.
+type Styles = Record<string, string>;
+
+const style = (selector: string, props: string[]): Styles => {
+  const computed = getComputedStyle(find(selector)!);
+  return Object.fromEntries(
+    props.map((prop) => [prop, computed.getPropertyValue(prop)]),
+  );
+};
+
+const pseudo = (selector: string, which: string, prop: string) =>
+  getComputedStyle(find(selector)!, which).getPropertyValue(prop);
+
+const toggle = '[data-component="toggle-group"] .btn';
+const switchOff = '.toggle:not(:checked)';
+
+const THEMES = [
+  {
+    name: 'eva-original',
+    ring: 'solid 2px rgb(244, 232, 220) 2px',
+    label: '12px',
+    button: { padding: '8px 14px', height: '33px' },
+    disabled: {
+      'background-color': 'rgb(11, 6, 7)',
+      color: 'rgb(240, 135, 36)',
+    },
+    toggle: {
+      'border-top-color': 'rgba(240, 135, 36, 0.5)',
+      'background-color': 'rgb(11, 6, 7)',
+      color: 'rgb(240, 135, 36)',
+      'letter-spacing': '0.72px',
+    },
+    pressed: {
+      'border-top-color': 'rgb(94, 227, 155)',
+      'background-color': 'rgb(94, 227, 155)',
+      color: 'rgb(5, 10, 7)',
+    },
+    switchOff: {
+      'border-top-color': 'rgb(240, 135, 36)',
+      'background-color': 'rgb(6, 4, 5)',
+      color: 'rgb(240, 135, 36)',
+    },
+    progress: ['rgb(240, 135, 36)', 'rgb(94, 227, 155)', 'rgb(227, 28, 24)'],
+  },
+  {
+    name: 'eva-modern',
+    ring: 'solid 1px rgb(213, 180, 101) 2px',
+    label: '11px',
+    button: { padding: '0px 24px', height: '40px' },
+    disabled: {
+      'background-color': 'rgb(39, 39, 42)',
+      color: 'rgb(250, 250, 250)',
+    },
+    toggle: {
+      'border-top-color': 'rgba(255, 255, 255, 0.15)',
+      'background-color': 'rgba(0, 0, 0, 0)',
+      color: 'rgb(138, 115, 63)',
+      'letter-spacing': '0.6px',
+    },
+    pressed: {
+      'border-top-color': 'color(srgb 0.835294 0.705882 0.396078 / 0.38)',
+      'background-color': 'color(srgb 0.835294 0.705882 0.396078 / 0.08)',
+      color: 'rgb(213, 180, 101)',
+    },
+    switchOff: {
+      'border-top-color': 'rgba(255, 255, 255, 0.15)',
+      'background-color': 'rgba(0, 0, 0, 0)',
+      color: 'rgb(113, 113, 123)',
+    },
+    progress: [
+      'color(srgb 0.856863 0.458824 0.252941)',
+      'rgb(213, 180, 101)',
+      'rgb(224, 54, 28)',
+    ],
+  },
+  {
+    name: 'eva-mono',
+    ring: 'solid 1px rgb(233, 233, 233) 2px',
+    label: '11px',
+    button: { padding: '0px 24px', height: '40px' },
+    disabled: {
+      'background-color': 'rgb(33, 33, 33)',
+      color: 'rgb(255, 255, 255)',
+    },
+    toggle: {
+      'border-top-color': 'rgba(255, 255, 255, 0.16)',
+      'background-color': 'rgba(0, 0, 0, 0)',
+      color: 'rgb(138, 138, 138)',
+      'letter-spacing': '0.6px',
+    },
+    pressed: {
+      'border-top-color': 'color(srgb 0.913725 0.913725 0.913725 / 0.38)',
+      'background-color': 'color(srgb 0.913725 0.913725 0.913725 / 0.08)',
+      color: 'rgb(233, 233, 233)',
+    },
+    switchOff: {
+      'border-top-color': 'rgba(255, 255, 255, 0.16)',
+      'background-color': 'rgba(0, 0, 0, 0)',
+      color: 'rgb(95, 95, 95)',
+    },
+    progress: ['rgb(200, 200, 200)', 'rgb(156, 156, 156)', 'rgb(255, 255, 255)'],
+  },
+];
+
+module('Acceptance | controls', function (hooks) {
+  setupApplicationTest(hooks);
+
+  hooks.afterEach(() => localStorage.removeItem('eva-theme'));
+
+  for (const theme of THEMES) {
+    test(`${theme.name}: buttons and toggle group`, async function (assert) {
+      await visit(`/actions?theme=${theme.name}`);
+
+      assert.deepEqual(
+        style('.btn-primary', ['padding', 'height']),
+        theme.button,
+      );
+      assert.deepEqual(
+        style('[data-component="button"] .btn:disabled', [
+          'background-color',
+          'color',
+          'opacity',
+        ]),
+        { ...theme.disabled, opacity: '0.36' },
+      );
+      assert.deepEqual(
+        style(`${toggle}[aria-pressed="false"]`, [
+          ...Object.keys(theme.toggle),
+          'padding',
+          'height',
+          'font-size',
+        ]),
+        {
+          ...theme.toggle,
+          padding: '7px 11px',
+          height: '28px',
+          'font-size': '12px',
+        },
+      );
+      assert.deepEqual(
+        style(`${toggle}[aria-pressed="true"]`, Object.keys(theme.pressed)),
+        theme.pressed,
+      );
+    });
+
+    test(`${theme.name}: fields`, async function (assert) {
+      await visit(`/forms?theme=${theme.name}`);
+
+      assert.deepEqual(
+        style('[data-component="input"] .input', ['padding', 'height']),
+        { padding: '8px 10px', height: '34px' },
+      );
+      assert.deepEqual(style('.textarea', ['padding']), {
+        padding: '8px 10px',
+      });
+      assert.deepEqual(
+        style('.select', ['padding-top', 'padding-left', 'height']),
+        { 'padding-top': '8px', 'padding-left': '12px', height: '32px' },
+      );
+      assert.deepEqual(style('.fieldset-legend', ['font-size', 'padding']), {
+        'font-size': theme.label,
+        padding: '0px',
+      });
+    });
+
+    test(`${theme.name}: checkbox, radio and switch`, async function (assert) {
+      await visit(`/forms?theme=${theme.name}`);
+
+      assert.strictEqual(pseudo('.checkbox', '::before', 'width'), '4px');
+      assert.strictEqual(pseudo('.radio', '::before', 'width'), '8px');
+      assert.deepEqual(style(switchOff, ['width', 'height', 'padding']), {
+        width: '44px',
+        height: '22px',
+        padding: '2px',
+      });
+      assert.deepEqual(
+        style(switchOff, Object.keys(theme.switchOff)),
+        theme.switchOff,
+      );
+    });
+
+    test(`${theme.name}: progress tones`, async function (assert) {
+      await visit(`/feedback?theme=${theme.name}`);
+
+      const colors = [
+        '.progress:not(.progress-success, .progress-error)',
+        '.progress-success',
+        '.progress-error',
+      ].map((selector) => style(selector, ['color'])['color']);
+      assert.deepEqual(colors, theme.progress);
+    });
+
+    test(`${theme.name}: keyboard focus draws Eva's ring`, async function (assert) {
+      const pages = {
+        actions: ['.btn-primary', `${toggle}[aria-pressed="false"]`],
+        forms: [
+          '.checkbox',
+          '.radio',
+          '.toggle',
+          '.range',
+          '[data-component="input"] .input',
+          '.textarea',
+          '.select',
+        ],
+      };
+      for (const [page, selectors] of Object.entries(pages)) {
+        await visit(`/${page}?theme=${theme.name}`);
+        for (const selector of selectors) {
+          const control = find(selector) as HTMLElement;
+          control.focus({ focusVisible: true } as FocusOptions);
+          const ring = style(selector, [
+            'outline-style',
+            'outline-width',
+            'outline-color',
+            'outline-offset',
+          ]);
+          assert.strictEqual(Object.values(ring).join(' '), theme.ring, selector);
+        }
+      }
+    });
+  }
+});

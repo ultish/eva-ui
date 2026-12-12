@@ -23,6 +23,9 @@ const PAGES: Record<
       ],
       'button:disabled': 1,
     },
+    'toggle-group': {
+      'button[aria-pressed]': ['A.T. field', 'Dummy plug', 'Berserk'],
+    },
     join: { '.join button': ['Day', 'Week', 'Month'] },
     badge: {
       '.badge': [
@@ -43,7 +46,7 @@ const PAGES: Record<
       '.eva-row-label': ['LCL Pressurization', 'Umbilical Cable Lock'],
     },
     radio: { 'input.radio': 1 },
-    switch: { 'input.toggle': 1 },
+    switch: { 'input.toggle': 2 },
     slider: { 'input.range': 1 },
     'file-input': { 'input.file-input[type="file"]': 1 },
     fieldset: {

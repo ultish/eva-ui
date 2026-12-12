@@ -10,7 +10,7 @@ import { rangeFill } from 'eva-ember';
       <fieldset class="fieldset">
         <legend class="fieldset-legend">Callsign</legend>
         <input class="input w-full" placeholder="type here" />
-        <textarea class="textarea w-full" placeholder="notes"></textarea>
+        <textarea class="textarea w-full" rows="3" placeholder="notes"></textarea>
       </fieldset>
     </Specimen>
 
@@ -49,6 +49,10 @@ import { rangeFill } from 'eva-ember';
       <label class="flex items-center gap-3">
         <input type="checkbox" class="toggle" checked />
         Toggle
+      </label>
+      <label class="flex items-center gap-3">
+        <input type="checkbox" class="toggle" />
+        Toggle off
       </label>
     </Specimen>
 
