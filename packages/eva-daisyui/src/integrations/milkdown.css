@@ -83,10 +83,6 @@
       td {
         font-family: var(--eva-mono);
       }
-      /* bullet and task icons are SVGs with no fill of their own */
-      .label-wrapper svg {
-        fill: currentColor;
-      }
     }
 
     /* Floating surfaces (floating-surface spec, THEME-GUIDE section 8). */
@@ -98,6 +94,8 @@
       .link-edit,
       .top-bar-heading-dropdown,
       .list-wrapper,
+      .milkdown-latex-inline-edit,
+      .milkdown-table-block :is(.button-group, .cell-handle, .add-button, .drag-preview),
       [data-milkdown-ember-mention-popover]
     ) {
       background: var(--color-base-200);
@@ -105,9 +103,26 @@
       box-shadow: var(--eu-glow);
       color: var(--color-base-content);
     }
+    /* Crepe's icons ship without a fill (so they paint black) and expect its theme to give one.
+       A few paths hardcode a hex instead; CSS beats the presentation attribute. */
+    .milkdown {
+      svg:not([fill]),
+      path[fill^="#"] {
+        fill: currentColor;
+      }
+    }
     :is(.toolbar-item, .operation-item, .top-bar-item, .milkdown-slash-menu li)
       svg {
       fill: currentColor;
+    }
+
+    /* prosemirror-tables ships a lavender cell overlay and a light blue resize line. */
+    .ProseMirror .selectedCell::after {
+      background: color-mix(in srgb, var(--eu-accent) 10%, transparent);
+    }
+    .ProseMirror .column-resize-handle,
+    .milkdown-table-block .line-handle {
+      background: var(--eu-accent);
     }
     .toolbar-item.active {
       color: var(--eu-accent);
@@ -159,6 +174,8 @@
       .link-edit,
       .top-bar-heading-dropdown,
       .list-wrapper,
+      .milkdown-latex-inline-edit,
+      .milkdown-table-block :is(.button-group, .cell-handle, .add-button, .drag-preview),
       [data-milkdown-ember-mention-popover]
     ) {
       border: 1px solid var(--eu-border-soft);
