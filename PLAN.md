@@ -39,12 +39,12 @@ Port of EVA-UI (https://www.ff.bio/ui/evangelion/, MIT, React 19 / shadcn regist
 
 ## Phase 1b: finish and verify the daisyUI layer
 
-- [ ] Put these on the demo page: modal, dropdown, kbd, stat, navbar, divider, link, file-input, join, fieldset
-- [ ] Exercise popups in all 3 themes: modal open, dropdown open, tooltip on hover, select list
+- [x] Put these on the demo page: modal, dropdown, kbd, stat, navbar, divider, link, file-input, join, fieldset
+- [x] Exercise popups in all 3 themes: modal open, dropdown open, tooltip on hover, select list
 - [ ] Compare each widget side by side with its **live Eva page** in all 3 themes and fix differences: accordion, alert, alert dialog, badge, button, card, checkbox, collapsible, dialog, input, popover, progress, radio, select, slider, switch, table, tabs, textarea, toast, toggle group, tooltip
 - [ ] Original alert emergency: red/black hazard stripe rail (currently a plain rail)
 - [ ] Original/Modern focus rings and keyboard states checked (2px ink / 1px accent)
-- [ ] Decide for daisyUI components Eva lacks (loading, skeleton, steps, timeline, breadcrumbs, avatar, indicator, status, rating, swap, filter, list, stack, drawer, dock, hero, ...): style from the guide's rules, or leave themed-by-colour only
+- [x] Decide for daisyUI components Eva lacks (loading, skeleton, steps, timeline, breadcrumbs, avatar, indicator, status, rating, swap, filter, list, stack, drawer, dock, hero, ...): style from the guide's rules, or leave themed-by-colour only (decided: THEME-GUIDE D7)
 - [ ] Mono: confirm severity-by-weight rules on widgets that use red/alarm
 
 ## Phase 2: Eva widgets that need new classes or markup

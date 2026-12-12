@@ -46,7 +46,7 @@ import Specimen from '../components/specimen.gts';
   <Specimen @name="navbar" @title="Navbar">
     <div class="navbar">
       <div class="navbar-start"><a
-          class="navbar-brand"
+          class="btn btn-ghost"
           href="#navbar"
         >NERV</a></div>
       <div class="navbar-end">

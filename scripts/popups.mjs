@@ -232,6 +232,14 @@ try {
       ),
       EVA[theme].highlight,
     );
+    equal(
+      `${theme} select marker`,
+      await page.$eval(
+        'select.select option',
+        (el) => getComputedStyle(el, '::checkmark').content,
+      ),
+      '"▶"',
+    );
     await shot(`${theme}-select`);
   }
 } finally {

@@ -69,7 +69,7 @@ import rangeFill from '../modifiers/range-fill.ts';
     </Specimen>
 
     <Specimen @name="fieldset" @title="Fieldset">
-      <fieldset class="fieldset bg-base-200 border border-base-content/10 p-4">
+      <fieldset class="fieldset bg-base-200 border border-base-300 p-4">
         <legend class="fieldset-legend">Pilot registration</legend>
         <label class="label" for="pilot-name">Name</label>
         <input id="pilot-name" class="input w-full" />

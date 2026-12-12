@@ -28,10 +28,9 @@ module('Acceptance | popups', function (hooks) {
       assert.false(isOpen('#dialog'), 'starts closed');
       await click('[data-open="dialog"]');
       await waitUntil(() => isOpen('#dialog'));
-      assert.strictEqual(
-        style('#dialog .modal-box').borderTopWidth,
-        FRAME[theme],
-      );
+      // Chrome snaps 2.5px to 2px on a 1x screen and keeps it on a 2x one.
+      const width = parseFloat(style('#dialog .modal-box').borderTopWidth);
+      assert.strictEqual(Math.floor(width), FRAME[theme]);
 
       await click('#dialog .modal-action button');
       await waitUntil(() => !find('#dialog')!.hasAttribute('open'));

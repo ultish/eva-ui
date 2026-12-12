@@ -58,8 +58,8 @@ const showModal = (id: string) =>
     <dialog id="dialog" class="modal" aria-labelledby="dialog-title">
       <div class="modal-box">
         <h3 id="dialog-title">Launch Unit-01?</h3>
-        <p class="modal-desc">The umbilical cable will be disconnected. Internal
-          power lasts five minutes.</p>
+        <p>The umbilical cable will be disconnected. Internal power lasts five
+          minutes.</p>
         <form method="dialog" class="modal-action">
           <button type="submit" class="btn">Abort</button>
           <button type="submit" class="btn btn-primary">Launch</button>
