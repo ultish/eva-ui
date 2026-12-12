@@ -1,0 +1,7 @@
+/* glide-data-grid-ember in Eva. The grid paints a canvas, so its colours are read in JS from
+ * computed tokens; these are the values that need CSS to be derived. */
+@layer utilities.eva {
+  [data-theme^="eva-"] .eva-grid {
+    --eva-grid-selection: color-mix(in srgb, var(--eu-accent) 10%, transparent);
+  }
+}

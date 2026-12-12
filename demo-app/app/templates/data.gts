@@ -1,4 +1,5 @@
 import { pageTitle } from 'ember-page-title';
+import EvaGrid from '../components/eva-grid.gts';
 import Specimen from '../components/specimen.gts';
 
 <template>
@@ -27,5 +28,9 @@ import Specimen from '../components/specimen.gts';
         </tbody>
       </table>
     </div>
+  </Specimen>
+
+  <Specimen @name="data-grid" @title="Data grid (glide-data-grid-ember)">
+    <EvaGrid />
   </Specimen>
 </template>

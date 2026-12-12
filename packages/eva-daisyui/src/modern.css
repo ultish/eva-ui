@@ -125,6 +125,7 @@
     .table :where(thead, tfoot) { background-color: transparent; color: var(--fx-yellow-mid); font-size: 11px; font-weight: 500; letter-spacing: 0.05em; border-bottom: 1px solid var(--fx-line); }
     .table :where(th, td) { border-color: var(--fx-line); }
     .table { font-family: var(--eva-mono); }
+    [data-milkdown-ember-editor] th { color: var(--fx-yellow-mid); background-color: transparent; }
 
     /* ---------- Floating surfaces: overlay, 1px line, the theme's only shadow ---------- */
     .tooltip:before, .dropdown-content, .modal-box {

@@ -70,7 +70,11 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 
 ## C. Your addons in the demo
 
-choices-ember, glide-data-grid-ember, floating-ember, milkdown-ember: all ⬜ (Phase 2).
+| Addon | Demo | Status | Notes |
+|---|---|---|---|
+| milkdown-ember 0.2.2 | Forms | ✅ O M Mo | body, headings, code, selection, table, slash menu (seen in O and M); toolbar, link popover, mention, diff and image block styled or inherited but not exercised. Code has no syntax colours (Eva defines none) |
+| glide-data-grid-ember 0.6.0 | Data | ✅ O M Mo | header and cell type read from the Eva `.table`; re-read on theme change; read-only cells, so overlay editors are not themed |
+| choices-ember, floating-ember | — | ⬜ | Phase 3 |
 
 ## D. Theme verification
 

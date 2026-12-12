@@ -64,8 +64,8 @@ const PAGES: Record<
       'tbody td:first-child': ['EVA-00', 'EVA-01', 'EVA-02'],
     },
     'data-grid': {
-      // The grid's accessible table mirrors the canvas; its probe is hidden.
-      '[role="grid"] [role="columnheader"]': ['UNIT', 'PILOT', 'SYNC'],
+      // Canvas text is checked in addons-test; here the grid is on the page.
+      '.gdg-root': 1,
     },
   },
   Navigation: {

@@ -1,4 +1,11 @@
-import { click, find, findAll, triggerEvent, visit, waitUntil } from '@ember/test-helpers';
+import {
+  click,
+  find,
+  findAll,
+  triggerEvent,
+  visit,
+  waitUntil,
+} from '@ember/test-helpers';
 import { module, test } from 'qunit';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
 
@@ -62,7 +69,8 @@ function painted(colour: Rgb, top: number, bottom: number) {
   for (const canvas of findAll(`${GRID} canvas`) as HTMLCanvasElement[]) {
     const scale = canvas.width / parseFloat(canvas.style.width || '0');
     if (!canvas.width || !Number.isFinite(scale)) continue;
-    const height = Math.min(canvas.height, Math.ceil(bottom * scale)) - top * scale;
+    const height =
+      Math.min(canvas.height, Math.ceil(bottom * scale)) - top * scale;
     if (height < 1) continue;
     const { data } = canvas
       .getContext('2d')!
@@ -115,13 +123,18 @@ module('Acceptance | addons', function (hooks) {
       assert.dom(`${editor} h1`).hasText('Operation Yashima');
       assert.true(want.body.test(style(`${editor} p`).fontFamily), 'body font');
       assert.strictEqual(style(`${editor} p`).color, rgb(want.ink), 'body ink');
-      assert.true(want.body.test(style(`${editor} h1`).fontFamily), 'heading font');
+      assert.true(
+        want.body.test(style(`${editor} h1`).fontFamily),
+        'heading font',
+      );
       assert.strictEqual(style(`${editor} h1`).textTransform, 'uppercase');
       assert.true(
         want.mono.test(style(`${editor} p code`).fontFamily),
         'inline code font',
       );
-      await waitUntil(() => find(`${editor} .cm-content`));
+      // CodeMirror mounts when its block scrolls into view.
+      find(`${editor} .milkdown-code-block`)!.scrollIntoView();
+      await waitUntil(() => find(`${editor} .cm-line span`), { timeout: 8000 });
       assert.true(
         want.mono.test(style(`${editor} .cm-content`).fontFamily),
         'code block font',
@@ -160,24 +173,28 @@ module('Acceptance | addons', function (hooks) {
     assert.strictEqual(header(EXPECTED['eva-mono']!.headerText), 0);
   });
 
-  test('the selected cell is ringed in the accent', async function (assert) {
+  test('the selected cell is tinted with the accent', async function (assert) {
     await visit('/data?theme=eva-modern');
     await assertGridPainted(assert, 'eva-modern');
-    const { accent } = EXPECTED['eva-modern']!;
-    assert.strictEqual(rows(accent), 0);
+    // 10% of the Modern accent #d5b465 over its page colour #09090b.
+    const tint: Rgb = [29, 26, 20];
+    assert.strictEqual(rows(tint), 0);
 
-    const scroller = find(`${GRID} .dvn-scroller`) ?? find(`${GRID} canvas`)!;
-    const box = scroller.getBoundingClientRect();
-    const scale = box.width / (scroller as HTMLElement).offsetWidth;
+    const grid = find(`${GRID} .gdg-root`)!;
+    grid.scrollIntoView();
+    const box = grid.getBoundingClientRect();
+    // The first cell, under the 38px header. The grid takes these as offsets
+    // from its on-screen box, ignoring the test container's CSS scale.
     const at = {
-      clientX: box.left + 40 * scale,
-      clientY: box.top + 50 * scale,
+      clientX: box.left + 40,
+      clientY: box.top + 60,
       button: 0,
-      pointerType: 'mouse',
+      buttons: 1,
     };
-    await triggerEvent(scroller, 'pointerdown', at);
-    await triggerEvent(scroller, 'pointerup', at);
-    await waitUntil(() => rows(accent) > 100, { timeout: 4000 }).catch(() => {});
-    assert.true(rows(accent) > 100);
+    const target = document.elementFromPoint(at.clientX, at.clientY)!;
+    await triggerEvent(target, 'mousedown', at);
+    await triggerEvent(target, 'mouseup', { ...at, buttons: 0 });
+    await waitUntil(() => rows(tint) > 1000, { timeout: 4000 }).catch(() => {});
+    assert.true(rows(tint) > 1000);
   });
 });
