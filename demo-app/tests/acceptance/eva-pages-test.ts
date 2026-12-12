@@ -1,4 +1,11 @@
-import { click, find, focus, visit, waitUntil } from '@ember/test-helpers';
+import {
+  click,
+  find,
+  findAll,
+  focus,
+  visit,
+  waitUntil,
+} from '@ember/test-helpers';
 import { module, test } from 'qunit';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
 import { THEMES } from 'eva-ember';
@@ -11,6 +18,10 @@ const style = (selector: string, pseudo?: string) =>
 
 const EVA = {
   'eva-original': {
+    headHeight: 57,
+    toggleHeight: 33,
+    titleSize: '17px',
+    th: { size: '12px', weight: '700' },
     rails: {
       success: 'rgb(94, 227, 155)',
       warning: 'rgb(240, 135, 36)',
@@ -28,6 +39,9 @@ const EVA = {
     selectedTab: 'rgb(240, 135, 36)',
   },
   'eva-modern': {
+    toggleHeight: 40,
+    titleSize: '14px',
+    th: { size: '11px', weight: '500' },
     rails: {
       success: 'rgb(159, 159, 169)',
       warning: 'rgb(213, 180, 101)',
@@ -46,6 +60,9 @@ const EVA = {
     selectedTab: 'color(srgb 0.980392 0.980392 0.980392 / 0.045)',
   },
   'eva-mono': {
+    toggleHeight: 40,
+    titleSize: '14px',
+    th: { size: '11px', weight: '500' },
     rails: {
       success: 'rgb(156, 156, 156)',
       warning: 'rgb(233, 233, 233)',
@@ -149,8 +166,19 @@ module('Acceptance | Eva page parity', function (hooks) {
       );
       assert.dom(`${panel} .eva-when-open`).isVisible();
       assert.dom(`${panel} .eva-when-closed`).isNotVisible();
+      const title = `${panel} > .collapse-title`;
+      const toggle = () => find(`${title} .btn`) as HTMLElement;
+      assert.strictEqual(style(title).fontSize, eva.titleSize, 'open');
+      assert.strictEqual(toggle().offsetHeight, eva.toggleHeight);
+      if ('headHeight' in eva) {
+        assert.strictEqual(
+          (find(title) as HTMLElement).offsetHeight,
+          eva.headHeight,
+        );
+      }
       await click(`${panel} input`);
       assert.dom(`${panel} .eva-when-closed`).isVisible();
+      assert.strictEqual(style(title).fontSize, eva.titleSize, 'closed');
     });
 
     test(`${theme}: tabs sit on a framed panel`, async function (assert) {
@@ -161,6 +189,23 @@ module('Acceptance | Eva page parity', function (hooks) {
       assert.strictEqual(style('.eva-tabpanel').padding, '16px');
     });
 
+    if (theme !== 'eva-original') {
+      test(`${theme}: a tab draws only its inline-end hairline`, async function (assert) {
+        await visit(`/navigation?theme=${theme}`);
+        for (const tab of findAll('.eva-tabs .tab') as HTMLElement[]) {
+          const drawn = getComputedStyle(tab);
+          const name = tab.textContent.trim();
+          assert.strictEqual(drawn.borderTopStyle, 'none', name);
+          assert.strictEqual(drawn.borderBottomStyle, 'none', name);
+          assert.strictEqual(drawn.borderLeftStyle, 'none', name);
+          assert.strictEqual(tab.offsetHeight, 28, name);
+        }
+        const selected = style('.eva-tabs .tab-active');
+        assert.strictEqual(selected.borderRightStyle, 'solid');
+        assert.notStrictEqual(selected.borderRightColor, 'rgba(0, 0, 0, 0)');
+      });
+    }
+
     test(`${theme}: the table is framed in Original only and uses Eva's cells`, async function (assert) {
       await visit(`/data?theme=${theme}`);
       const table = style('.table');
@@ -169,6 +214,8 @@ module('Acceptance | Eva page parity', function (hooks) {
         eva.tableFrame,
       );
       assert.strictEqual(style('.table th').padding, '9px 12px');
+      assert.strictEqual(style('.table th').fontSize, eva.th.size);
+      assert.strictEqual(style('.table th').fontWeight, eva.th.weight);
       assert.strictEqual(style('.table td').padding, '9px 12px');
       assert.strictEqual(
         style('.table tbody tr:last-child td').borderBottomWidth,
