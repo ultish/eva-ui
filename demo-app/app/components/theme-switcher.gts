@@ -1,21 +1,25 @@
-import type { TOC } from '@ember/component/template-only';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
-import { THEMES, type Theme } from '../theme.ts';
+import { service } from '@ember/service';
+import Component from '@glimmer/component';
+import { THEMES, type Theme, type ThemeService } from 'eva-ember';
 
 const isSame = (a: Theme, b: Theme) => a === b;
 
-export default <template>
-  <div class="join" role="group" aria-label="Theme">
-    {{#each THEMES as |theme|}}
-      <button
-        type="button"
-        class="btn btn-sm join-item {{if (isSame theme @active) 'btn-primary'}}"
-        aria-current={{if (isSame theme @active) "true"}}
-        {{on "click" (fn @onSelect theme)}}
-      >{{theme}}</button>
-    {{/each}}
-  </div>
-</template> satisfies TOC<{
-  Args: { active: Theme; onSelect: (theme: Theme) => void };
-}>;
+export default class ThemeSwitcher extends Component {
+  @service declare theme: ThemeService;
+
+  <template>
+    <div class="join" role="group" aria-label="Theme">
+      {{#each THEMES as |theme|}}
+        <button
+          type="button"
+          class="btn btn-sm join-item
+            {{if (isSame theme this.theme.current) 'btn-primary'}}"
+          aria-current={{if (isSame theme this.theme.current) "true"}}
+          {{on "click" (fn this.theme.select theme)}}
+        >{{theme}}</button>
+      {{/each}}
+    </div>
+  </template>
+}

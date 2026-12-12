@@ -1,0 +1,266 @@
+#!/usr/bin/env node
+// Opens the demo's popups with a real mouse (modal, dropdown, hover tooltip,
+// select list) in all three themes, checks each one is visible and readable,
+// and screenshots it. CSS :hover and the select picker only react to real
+// input, so the Ember tests cannot cover them.
+//   node scripts/popups.mjs [--out <dir>]
+import { spawn } from 'node:child_process';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import puppeteer from 'puppeteer-core';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const THEMES = ['eva-original', 'eva-modern', 'eva-mono'];
+const PAGES = ['actions', 'forms', 'feedback', 'data', 'navigation'];
+const { values } = parseArgs({
+  options: {
+    out: {
+      type: 'string',
+      default:
+        process.env.YAGURA_EVIDENCE ?? path.join(ROOT, 'screenshots/popups'),
+    },
+  },
+});
+
+// Eva's values, read from reference/evangelion-react/styles: the list frame, the
+// highlighted item's text, and the muted mono dialog description.
+const EVA = {
+  'eva-original': {
+    frame: '2px rgb(240, 135, 36)',
+    highlight: 'rgb(6, 4, 5)',
+    description: '"Share Tech Mono" rgba(244, 232, 220, 0.62)',
+  },
+  'eva-modern': {
+    frame: '1px rgba(255, 255, 255, 0.1)',
+    highlight: 'rgb(213, 180, 101)',
+    description: '"Geist Mono" rgb(159, 159, 169)',
+  },
+  'eva-mono': {
+    frame: '1px rgba(255, 255, 255, 0.1)',
+    highlight: 'rgb(233, 233, 233)',
+    description: '"Geist Mono" rgb(161, 161, 161)',
+  },
+};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function startDemo() {
+  const server = spawn('node_modules/.bin/vite', ['--port', '4300'], {
+    cwd: path.join(ROOT, 'demo-app'),
+    env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
+  });
+  let log = '';
+  const url = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(log)), 60_000);
+    const read = (chunk) => {
+      log += chunk;
+      const match = log.match(/Local:\s*(http\S+?)\/?\s/);
+      if (match) {
+        clearTimeout(timer);
+        resolve(match[1]);
+      }
+    };
+    server.stdout.on('data', read);
+    server.stderr.on('data', read);
+  });
+  return { url, stop: () => server.kill() };
+}
+
+/**
+ * The element's visibility, and the WCAG contrast of its text against the first
+ * opaque background under it. Colours are painted on a canvas so that every CSS
+ * colour syntax resolves to sRGB.
+ */
+function inspect(selector, pseudo) {
+  const element = document.querySelector(selector);
+  const style = getComputedStyle(element, pseudo);
+  const context = document.createElement('canvas').getContext('2d', {
+    willReadFrequently: true,
+  });
+  const rgba = (colour) => {
+    context.clearRect(0, 0, 1, 1);
+    context.fillStyle = colour;
+    context.fillRect(0, 0, 1, 1);
+    return [...context.getImageData(0, 0, 1, 1).data];
+  };
+  const over = (top, bottom) =>
+    bottom.map((c, i) => (top[i] * top[3] + c * (255 - top[3])) / 255);
+  const layers = [];
+  if (pseudo) layers.push(rgba(style.backgroundColor));
+  for (let node = element; node; node = node.parentElement) {
+    layers.push(rgba(getComputedStyle(node).backgroundColor));
+  }
+  const background = layers.reduceRight(
+    (below, layer) => over(layer, below),
+    [0, 0, 0],
+  );
+  const luminance = (rgb) => {
+    const [r, g, b] = rgb.slice(0, 3).map((c) => {
+      const v = c / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const a = luminance(over(rgba(style.color), background));
+  const b = luminance(background);
+  return {
+    shown:
+      style.visibility === 'visible' &&
+      style.display !== 'none' &&
+      Number(style.opacity) === 1,
+    contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+    border: `${style.borderTopStyle} ${style.borderTopWidth} ${style.borderTopColor}`,
+  };
+}
+
+const failures = [];
+async function check(page, name, selector, pseudo) {
+  const result = await page.evaluate(inspect, selector, pseudo);
+  const ok = result.shown && result.contrast >= 4.5;
+  console.log(
+    `${ok ? 'ok  ' : 'FAIL'} ${name}: shown=${result.shown} contrast=${result.contrast.toFixed(1)} border=${result.border}`,
+  );
+  if (!ok) failures.push(name);
+}
+
+function equal(name, actual, expected) {
+  const ok = actual === expected;
+  console.log(
+    `${ok ? 'ok  ' : 'FAIL'} ${name}: ${actual}${ok ? '' : ` (expected ${expected})`}`,
+  );
+  if (!ok) failures.push(name);
+}
+
+await mkdir(values.out, { recursive: true });
+const demo = await startDemo();
+let browser;
+try {
+  browser = await puppeteer.launch(
+    process.env.CHROME_PATH
+      ? { executablePath: process.env.CHROME_PATH }
+      : { channel: 'chrome' },
+  );
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1100, height: 800, deviceScaleFactor: 1 });
+  page.setDefaultTimeout(20_000);
+
+  const open = async (route, theme) => {
+    await page.goto(`${demo.url}/${route}?theme=${theme}`);
+    await page.waitForSelector(`html[data-theme="${theme}"]`);
+    await page.waitForSelector('[data-component]');
+    await page.evaluate(() => document.fonts.ready);
+  };
+  const shot = (name, options) =>
+    page.screenshot({ path: path.join(values.out, `${name}.png`), ...options });
+
+  for (const theme of THEMES) {
+    for (const route of PAGES) {
+      await open(route, theme);
+      await shot(`${theme}-page-${route}`, { fullPage: true });
+    }
+
+    await open('feedback', theme);
+    await page.click('[data-open="dialog"]');
+    await sleep(500);
+    await check(page, `${theme} modal title`, '#dialog h3');
+    await check(page, `${theme} modal text`, '#dialog p');
+    equal(
+      `${theme} modal description`,
+      await page.$eval('#dialog p', (el) => {
+        const { fontFamily, color } = getComputedStyle(el);
+        return `${fontFamily.split(',')[0]} ${color}`;
+      }),
+      EVA[theme].description,
+    );
+    await shot(`${theme}-modal`);
+    await page.click('#dialog .modal-action button');
+    await sleep(500);
+
+    // The mouse is still where the dialog was, so park it off the button.
+    await page.mouse.move(0, 0);
+    await sleep(500);
+    equal(
+      `${theme} tooltip opacity before hover`,
+      await page.$eval(
+        '.tooltip',
+        (el) => getComputedStyle(el, '::before').opacity,
+      ),
+      '0',
+    );
+    await page.hover('.tooltip button');
+    await sleep(500);
+    await check(page, `${theme} tooltip`, '.tooltip', '::before');
+    await shot(`${theme}-tooltip`);
+
+    await open('navigation', theme);
+    await page.click('.dropdown > [role="button"]');
+    await sleep(500);
+    await check(page, `${theme} dropdown`, '.dropdown-content button');
+    await page.hover('.dropdown-content li:last-child button');
+    await sleep(300);
+    await check(
+      page,
+      `${theme} dropdown highlighted`,
+      '.dropdown-content li:last-child button',
+    );
+    await shot(`${theme}-dropdown`);
+
+    await open('forms', theme);
+    await page.click('select.select');
+    await sleep(500);
+    const isOpen = await page.$eval('select.select', (el) =>
+      el.matches(':open'),
+    );
+    if (!isOpen) failures.push(`${theme} select did not open`);
+    await check(page, `${theme} select selected`, 'select.select option');
+    await check(
+      page,
+      `${theme} select option`,
+      'select.select option:nth-child(2)',
+    );
+    await page.hover('select.select option:nth-child(2)');
+    await sleep(300);
+    await check(
+      page,
+      `${theme} select highlighted`,
+      'select.select option:nth-child(2)',
+    );
+    equal(
+      `${theme} select list frame`,
+      await page.$eval('select.select', (el) => {
+        const style = getComputedStyle(el, '::picker(select)');
+        return `${style.borderTopWidth} ${style.borderTopColor}`;
+      }),
+      EVA[theme].frame,
+    );
+    equal(
+      `${theme} select highlighted text`,
+      await page.$eval(
+        'select.select option:nth-child(2)',
+        (el) => getComputedStyle(el).color,
+      ),
+      EVA[theme].highlight,
+    );
+    equal(
+      `${theme} select marker`,
+      await page.$eval(
+        'select.select option',
+        (el) => getComputedStyle(el, '::checkmark').content,
+      ),
+      '"▶"',
+    );
+    await shot(`${theme}-select`);
+  }
+} finally {
+  await browser?.close();
+  demo.stop();
+}
+
+console.log(values.out);
+if (failures.length) {
+  console.error(`popups: ${failures.length} failed: ${failures.join(', ')}`);
+  process.exit(1);
+}
+console.log('popups: ok');

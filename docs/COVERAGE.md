@@ -8,28 +8,28 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 
 | daisyUI | Eva counterpart | Status | Notes |
 |---|---|---|---|
-| btn (+ join) | Button, Toggle Group (as join) | ✅ O M Mo | O/M compared with live Eva pages; join border fixed, not demoed |
+| btn (+ join) | Button, Toggle Group (as join) | ✅ O M Mo | O/M compared with live Eva pages; join demoed with a pressed button |
 | badge | Badge | ✅ O M Mo | |
 | card | Card | ✅ O M Mo | episode / monolith / chamber variants ⬜ |
 | alert | Alert | ✅ O M Mo | O hazard-stripe emergency variant ⬜ |
 | input, textarea | Input, Textarea | ✅ O M Mo | clear-button group ⬜ |
-| select | Select (trigger) | ✅ O M Mo | Eva's custom list = choices-ember ✅ (`integrations/choices.css`) |
-| file-input | — | 🟡 | shares the input rule |
+| select | Select | ✅ O M Mo | open list styled (customizable select), O/M compared with live Eva; kanji column ⬜; Choices addon ✅ (`integrations/choices.css`) |
+| file-input | — | ✅ O M Mo | field rule plus styled button (D7) |
 | checkbox, radio | Checkbox, Radio Group | ✅ O M Mo | O compared with live Eva |
 | toggle | Switch | ✅ O M Mo | |
 | range | Slider | ✅ O M Mo | needs `range-fill` modifier for the fill |
 | progress | Progress | ✅ O M Mo | |
 | tab | Tabs | ✅ O M Mo | |
 | table | Table | ✅ O M Mo | |
-| tooltip | Tooltip | ✅ O M Mo | daisyUI tooltip shown with `tooltip-open`; hover exercised on the floating-ember tooltips |
+| tooltip | Tooltip | ✅ O M Mo | hover exercised by `scripts/popups.mjs`; floating-ember tooltips opened in the tests |
 | collapse | Accordion, Collapsible | ✅ O M Mo | number/kanji columns ⬜ |
 | menu | — (derived from select item) | ✅ O M Mo | |
-| modal | Dialog, Alert Dialog | 🟡 | not opened in the demo |
-| dropdown | Popover | 🟡 | `dropdown-content` not in the demo; Popover is shown through floating-ember |
-| kbd, stat, navbar, divider, link, label, fieldset | — | 🟡 | styled, not in the demo |
+| modal | Dialog, Alert Dialog | ✅ O M Mo | Dialog opened; O/M compared with live Eva. Alert Dialog, kanji caption and hazard bar ⬜ |
+| dropdown | Popover | ✅ O M Mo | opened as a menu dropdown; Eva's popover content layout is shown through floating-ember |
+| kbd, stat, navbar, divider, link, label, fieldset | — | ✅ O M Mo | styled from the guide's rules (D7) |
 | toast | Toast | ⬜ | daisyUI's toast is layout only; Eva toast needs alert-style item + slide-in |
 | validator | — (Eva has no invalid state) | ⬜ | by D4 we add none |
-| loading, skeleton, steps, timeline, breadcrumbs, pagination (join), avatar, indicator, status, rating, swap, filter, list, stack, text-rotate, countdown, otp, radial-progress, calendar, carousel, chat, diff, dock, drawer, fab, footer, hero, mask, mockup-*, megamenu, hover3d, hovergallery, aura | none | ⬜ | no Eva equivalent. They already pick up the theme colours (keys point at Eva tokens) and square corners; fonts, frames and label type are not Eva-styled. Derive from the guide's rules when needed |
+| loading, skeleton, steps, timeline, breadcrumbs, pagination (join), avatar, indicator, status, rating, swap, filter, list, stack, text-rotate, countdown, otp, radial-progress, calendar, carousel, chat, diff, dock, drawer, fab, footer, hero, mask, mockup-*, megamenu, hover3d, hovergallery, aura | none | ⬜ | no Eva equivalent. They already pick up the theme colours (keys point at Eva tokens) and square corners; fonts, frames and label type are not Eva-styled. **Decided (THEME-GUIDE D7): themed by colour only** until an app needs one |
 
 ## B. Eva components (42) and where each lives
 
@@ -38,9 +38,9 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Eva component | Via | Status |
 |---|---|---|
 | Accordion, Collapsible | `collapse` | ✅ (columns ⬜) |
-| Alert, Alert Dialog, Dialog | `alert`, `modal` | alert ✅, dialogs 🟡 |
+| Alert, Alert Dialog, Dialog | `alert`, `modal` | alert ✅, Dialog ✅, Alert Dialog ⬜ |
 | Badge, Button, Card, Checkbox, Input, Textarea, Progress, Radio, Select, Slider, Switch, Table, Tabs, Tooltip | same-named daisyUI | ✅ (see A) |
-| Popover | `dropdown` / floating-ember | ✅ floating-ember (O M Mo); `dropdown` 🟡 |
+| Popover | `dropdown` / floating-ember | ✅ floating-ember (O M Mo); `dropdown` ✅ as a menu |
 | Toast | `toast` + `alert` | ⬜ |
 | Toggle Group | `join` of `btn` + `aria-pressed` | 🟡 (pressed state done) |
 | Segmented Control | `join` of `btn` (new `.eva-seg`) | ⬜ |
@@ -81,12 +81,12 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 
 | Theme | Gallery seen in browser | Compared against live Eva page | Not yet exercised |
 |---|---|---|---|
-| Original | ✅ | button, checkbox, select list, tooltip, popover | modal, dropdown, toast, button focus states |
-| Modern | ✅ | button, select list, tooltip, popover | modal, dropdown, toast, button focus states |
-| Mono | ✅ | select list, tooltip, popover | same as Modern |
+| Original | ✅ | button, checkbox, dialog, select list, tooltip, popover | toast, focus states |
+| Modern | ✅ | button, dialog, select list, tooltip, popover | toast, focus states |
+| Mono | ✅ | select list, tooltip, popover | toast, focus states |
 
-Select list, tooltip and popover comparison (live pages with `?post=0`):
+Choices list, floating-ember tooltip and popover comparison (live pages with `?post=0`):
 
-- Select list: the ▶ indicator (9px, item colour, selected item only), 14px column, 8px gap, 32px text start, frame width and item type match.
+- Choices list: the ▶ indicator (9px, item colour, selected item only), 14px column, 8px gap, 32px text start, frame width and item type match.
 - Tooltip and popover: frame width and colour, padding, and the Modern/Mono shadow match. Tooltip type (11.5px mono) matches.
-- Differences: in Modern and Mono the live surfaces (select list, tooltip, popover) are `#18181b` / `#171717` (`--fx-overlay`), while ours are `base-200` (`#0f0f12` / `#0e0e0e`), as `THEME-GUIDE.md` section 8 specifies. In Original the live surfaces show no glow with `?post=0`; ours keep the glow that section 8 specifies.
+- Differences: in Modern and Mono the live surfaces (select list, tooltip, popover) are `#18181b` / `#171717` (`--fx-overlay`), as is our native select list, while the addon surfaces are `base-200` (`#0f0f12` / `#0e0e0e`), as `THEME-GUIDE.md` section 8 specifies. In Original the live surfaces show no glow with `?post=0`; ours keep the glow that section 8 specifies.

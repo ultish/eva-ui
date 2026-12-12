@@ -23,6 +23,7 @@ const PAGES: Record<
       ],
       'button:disabled': 1,
     },
+    join: { '.join button': ['Day', 'Week', 'Month'] },
     badge: {
       '.badge': [
         'Default',
@@ -45,6 +46,11 @@ const PAGES: Record<
     radio: { 'input.radio': 1 },
     switch: { 'input.toggle': 1 },
     slider: { 'input.range': 1 },
+    'file-input': { 'input.file-input[type="file"]': 1 },
+    fieldset: {
+      'legend.fieldset-legend': ['Pilot registration'],
+      'fieldset.fieldset input': 2,
+    },
   },
   Feedback: {
     alert: {
@@ -59,17 +65,33 @@ const PAGES: Record<
     tooltip: { '.tooltip[data-tip="Tooltip"] button': ['Hover target'] },
     'floating-tooltip': { button: ['Modifier', 'With arrow'] },
     popover: { button: ['Details'] },
+    dialog: {
+      'button[data-open]': ['Open dialog'],
+      'dialog.modal': 1,
+    },
   },
   Data: {
     card: { '.card-title': ['Unit-01'], '.card button': ['Deploy'] },
     table: {
       'tbody td:first-child': ['EVA-00', 'EVA-01', 'EVA-02'],
     },
+    stat: {
+      '.stat-title': ['Sync ratio', 'Internal battery'],
+      '.stat-value': ['41.3%', '04:53'],
+    },
+    kbd: { 'kbd.kbd': ['Ctrl', 'K'] },
   },
   Navigation: {
     tabs: { '[role="tab"]': ['Status', 'Log', 'Config'] },
     accordion: { '.collapse-title': ['01 Procedures', '02 Safeties'] },
     menu: { '.menu a': ['Dashboard', 'Telemetry', 'Archive'] },
+    popover: {
+      '.dropdown > [role="button"]': ['Unit options'],
+      '.dropdown-content button': ['Recalibrate', 'Eject plug'],
+    },
+    navbar: { '.navbar a': ['NERV', 'Operations', 'Personnel'] },
+    link: { 'a.link': ['Read the protocol'] },
+    divider: { '.divider': ['OR', ''] },
   },
 };
 
@@ -125,6 +147,17 @@ module('Acceptance | gallery', function (hooks) {
     localStorage.setItem('eva-theme', 'eva-modern');
     await visit('/?theme=amber');
     assert.strictEqual(theme(), 'eva-modern');
+  });
+
+  test('?theme= is followed when the URL changes and is not remembered', async function (assert) {
+    localStorage.setItem('eva-theme', 'eva-modern');
+    await visit('/?theme=eva-mono');
+    assert.strictEqual(theme(), 'eva-mono');
+    assert.strictEqual(localStorage.getItem('eva-theme'), 'eva-modern');
+
+    await visit('/?theme=eva-original');
+    assert.strictEqual(theme(), 'eva-original');
+    assert.strictEqual(localStorage.getItem('eva-theme'), 'eva-modern');
   });
 
   test('with no ?theme= and nothing stored the theme is eva-original', async function (assert) {

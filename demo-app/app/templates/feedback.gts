@@ -1,8 +1,13 @@
+import { fn } from '@ember/helper';
+import { on } from '@ember/modifier';
 import { pageTitle } from 'ember-page-title';
 import Popover from 'floating-ember/components/popover';
 import Tooltip from 'floating-ember/components/tooltip';
 import tooltip from 'floating-ember/modifiers/tooltip';
 import Specimen from '../components/specimen.gts';
+
+const showModal = (id: string) =>
+  (document.getElementById(id) as HTMLDialogElement).showModal();
 
 <template>
   {{pageTitle "Feedback"}}
@@ -40,7 +45,7 @@ import Specimen from '../components/specimen.gts';
 
   <Specimen @name="tooltip" @title="Tooltip">
     <div class="pt-8">
-      <div class="tooltip tooltip-open" data-tip="Tooltip">
+      <div class="tooltip" data-tip="Tooltip">
         <button type="button" class="btn">Hover target</button>
       </div>
     </div>
@@ -86,5 +91,25 @@ import Specimen from '../components/specimen.gts';
         </:content>
       </Popover>
     </div>
+  </Specimen>
+
+  <Specimen @name="dialog" @title="Modal">
+    <button
+      type="button"
+      class="btn"
+      data-open="dialog"
+      {{on "click" (fn showModal "dialog")}}
+    >Open dialog</button>
+    <dialog id="dialog" class="modal" aria-labelledby="dialog-title">
+      <div class="modal-box">
+        <h3 id="dialog-title">Launch Unit-01?</h3>
+        <p>The umbilical cable will be disconnected. Internal power lasts five
+          minutes.</p>
+        <form method="dialog" class="modal-action">
+          <button type="submit" class="btn">Abort</button>
+          <button type="submit" class="btn btn-primary">Launch</button>
+        </form>
+      </div>
+    </dialog>
   </Specimen>
 </template>
