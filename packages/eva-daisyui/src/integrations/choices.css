@@ -79,6 +79,20 @@
       color: var(--eu-accent-ink);
     }
     .choices__list--dropdown .choices__item--selectable::after { content: none; }
+    /* .eu-select-item: a 14px indicator column and 8px gap before the text;
+     * only the selected item fills it */
+    .choices__list--dropdown .choices__item--choice {
+      padding-inline-start: 32px;
+    }
+    .choices__list--dropdown .choices__item--choice.is-selected::before {
+      content: "▶";
+      position: absolute;
+      inset-inline-start: 10px;
+      top: 50%;
+      width: 14px;
+      translate: 0 -50%;
+      font-size: 9px;
+    }
     .choices__heading {
       border-bottom: 1px solid var(--eu-border-soft);
       color: var(--eu-accent);

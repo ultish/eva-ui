@@ -72,8 +72,8 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 
 | Addon | Status | Notes |
 |---|---|---|
-| choices-ember 0.1.7 | ✅ O M Mo | single and multiple select; `@theme="default"` only (the `daisy` preset's utility classes override the Eva skin). Selected-item indicator glyph not drawn; not compared with the live Eva select page |
-| floating-ember 0.2.0 | ✅ O M Mo | tooltip (modifier, component with arrow) and popover; `@modal` and `TooltipGroup` not shown. Not compared with the live Eva pages |
+| choices-ember 0.1.7 | ✅ O M Mo | single and multiple select; `@theme="default"` only (the `daisy` preset's utility classes override the Eva skin). Selected item draws Eva's ▶ in a 14px column; the per-item kanji column is demo content and is not drawn |
+| floating-ember 0.2.0 | ✅ O M Mo | tooltip (modifier, component with arrow) and popover; `@modal` and `TooltipGroup` not shown |
 | glide-data-grid-ember | ⬜ | Phase 3 |
 | milkdown-ember | ⬜ | Phase 3 |
 
@@ -81,6 +81,12 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 
 | Theme | Gallery seen in browser | Compared against live Eva page | Not yet exercised |
 |---|---|---|---|
-| Original | ✅ | button, checkbox | modal, dropdown, toast, hover/focus states |
-| Modern | ✅ | button | select list, modal, tooltip hover, toast |
-| Mono | ✅ | none | same as Modern |
+| Original | ✅ | button, checkbox, select list, tooltip, popover | modal, dropdown, toast, button focus states |
+| Modern | ✅ | button, select list, tooltip, popover | modal, dropdown, toast, button focus states |
+| Mono | ✅ | select list, tooltip, popover | same as Modern |
+
+Select list, tooltip and popover comparison (live pages with `?post=0`):
+
+- Select list: the ▶ indicator (9px, item colour, selected item only), 14px column, 8px gap, 32px text start, frame width and item type match.
+- Tooltip and popover: frame width and colour, padding, and the Modern/Mono shadow match. Tooltip type (11.5px mono) matches.
+- Differences: in Modern and Mono the live surfaces (select list, tooltip, popover) are `#18181b` / `#171717` (`--fx-overlay`), while ours are `base-200` (`#0f0f12` / `#0e0e0e`), as `THEME-GUIDE.md` section 8 specifies. In Original the live surfaces show no glow with `?post=0`; ours keep the glow that section 8 specifies. The live popover body is 14px telop; ours sets 12px mono on the surface.
