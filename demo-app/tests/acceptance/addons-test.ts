@@ -97,6 +97,36 @@ function styles(element: Element, expected: Record<string, string>) {
   );
 }
 
+// The selected option, and only it, carries Eva's ▶ in a 14px column before the
+// text; every option's text starts 32px in (10px padding, column, 8px gap).
+// Measured on the live Eva select page in all three themes.
+function assertIndicator(assert: Assert, selectedText: string) {
+  const items = findAll(
+    `${SINGLE} .choices__list--dropdown .choices__item--choice`,
+  );
+  assert.deepEqual(
+    items.map((item) => {
+      const glyph = getComputedStyle(item, '::before');
+      return [
+        item.textContent.trim(),
+        getComputedStyle(item).paddingLeft,
+        glyph.content,
+      ];
+    }),
+    items.map((item) => {
+      const text = item.textContent.trim();
+      return [text, '32px', text === selectedText ? '"▶"' : 'none'];
+    }),
+  );
+
+  const selected = items.find((i) => i.textContent.trim() === selectedText)!;
+  const glyph = getComputedStyle(selected, '::before');
+  assert.deepEqual(
+    [glyph.position, glyph.left, glyph.width, glyph.fontSize, glyph.color],
+    ['absolute', '10px', '14px', '9px', getComputedStyle(selected).color],
+  );
+}
+
 const SINGLE = '[data-test-choices="single"]';
 const MULTI = '[data-test-choices="multiple"]';
 
@@ -118,6 +148,8 @@ module('Acceptance | addons', function (hooks) {
       assert.dom(list).isVisible();
       assert.deepEqual(styles(list, expected.surface), expected.surface);
 
+      assertIndicator(assert, 'Geofront');
+
       // Move the highlight off the selected option, so both states show.
       await triggerKeyEvent(`${SINGLE} .choices`, 'keydown', 'ArrowDown');
       const highlighted = find(
@@ -134,6 +166,10 @@ module('Acceptance | addons', function (hooks) {
 
       await triggerKeyEvent(`${SINGLE} .choices`, 'keydown', 'Enter');
       assert.dom('[data-test-picked]').hasText('tokyo-3');
+
+      await click(`${SINGLE} .choices`);
+      assertIndicator(assert, 'Tokyo-3');
+      await triggerKeyEvent(`${SINGLE} .choices`, 'keydown', 'Escape');
 
       const chips = findAll(`${MULTI} .choices__list--multiple .choices__item`);
       assert.deepEqual(
