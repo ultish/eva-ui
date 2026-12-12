@@ -143,6 +143,12 @@ module('Acceptance | addons', function (hooks) {
       for (const token of findAll(`${editor} .cm-line span`)) {
         assert.strictEqual(getComputedStyle(token).color, rgb(want.ink));
       }
+      // The colour the Eva table header has in this theme.
+      assert.strictEqual(
+        style(`${editor} th p`).color,
+        rgb(want.headerText),
+        'table header ink',
+      );
       assert.strictEqual(
         style(`${editor} p`, '::selection').backgroundColor,
         rgb(want.accent),
