@@ -22,8 +22,16 @@
     --milkdown-ember-mention-bg: var(--color-base-200);
     --milkdown-ember-mention-text: var(--color-base-content);
     --milkdown-ember-mention-active: var(--eu-border-soft);
-    --milkdown-ember-diff-added-bg: color-mix(in srgb, var(--eu-mint) 22%, transparent);
-    --milkdown-ember-diff-removed-bg: color-mix(in srgb, var(--eu-alert) 22%, transparent);
+    --milkdown-ember-diff-added-bg: color-mix(
+      in srgb,
+      var(--eu-mint) 22%,
+      transparent
+    );
+    --milkdown-ember-diff-removed-bg: color-mix(
+      in srgb,
+      var(--eu-alert) 22%,
+      transparent
+    );
     --milkdown-ember-diff-changed-bg: var(--eu-border-soft);
     --milkdown-ember-image-operation-bg: var(--color-neutral);
     --milkdown-ember-image-operation-text: var(--color-neutral-content);
@@ -35,8 +43,12 @@
       border: 1.5px solid var(--eu-border);
       line-height: 1.5;
 
-      .ProseMirror { outline: none; }
-      .ProseMirror > * + * { margin-top: 0.6rem; }
+      .ProseMirror {
+        outline: none;
+      }
+      .ProseMirror > * + * {
+        margin-top: 0.6rem;
+      }
       :is(h1, h2, h3, h4, h5, h6) {
         font-family: var(--eva-telop);
         font-weight: var(--eva-label-weight);
@@ -44,10 +56,19 @@
         line-height: 1.2;
         text-transform: uppercase;
       }
-      h1 { font-size: 1.5rem; }
-      h2 { font-size: 1.25rem; }
-      h3 { font-size: 1.05rem; }
-      a { color: var(--eu-accent); text-decoration: underline; }
+      h1 {
+        font-size: 1.5rem;
+      }
+      h2 {
+        font-size: 1.25rem;
+      }
+      h3 {
+        font-size: 1.05rem;
+      }
+      a {
+        color: var(--eu-accent);
+        text-decoration: underline;
+      }
       :not(pre) > code {
         font-family: var(--eva-mono);
         background: var(--color-base-300);
@@ -59,31 +80,66 @@
         letter-spacing: 0.08em;
         text-transform: uppercase;
       }
-      td { font-family: var(--eva-mono); }
+      td {
+        font-family: var(--eva-mono);
+      }
       /* bullet and task icons are SVGs with no fill of their own */
-      .label-wrapper svg { fill: currentColor; }
+      .label-wrapper svg {
+        fill: currentColor;
+      }
     }
 
     /* Floating surfaces (floating-surface spec, THEME-GUIDE section 8). */
-    :is(.milkdown-toolbar, .milkdown-slash-menu, .milkdown-block-handle, .link-preview, .link-edit, .top-bar-heading-dropdown, .list-wrapper, [data-milkdown-ember-mention-popover]) {
+    :is(
+      .milkdown-toolbar,
+      .milkdown-slash-menu,
+      .milkdown-block-handle,
+      .link-preview,
+      .link-edit,
+      .top-bar-heading-dropdown,
+      .list-wrapper,
+      [data-milkdown-ember-mention-popover]
+    ) {
       background: var(--color-base-200);
       border: 2px solid var(--eu-accent);
       box-shadow: var(--eu-glow);
       color: var(--color-base-content);
     }
-    :is(.toolbar-item, .operation-item, .top-bar-item, .milkdown-slash-menu li) svg { fill: currentColor; }
-    .toolbar-item.active { color: var(--eu-accent); }
+    :is(.toolbar-item, .operation-item, .top-bar-item, .milkdown-slash-menu li)
+      svg {
+      fill: currentColor;
+    }
+    .toolbar-item.active {
+      color: var(--eu-accent);
+    }
 
     /* CodeMirror injects unlayered one-dark styles at runtime, and Eva defines none of those
        colours: only !important reaches them from a layer. Code is mono in the ink colour. */
     .milkdown-code-block {
-      .cm-editor, .cm-gutters { background: var(--color-base-300) !important; color: var(--color-base-content) !important; }
-      .cm-gutters { border: 0 !important; color: var(--eu-muted) !important; }
-      :is(.cm-scroller, .cm-content, .cm-gutters) { font-family: var(--eva-mono) !important; }
-      .cm-line span { color: inherit !important; }
-      :is(.cm-activeLine, .cm-activeLineGutter) { background: transparent !important; }
-      .cm-cursor { border-left-color: var(--eu-accent) !important; }
-      :is(.cm-selectionBackground, .cm-selectionMatch) { background: var(--eu-border-soft) !important; }
+      .cm-editor,
+      .cm-gutters {
+        background: var(--color-base-300) !important;
+        color: var(--color-base-content) !important;
+      }
+      .cm-gutters {
+        border: 0 !important;
+        color: var(--eu-muted) !important;
+      }
+      :is(.cm-scroller, .cm-content, .cm-gutters) {
+        font-family: var(--eva-mono) !important;
+      }
+      .cm-line span {
+        color: inherit !important;
+      }
+      :is(.cm-activeLine, .cm-activeLineGutter) {
+        background: transparent !important;
+      }
+      .cm-cursor {
+        border-left-color: var(--eu-accent) !important;
+      }
+      :is(.cm-selectionBackground, .cm-selectionMatch) {
+        background: var(--eu-border-soft) !important;
+      }
     }
   }
 
@@ -95,7 +151,16 @@
       background: transparent;
       border-width: 0 0 1px;
     }
-    :is(.milkdown-toolbar, .milkdown-slash-menu, .milkdown-block-handle, .link-preview, .link-edit, .top-bar-heading-dropdown, .list-wrapper, [data-milkdown-ember-mention-popover]) {
+    :is(
+      .milkdown-toolbar,
+      .milkdown-slash-menu,
+      .milkdown-block-handle,
+      .link-preview,
+      .link-edit,
+      .top-bar-heading-dropdown,
+      .list-wrapper,
+      [data-milkdown-ember-mention-popover]
+    ) {
       border: 1px solid var(--eu-border-soft);
       box-shadow: var(--milkdown-ember-shadow);
     }
