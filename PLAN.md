@@ -55,11 +55,11 @@ CSS in `eva-daisyui`; Ember wrappers in `eva-ember` where behaviour is needed.
 - [ ] Toast (stack, slide-in, mint/emergency variants)
 - [ ] Popover positioning with floating-ember (styles for popover and Alert Dialog done: `.eva-popover`, `.modal-box.eva-emergency`)
 - [ ] Segmented control (`.eva-seg`) and Toggle Group (`join` + `aria-pressed`)
-- [ ] Card variants: episode, monolith (outlined numerals), chamber (clipped vote card)
+- [x] Card variants: episode, monolith (outlined numerals), chamber (clipped vote card): `.card.eva-card-*`
 - [x] Accordion columns (`.eva-accordion`: number, kanji caption, chevron); Collapsible header (`.eva-collapsible`)
-- [ ] Hazard bar as a standalone utility (today only inside alert and alert dialog); Japanese caption `.eva-jp`
+- [x] Hazard bar as a standalone utility (`.eva-hazard`); Japanese caption `.eva-jp`
 - [ ] Input group with clear button; field label pattern
-- [ ] Badge Eva aliases (`badge-nominal`, `badge-emergency`, `badge-monolith`)
+- [x] Badge Eva aliases (`badge-nominal`, `badge-emergency`, `badge-monolith`)
 - [x] Scaffold `eva-ember` v2 addon (shape of floating-ember); move `range-fill` modifier in; theme service (`data-theme`, persistence, `?theme=`)
 - [ ] Sound effects (`sfx.ts` equivalent), optional
 

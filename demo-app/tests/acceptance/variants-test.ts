@@ -89,7 +89,7 @@ const EVA = {
     hazard:
       /repeating-linear-gradient\(-45deg, rgb\(255, 255, 255\).* 1px, (transparent|rgba\(0, 0, 0, 0\)) 1px/,
     badges: {
-      nominal: 'rgb(156, 156, 156)',
+      nominal: 'rgb(161, 161, 161)',
       emergency: 'rgb(255, 255, 255)',
       monolith: 'rgb(255, 255, 255)',
     },
