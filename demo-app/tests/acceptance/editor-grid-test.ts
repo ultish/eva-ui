@@ -12,12 +12,16 @@ import { setupApplicationTest } from 'demo-app/tests/helpers';
 type Rgb = [number, number, number];
 
 // Values from EVA-UI's tokens (vars.css) as the Eva table header and cells show them.
+// The Modern and Mono table is a card with a transparent header; `rule` is the line
+// under the header, as painted over the header fill.
 const EXPECTED: Record<
   string,
   {
     page: Rgb;
     header: Rgb;
     headerText: Rgb;
+    rule: Rgb;
+    cells: Rgb;
     accent: Rgb;
     ink: Rgb;
     surface: Rgb;
@@ -31,6 +35,9 @@ const EXPECTED: Record<
     page: [6, 4, 5],
     header: [18, 9, 10],
     headerText: [240, 135, 36],
+    // --eu-border (50% accent) over the header, not the softer cell line.
+    rule: [129, 72, 23],
+    cells: [6, 4, 5],
     accent: [240, 135, 36],
     ink: [244, 232, 220],
     surface: [11, 6, 7],
@@ -41,8 +48,10 @@ const EXPECTED: Record<
   },
   'eva-modern': {
     page: [9, 9, 11],
-    header: [9, 9, 11],
+    header: [24, 24, 27],
     headerText: [138, 115, 63],
+    rule: [47, 47, 50],
+    cells: [24, 24, 27],
     accent: [213, 180, 101],
     ink: [250, 250, 250],
     surface: [15, 15, 18],
@@ -53,8 +62,10 @@ const EXPECTED: Record<
   },
   'eva-mono': {
     page: [10, 10, 10],
-    header: [10, 10, 10],
+    header: [23, 23, 23],
     headerText: [138, 138, 138],
+    rule: [46, 46, 46],
+    cells: [23, 23, 23],
     accent: [233, 233, 233],
     ink: [255, 255, 255],
     surface: [14, 14, 14],
@@ -139,12 +150,17 @@ async function assertGridPainted(assert: Assert, name: string) {
   const done = () =>
     header(want.header) > 2000 &&
     header(want.headerText) > 10 &&
-    rows(want.page) > 5000 &&
+    rows(want.cells) > 5000 &&
     rows(want.ink) > 10;
   await waitUntil(done, { timeout: 4000 }).catch(() => {});
   assert.true(header(want.header) > 2000, `${name}: header background`);
   assert.true(header(want.headerText) > 10, `${name}: header text`);
-  assert.true(rows(want.page) > 5000, `${name}: cell background`);
+  assert.true(rows(want.cells) > 5000, `${name}: cell background`);
+  // The header is 38px tall; its rule is the last line of it.
+  assert.true(
+    painted(want.rule, 35, 40) > 200,
+    `${name}: rule under the header`,
+  );
   assert.true(rows(want.ink) > 10, `${name}: cell text`);
 }
 
@@ -268,8 +284,8 @@ module('Acceptance | editor and data grid', function (hooks) {
   test('the selected cell is tinted with the accent', async function (assert) {
     await visit('/data?theme=eva-modern');
     await assertGridPainted(assert, 'eva-modern');
-    // 10% of the Modern accent #d5b465 over its page colour #09090b.
-    const tint: Rgb = [29, 26, 20];
+    // 10% of the Modern accent #d5b465 over its card colour #18181b.
+    const tint: Rgb = [43, 40, 34];
     assert.strictEqual(rows(tint), 0);
 
     const grid = find(`${GRID} .gdg-root`)!;
