@@ -136,6 +136,23 @@ module('Acceptance | Eva page parity', function (hooks) {
       await click('#alert-dialog .modal-action button');
       await click('[data-open="dialog"]');
       assertActionHeights(assert, '#dialog');
+      // Eva's title leading and field spacing
+      const part = (selector: string) =>
+        find(`#dialog ${selector}`) as HTMLElement;
+      const gap = (above: string, below: string) =>
+        part(below).offsetTop -
+        part(above).offsetTop -
+        part(above).offsetHeight;
+      const title = getComputedStyle(part('h3'));
+      assert.strictEqual(
+        Math.round(
+          (parseFloat(title.lineHeight) / parseFloat(title.fontSize)) * 10,
+        ),
+        11,
+      );
+      assert.strictEqual(gap('p', 'label'), 18);
+      assert.strictEqual(gap('label', 'input'), 10);
+      assert.strictEqual(gap('input', '.modal-action'), 18);
       assert.dom('#dialog .eva-hazard').doesNotExist();
       assert.notStrictEqual(
         style('#dialog .modal-box').borderTopColor,
