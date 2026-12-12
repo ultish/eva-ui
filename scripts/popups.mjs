@@ -128,7 +128,7 @@ async function check(page, name, selector, pseudo) {
 function equal(name, actual, expected) {
   const ok = actual === expected;
   console.log(
-    `${ok ? 'ok  ' : 'FAIL'} ${name}: ${actual}${ok ? '' : ` (Eva: ${expected})`}`,
+    `${ok ? 'ok  ' : 'FAIL'} ${name}: ${actual}${ok ? '' : ` (expected ${expected})`}`,
   );
   if (!ok) failures.push(name);
 }
@@ -178,6 +178,17 @@ try {
     await page.click('#dialog .modal-action button');
     await sleep(500);
 
+    // The mouse is still where the dialog was, so park it off the button.
+    await page.mouse.move(0, 0);
+    await sleep(500);
+    equal(
+      `${theme} tooltip opacity before hover`,
+      await page.$eval(
+        '.tooltip',
+        (el) => getComputedStyle(el, '::before').opacity,
+      ),
+      '0',
+    );
     await page.hover('.tooltip button');
     await sleep(500);
     await check(page, `${theme} tooltip`, '.tooltip', '::before');
