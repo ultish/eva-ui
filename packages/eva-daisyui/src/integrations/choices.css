@@ -1,0 +1,162 @@
+/* choices-ember (Choices.js 11) in Eva. The select list is Eva's select content
+ * (.eu-select-trigger / -content / -item in evangelion.css and the data-fui
+ * overrides in evangelion-themes.css).
+ *
+ * Load the stock Choices CSS in layer(components) and use @theme="default": the
+ * addon's "daisy" preset adds Tailwind utility classes, which beat these rules.
+ * Matches nothing when the addon is absent. */
+@layer utilities.eva {
+  [data-theme^="eva-"] {
+    .choices {
+      --choices-bg-color: var(--color-base-200);
+      --choices-bg-color-dropdown: var(--color-base-200);
+      --choices-bg-color-disabled: var(--color-base-300);
+      --choices-text-color: var(--eu-ink);
+      --choices-keyline-color: var(--eu-border-soft);
+      --choices-primary-color: var(--eu-accent);
+      --choices-item-color: var(--eu-accent-ink);
+      --choices-item-disabled-color: var(--eu-muted);
+      --choices-highlight-color: var(--eu-accent);
+      --choices-highlighted-color: var(--color-base-300);
+      --choices-invalid-color: var(--eu-alert);
+      --choices-disabled-color: var(--color-base-300);
+      --choices-darken: var(--eu-bg);
+      --choices-lighten: var(--eu-ink);
+      --choices-border-radius: 0;
+      --choices-border-radius-item: 0;
+      --choices-base-border: 1px solid;
+      --choices-font-size-lg: 14px;
+      --choices-font-size-md: 13px;
+      --choices-font-size-sm: 12px;
+      --choices-guttering: 0;
+      --choices-z-index: 85;
+    }
+
+    /* trigger */
+    .choices__inner {
+      min-height: 0;
+      padding: 8px 12px;
+      border: var(--border) solid var(--eu-accent);
+      background-color: var(--choices-bg-color);
+      color: var(--eu-ink);
+      font: 700 14px / 1.2 var(--eva-telop);
+      letter-spacing: 0.06em;
+    }
+    .choices__list--single { padding: 0 16px 0 0; }
+    .choices.is-disabled .choices__inner { color: var(--eu-muted); }
+    .choices__placeholder { color: var(--eu-muted); opacity: 1; }
+
+    /* content */
+    :is(.choices__list--dropdown, .choices__list[aria-expanded]) {
+      min-width: max(230px, 100%);
+      margin: 0;
+      border: 2px solid var(--eu-accent);
+      background-color: var(--choices-bg-color-dropdown);
+      box-shadow: var(--eu-glow);
+      word-break: normal;
+    }
+    .choices__list--dropdown .choices__list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 4px;
+    }
+
+    /* items: highlighted comes after selected so it wins when an option is both */
+    .choices__list--dropdown .choices__item {
+      padding: 8px 10px;
+      color: var(--eu-ink);
+      font: 700 13px / 1.1 var(--eva-telop);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .choices__list--dropdown .choices__item.is-selected {
+      background-color: var(--color-base-300);
+      color: var(--eu-accent);
+    }
+    .choices__list--dropdown .choices__item--selectable.is-highlighted {
+      background-color: var(--eu-accent);
+      color: var(--eu-accent-ink);
+    }
+    .choices__list--dropdown .choices__item--selectable::after { content: none; }
+    .choices__heading {
+      border-bottom: 1px solid var(--eu-border-soft);
+      color: var(--eu-accent);
+      font: var(--eva-label);
+      text-transform: uppercase;
+    }
+
+    /* search and multi-select text entry */
+    .choices__input {
+      margin: 0;
+      background-color: transparent;
+      color: var(--eu-ink);
+      font: 400 13px / 1.4 var(--eva-mono);
+    }
+    .choices[data-type*="select-one"] .choices__input {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--eu-border-soft);
+    }
+
+    /* multi-select chips: Eva's boxed badge */
+    .choices__list--multiple .choices__item {
+      margin: 0 4px 0 0;
+      padding: 4px 8px;
+      border: var(--border) solid var(--eu-accent);
+      background-color: var(--color-base-200);
+      color: var(--eu-accent);
+      font: var(--eva-label);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .choices__list--multiple .choices__item.is-highlighted {
+      border-color: var(--eu-accent);
+      background-color: var(--eu-accent);
+      color: var(--eu-accent-ink);
+    }
+    /* Choices ships a white icon; mask it so it takes the chip's ink */
+    .choices__list--multiple .choices__item .choices__button {
+      border-left: 1px solid var(--eu-border-soft);
+      background-image: none;
+      background-color: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 0 10 9 9 10 0 1ZM0 9 9 0l1 1-9 9Z'/%3E%3C/svg%3E") right center / 8px no-repeat;
+    }
+  }
+
+  /* Modern and Mono: underline trigger, overlay content, selected = type colour */
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) {
+    .choices__inner {
+      border: 1px solid transparent;
+      border-bottom-color: var(--eu-border);
+      background-color: transparent;
+      font: 400 14px / 1.2 var(--eva-telop);
+      letter-spacing: 0;
+    }
+    :is(.choices__list--dropdown, .choices__list[aria-expanded]) {
+      border: 1px solid var(--eu-border-soft);
+      box-shadow: 0 16px 48px rgb(0 0 0 / 0.75);
+    }
+    .choices__list--dropdown .choices__item {
+      font: 400 14px / 1.1 var(--eva-telop);
+      letter-spacing: 0;
+    }
+    .choices__list--dropdown .choices__item.is-selected {
+      background-color: transparent;
+      color: var(--eu-accent);
+    }
+    .choices__list--dropdown .choices__item--selectable.is-highlighted {
+      background-color: color-mix(in srgb, var(--eu-accent) 10%, transparent);
+      color: var(--eu-accent);
+    }
+    .choices__list--multiple .choices__item {
+      border: 1px solid var(--eu-border);
+      background-color: transparent;
+      color: var(--eu-ink);
+    }
+    .choices__list--multiple .choices__item.is-highlighted {
+      border-color: color-mix(in srgb, var(--eu-accent) 38%, transparent);
+      background-color: color-mix(in srgb, var(--eu-accent) 8%, transparent);
+      color: var(--eu-accent);
+    }
+  }
+}

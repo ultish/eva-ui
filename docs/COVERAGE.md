@@ -13,7 +13,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | card | Card | ✅ O M Mo | episode / monolith / chamber variants ⬜ |
 | alert | Alert | ✅ O M Mo | O hazard-stripe emergency variant ⬜ |
 | input, textarea | Input, Textarea | ✅ O M Mo | clear-button group ⬜ |
-| select | Select (trigger) | ✅ O M Mo | Eva's custom list = Choices addon ⬜ |
+| select | Select (trigger) | ✅ O M Mo | Eva's custom list = choices-ember ✅ (`integrations/choices.css`) |
 | file-input | — | 🟡 | shares the input rule |
 | checkbox, radio | Checkbox, Radio Group | ✅ O M Mo | O compared with live Eva |
 | toggle | Switch | ✅ O M Mo | |
@@ -21,11 +21,11 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | progress | Progress | ✅ O M Mo | |
 | tab | Tabs | ✅ O M Mo | |
 | table | Table | ✅ O M Mo | |
-| tooltip | Tooltip | ✅ O M Mo | shown with `tooltip-open`; hover behaviour not exercised |
+| tooltip | Tooltip | ✅ O M Mo | daisyUI tooltip shown with `tooltip-open`; hover exercised on the floating-ember tooltips |
 | collapse | Accordion, Collapsible | ✅ O M Mo | number/kanji columns ⬜ |
 | menu | — (derived from select item) | ✅ O M Mo | |
 | modal | Dialog, Alert Dialog | 🟡 | not opened in the demo |
-| dropdown | Popover | 🟡 | not in the demo |
+| dropdown | Popover | 🟡 | `dropdown-content` not in the demo; Popover is shown through floating-ember |
 | kbd, stat, navbar, divider, link, label, fieldset | — | 🟡 | styled, not in the demo |
 | toast | Toast | ⬜ | daisyUI's toast is layout only; Eva toast needs alert-style item + slide-in |
 | validator | — (Eva has no invalid state) | ⬜ | by D4 we add none |
@@ -40,7 +40,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Accordion, Collapsible | `collapse` | ✅ (columns ⬜) |
 | Alert, Alert Dialog, Dialog | `alert`, `modal` | alert ✅, dialogs 🟡 |
 | Badge, Button, Card, Checkbox, Input, Textarea, Progress, Radio, Select, Slider, Switch, Table, Tabs, Tooltip | same-named daisyUI | ✅ (see A) |
-| Popover | `dropdown` / floating-ember | 🟡 |
+| Popover | `dropdown` / floating-ember | ✅ floating-ember (O M Mo); `dropdown` 🟡 |
 | Toast | `toast` + `alert` | ⬜ |
 | Toggle Group | `join` of `btn` + `aria-pressed` | 🟡 (pressed state done) |
 | Segmented Control | `join` of `btn` (new `.eva-seg`) | ⬜ |
@@ -70,7 +70,12 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 
 ## C. Your addons in the demo
 
-choices-ember, glide-data-grid-ember, floating-ember, milkdown-ember: all ⬜ (Phase 2).
+| Addon | Status | Notes |
+|---|---|---|
+| choices-ember 0.1.7 | ✅ O M Mo | single and multiple select; `@theme="default"` only (the `daisy` preset's utility classes override the Eva skin). Selected-item indicator glyph not drawn; not compared with the live Eva select page |
+| floating-ember 0.2.0 | ✅ O M Mo | tooltip (modifier, component with arrow) and popover; `@modal` and `TooltipGroup` not shown. Not compared with the live Eva pages |
+| glide-data-grid-ember | ⬜ | Phase 3 |
+| milkdown-ember | ⬜ | Phase 3 |
 
 ## D. Theme verification
 

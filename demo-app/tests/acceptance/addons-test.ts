@@ -52,7 +52,7 @@ const THEMES = {
     trigger: {
       'background-color': NONE,
       'border-top-color': NONE,
-      'border-bottom-color': 'rgba(255, 255, 255, 0.16)',
+      'border-bottom-color': 'rgba(255, 255, 255, 0.15)',
     },
     highlighted: {
       'background-color': 'color(srgb 0.835294 0.705882 0.396078 / 0.1)',
@@ -61,7 +61,7 @@ const THEMES = {
     selected: { 'background-color': NONE, color: 'rgb(213, 180, 101)' },
     chip: {
       'background-color': NONE,
-      'border-top-color': 'rgba(255, 255, 255, 0.16)',
+      'border-top-color': 'rgba(255, 255, 255, 0.15)',
       color: 'rgb(250, 250, 250)',
     },
   },
