@@ -248,22 +248,9 @@ Ported as `eva-ember` unless noted. Difficulty from `analysis/eva-custom-compone
 
 ---
 
-## 9. Status of the fix list (2026-12-13)
+## 9. Task status
 
-| # | Item | Status |
-|---|---|---|
-| 1 | Tokens: use Eva's own names and values; daisyUI keys point at them | done (`vars.css`, `themes.css`) |
-| 2 | Keys defined by function (contract in 3.2, enforced by `scripts/check-contract.mjs`); extra brand slots alias `primary` at the daisyUI level; no invented colours | done |
-| 3 | Body font in Original is telop, not mono | done |
-| 4 | Hover on buttons only (as in the source); no invented hover elsewhere | done (menu highlight = Eva select-item highlight) |
-| 5 | Modern/Mono: button, badge, card, alert, check/radio/switch rows, inputs/select/textarea (underline), switch, slider, progress, tabs, table, tooltip/dropdown/modal, accordion, focus ring | done (`modern.css`), verified visually for Original and Modern |
-| 6 | Slider: thin fill needs `--eva-pct`; daisyUI's thumb-shadow fill can't be thin | done; the `range-fill` modifier (demo-app) moves into `eva-ember` |
-| 7 | `.join` border width ineffective | done (local `--border` on `.join`) |
-| 8 | `--input-color` no longer hard-set on checkbox/radio/toggle | done (borders set directly instead) |
-| 9 | Toggle-button pressed state (`btn-active`, `aria-pressed`, `:checked`) | done |
-| 10 | Mono verified visually (buttons, alerts, rows, fields, slider, tabs, table, accordion). Modern select list, modal and tooltip not yet exercised in the demo | open |
-| 11 | Widgets still to build/verify against live Eva pages: segmented control, toggle group, toast stack, popover, select list, dialog, accordion columns, card variants (episode/monolith/chamber), `badge` `red-plate` verified | open |
-| 12 | Original sub-themes (red, episode-bw, sound-only) | **not shipped**: Eva never selects them (dead CSS in the source) |
+Tasks live in `../PLAN.md` (the single task list). This guide holds rules only.
 
 ---
 
