@@ -1,5 +1,6 @@
 import { pageTitle } from 'ember-page-title';
 import Specimen from '../components/specimen.gts';
+import ChoicesDemo from '../components/choices-demo.gts';
 import rangeFill from '../modifiers/range-fill.ts';
 
 <template>
@@ -22,6 +23,10 @@ import rangeFill from '../modifiers/range-fill.ts';
           <option>Tokyo-3</option>
         </select>
       </fieldset>
+    </Specimen>
+
+    <Specimen @name="choices" @title="Select list (choices-ember)">
+      <ChoicesDemo />
     </Specimen>
 
     <Specimen @name="checkbox" @title="Checkbox">
