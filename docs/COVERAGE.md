@@ -49,9 +49,9 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 
 | Eva component | Package | Difficulty | Status |
 |---|---|---|---|
-| Alert Flash | eva-ember | low | ⬜ |
-| Emergency Hex | eva-ember | low | ⬜ |
-| Countdown (7-seg + chassis) | eva-ember | low | ⬜ (not daisyUI's `countdown`, which is a number flipper) |
+| Alert Flash | eva-ember | low | ✅ O M Mo, compared with the live page |
+| Emergency Hex | eva-ember | low | ✅ O M Mo, compared with the live page |
+| Countdown (7-seg + chassis) | eva-ember | low | ✅ O M Mo, compared with the live page (not daisyUI's `countdown`, which is a number flipper) |
 | Meter, Level Bars | eva-ember | low | ⬜ |
 | Stat Tile, Status Plate | eva-ember | low | ⬜ |
 | Area Chart | eva-ember | low-med | ⬜ |
@@ -76,6 +76,6 @@ choices-ember, glide-data-grid-ember, floating-ember, milkdown-ember: all ⬜ (P
 
 | Theme | Gallery seen in browser | Compared against live Eva page | Not yet exercised |
 |---|---|---|---|
-| Original | ✅ | button, checkbox | modal, dropdown, toast, hover/focus states |
-| Modern | ✅ | button | select list, modal, tooltip hover, toast |
-| Mono | ✅ | none | same as Modern |
+| Original | ✅ | button, checkbox, alert flash, emergency hex, countdown | modal, dropdown, toast, hover/focus states |
+| Modern | ✅ | button, alert flash, emergency hex, countdown | select list, modal, tooltip hover, toast |
+| Mono | ✅ | alert flash, emergency hex, countdown | same as Modern |

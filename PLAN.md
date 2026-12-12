@@ -74,9 +74,9 @@ CSS in `eva-daisyui`; Ember wrappers in `eva-ember` where behaviour is needed.
 
 For each: port markup/animation, local vars default to Eva tokens (no literals), verify against live page in 3 themes.
 
-- [ ] Alert Flash
-- [ ] Emergency Hex
-- [ ] Countdown (7-seg + chassis)
+- [x] Alert Flash
+- [x] Emergency Hex
+- [x] Countdown (7-seg + chassis)
 - [ ] Meter, Level Bars (progress tones/sizes)
 - [ ] Stat Tile, Status Plate
 - [ ] Area Chart

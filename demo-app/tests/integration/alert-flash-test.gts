@@ -24,6 +24,13 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 module('Integration | Component | alert-flash', function (hooks) {
   setupRenderingTest(hooks);
 
+  hooks.beforeEach(() => {
+    document.documentElement.dataset['theme'] = 'eva-original';
+  });
+  hooks.afterEach(() => {
+    delete document.documentElement.dataset['theme'];
+  });
+
   test('each variant has its own word, kanji and tempo', async function (assert) {
     for (const [variant, word, jp, blink, scroll] of [
       ['emergency', 'EMERGENCY', '非常事態', '0.500s', '1.818s'],
@@ -44,9 +51,7 @@ module('Integration | Component | alert-flash', function (hooks) {
 
   test('the blink rate never exceeds 3 per second', async function (assert) {
     await render(
-      <template>
-        <EvaAlertFlash @rate={{20}} @contained={{true}} />
-      </template>,
+      <template><EvaAlertFlash @rate={{20}} @contained={{true}} /></template>,
     );
     assert.strictEqual(style('--af-blink'), '0.333s');
   });
@@ -62,9 +67,7 @@ module('Integration | Component | alert-flash', function (hooks) {
     assert.strictEqual(track().animationName, 'none');
 
     await render(
-      <template>
-        <EvaAlertFlash @speed={{0}} @contained={{true}} />
-      </template>,
+      <template><EvaAlertFlash @speed={{0}} @contained={{true}} /></template>,
     );
     assert.strictEqual(track().animationName, 'none');
 

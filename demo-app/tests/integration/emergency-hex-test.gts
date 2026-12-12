@@ -6,6 +6,9 @@ import { setupRenderingTest } from 'demo-app/tests/helpers';
 module('Integration | Component | emergency-hex', function (hooks) {
   setupRenderingTest(hooks);
 
+  hooks.beforeEach(() => {
+    document.documentElement.dataset['theme'] = 'eva-original';
+  });
   hooks.afterEach(() => {
     delete document.documentElement.dataset['theme'];
   });
@@ -50,9 +53,7 @@ module('Integration | Component | emergency-hex', function (hooks) {
   });
 
   test('a decorative tile is hidden from assistive technology', async function (assert) {
-    await render(
-      <template><EvaEmergencyHex @decorative={{true}} /></template>,
-    );
+    await render(<template><EvaEmergencyHex @decorative={{true}} /></template>);
     assert
       .dom('svg')
       .hasAria('hidden', 'true')

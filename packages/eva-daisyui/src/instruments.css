@@ -1,0 +1,439 @@
+/* Instrument components of eva-ember: Alert Flash, Emergency Hex, Countdown.
+ * Structure and animation from reference/evangelion-react/styles. Colours are
+ * read from local variables (--af-*, --hex-*, --cd-*) that default to Eva
+ * tokens (vars.css). Modern and Mono differences live in modern.css. */
+@layer utilities.eva {
+  [data-theme^="eva-"] {
+    .eu-af {
+      --af-ground: var(--eu-flash-ground);
+      --af-red: var(--eu-flash-red);
+      --af-red-deep: var(--eu-flash-red-deep);
+      --af-word: var(--eu-flash-word);
+      --af-rule: var(--eu-flash-rule);
+      --af-field: var(--eu-flash-field);
+      --af-field-alert: var(--eu-flash-field-alert);
+      --af-ink: var(--eu-flash-ink);
+      --af-blink: var(--eu-beat);
+      --af-scroll: 2s;
+      position: fixed;
+      inset: 0;
+      z-index: 2147483000;
+      overflow: hidden;
+      container-type: size;
+      display: grid;
+      background: var(--af-ground);
+      user-select: none;
+      pointer-events: none;
+    }
+    .eu-af[data-contained] {
+      position: absolute;
+      z-index: 3;
+    }
+
+    /* ---------- shared pieces ---------- */
+    .eu-af-band {
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .eu-af-track {
+      display: flex;
+      width: max-content;
+      white-space: nowrap;
+      animation: eu-af-scroll var(--af-scroll) linear infinite;
+    }
+    .eu-af[data-still] .eu-af-track {
+      animation: none;
+    }
+    /* centred: one word, still, in the middle of the band */
+    .eu-af[data-align="center"] .eu-af-band {
+      justify-content: center;
+    }
+    .eu-af[data-align="center"] .eu-af-band > .eu-af-blinker {
+      width: 100%;
+    }
+    .eu-af[data-align="center"] .eu-af-track {
+      width: 100%;
+      justify-content: center;
+    }
+    .eu-af[data-align="center"] .eu-af-track .eu-af-word {
+      padding-right: 0;
+    }
+    .eu-af-word {
+      padding-right: 0.28em;
+      font: 800 1px/0.86 var(--eva-telop), "Arial Narrow", sans-serif;
+      letter-spacing: -0.01em;
+      transform: scaleY(1.08);
+    }
+    .eu-af-blinker {
+      animation: eu-af-blink var(--af-blink) steps(1, end) infinite;
+    }
+    .eu-af-plates {
+      display: flex;
+      gap: 3.2cqh;
+      white-space: nowrap;
+    }
+    .eu-af-plate {
+      flex: none;
+      padding: 0.6cqh 1.4cqh 0.8cqh;
+      font: 800 6cqh/1 var(--eva-mincho), serif;
+      letter-spacing: 0.08em;
+    }
+
+
+    /* ---------- emergency: black field, red chevron tapes, orange word band ---------- */
+    .eu-af[data-variant="emergency"] {
+      grid-template-rows: 1fr 1.1fr 1fr;
+    }
+    .eu-af[data-variant="emergency"] .eu-af-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .eu-af-chev {
+      position: absolute;
+      inset: 0;
+      background: var(--af-red);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='80'%3E%3Cpath d='M0 80 L80 8 L160 80 L128 80 L80 36 L32 80 Z'/%3E%3C/svg%3E") 0 50% / auto 62% repeat-x;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='80'%3E%3Cpath d='M0 80 L80 8 L160 80 L128 80 L80 36 L32 80 Z'/%3E%3C/svg%3E") 0 50% / auto 62% repeat-x;
+    }
+    .eu-af-chev[data-dir="down"] {
+      transform: scaleY(-1);
+    }
+    .eu-af[data-variant="emergency"] .eu-af-plates {
+      position: relative;
+      animation: eu-af-drift calc(var(--af-scroll) * 4) linear infinite;
+    }
+    .eu-af[data-variant="emergency"] .eu-af-plate {
+      color: var(--af-red);
+      background: var(--af-ink);
+      border: 0.45cqh solid var(--af-red-deep);
+      box-shadow: inset 0 0 0 0.35cqh var(--af-ink), inset 0 0 0 0.7cqh var(--af-red-deep);
+    }
+    .eu-af[data-variant="emergency"] .eu-af-band {
+      border-block: 0.7cqh solid var(--af-rule);
+      background: var(--af-ground);
+    }
+    .eu-af[data-variant="emergency"] .eu-af-word {
+      font-size: 30cqh;
+      color: var(--af-word);
+    }
+
+    /* ---------- danger: red field, black band, red word, corner tags ---------- */
+    .eu-af[data-variant="danger"] {
+      grid-template-rows: 1fr auto 1fr;
+      background: var(--af-field);
+    }
+    .eu-af[data-variant="danger"] .eu-af-plates-solo {
+      align-self: center;
+      justify-content: center;
+    }
+    .eu-af[data-variant="danger"] .eu-af-plates-solo[data-side="top"] {
+      align-self: end;
+      padding-bottom: 4cqh;
+    }
+    .eu-af[data-variant="danger"] .eu-af-plates-solo[data-side="bottom"] {
+      align-self: start;
+      padding-top: 4cqh;
+    }
+    .eu-af[data-variant="danger"] .eu-af-plate {
+      color: var(--af-ink);
+      border: 0.6cqh solid var(--af-ink);
+      font-size: 8cqh;
+    }
+    .eu-af[data-variant="danger"] .eu-af-band {
+      height: 30cqh;
+      background: var(--af-ink);
+    }
+    .eu-af[data-variant="danger"] .eu-af-word {
+      font-size: 27cqh;
+      color: var(--af-field);
+      padding-right: 0.5em;
+    }
+    .eu-af-tag {
+      position: absolute;
+      padding: 0.5cqh 1.2cqh 0.3cqh;
+      border: 0.5cqh solid var(--af-ink);
+      color: var(--af-ink);
+      font: 800 4.4cqh/1 var(--eva-telop), sans-serif;
+      letter-spacing: 0.02em;
+    }
+    .eu-af-tag[data-corner="tl"] {
+      top: 4cqh;
+      left: 3cqw;
+    }
+    .eu-af-tag[data-corner="br"] {
+      right: 3cqw;
+      bottom: 4cqh;
+    }
+
+    /* ---------- alert: orange-red field, black arrow tapes, fading word ---------- */
+    .eu-af[data-variant="alert"] {
+      /* cq units here would read the parent's container, so rows use % */
+      grid-template-rows: 5% 19% 1fr 19% 5%;
+      background: var(--af-field-alert);
+    }
+    .eu-af-tape {
+      position: relative;
+      grid-row: 2;
+      overflow: hidden;
+      border-block: 0.6cqh solid var(--af-ink);
+    }
+    .eu-af-tape:last-child {
+      grid-row: 4;
+    }
+    .eu-af-tape::before,
+    .eu-af-tape::after {
+      content: "";
+      position: absolute;
+      top: 8%;
+      bottom: 8%;
+      width: 45%;
+      background: var(--af-ink);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M4 2 L24 2 L52 30 L24 58 L4 58 L32 30 Z'/%3E%3C/svg%3E") 0 0 / auto 100% repeat-x;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M4 2 L24 2 L52 30 L24 58 L4 58 L32 30 Z'/%3E%3C/svg%3E") 0 0 / auto 100% repeat-x;
+      animation: eu-af-tape var(--af-scroll) linear infinite;
+    }
+    .eu-af-tape::before {
+      left: 0;
+    }
+    .eu-af-tape::after {
+      right: 0;
+      transform: scaleX(-1);
+    }
+    .eu-af-diamond {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 9cqh;
+      height: 9cqh;
+      background: var(--af-ink);
+      transform: translate(-50%, -50%) rotate(45deg);
+      box-shadow: 0 0 0 1.4cqh var(--af-field-alert), 0 0 0 2.2cqh var(--af-ink);
+    }
+    .eu-af[data-variant="alert"] .eu-af-band {
+      grid-row: 3;
+      margin-block: 3cqh;
+      justify-content: center;
+    }
+    .eu-af-fader {
+      animation: eu-af-fade calc(var(--af-blink) * 2) ease-in-out infinite;
+    }
+    .eu-af[data-variant="alert"] .eu-af-word {
+      font-size: 28cqh;
+      color: var(--af-ink);
+    }
+    .eu-af-caution {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.4cqh;
+      animation: eu-af-fade calc(var(--af-blink) * 2) ease-in-out infinite reverse;
+    }
+    .eu-af-caution-bar {
+      width: 92%;
+      height: 5cqh;
+      background: var(--af-ink);
+      clip-path: polygon(2% 0, 98% 0, 100% 100%, 0 100%);
+    }
+    .eu-af-caution-tag {
+      font: 700 3.2cqh/1 var(--eva-telop), sans-serif;
+      letter-spacing: 0.3em;
+      color: var(--af-ink);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .eu-af *,
+      .eu-af *::before,
+      .eu-af *::after {
+        animation: none !important;
+      }
+      .eu-af-caution {
+        opacity: 0;
+      }
+    }
+
+    .eu-hex {
+      --hex-fill: var(--eu-hex-red);
+      --hex-strike: var(--eu-hex-red-strike);
+      --hex-ink: var(--eu-hex-ink);
+      display: block;
+      overflow: visible;
+    }
+    .eu-hex[data-tone="amber"] {
+      --hex-fill: var(--eu-hex-amber);
+      --hex-strike: var(--eu-hex-amber-strike);
+    }
+    .eu-hex[data-tone="grey"] {
+      --hex-fill: var(--eu-hex-grey);
+      --hex-strike: var(--eu-hex-grey-strike);
+    }
+    .eu-hex-plate {
+      fill: var(--hex-fill);
+    }
+    .eu-hex-mark {
+      fill: var(--hex-ink);
+    }
+    .eu-hex-word {
+      fill: var(--hex-ink);
+      font-family: var(--eva-wide), "Arial Black", sans-serif;
+      font-weight: 800;
+      font-size: 30px;
+      letter-spacing: -0.01em;
+    }
+    /* film grain: grey noise in hard-light, so it both darkens and lifts the
+       plate, and lifts specks out of the black ink, without moving the hue */
+    .eu-hex-grain {
+      mix-blend-mode: hard-light;
+      opacity: var(--hex-grain);
+      pointer-events: none;
+    }
+    /* the tile arrives once, overexposed, and settles to its fill; it never
+       goes dark again. In a wall each tile waits for its turn */
+    .eu-hex[data-ignite] .eu-hex-plate {
+      animation: eu-hex-strike 220ms cubic-bezier(0.23, 1, 0.32, 1) var(--emg-d, 0ms) both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .eu-hex-plate {
+        animation: none !important;
+      }
+    }
+    .eu-countdown-chassis {
+      --cd-col: var(--eu-cd-internal);
+      --cd-dim: var(--eu-cd-internal-dim);
+      --cd-ground: var(--eu-cd-ground);
+      --cd-well: var(--eu-cd-well);
+      --cd-off: var(--eu-cd-off);
+      --cd-lamp-ground: var(--eu-cd-lamp-ground);
+      --cd-lamp-ink: var(--eu-cd-lamp-ink);
+      --cd-lamp-off: var(--eu-cd-lamp-off);
+      --cd-alarm: var(--eu-cd-internal);
+      --cd-beam: linear-gradient(90deg, var(--eu-cd-internal-beam-from), var(--eu-cd-internal-beam-to));
+      width: 100%;
+      max-width: 680px;
+      border: 2px solid var(--cd-col);
+      background: var(--cd-ground);
+    }
+    .eu-countdown-chassis[data-power="external"] {
+      --cd-col: var(--eu-cd-external);
+      --cd-dim: var(--eu-cd-external-dim);
+      --cd-beam: linear-gradient(90deg, var(--eu-cd-external-beam-from) 0%, var(--eu-cd-external) 50%, var(--eu-cd-external-beam-to) 100%);
+    }
+    .eu-cd-beam-top { height: 12px; background: var(--cd-beam); }
+    .eu-cd-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 10px; padding: 12px; }
+    .eu-cd-left { display: flex; flex-direction: column; gap: 8px; }
+    .eu-cd-head { display: flex; align-items: baseline; gap: 8px; color: var(--cd-col); }
+    .eu-cd-jp { font: 800 18px/1 var(--eva-mincho), serif; transform: scaleX(0.75); transform-origin: left; }
+    .eu-cd-en { font: 500 13px/1 var(--eva-telop), sans-serif; letter-spacing: 0.08em; }
+    .eu-cd-svg { width: 100%; height: 108px; }
+    .eu-7seg-on { fill: var(--cd-col); }
+    .eu-7seg-off { fill: var(--cd-off); }
+    .eu-cd-lamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 5px; background: var(--cd-beam); }
+    .eu-cd-lamp {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 2px;
+      border: 0;
+      background: var(--cd-lamp-ground);
+      color: var(--cd-lamp-ink);
+      font: 700 10px/1 var(--eva-telop), sans-serif;
+      cursor: pointer;
+    }
+    .eu-cd-lamp-bar { width: 100%; height: 6px; background: var(--cd-lamp-off); }
+    .eu-cd-lamp[data-selected],
+    .eu-cd-lamp[aria-checked="true"] { color: var(--cd-alarm); }
+    .eu-cd-lamp[data-selected] .eu-cd-lamp-bar,
+    .eu-cd-lamp[aria-checked="true"] .eu-cd-lamp-bar { background: var(--cd-alarm); }
+    .eu-cd-right { display: grid; grid-template-rows: auto auto auto; align-content: center; gap: 6px; }
+    .eu-cd-power-box {
+      display: grid;
+      grid-template-columns: 1fr 34%;
+      padding: 0;
+      border: 1.5px solid var(--cd-dim);
+      background: var(--cd-well);
+      color: var(--cd-dim);
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .eu-cd-power-box > span { display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 8px 10px; }
+    .eu-cd-power-box strong { font: 800 32px/0.9 var(--eva-mincho), serif; }
+    .eu-cd-power-box small { font: 500 13px/1 var(--eva-telop), sans-serif; letter-spacing: 0.12em; }
+    .eu-cd-stripes { opacity: 0; background: repeating-linear-gradient(-48deg, var(--cd-alarm) 0 10px, var(--cd-well) 10px 20px); }
+    .eu-cd-power-box[data-lit="true"] { border-color: var(--cd-col); color: var(--cd-col); }
+    .eu-cd-power-box[data-lit="true"] .eu-cd-stripes { opacity: 1; }
+    .eu-cd-mid-plate {
+      display: flex;
+      flex-direction: column;
+      padding: 5px 8px;
+      border: 1px solid var(--cd-col);
+      color: var(--cd-col);
+    }
+    .eu-cd-mid-plate strong { font: 800 14px/1 var(--eva-mincho), serif; }
+    .eu-cd-mid-plate small { font: 500 9px/1.2 var(--eva-telop), sans-serif; letter-spacing: 0.08em; }
+
+    @media (max-width: 1023px) {
+      .eu-cd-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .eu-cd-lamp,
+    .eu-cd-power-box {
+      transition: scale 100ms var(--eu-ease-out);
+    }
+    .eu-cd-lamp:active,
+    .eu-cd-power-box:active {
+      scale: 0.97;
+    }
+  }
+}
+
+@keyframes eu-af-scroll {
+  to {
+    transform: translateX(calc(-100% / 6));
+  }
+}
+@keyframes eu-af-blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.06;
+  }
+}
+@keyframes eu-af-drift {
+  to {
+    transform: translateX(-25%);
+  }
+}
+@keyframes eu-af-tape {
+  to {
+    -webkit-mask-position: 13.2cqh 0;
+    mask-position: 13.2cqh 0;
+  }
+}
+@keyframes eu-af-fade {
+  0%,
+  42% {
+    opacity: 1;
+  }
+  55%,
+  88% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes eu-hex-strike {
+  from { fill: var(--hex-strike); }
+  to { fill: var(--hex-fill); }
+}

@@ -28,14 +28,24 @@ const power = (label: string) =>
 module('Integration | Component | countdown', function (hooks) {
   setupRenderingTest(hooks);
 
+  hooks.beforeEach(() => {
+    document.documentElement.dataset['theme'] = 'eva-original';
+  });
+  hooks.afterEach(() => {
+    delete document.documentElement.dataset['theme'];
+  });
+
   // Time is driven by hand: one tick is one 50 ms step of the countdown.
   let ticks: Map<number, () => void>;
-  let real: [typeof window.setInterval, typeof window.clearInterval];
+  let real: Pick<typeof window, 'setInterval' | 'clearInterval'>;
 
   hooks.beforeEach(function () {
     ticks = new Map();
     let id = 0;
-    real = [window.setInterval, window.clearInterval];
+    real = {
+      setInterval: window.setInterval.bind(window),
+      clearInterval: window.clearInterval.bind(window),
+    };
     window.setInterval = ((fn: () => void, ms: number) => {
       if (ms !== 50) throw new Error(`unexpected interval ${ms}`);
       ticks.set(++id, fn);
@@ -47,7 +57,7 @@ module('Integration | Component | countdown', function (hooks) {
   });
 
   hooks.afterEach(function () {
-    [window.setInterval, window.clearInterval] = real;
+    Object.assign(window, real);
   });
 
   async function run(count: number) {

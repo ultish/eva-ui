@@ -153,7 +153,7 @@ All our CSS goes in `@layer utilities.eva` (declared after daisyUI's plugin) and
 
 ### Don't
 
-- Don't write a hex or `rgb()` literal. (Eva's own hardcodes are the only exceptions: monolith `#050505`/`#f4f1ea`/`#e6e4de`, mint-fill ink `#050a07`, badge blue `#7cc0ff`, `#081426`.)
+- Don't write a hex or `rgb()` literal. (Eva's own hardcodes are the only exceptions: monolith `#050505`/`#f4f1ea`/`#e6e4de`, mint-fill ink `#050a07`, badge blue `#7cc0ff`, `#081426`. Instrument hardcodes are not written in component CSS: they are the `--eu-flash-*`, `--eu-hex-*` and `--eu-cd-*` tokens in `vars.css`.)
 - Don't invent a colour, a hover state, or a variant Eva doesn't have. Hover exists on buttons only.
 - Don't map a daisyUI key to an Eva token because the hex matches; map it by job.
 - Don't use `secondary` / `accent` / `warning` expecting a different colour. They alias `primary`.

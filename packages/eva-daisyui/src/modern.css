@@ -152,5 +152,84 @@
     .navbar { border-bottom-color: var(--fx-line); }
 
     :focus-visible { outline: 1px solid var(--fx-yellow); outline-offset: 2px; }
+
+    /* ---------- Alert Flash: the alert look is lit ink on a dark field ---------- */
+    .eu-af[data-variant="alert"] {
+      --af-field-alert: var(--af-ground);
+      --af-ink: var(--af-word);
+    }
+
+    /* ---------- Emergency Hex: a hairline outline, lit tiles filled ---------- */
+    .eu-hex-grain { opacity: calc(var(--hex-grain) * 0.6); }
+    .eu-hex-plate,
+    .eu-hex[data-ignite] .eu-hex-plate {
+      animation: none;
+      fill: color-mix(in srgb, var(--fx-red-fill) 18%, transparent);
+      stroke: var(--fx-red);
+      stroke-width: 1px;
+      stroke-opacity: 0.7;
+      vector-effect: non-scaling-stroke;
+    }
+    .eu-hex[data-lit] .eu-hex-plate {
+      fill: color-mix(in srgb, var(--fx-red-fill) 72%, transparent);
+      stroke-opacity: 1;
+    }
+    .eu-hex-mark {
+      fill: none;
+      stroke: var(--fx-red);
+      stroke-width: 1px;
+      stroke-opacity: 0.8;
+      vector-effect: non-scaling-stroke;
+    }
+    .eu-hex[data-lit] .eu-hex-mark { fill: var(--fx-red); fill-opacity: 0.85; stroke: none; }
+    .eu-hex-word { fill: var(--fx-red); font-weight: 400; font-size: 24px; }
+    .eu-hex[data-lit] .eu-hex-word { fill: var(--fx-white); }
+
+    /* ---------- Countdown: black glass, hairline lamps ---------- */
+    .eu-countdown-chassis {
+      --cd-col: var(--fx-red);
+      --cd-dim: var(--fx-grey-dim);
+      --cd-beam: linear-gradient(90deg, var(--fx-red), transparent);
+      --cd-off: var(--fx-off);
+      --cd-alarm: var(--cd-col);
+      border: 1px solid transparent;
+      background: var(--fx-card);
+    }
+    .eu-countdown-chassis[data-power="external"] {
+      --cd-col: var(--fx-yellow);
+      --cd-beam: linear-gradient(90deg, var(--fx-yellow), transparent);
+    }
+    .eu-cd-beam-top { height: 1px; opacity: 0.5; }
+    .eu-cd-grid { gap: 20px; padding: 28px 32px; }
+    .eu-cd-en,
+    .eu-cd-lamp,
+    .eu-cd-power-box small,
+    .eu-cd-mid-plate small {
+      font: 500 11px/1.2 var(--eva-telop);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .eu-cd-lamp,
+    .eu-cd-mid-plate small { font-size: 8px; }
+    .eu-cd-lamps { padding: 6px 0 0; background: none; border-top: 1px solid var(--fx-line); }
+    .eu-cd-lamp { background: transparent; color: var(--fx-yellow-mid); }
+    .eu-cd-lamp-bar { height: 2px; background: var(--fx-grey-dim); }
+    .eu-cd-lamp[aria-checked="true"] { color: var(--cd-col); }
+    .eu-cd-lamp[aria-checked="true"] .eu-cd-lamp-bar { background: var(--cd-col); }
+    .eu-cd-power-box { background: transparent; border: 1px solid var(--fx-grey-dim); color: var(--fx-grey-mid); }
+    .eu-cd-power-box > span { gap: 7px; }
+    .eu-cd-power-box strong { font-size: 22px; line-height: 1; }
+    .eu-cd-power-box[data-lit="true"] {
+      border-color: color-mix(in srgb, var(--cd-col) 45%, transparent);
+      color: var(--cd-col);
+    }
+    .eu-cd-stripes,
+    .eu-cd-power-box[data-lit="true"] .eu-cd-stripes {
+      background: repeating-linear-gradient(-48deg, var(--cd-col) 0 1px, transparent 1px 7px);
+      opacity: 0;
+    }
+    .eu-cd-power-box[data-lit="true"] .eu-cd-stripes { opacity: 0.6; }
+    .eu-cd-mid-plate { gap: 5px; padding: 7px 8px; border-color: var(--fx-line); color: var(--fx-yellow-mid); }
+    .eu-cd-mid-plate strong { font-size: 12px; }
   }
 }
