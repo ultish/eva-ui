@@ -7,7 +7,16 @@ import { setup } from 'qunit-dom';
 import { start as qunitStart, setupEmberOnerrorValidation } from 'ember-qunit';
 
 export function start() {
-  setApplication(Application.create(config.APP));
+  // The test build runs in development mode, so keep the app under test from
+  // booting itself or writing to the address bar.
+  config.locationType = 'none';
+  setApplication(
+    Application.create({
+      ...config.APP,
+      autoboot: false,
+      rootElement: '#ember-testing',
+    }),
+  );
 
   setup(QUnit.assert);
   setupEmberOnerrorValidation();
