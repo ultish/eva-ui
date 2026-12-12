@@ -19,7 +19,7 @@ const style = (selector: string, pseudo?: string) =>
 const EVA = {
   'eva-original': {
     headHeight: 57,
-    toggleHeight: 33,
+    buttonHeight: 33,
     titleSize: '17px',
     th: { size: '12px', weight: '700' },
     rails: {
@@ -39,7 +39,7 @@ const EVA = {
     selectedTab: 'rgb(240, 135, 36)',
   },
   'eva-modern': {
-    toggleHeight: 40,
+    buttonHeight: 40,
     titleSize: '14px',
     th: { size: '11px', weight: '500' },
     rails: {
@@ -60,7 +60,7 @@ const EVA = {
     selectedTab: 'color(srgb 0.980392 0.980392 0.980392 / 0.045)',
   },
   'eva-mono': {
-    toggleHeight: 40,
+    buttonHeight: 40,
     titleSize: '14px',
     th: { size: '11px', weight: '500' },
     rails: {
@@ -90,6 +90,15 @@ module('Acceptance | Eva page parity', function (hooks) {
 
   for (const theme of THEMES) {
     const eva = EVA[theme];
+
+    const assertActionHeights = (assert: Assert, dialog: string) => {
+      const buttons = findAll(`${dialog} .modal-action .btn`) as HTMLElement[];
+      assert.deepEqual(
+        buttons.map((button) => button.offsetHeight),
+        [eva.buttonHeight, eva.buttonHeight],
+        `${dialog} action buttons`,
+      );
+    };
 
     test(`${theme}: alerts carry the severity on rail, heading and hazard`, async function (assert) {
       await visit(`/feedback?theme=${theme}`);
@@ -123,7 +132,10 @@ module('Acceptance | Eva page parity', function (hooks) {
       assert.strictEqual(style(box).borderTopColor, eva.emergencyFrame);
       assert.strictEqual(style(`${box} .eva-dialog-jp`).fontSize, '28px');
       assert.strictEqual(style(`${box} .eva-dialog-jp`).color, eva.rails.error);
+      assertActionHeights(assert, '#alert-dialog');
       await click('#alert-dialog .modal-action button');
+      await click('[data-open="dialog"]');
+      assertActionHeights(assert, '#dialog');
       assert.dom('#dialog .eva-hazard').doesNotExist();
       assert.notStrictEqual(
         style('#dialog .modal-box').borderTopColor,
@@ -169,7 +181,7 @@ module('Acceptance | Eva page parity', function (hooks) {
       const title = `${panel} > .collapse-title`;
       const toggle = () => find(`${title} .btn`) as HTMLElement;
       assert.strictEqual(style(title).fontSize, eva.titleSize, 'open');
-      assert.strictEqual(toggle().offsetHeight, eva.toggleHeight);
+      assert.strictEqual(toggle().offsetHeight, eva.buttonHeight);
       if ('headHeight' in eva) {
         assert.strictEqual(
           (find(title) as HTMLElement).offsetHeight,
