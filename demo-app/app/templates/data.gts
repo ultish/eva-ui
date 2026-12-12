@@ -33,4 +33,27 @@ import Specimen from '../components/specimen.gts';
   <Specimen @name="data-grid" @title="Data grid (glide-data-grid-ember)">
     <EvaGrid />
   </Specimen>
+
+  <Specimen @name="stat" @title="Stat">
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-title">Sync ratio</div>
+        <div class="stat-value">41.3%</div>
+        <div class="stat-desc">Above activation threshold</div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">Internal battery</div>
+        <div class="stat-value">04:53</div>
+        <div class="stat-desc">Cable disconnected</div>
+      </div>
+    </div>
+  </Specimen>
+
+  <Specimen @name="kbd" @title="Kbd">
+    <p>Press
+      <kbd class="kbd">Ctrl</kbd>
+      +
+      <kbd class="kbd">K</kbd>
+      to search the archive.</p>
+  </Specimen>
 </template>

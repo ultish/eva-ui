@@ -23,6 +23,7 @@ const PAGES: Record<
       ],
       'button:disabled': 1,
     },
+    join: { '.join button': ['Day', 'Week', 'Month'] },
     badge: {
       '.badge': [
         'Default',
@@ -45,6 +46,11 @@ const PAGES: Record<
     switch: { 'input.toggle': 1 },
     slider: { 'input.range': 1 },
     'markdown-editor': { '.ProseMirror h1': ['Operation Yashima'] },
+    'file-input': { 'input.file-input[type="file"]': 1 },
+    fieldset: {
+      'legend.fieldset-legend': ['Pilot registration'],
+      'fieldset.fieldset input': 2,
+    },
   },
   Feedback: {
     alert: {
@@ -57,6 +63,10 @@ const PAGES: Record<
     },
     progress: { 'progress.progress': 3 },
     tooltip: { '.tooltip[data-tip="Tooltip"] button': ['Hover target'] },
+    dialog: {
+      'button[data-open]': ['Open dialog'],
+      'dialog.modal': 1,
+    },
   },
   Data: {
     card: { '.card-title': ['Unit-01'], '.card button': ['Deploy'] },
@@ -67,11 +77,23 @@ const PAGES: Record<
       // Canvas text is checked in addons-test; here the grid is on the page.
       '.gdg-root': 1,
     },
+    stat: {
+      '.stat-title': ['Sync ratio', 'Internal battery'],
+      '.stat-value': ['41.3%', '04:53'],
+    },
+    kbd: { 'kbd.kbd': ['Ctrl', 'K'] },
   },
   Navigation: {
     tabs: { '[role="tab"]': ['Status', 'Log', 'Config'] },
     accordion: { '.collapse-title': ['01 Procedures', '02 Safeties'] },
     menu: { '.menu a': ['Dashboard', 'Telemetry', 'Archive'] },
+    popover: {
+      '.dropdown > [role="button"]': ['Unit options'],
+      '.dropdown-content button': ['Recalibrate', 'Eject plug'],
+    },
+    navbar: { '.navbar a': ['NERV', 'Operations', 'Personnel'] },
+    link: { 'a.link': ['Read the protocol'] },
+    divider: { '.divider': ['OR', ''] },
   },
 };
 
@@ -127,6 +149,17 @@ module('Acceptance | gallery', function (hooks) {
     localStorage.setItem('eva-theme', 'eva-modern');
     await visit('/?theme=amber');
     assert.strictEqual(theme(), 'eva-modern');
+  });
+
+  test('?theme= is followed when the URL changes and is not remembered', async function (assert) {
+    localStorage.setItem('eva-theme', 'eva-modern');
+    await visit('/?theme=eva-mono');
+    assert.strictEqual(theme(), 'eva-mono');
+    assert.strictEqual(localStorage.getItem('eva-theme'), 'eva-modern');
+
+    await visit('/?theme=eva-original');
+    assert.strictEqual(theme(), 'eva-original');
+    assert.strictEqual(localStorage.getItem('eva-theme'), 'eva-modern');
   });
 
   test('with no ?theme= and nothing stored the theme is eva-original', async function (assert) {

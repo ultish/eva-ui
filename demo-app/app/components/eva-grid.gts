@@ -66,7 +66,7 @@ export default class EvaGrid extends Component {
     observer.observe(document.documentElement, {
       attributeFilter: ['data-theme'],
     });
-    // After this render: the theme on <html> is set by an ancestor's modifier.
+    // After this render: the first read sets tracked state the template uses.
     queueMicrotask(read);
     return () => observer.disconnect();
   });

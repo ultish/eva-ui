@@ -8,28 +8,28 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 
 | daisyUI | Eva counterpart | Status | Notes |
 |---|---|---|---|
-| btn (+ join) | Button, Toggle Group (as join) | ✅ O M Mo | O/M compared with live Eva pages; join border fixed, not demoed |
+| btn (+ join) | Button, Toggle Group (as join) | ✅ O M Mo | O/M compared with live Eva pages; join demoed with a pressed button |
 | badge | Badge | ✅ O M Mo | |
 | card | Card | ✅ O M Mo | episode / monolith / chamber variants ⬜ |
 | alert | Alert | ✅ O M Mo | O hazard-stripe emergency variant ⬜ |
 | input, textarea | Input, Textarea | ✅ O M Mo | clear-button group ⬜ |
-| select | Select (trigger) | ✅ O M Mo | Eva's custom list = Choices addon ⬜ |
-| file-input | — | 🟡 | shares the input rule |
+| select | Select | ✅ O M Mo | open list styled (customizable select), O/M compared with live Eva; kanji column ⬜; Choices addon ⬜ |
+| file-input | — | ✅ O M Mo | field rule plus styled button (D7) |
 | checkbox, radio | Checkbox, Radio Group | ✅ O M Mo | O compared with live Eva |
 | toggle | Switch | ✅ O M Mo | |
 | range | Slider | ✅ O M Mo | needs `range-fill` modifier for the fill |
 | progress | Progress | ✅ O M Mo | |
 | tab | Tabs | ✅ O M Mo | |
 | table | Table | ✅ O M Mo | |
-| tooltip | Tooltip | ✅ O M Mo | shown with `tooltip-open`; hover behaviour not exercised |
+| tooltip | Tooltip | ✅ O M Mo | hover exercised by `scripts/popups.mjs` |
 | collapse | Accordion, Collapsible | ✅ O M Mo | number/kanji columns ⬜ |
 | menu | — (derived from select item) | ✅ O M Mo | |
-| modal | Dialog, Alert Dialog | 🟡 | not opened in the demo |
-| dropdown | Popover | 🟡 | not in the demo |
-| kbd, stat, navbar, divider, link, label, fieldset | — | 🟡 | styled, not in the demo |
+| modal | Dialog, Alert Dialog | ✅ O M Mo | Dialog opened; O/M compared with live Eva. Alert Dialog, kanji caption and hazard bar ⬜ |
+| dropdown | Popover | ✅ O M Mo | opened as a menu dropdown; Eva's popover content layout ⬜ |
+| kbd, stat, navbar, divider, link, label, fieldset | — | ✅ O M Mo | styled from the guide's rules (D7) |
 | toast | Toast | ⬜ | daisyUI's toast is layout only; Eva toast needs alert-style item + slide-in |
 | validator | — (Eva has no invalid state) | ⬜ | by D4 we add none |
-| loading, skeleton, steps, timeline, breadcrumbs, pagination (join), avatar, indicator, status, rating, swap, filter, list, stack, text-rotate, countdown, otp, radial-progress, calendar, carousel, chat, diff, dock, drawer, fab, footer, hero, mask, mockup-*, megamenu, hover3d, hovergallery, aura | none | ⬜ | no Eva equivalent. They already pick up the theme colours (keys point at Eva tokens) and square corners; fonts, frames and label type are not Eva-styled. Derive from the guide's rules when needed |
+| loading, skeleton, steps, timeline, breadcrumbs, pagination (join), avatar, indicator, status, rating, swap, filter, list, stack, text-rotate, countdown, otp, radial-progress, calendar, carousel, chat, diff, dock, drawer, fab, footer, hero, mask, mockup-*, megamenu, hover3d, hovergallery, aura | none | ⬜ | no Eva equivalent. They already pick up the theme colours (keys point at Eva tokens) and square corners; fonts, frames and label type are not Eva-styled. **Decided (THEME-GUIDE D7): themed by colour only** until an app needs one |
 
 ## B. Eva components (42) and where each lives
 
@@ -38,9 +38,9 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Eva component | Via | Status |
 |---|---|---|
 | Accordion, Collapsible | `collapse` | ✅ (columns ⬜) |
-| Alert, Alert Dialog, Dialog | `alert`, `modal` | alert ✅, dialogs 🟡 |
+| Alert, Alert Dialog, Dialog | `alert`, `modal` | alert ✅, Dialog ✅, Alert Dialog ⬜ |
 | Badge, Button, Card, Checkbox, Input, Textarea, Progress, Radio, Select, Slider, Switch, Table, Tabs, Tooltip | same-named daisyUI | ✅ (see A) |
-| Popover | `dropdown` / floating-ember | 🟡 |
+| Popover | `dropdown` / floating-ember | 🟡 (dropdown done; popover layout ⬜) |
 | Toast | `toast` + `alert` | ⬜ |
 | Toggle Group | `join` of `btn` + `aria-pressed` | 🟡 (pressed state done) |
 | Segmented Control | `join` of `btn` (new `.eva-seg`) | ⬜ |
@@ -80,6 +80,6 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 
 | Theme | Gallery seen in browser | Compared against live Eva page | Not yet exercised |
 |---|---|---|---|
-| Original | ✅ | button, checkbox | modal, dropdown, toast, hover/focus states |
-| Modern | ✅ | button | select list, modal, tooltip hover, toast |
-| Mono | ✅ | none | same as Modern |
+| Original | ✅ | button, checkbox, dialog, select list | toast, focus states |
+| Modern | ✅ | button, dialog, select list | toast, focus states |
+| Mono | ✅ | none | toast, focus states |

@@ -15,7 +15,7 @@
     "test": "tests"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "pnpm --filter eva-ember build && vite build",
     "format": "prettier . --cache --write",
     "lint": "concurrently \"pnpm:lint:*(!fix)\" --names \"lint:\" --prefixColors auto",
     "lint:css": "stylelint \"**/*.css\"",
@@ -26,9 +26,9 @@
     "lint:hbs:fix": "ember-template-lint . --fix",
     "lint:js": "eslint . --cache",
     "lint:js:fix": "eslint . --fix",
-    "lint:types": "ember-tsc --noEmit",
-    "start": "vite",
-    "test": "vite build --mode development && testem ci --port 0"
+    "lint:types": "pnpm --filter eva-ember build && ember-tsc --noEmit",
+    "start": "pnpm --filter eva-ember build && vite",
+    "test": "pnpm --filter eva-ember build && vite build --mode development && testem ci --port 0"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
@@ -84,6 +84,7 @@
     "eslint-plugin-qunit": "^8.2.6",
     "eslint-plugin-warp-drive": "^5.9.1",
     "eva-daisyui": "workspace:*",
+    "eva-ember": "workspace:*",
     "globals": "^16.5.0",
     "prettier": "^3.9.10",
     "prettier-plugin-ember-template-tag": "^2.1.8",
