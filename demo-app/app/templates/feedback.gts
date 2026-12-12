@@ -1,6 +1,9 @@
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { pageTitle } from 'ember-page-title';
+import Popover from 'floating-ember/components/popover';
+import Tooltip from 'floating-ember/components/tooltip';
+import tooltip from 'floating-ember/modifiers/tooltip';
 import Specimen from '../components/specimen.gts';
 
 const showModal = (id: string) =>
@@ -57,9 +60,54 @@ const showModal = (id: string) =>
 
   <Specimen @name="tooltip" @title="Tooltip">
     <div class="pt-16 pl-32">
-      <div class="tooltip" data-tip="Mesolimbic neural pathway linking pilot psyche to biomechanical core.">
+      <div
+        class="tooltip"
+        data-tip="Mesolimbic neural pathway linking pilot psyche to biomechanical core."
+      >
         <button type="button" class="btn">A10 nerve</button>
       </div>
+    </div>
+  </Specimen>
+
+  <Specimen @name="floating-tooltip" @title="Tooltip (floating-ember)">
+    <div class="flex flex-wrap gap-3">
+      <button
+        type="button"
+        class="btn"
+        data-test-tooltip="modifier"
+        {{tooltip "Sync ratio 41.3%" placement="top" delay=0}}
+      >Modifier</button>
+      <Tooltip @placement="bottom" @delay={{0}} @arrow={{true}}>
+        <:trigger as |trigger|>
+          <button
+            type="button"
+            class="btn"
+            data-test-tooltip="component"
+            {{trigger}}
+          >With arrow</button>
+        </:trigger>
+        <:content>Umbilical cable connected.</:content>
+      </Tooltip>
+    </div>
+  </Specimen>
+
+  <Specimen @name="floating-popover" @title="Popover (floating-ember)">
+    <div>
+      <Popover>
+        <:trigger as |trigger|>
+          <button
+            type="button"
+            class="btn"
+            data-test-popover
+            {{trigger}}
+          >Details</button>
+        </:trigger>
+        <:content>
+          <div class="eva-pop-jp">搭乗</div>
+          <h3 class="eva-pop-title">Entry plug</h3>
+          <p class="eva-pop-desc">Plug inserted. LCL circulating.</p>
+        </:content>
+      </Popover>
     </div>
   </Specimen>
 

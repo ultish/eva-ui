@@ -149,7 +149,7 @@ Eva has **no hover/invalid/checked CSS** for most widgets; "Hover" below is our 
 | **Tabs** | `.eva-tabs` > `tabs tabs-box` + `.eva-tabpanel` | boxed 1.5px frame, selected = solid accent slab | card, selected = white type on tint | same | source has a right-hairline artefact in Modern; do not copy |
 | **Table** | `table` | 1.5px frame, header `base-300` accent caps telop 12px, mono 12.5px cells | frameless, header 11px caps muted-accent, 1px row lines | same | |
 | **Progress** | `progress` | 12px bordered track on `base-100`, fill by tone (accent/mint/alarm) | 5px hatched track, 3px fill | same | meters/level bars are custom |
-| **Popover / Tooltip** | `dropdown-content eva-popover` (`.eva-pop-jp`, `h3`, `p`) / `tooltip` (+ floating-ember) | 2px accent frame, glow, `base-200` | 1px hairline, big shadow | same | |
+| **Popover / Tooltip** | `dropdown-content eva-popover` (`.eva-pop-jp`, `.eva-pop-title`, `.eva-pop-desc`) / `tooltip` (+ floating-ember) | 2px accent frame, glow, `base-200` | 1px hairline, big shadow | same | |
 | **Toast** | `toast` + `alert` | 2px frame, glow if emergency, slides down 8px | 1px hairline, shadow | same | stack, top |
 | **Kbd** | `kbd` | 1.5px `--eu-border` box, mono | hairline box, muted text | same | not in Eva's widget list (D7) |
 | **Stat** | `stats` / `stat` | framed surface, solid soft dividers, accent caps title, display numerals, mono muted description | card, no frame, muted-accent 11px title | same | D7 |

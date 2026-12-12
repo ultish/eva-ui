@@ -41,6 +41,15 @@ importers:
       '@fontsource/shippori-mincho-b1':
         specifier: ^5.3.1
         version: 5.3.1
+      choices-ember:
+        specifier: 0.1.7
+        version: 0.1.7(@babel/core@7.29.17(supports-color@10.2.2))(choices.js@11.2.4)(daisyui@5.8.3)(ember-source@7.4.2(@glimmer/component@2.2.1)(supports-color@10.2.2))(tailwindcss@4.3.5)
+      choices.js:
+        specifier: ^11.2.4
+        version: 11.2.4
+      floating-ember:
+        specifier: 0.2.0
+        version: 0.2.0(@babel/core@7.29.17(supports-color@10.2.2))(@ember/test-helpers@5.8.1(@babel/core@7.29.17(supports-color@10.2.2)))(ember-source@7.4.2(@glimmer/component@2.2.1)(supports-color@10.2.2))
     devDependencies:
       '@babel/core':
         specifier: ^7.29.13
@@ -1150,6 +1159,15 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@floating-ui/core@1.8.0':
+    resolution: {integrity: sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ==}
+
+  '@floating-ui/dom@1.8.0':
+    resolution: {integrity: sha512-yXSrzeHZBTZadLOlfyhCkJHNeLJnHRnRInwdZ40L7ZiaAtrBwoYlsDrX3v5zB1Utk7CLfzcOVnVVWoXEky7Ceg==}
+
+  '@floating-ui/utils@0.2.12':
+    resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
   '@fontsource/archivo@5.3.1':
     resolution: {integrity: sha512-SLs+3vQMMo7NFsXwt+gP+ufJnpuCQHRetBGzPqMyIalxUIkb9s2R6KZXIv8SwON8ujPYT4qBAPh3SO8wKm0ffw==}
@@ -2623,6 +2641,22 @@ packages:
     resolution: {integrity: sha512-wqW3VdPnlSWT4eRiYX+hcs+C6ViBPUWk1qTCd+37qw9kEm/a5n2qcyQDMBWvSYKN/ctqZzeXNQaeBjOetJJUkw==}
     deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
+  choices-ember@0.1.7:
+    resolution: {integrity: sha512-0TX64ANcFKWuJRfrQHEq4AwdRMHPgEoDrFNNQMHvIbaZmDBl/DdW2/IpkUqM4Xb2G5qb/jIuhO2iyg8ltrIc5w==}
+    peerDependencies:
+      choices.js: ^11.0.0
+      daisyui: '>= 5.0.0'
+      ember-source: '>= 6.0.0'
+      tailwindcss: '>= 4.0.0'
+    peerDependenciesMeta:
+      daisyui:
+        optional: true
+      tailwindcss:
+        optional: true
+
+  choices.js@11.2.4:
+    resolution: {integrity: sha512-3ESJ42LC1cFPIK2sRxa+Y1zEM5vpeOL/FrZHh6dqqqTHf23FStbjKhxP+eMC0F3O0xRUkhQmOOtUxIi83RxhTg==}
+
   chokidar@5.0.0:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
@@ -3605,6 +3639,18 @@ packages:
 
   flatted@3.6.1:
     resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
+
+  floating-ember@0.2.0:
+    resolution: {integrity: sha512-zbZ3h72qfTuIbZaU74pV7mMRp27pskRnMwQhA1wLE50L/CqTRZBPea60jctsCSxtlQQDe1U4tWWGDaOw6xDoLw==}
+    peerDependencies:
+      '@ember/test-helpers': '>= 4.0.0'
+      ember-source: '>= 6.0.0'
+    peerDependenciesMeta:
+      '@ember/test-helpers':
+        optional: true
+
+  focus-trap@7.8.0:
+    resolution: {integrity: sha512-/yNdlIkpWbM0ptxno3ONTuf+2g318kh2ez3KSeZN5dZ8YC6AAmgeWz+GasYYiBJPFaYcSAPeu4GfhUaChzIJXA==}
 
   follow-redirects@1.16.3:
     resolution: {integrity: sha512-toOSoqN6d51Wjf1aOFJYcoVv1aND9rj/CwjLU0Vz40oDuSpWDayCeKe4JpL5NL0WdFvoOOCI3BRo69HahjbR1A==}
@@ -5410,6 +5456,9 @@ packages:
     resolution: {integrity: sha512-vngT2JmkSapgq0z7uIoYtB9kWOOzMihAAYq/D3Pjm/ODOGMgS4r++B+OZ09U4hWR6EaOdy9eqQ7/8ygbH3wehA==}
     engines: {node: 8.* || >= 10.*}
 
+  tabbable@6.5.3:
+    resolution: {integrity: sha512-j4SIctxVKG30ZFqT+NETm1f6NS5fiE6WGCXvwvwnUTKB1GptoRzY1oHbBroG2B7aAalbCOVwXZouUXqgbwnEAQ==}
+
   table@6.10.2:
     resolution: {integrity: sha512-8hxlFbKvz0li0OBM24GXVZjoY+tUweFlcLAiJVoSSg9+J/SyigcLPcNDcq9uIH6GaB1P6YN4WLPFblhWxetPHQ==}
     engines: {node: '>=10.0.0'}
@@ -7127,6 +7176,17 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
+  '@floating-ui/core@1.8.0':
+    dependencies:
+      '@floating-ui/utils': 0.2.12
+
+  '@floating-ui/dom@1.8.0':
+    dependencies:
+      '@floating-ui/core': 1.8.0
+      '@floating-ui/utils': 0.2.12
+
+  '@floating-ui/utils@0.2.12': {}
+
   '@fontsource/archivo@5.3.1': {}
 
   '@fontsource/barlow-condensed@5.3.1': {}
@@ -8769,6 +8829,24 @@ snapshots:
     dependencies:
       inherits: 2.0.4
 
+  choices-ember@0.1.7(@babel/core@7.29.17(supports-color@10.2.2))(choices.js@11.2.4)(daisyui@5.8.3)(ember-source@7.4.2(@glimmer/component@2.2.1)(supports-color@10.2.2))(tailwindcss@4.3.5):
+    dependencies:
+      '@embroider/addon-shim': 1.11.0
+      '@glimmer/component': 2.2.1
+      choices.js: 11.2.4
+      decorator-transforms: 2.4.0(@babel/core@7.29.17(supports-color@10.2.2))
+      ember-modifier: 4.3.0(@babel/core@7.29.17(supports-color@10.2.2))
+      ember-source: 7.4.2(@glimmer/component@2.2.1)(supports-color@10.2.2)
+    optionalDependencies:
+      daisyui: 5.8.3
+      tailwindcss: 4.3.5
+    transitivePeerDependencies:
+      - '@babel/core'
+
+  choices.js@11.2.4:
+    dependencies:
+      fuse.js: 7.1.0
+
   chokidar@5.0.0:
     dependencies:
       readdirp: 5.1.1
@@ -9905,6 +9983,25 @@ snapshots:
       hookified: 1.15.1
 
   flatted@3.6.1: {}
+
+  floating-ember@0.2.0(@babel/core@7.29.17(supports-color@10.2.2))(@ember/test-helpers@5.8.1(@babel/core@7.29.17(supports-color@10.2.2)))(ember-source@7.4.2(@glimmer/component@2.2.1)(supports-color@10.2.2)):
+    dependencies:
+      '@ember/test-waiters': 4.1.2
+      '@embroider/addon-shim': 1.11.0
+      '@floating-ui/dom': 1.8.0
+      '@glimmer/component': 2.2.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.17(supports-color@10.2.2))
+      ember-modifier: 4.3.0(@babel/core@7.29.17(supports-color@10.2.2))
+      ember-source: 7.4.2(@glimmer/component@2.2.1)(supports-color@10.2.2)
+      focus-trap: 7.8.0
+    optionalDependencies:
+      '@ember/test-helpers': 5.8.1(@babel/core@7.29.17(supports-color@10.2.2))
+    transitivePeerDependencies:
+      - '@babel/core'
+
+  focus-trap@7.8.0:
+    dependencies:
+      tabbable: 6.5.3
 
   follow-redirects@1.16.3(debug@4.4.3(supports-color@10.2.2)):
     optionalDependencies:
@@ -11830,6 +11927,8 @@ snapshots:
       username-sync: 1.0.3
     transitivePeerDependencies:
       - supports-color
+
+  tabbable@6.5.3: {}
 
   table@6.10.2:
     dependencies:

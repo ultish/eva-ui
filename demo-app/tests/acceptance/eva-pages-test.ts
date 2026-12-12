@@ -16,7 +16,8 @@ const EVA = {
       warning: 'rgb(240, 135, 36)',
       error: 'rgb(227, 28, 24)',
     },
-    hazard: /repeating-linear-gradient\(-45deg, rgb\(227, 28, 24\).* 8px, rgb\(6, 4, 5\) 8px/,
+    hazard:
+      /repeating-linear-gradient\(-45deg, rgb\(227, 28, 24\).* 8px, rgb\(6, 4, 5\) 8px/,
     dialogHazard: /rgb\(227, 28, 24\).* 12px, rgb\(6, 4, 5\) 12px/,
     alertPadding: '24px',
     surface: 'rgb(11, 6, 7)',
@@ -32,8 +33,10 @@ const EVA = {
       warning: 'rgb(213, 180, 101)',
       error: 'rgb(224, 54, 28)',
     },
-    hazard: /repeating-linear-gradient\(-45deg, rgb\(224, 54, 28\).* 1px, (transparent|rgba\(0, 0, 0, 0\)) 1px/,
-    dialogHazard: /rgb\(224, 54, 28\).* 1px, (transparent|rgba\(0, 0, 0, 0\)) 1px/,
+    hazard:
+      /repeating-linear-gradient\(-45deg, rgb\(224, 54, 28\).* 1px, (transparent|rgba\(0, 0, 0, 0\)) 1px/,
+    dialogHazard:
+      /rgb\(224, 54, 28\).* 1px, (transparent|rgba\(0, 0, 0, 0\)) 1px/,
     alertPadding: '16px',
     surface: 'rgb(24, 24, 27)',
     frame: 'rgba(0, 0, 0, 0)',
@@ -48,8 +51,10 @@ const EVA = {
       warning: 'rgb(233, 233, 233)',
       error: 'rgb(255, 255, 255)',
     },
-    hazard: /repeating-linear-gradient\(-45deg, rgb\(255, 255, 255\).* 1px, (transparent|rgba\(0, 0, 0, 0\)) 1px/,
-    dialogHazard: /rgb\(255, 255, 255\).* 1px, (transparent|rgba\(0, 0, 0, 0\)) 1px/,
+    hazard:
+      /repeating-linear-gradient\(-45deg, rgb\(255, 255, 255\).* 1px, (transparent|rgba\(0, 0, 0, 0\)) 1px/,
+    dialogHazard:
+      /rgb\(255, 255, 255\).* 1px, (transparent|rgba\(0, 0, 0, 0\)) 1px/,
     alertPadding: '16px',
     surface: 'rgb(23, 23, 23)',
     frame: 'rgba(0, 0, 0, 0)',
@@ -76,10 +81,7 @@ module('Acceptance | Eva page parity', function (hooks) {
         assert.strictEqual(style(`${alert} .eva-alert-title`).color, colour);
         assert.strictEqual(style(`${alert} .eva-jp`).color, colour);
       }
-      assert.strictEqual(
-        style('.alert-success').paddingLeft,
-        eva.alertPadding,
-      );
+      assert.strictEqual(style('.alert-success').paddingLeft, eva.alertPadding);
       const emergency = style('.alert-error');
       assert.true(
         eva.hazard.test(emergency.backgroundImage),
@@ -103,10 +105,7 @@ module('Acceptance | Eva page parity', function (hooks) {
       );
       assert.strictEqual(style(box).borderTopColor, eva.emergencyFrame);
       assert.strictEqual(style(`${box} .eva-dialog-jp`).fontSize, '28px');
-      assert.strictEqual(
-        style(`${box} .eva-dialog-jp`).color,
-        eva.rails.error,
-      );
+      assert.strictEqual(style(`${box} .eva-dialog-jp`).color, eva.rails.error);
       await click('#alert-dialog .modal-action button');
       assert.dom('#dialog .eva-hazard').doesNotExist();
       assert.notStrictEqual(
@@ -125,9 +124,15 @@ module('Acceptance | Eva page parity', function (hooks) {
       assert.strictEqual(list.backgroundColor, eva.surface);
       const item = '.eva-accordion .collapse';
       assert.strictEqual(style(item).borderLeftWidth, '0px');
-      assert.strictEqual(style(`${item} .collapse-title`, '::after').content, '"▸"');
+      assert.strictEqual(
+        style(`${item} .collapse-title`, '::after').content,
+        '"▸"',
+      );
       assert.strictEqual(style(`${item} .eva-acc-num`).fontSize, '12px');
-      assert.strictEqual(style(`${item} .collapse-content`).paddingLeft, '52px');
+      assert.strictEqual(
+        style(`${item} .collapse-content`).paddingLeft,
+        '52px',
+      );
     });
 
     test(`${theme}: the collapsible has a framed header and data rows`, async function (assert) {
@@ -184,8 +189,12 @@ module('Acceptance | Eva page parity', function (hooks) {
       await waitUntil(() => style(popover).opacity === '1');
       assert.strictEqual(style(popover).padding, '12px 14px');
       assert.strictEqual(style(popover).maxWidth, '280px');
-      assert.strictEqual(style(`${popover} .eva-pop-jp`).color, eva.rails.error);
+      assert.strictEqual(
+        style(`${popover} .eva-pop-jp`).color,
+        eva.rails.error,
+      );
       assert.strictEqual(style(`${popover} h3`).color, eva.rails.warning);
+      assert.strictEqual(style(`${popover} h3`).textTransform, 'uppercase');
     });
   }
 });

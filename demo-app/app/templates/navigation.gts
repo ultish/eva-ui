@@ -47,11 +47,7 @@ import Specimen from '../components/specimen.gts';
 
   <Specimen @name="collapsible" @title="Collapsible">
     <div class="collapse eva-collapsible max-w-md">
-      <input
-        type="checkbox"
-        aria-label="Entry plug bio-metrics"
-        checked
-      />
+      <input type="checkbox" aria-label="Entry plug bio-metrics" checked />
       <div class="collapse-title">
         <div>
           <div class="eva-coll-jp">機密記録 · FILE 4088</div>
@@ -69,7 +65,8 @@ import Specimen from '../components/specimen.gts';
         <div class="eva-kv-row"><span>LCL OXYGENATION</span><strong
             class="text-success"
           >99.9984%</strong></div>
-        <div class="eva-kv-row"><span>EGO BOUNDARY</span><strong>STABLE</strong></div>
+        <div class="eva-kv-row"><span>EGO BOUNDARY</span><strong
+          >STABLE</strong></div>
       </div>
     </div>
   </Specimen>
@@ -97,8 +94,9 @@ import Specimen from '../components/specimen.gts';
       <div tabindex="0" role="button" class="btn">Inspect sector K4-05 ▾</div>
       <div tabindex="-1" class="dropdown-content eva-popover mt-1">
         <div class="eva-pop-jp" aria-hidden="true">胸部核隔壁</div>
-        <h3>K4-05 · Sternal bio-core</h3>
-        <p>Core containment integrity at 41%. Recommend immediate coolant flood.</p>
+        <h3 class="eva-pop-title">K4-05 · Sternal bio-core</h3>
+        <p class="eva-pop-desc">Core containment integrity at 41%. Recommend
+          immediate coolant flood.</p>
       </div>
     </div>
   </Specimen>
