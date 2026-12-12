@@ -41,8 +41,8 @@ const noVerticalBorder = () => false;
 
 /**
  * The data grid in the current Eva theme. The canvas cannot read CSS, so its
- * colours and type are read from computed styles: surfaces from Eva's tokens,
- * header and cells from a hidden `.table`, so they match the Eva table. Read
+ * colours and type are read from computed styles: ink, accent and lines from Eva's
+ * tokens; header and fills from a hidden `.table`, so they match the Eva table. Read
  * again whenever <html data-theme> changes.
  */
 export default class EvaGrid extends Component {
@@ -76,14 +76,16 @@ export default class EvaGrid extends Component {
     const cell = getComputedStyle(root.querySelector('td')!);
     const color = (expression: string) => resolveCssColor(root, expression)!;
 
-    const headBackground = getComputedStyle(
-      root.querySelector('thead')!,
-    ).backgroundColor;
-    // Modern and Mono headers are transparent: the page shows through.
-    const bgHeader =
-      headBackground === 'rgba(0, 0, 0, 0)'
-        ? color('var(--color-base-100)')
-        : headBackground;
+    // Original fills the header and leaves the table clear over the page.
+    // Modern and Mono fill the table (a card) and leave the header clear.
+    const fill = (selector: string, under: string) => {
+      const own = getComputedStyle(
+        root.querySelector(selector)!,
+      ).backgroundColor;
+      return own === 'rgba(0, 0, 0, 0)' ? under : own;
+    };
+    const bgCell = fill('table', color('var(--color-base-100)'));
+    const bgHeader = fill('thead', bgCell);
     const accent = color('var(--eu-accent)');
     const line = color('var(--eu-border-soft)');
     const muted = color('var(--eu-muted)');
@@ -101,7 +103,7 @@ export default class EvaGrid extends Component {
       textLight: muted,
       textHeader: head.color,
       textHeaderSelected: color('var(--eu-accent-ink)'),
-      bgCell: color('var(--color-base-100)'),
+      bgCell,
       bgCellMedium: color('var(--color-base-200)'),
       bgHeader,
       bgHeaderHasFocus: bgHeader,
