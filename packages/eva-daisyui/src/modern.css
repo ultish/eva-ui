@@ -123,20 +123,22 @@
     .progress-error { color: var(--fx-red); }
 
     /* ---------- Tabs: selected = white type on a 4.5% tint (no slab) ---------- */
-    .tab { border: 1px solid transparent; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; color: var(--eu-muted); }
+    .tab { border: 0; border-inline-end: 1px solid transparent; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; color: var(--eu-muted); }
     .tab:is([aria-selected="true"], .tab-active, :checked) {
-      border-color: var(--fx-line-2);
+      border-inline-end-color: var(--fx-line-2);
       background-color: color-mix(in srgb, var(--fx-white) 4.5%, transparent);
       color: var(--fx-white);
     }
     .tabs-box { background-color: var(--fx-card); border-color: transparent; border-bottom: 1px solid var(--fx-line); }
-    .tabs-box .tab { border-inline-end: 1px solid transparent; }
+    /* outranks the Original segment rule in components.css */
+    .tabs-box .tab { border-inline-end-color: transparent; }
     .tabs-box .tab:is([aria-selected="true"], .tab-active, :checked) { border-inline-end-color: var(--fx-line-2); }
     .eva-tabs { border-color: transparent; background-color: var(--fx-card); }
     .eva-tabs > .tabs-box { background-color: transparent; border-bottom: 1px solid var(--fx-line); }
 
     /* ---------- Table: frameless ---------- */
     .table :where(thead, tfoot) { background-color: transparent; color: var(--fx-yellow-mid); font-size: 11px; font-weight: 500; letter-spacing: 0.05em; border-bottom: 1px solid var(--fx-line); }
+    .table :where(thead, tfoot) th { font-weight: 500; }
     .table { border-color: transparent; background-color: var(--fx-card); }
     .table :where(th, td) { border-color: var(--fx-line); }
     .table :where(thead tr, tbody tr:not(:last-child)) { border-bottom-color: var(--fx-line); }
@@ -173,7 +175,8 @@
     }
     .eva-accordion, .eva-collapsible { border-color: transparent; background-color: var(--fx-card); }
     .eva-collapsible:is([open], :has(> input:checked)) > .collapse-title { color: var(--fx-white); box-shadow: none; }
-    .eva-collapsible > .collapse-title { font-size: 14px; }
+    .eva-collapsible > .collapse-title,
+    .eva-collapsible:is([open], :has(> input:checked)) > .collapse-title { font-size: 14px; }
 
     .kbd { border-color: var(--fx-line-2); color: var(--eu-muted); }
     .divider { color: var(--eu-muted); }

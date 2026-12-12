@@ -322,6 +322,7 @@
       background-color: var(--color-base-300);
       color: var(--eu-accent);
       font: var(--eva-label);
+      font-size: 12px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
@@ -431,6 +432,8 @@
       box-shadow: none;
       font-size: 17px;
     }
+    /* Eva's plain button (33px). :where keeps Modern's 40px block winning */
+    :where(.eva-collapsible > .collapse-title) .btn { height: auto; min-height: 0; padding-block: 8px; --btn-p: 14px; }
     .eva-coll-jp { margin-bottom: 3px; font: 800 12px / 1 var(--eva-mincho); color: var(--eu-accent); }
     .eva-collapsible .collapse-content { padding-inline: 14px; }
     .eva-collapsible:is([open], :has(> input:checked)) > .collapse-content {
