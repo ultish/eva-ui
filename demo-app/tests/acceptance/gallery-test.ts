@@ -23,6 +23,7 @@ const PAGES: Record<
       ],
       'button:disabled': 1,
     },
+    join: { '.join button': ['Day', 'Week', 'Month'] },
     badge: {
       '.badge': [
         'Default',
@@ -44,6 +45,11 @@ const PAGES: Record<
     radio: { 'input.radio': 1 },
     switch: { 'input.toggle': 1 },
     slider: { 'input.range': 1 },
+    'file-input': { 'input.file-input[type="file"]': 1 },
+    fieldset: {
+      'legend.fieldset-legend': ['Pilot registration'],
+      'fieldset.fieldset input': 2,
+    },
   },
   Feedback: {
     alert: {
@@ -56,17 +62,33 @@ const PAGES: Record<
     },
     progress: { 'progress.progress': 3 },
     tooltip: { '.tooltip[data-tip="Tooltip"] button': ['Hover target'] },
+    dialog: {
+      'button[data-open]': ['Open dialog'],
+      'dialog.modal': 1,
+    },
   },
   Data: {
     card: { '.card-title': ['Unit-01'], '.card button': ['Deploy'] },
     table: {
       'tbody td:first-child': ['EVA-00', 'EVA-01', 'EVA-02'],
     },
+    stat: {
+      '.stat-title': ['Sync ratio', 'Internal battery'],
+      '.stat-value': ['41.3%', '04:53'],
+    },
+    kbd: { 'kbd.kbd': ['Ctrl', 'K'] },
   },
   Navigation: {
     tabs: { '[role="tab"]': ['Status', 'Log', 'Config'] },
     accordion: { '.collapse-title': ['01 Procedures', '02 Safeties'] },
     menu: { '.menu a': ['Dashboard', 'Telemetry', 'Archive'] },
+    popover: {
+      '.dropdown > [role="button"]': ['Unit options'],
+      '.dropdown-content button': ['Recalibrate', 'Eject plug'],
+    },
+    navbar: { '.navbar a': ['NERV', 'Operations', 'Personnel'] },
+    link: { 'a.link': ['Read the protocol'] },
+    divider: { '.divider': ['OR', ''] },
   },
   Instruments: {
     'alert-flash': { '.eu-af': 4 },

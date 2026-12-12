@@ -151,7 +151,12 @@ Eva has **no hover/invalid/checked CSS** for most widgets; "Hover" below is our 
 | **Progress** | `progress` | 12px bordered track on `base-100`, fill by tone (accent/mint/alarm) | 5px hatched track, 3px fill | same | meters/level bars are custom |
 | **Popover / Tooltip** | `dropdown-content` / `tooltip` (+ floating-ember) | 2px accent frame, glow, `base-200` | 1px hairline, big shadow | same | |
 | **Toast** | `toast` + `alert` | 2px frame, glow if emergency, slides down 8px | 1px hairline, shadow | same | stack, top |
-| **Kbd, link, divider, navbar, menu, stat** | same names | accent-tinted | muted | muted | not in Eva's widget list; derive from the rules above |
+| **Kbd** | `kbd` | 1.5px `--eu-border` box, mono | hairline box, muted text | same | not in Eva's widget list (D7) |
+| **Stat** | `stats` / `stat` | framed surface, solid soft dividers, accent caps title, display numerals, mono muted description | card, no frame, muted-accent 11px title | same | D7 |
+| **Navbar, menu** | `navbar`, `menu` | surface + soft rule; highlighted item = solid accent. A menu inside a navbar is transparent | overlay; highlighted = accent type on 10% tint | same | D7 |
+| **Link, divider** | `link`, `divider` | accent link; soft accent rule | accent link; hairline, muted label | same | D7 |
+| **File input, fieldset** | `file-input`, `fieldset` | field frame with a caps-label button; legend = field label; `p.label` hint = mono muted | underline field, grey-slab button | same | D7 |
+| **Select list** | `select::picker(select)` | 2px accent frame + glow; selected = `--eu-surface-2` + accent with `▶`; highlighted = solid accent | overlay surface; selected = accent type; highlighted = accent 10% tint | same | Browsers without customizable select keep their native list |
 
 ---
 
@@ -220,3 +225,4 @@ Tasks live in `../PLAN.md` (the single task list). This guide holds rules only.
 | D4 | Match Eva: hover only on buttons. Modern/Mono add no hover to standard widgets. |
 | D5 | Match Eva: bloom, grain and vignette belong to the separate optional post layer (`eva-ember-post`); halation is off in Mono. |
 | D6 | Match Eva: the page font is telop in Original, Geist in Modern/Mono. Mono (Share Tech Mono / Geist Mono) is applied per component. |
+| D7 | daisyUI components Eva lacks are split in two. **Styled from this guide's rules** (§5): the ones a plain app screen needs and that map onto an Eva part (kbd, stat, navbar, menu, link, divider, file-input, join, fieldset). **Themed by colour only**: all the rest (loading, skeleton, steps, timeline, breadcrumbs, avatar, indicator, status, rating, swap, filter, list, stack, drawer, dock, hero, and the others in `COVERAGE.md` §A). They already take Eva's colours and square corners; we write no rules for them, so we invent no Eva look that does not exist. Style one only when an app needs it, using §4 and only Eva tokens, and move it to §5. |

@@ -25,6 +25,7 @@ pnpm install                 # repo root, once
 cd demo-app && pnpm start    # dev server (add --port 4300 to pin)
 cd demo-app && pnpm build    # static build to demo-app/dist
 pnpm screenshots button      # repo root: demo vs live Eva page in all three themes (docs/SCREENSHOTS.md)
+node scripts/popups.mjs      # repo root: open modal, dropdown, tooltip and select list in all three themes (needs Chrome)
 pnpm check:contract          # repo root: validates the Eva-token to daisyUI mapping. Run after ANY edit in packages/eva-daisyui/src
 ```
 

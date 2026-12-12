@@ -26,4 +26,16 @@ import Specimen from '../components/specimen.gts';
       <span class="badge badge-plate">Red plate</span>
     </div>
   </Specimen>
+
+  <Specimen @name="join" @title="Join">
+    <div class="join" role="group" aria-label="Range">
+      <button
+        type="button"
+        class="btn join-item"
+        aria-pressed="true"
+      >Day</button>
+      <button type="button" class="btn join-item">Week</button>
+      <button type="button" class="btn join-item">Month</button>
+    </div>
+  </Specimen>
 </template>
