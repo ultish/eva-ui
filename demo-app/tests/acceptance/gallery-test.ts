@@ -146,6 +146,17 @@ module('Acceptance | gallery', function (hooks) {
     assert.strictEqual(theme(), 'eva-modern');
   });
 
+  test('?theme= is followed when the URL changes and is not remembered', async function (assert) {
+    localStorage.setItem('eva-theme', 'eva-modern');
+    await visit('/?theme=eva-mono');
+    assert.strictEqual(theme(), 'eva-mono');
+    assert.strictEqual(localStorage.getItem('eva-theme'), 'eva-modern');
+
+    await visit('/?theme=eva-original');
+    assert.strictEqual(theme(), 'eva-original');
+    assert.strictEqual(localStorage.getItem('eva-theme'), 'eva-modern');
+  });
+
   test('with no ?theme= and nothing stored the theme is eva-original', async function (assert) {
     await visit('/');
     assert.strictEqual(theme(), 'eva-original');

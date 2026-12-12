@@ -59,7 +59,7 @@ CSS in `eva-daisyui`; Ember wrappers in `eva-ember` where behaviour is needed.
 - [ ] Hazard bar utility (Original thick stripe, Modern/Mono 1px hatch); Japanese caption `.eva-jp`
 - [ ] Input group with clear button; field label pattern
 - [ ] Badge Eva aliases (`badge-nominal`, `badge-emergency`, `badge-monolith`)
-- [ ] Scaffold `eva-ember` v2 addon (shape of floating-ember); move `range-fill` modifier in; theme service (`data-theme`, persistence, `?theme=`)
+- [x] Scaffold `eva-ember` v2 addon (shape of floating-ember); move `range-fill` modifier in; theme service (`data-theme`, persistence, `?theme=`)
 - [ ] Sound effects (`sfx.ts` equivalent), optional
 
 ## Phase 3: theme your four addons (integration CSS + demo sections)
