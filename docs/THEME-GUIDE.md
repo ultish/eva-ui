@@ -11,7 +11,7 @@ Ground truth lives in four analyses (exact values, selectors, line refs). This g
 | [`analysis/eva-custom-components.md`](analysis/eva-custom-components.md) | The ~18 instrument components, hard-coded colours, proposed new variables |
 | [`analysis/daisyui-v5.md`](analysis/daisyui-v5.md) | daisyUI theme vars, layer mechanics, per-component hooks, limitations, audit of our CSS |
 
-Where this guide says "decide", the source doesn't settle it; see §10.
+Token values, the Eva-to-daisyUI mapping and the styling cookbook are in `DESIGN-SYSTEM.md`.
 
 ---
 
@@ -60,55 +60,11 @@ Rules:
 | `--radius-*` | all | 0 | 0 | 0 |
 | `--depth`, `--noise` | | 0 | 0 | 0 |
 
-### 3.2 The token contract: Eva token -> daisyUI target, by function
+### 3.2 Token contract and 3.3 Eva tokens
 
-**Rule: a daisyUI target is defined by the Eva token that does the same job, never by whichever token shares the hex.** Enforced by `packages/eva-daisyui/scripts/check-contract.mjs` (run it after any theme edit). The contract uses only `--eu-*`, which Eva defines for all three themes. `--fx-*` is Modern/Mono's private source palette and appears only in `modern.css`, as in Eva.
+Moved to **[`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md)**: the Eva tokens with values per theme (§1), the Eva-to-daisyUI key mapping by function (§2), the component-hook mapping (§3), a styling cookbook with do's and don'ts (§4), and how to add a token or theme (§5, §6). Run `pnpm check:contract` after any theme edit.
 
-**A. Theme keys (set in `themes.css`)**
-
-| Eva token (job) | daisyUI key | Original | Modern | Mono |
-|---|---|---|---|---|
-| `--eu-bg` (page / void) | `base-100` | `#060405` | `#09090b` | `#0a0a0a` |
-| `--eu-surface` (raised surface) | `base-200` | `#0b0607` | `#0f0f12` | `#0e0e0e` |
-| `--eu-surface-2` (nested surface) | `base-300` | `#12090a` | `#18181b` | `#171717` |
-| `--eu-ink` (text) | `base-content` | `#f4e8dc` | `#fafafa` | `#ffffff` |
-| `--eu-accent` (live, selected, primary) | `primary` | `#f08724` | `#d5b465` | `#e9e9e9` |
-| `--eu-accent-ink` (ink on filled accent) | `primary-content`; also `success-content`, `info-content` (Eva's "dark ink on a filled colour") | `#060405` | `#09090b` | `#0a0a0a` |
-| `--eu-mint` (nominal / ok) | `success` | `#5ee39b` | `#9f9fa9` | `#9c9c9c` |
-| `--eu-alert` (alarm / emergency) | `error` | `#e31c18` | `#e0361c` | `#ffffff` |
-| `--eu-alert-lift` (ink on filled alarm) | `error-content` | `#4a0700` | `#09090b` | `#0a0a0a` |
-| `--eu-blue` (second series / info) | `info` | `#4c96ff` | `#5a69c4` | `#b4b4b4` |
-
-Modern/Mono cards use `--fx-card` / `--fx-card-2` (the source's card tones), applied in `modern.css`; `base-200/300` there are Eva's `--eu-surface/-2`.
-
-**B. daisyUI slots Eva has no counterpart for** point at *another daisyUI slot*, so the relationship is explicit and follows any later change:
-
-| daisyUI slot | = | Why |
-|---|---|---|
-| `secondary`, `accent`, `warning` | `primary` | Eva has one accent (amber also reads as its warn) |
-| `secondary-content`, `accent-content`, `warning-content` | `primary-content` | |
-| `neutral` / `neutral-content` | `base-300` / `base-content` | Eva's monolith look (`#050505` / `#f4f1ea` literals) is applied by rule on `btn-neutral`, `badge-neutral`, not through this key |
-
-**C. Eva tokens with no theme key** bind to the daisyUI **component hook** that does the same job:
-
-| Eva token (job) | daisyUI hook | Where |
-|---|---|---|
-| `--eu-glow` (accent glow) | `--btn-shadow` (on `btn-primary`), `box-shadow` on popovers/modal | components.css |
-| `--eu-alert-glow` | `--btn-shadow` (on `btn-error`), alert/badge `box-shadow` | components.css |
-| `--eu-border` (control frame) | `--input-color` (input, textarea); `--tab-border-color`-style frames via `border-color` | components.css |
-| `--eu-border-soft` (row lines, dividers, tracks) | `--divider-color`; table/row/tab-divider borders | components.css |
-| `--eu-muted` (secondary text) | no daisyUI hook; applied to `.tab`, `.collapse-content`, `.stat-*`, etc. by rule | components.css |
-| `--eu-ease-out`, `--eu-beat` | no daisyUI hook; transition/animation timing in our rules | components.css |
-
-Non-colour keys: `--radius-*` = 0 (Eva is square in all three themes); `--border` is the hairline width (1.5px Original, 1px Modern/Mono); `--depth`, `--noise` = 0 (Eva is flat).
-
-### 3.3 Eva tokens in `vars.css` (verbatim names and values)
-
-`--eu-bg --eu-surface --eu-surface-2 --eu-accent --eu-accent-ink --eu-border --eu-border-soft --eu-ink --eu-muted --eu-mint --eu-alert --eu-alert-lift --eu-blue --eu-glow --eu-alert-glow --eu-ease-out --eu-beat` in all three themes, plus the `--fx-*` set (`ink white grey grey-mid grey-dim off plate yellow yellow-mid yellow-dim red red-fill frame* blue blue-lit card card-2 line line-2 overlay`) in Modern and Mono. Values are in `analysis/eva-original.md` §1 and `analysis/eva-modern-mono.md` §1.
-
-Two deliberate deviations: (1) `--eu-glow` / `--eu-alert-glow` are `0 0 0 0 transparent` in Modern/Mono, not `none`, because they are comma-combined in `box-shadow` and an invalid `none` would drop the whole declaration; (2) three helper tokens we derive, not in Eva: `--eva-frame` (2px Original / 1px others), `--eva-label-*` (the label type spec), `--eva-body-font`.
-
-Layout/surface mapping used by the daisyUI keys: Original `base-200` = `--eu-surface`, `base-300` = `--eu-surface-2`; Modern/Mono `base-200` = `--fx-card`, `base-300` = `--fx-card-2`.
+Two deliberate deviations from Eva's source: `--eu-glow` / `--eu-alert-glow` are `0 0 0 0 transparent` in Modern/Mono (not `none`) so comma-combined shadows stay valid; and three helper tokens are ours: `--eva-frame`, `--eva-label-*`, `--eva-body-font`.
 
 ### 3.4 Instruments: follow Eva's own per-component variables
 

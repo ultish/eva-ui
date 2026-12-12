@@ -3,6 +3,7 @@
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
+    "check:contract": "pnpm --filter eva-daisyui check",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {

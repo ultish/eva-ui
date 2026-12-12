@@ -4,8 +4,15 @@
   "description": "Evangelion (EVA-UI) themes for daisyUI v5: eva-original, eva-modern, eva-mono. CSS only, fonts bundled (no CDN).",
   "license": "MIT",
   "type": "module",
-  "keywords": ["daisyui", "tailwindcss", "theme", "evangelion"],
-  "files": ["src"],
+  "keywords": [
+    "daisyui",
+    "tailwindcss",
+    "theme",
+    "evangelion"
+  ],
+  "files": [
+    "src"
+  ],
   "exports": {
     ".": "./src/index.css",
     "./index.css": "./src/index.css",
@@ -32,5 +39,8 @@
   "devDependencies": {
     "daisyui": "^5.8.3",
     "tailwindcss": "^4.3.5"
+  },
+  "scripts": {
+    "check": "node scripts/check-contract.mjs"
   }
 }
