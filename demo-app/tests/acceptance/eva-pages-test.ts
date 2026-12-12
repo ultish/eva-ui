@@ -175,6 +175,8 @@ module('Acceptance | Eva page parity', function (hooks) {
       await visit(`/feedback?theme=${theme}`);
       assert.strictEqual(style('.tooltip', '::before').padding, '7px 10px');
       assert.strictEqual(style('.tooltip', '::after').display, 'none');
+      assert.strictEqual(style('.tooltip', '::before').textAlign, 'left');
+      assert.strictEqual(style('#dialog .modal-box p').marginBottom, '18px');
 
       await visit(`/navigation?theme=${theme}`);
       const popover = '.eva-popover';
