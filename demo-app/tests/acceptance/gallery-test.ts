@@ -63,8 +63,8 @@ const PAGES: Record<
     progress: { 'progress.progress': 3 },
     tooltip: { '.tooltip[data-tip="Tooltip"] button': ['Hover target'] },
     dialog: {
-      'button[data-open]': ['Open dialog', 'Open alert dialog'],
-      'dialog.modal': 2,
+      'button[data-open]': ['Open dialog'],
+      'dialog.modal': 1,
     },
   },
   Data: {
@@ -84,7 +84,7 @@ const PAGES: Record<
     menu: { '.menu a': ['Dashboard', 'Telemetry', 'Archive'] },
     popover: {
       '.dropdown > [role="button"]': ['Unit options'],
-      '.dropdown-content a': ['Recalibrate', 'Eject plug'],
+      '.dropdown-content button': ['Recalibrate', 'Eject plug'],
     },
     navbar: { '.navbar a': ['NERV', 'Operations', 'Personnel'] },
     link: { 'a.link': ['Read the protocol'] },

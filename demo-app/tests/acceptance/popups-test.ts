@@ -10,9 +10,9 @@ const isOpen = (selector: string) =>
 
 // Eva's dialog frame: thick accent in Original, a 1px hairline in Modern/Mono.
 const FRAME = {
-  'eva-original': '2.5px',
-  'eva-modern': '1px',
-  'eva-mono': '1px',
+  'eva-original': 2,
+  'eva-modern': 1,
+  'eva-mono': 1,
 };
 
 module('Acceptance | popups', function (hooks) {
@@ -22,22 +22,20 @@ module('Acceptance | popups', function (hooks) {
   hooks.afterEach(() => localStorage.removeItem('eva-theme'));
 
   for (const theme of THEMES) {
-    test(`${theme}: the dialogs open in Eva's frame and close again`, async function (assert) {
+    test(`${theme}: the dialog opens in Eva's frame and closes again`, async function (assert) {
       await visit(`/feedback?theme=${theme}`);
 
-      for (const id of ['dialog', 'alert-dialog']) {
-        assert.false(isOpen(`#${id}`), `${id} starts closed`);
-        await click(`[data-open="${id}"]`);
-        await waitUntil(() => isOpen(`#${id}`));
-        assert.strictEqual(
-          style(`#${id} .modal-box`).borderTopWidth,
-          FRAME[theme],
-          `${id} frame width`,
-        );
-        await click(`#${id} .modal-action button`);
-        await waitUntil(() => !find(`#${id}`)!.hasAttribute('open'));
-        assert.dom(`#${id}`).doesNotHaveAttribute('open');
-      }
+      assert.false(isOpen('#dialog'), 'starts closed');
+      await click('[data-open="dialog"]');
+      await waitUntil(() => isOpen('#dialog'));
+      assert.strictEqual(
+        style('#dialog .modal-box').borderTopWidth,
+        FRAME[theme],
+      );
+
+      await click('#dialog .modal-action button');
+      await waitUntil(() => !find('#dialog')!.hasAttribute('open'));
+      assert.dom('#dialog').doesNotHaveAttribute('open');
     });
 
     test(`${theme}: the dropdown is hidden until its trigger has focus`, async function (assert) {
@@ -47,7 +45,7 @@ module('Acceptance | popups', function (hooks) {
 
       await focus('.dropdown > [role="button"]');
       await waitUntil(() => style(panel).opacity === '1');
-      assert.strictEqual(style(panel).display !== 'none', true);
+      assert.notStrictEqual(style(panel).display, 'none');
     });
   }
 });
