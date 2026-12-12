@@ -96,7 +96,7 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 ## Phase 6: finish
 
 - [ ] `eva-ember-post` (WebGPU bloom/grain/vignette; halation off in Mono)
-- [ ] Demo app: one page per component group, theme switcher, all four of your addons
+- [ ] Demo app: one page per component group, theme switcher, all four of your addons (pages and switcher with `?theme=` done; addons pending)
 - [ ] Ember tests for components; contract check in CI
 - [ ] Accessibility pass (keyboard, focus, reduced motion)
 - [ ] READMEs, licence notices (Eva is MIT; credit it), publish setup

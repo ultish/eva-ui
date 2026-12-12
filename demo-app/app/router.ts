@@ -1,5 +1,6 @@
 import EmberRouter from '@embroider/router';
 import config from 'demo-app/config/environment';
+import { PAGES } from './pages';
 
 export default class Router extends EmberRouter {
   location = config.locationType;
@@ -7,5 +8,7 @@ export default class Router extends EmberRouter {
 }
 
 Router.map(function () {
-  // Add route declarations here
+  for (const page of PAGES) {
+    this.route(page.route);
+  }
 });

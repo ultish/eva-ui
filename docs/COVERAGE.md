@@ -1,6 +1,6 @@
 # Coverage: daisyUI components and Eva components
 
-Status snapshot as of 2026-12-13; the task list is `../PLAN.md`, which is the source of truth for what is left. "Verified" means seen in the demo gallery in the browser; it does **not** mean pixel-compared with the live Eva page unless stated.
+Status snapshot as of 2026-12-13; the task list is `../PLAN.md`, which is the source of truth for what is left. "Verified" means seen in the demo pages in the browser; it does **not** mean pixel-compared with the live Eva page unless stated.
 
 Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled in CSS, not yet seen in the demo · ⬜ not started · — not applicable.
 

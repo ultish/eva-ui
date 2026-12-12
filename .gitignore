@@ -22,3 +22,6 @@ dist-demo/
 # editor
 .idea/
 .vscode/
+
+# side by side screenshots (docs/SCREENSHOTS.md)
+/screenshots/
