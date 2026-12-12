@@ -1,0 +1,137 @@
+/* daisyUI v5 themes: the token contract.
+ *
+ * Rule: a daisyUI colour key is defined by the EVA token that does the SAME JOB,
+ * never by "whichever token happens to share the hex". Only --eu-* appear here,
+ * because --eu-* is the semantic set EVA defines for all three themes (--fx-* is
+ * Modern/Mono's private source palette, used only in modern.css as in EVA).
+ *
+ *   daisyUI key                EVA token (job)
+ *   base-100                   --eu-bg          page / void
+ *   base-200                   --eu-surface     raised surface
+ *   base-300                   --eu-surface-2   nested surface
+ *   base-content               --eu-ink         text
+ *   primary                    --eu-accent      the accent (live, selected, primary)
+ *   primary-content            --eu-accent-ink  ink on a filled accent
+ *   success                    --eu-mint        nominal / ok
+ *   error                      --eu-alert       alarm / emergency
+ *   error-content              --eu-alert-lift  ink on a filled alarm
+ *   info                       --eu-blue        second series / info
+ *   success-content,
+ *   info-content               --eu-accent-ink  EVA's "dark ink on a filled colour"
+ *
+ * daisyUI slots EVA has no counterpart for point at ANOTHER DAISYUI SLOT, so the
+ * relationship is explicit and a later change to the target flows through:
+ *   secondary, accent, warning       = primary  (EVA has one accent; amber is also its warn)
+ *   *-content of those               = primary-content
+ *   neutral / neutral-content        = base-300 / base-content  (EVA's monolith look is
+ *                                      applied by rule in components.css, not by this key)
+ *
+ * Non-colour keys: EVA is square everywhere (radius 0). --border is the hairline width.
+ * EVA tokens with no daisyUI key (--eu-border, --eu-border-soft, --eu-muted, --eu-glow,
+ * --eu-alert-glow) are bound to the daisyUI component hook of the same job in components.css
+ * (see the table in docs/THEME-GUIDE.md section 3.2). scripts/check-contract.mjs enforces this. */
+
+@plugin "daisyui/theme" {
+  name: "eva-original";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: var(--eu-bg);
+  --color-base-200: var(--eu-surface);
+  --color-base-300: var(--eu-surface-2);
+  --color-base-content: var(--eu-ink);
+  --color-primary: var(--eu-accent);
+  --color-primary-content: var(--eu-accent-ink);
+  --color-secondary: var(--color-primary);
+  --color-secondary-content: var(--color-primary-content);
+  --color-accent: var(--color-primary);
+  --color-accent-content: var(--color-primary-content);
+  --color-neutral: var(--color-base-300);
+  --color-neutral-content: var(--color-base-content);
+  --color-info: var(--eu-blue);
+  --color-info-content: var(--eu-accent-ink);
+  --color-success: var(--eu-mint);
+  --color-success-content: var(--eu-accent-ink);
+  --color-warning: var(--color-primary);
+  --color-warning-content: var(--color-primary-content);
+  --color-error: var(--eu-alert);
+  --color-error-content: var(--eu-alert-lift);
+  --radius-selector: 0;
+  --radius-field: 0;
+  --radius-box: 0;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1.5px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "eva-modern";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+  --color-base-100: var(--eu-bg);
+  --color-base-200: var(--eu-surface);
+  --color-base-300: var(--eu-surface-2);
+  --color-base-content: var(--eu-ink);
+  --color-primary: var(--eu-accent);
+  --color-primary-content: var(--eu-accent-ink);
+  --color-secondary: var(--color-primary);
+  --color-secondary-content: var(--color-primary-content);
+  --color-accent: var(--color-primary);
+  --color-accent-content: var(--color-primary-content);
+  --color-neutral: var(--color-base-300);
+  --color-neutral-content: var(--color-base-content);
+  --color-info: var(--eu-blue);
+  --color-info-content: var(--eu-accent-ink);
+  --color-success: var(--eu-mint);
+  --color-success-content: var(--eu-accent-ink);
+  --color-warning: var(--color-primary);
+  --color-warning-content: var(--color-primary-content);
+  --color-error: var(--eu-alert);
+  --color-error-content: var(--eu-alert-lift);
+  --radius-selector: 0;
+  --radius-field: 0;
+  --radius-box: 0;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "eva-mono";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+  --color-base-100: var(--eu-bg);
+  --color-base-200: var(--eu-surface);
+  --color-base-300: var(--eu-surface-2);
+  --color-base-content: var(--eu-ink);
+  --color-primary: var(--eu-accent);
+  --color-primary-content: var(--eu-accent-ink);
+  --color-secondary: var(--color-primary);
+  --color-secondary-content: var(--color-primary-content);
+  --color-accent: var(--color-primary);
+  --color-accent-content: var(--color-primary-content);
+  --color-neutral: var(--color-base-300);
+  --color-neutral-content: var(--color-base-content);
+  --color-info: var(--eu-blue);
+  --color-info-content: var(--eu-accent-ink);
+  --color-success: var(--eu-mint);
+  --color-success-content: var(--eu-accent-ink);
+  --color-warning: var(--color-primary);
+  --color-warning-content: var(--color-primary-content);
+  --color-error: var(--eu-alert);
+  --color-error-content: var(--eu-alert-lift);
+  --radius-selector: 0;
+  --radius-field: 0;
+  --radius-box: 0;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}

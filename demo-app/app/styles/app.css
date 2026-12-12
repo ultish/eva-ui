@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@plugin "daisyui";
+@import "eva-daisyui";
+/* Tailwind must scan the workspace packages too */
+@source "../../../packages";

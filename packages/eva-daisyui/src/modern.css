@@ -1,0 +1,156 @@
+/* Modern and Mono (EVA's data-fui themes): one structure, two token sets.
+ * Source: styles/evangelion-themes.css section 4 and the per-widget tables in
+ * docs/analysis/eva-modern-mono.md. Mono only swaps token values (vars.css).
+ * Loaded after components.css; equal-specificity rules here win. */
+@layer utilities.eva {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) {
+    /* ---------- Button: 40px blocks ---------- */
+    .btn { min-height: 40px; height: auto; --btn-p: 24px; border-width: 1px; }
+    .btn:not(
+        .btn-primary, .btn-neutral, .btn-monolith, .btn-info, .btn-success, .btn-nominal,
+        .btn-error, .btn-emergency, .btn-ghost, .btn-link, .btn-outline, .btn-soft, .btn-dash
+      ) {
+      --btn-bg: var(--fx-card-2);
+      --btn-fg: var(--fx-white);
+      --btn-border: transparent;
+    }
+    .btn-primary { --btn-fg: var(--fx-card); --btn-border: transparent; }
+    .btn-success, .btn-nominal, .btn-info { --btn-bg: transparent; --btn-fg: var(--fx-white); --btn-border: var(--fx-line-2); }
+    .btn-error, .btn-emergency {
+      --btn-bg: color-mix(in srgb, var(--fx-red) 20%, transparent);
+      --btn-fg: var(--fx-red);
+      --btn-border: transparent;
+    }
+    .btn-neutral, .btn-monolith { --btn-bg: transparent; --btn-fg: var(--fx-white); --btn-border: var(--fx-line-2); font-family: var(--eva-wide); }
+    .btn:is(.btn-active, [aria-pressed="true"], :checked):not(.btn-ghost, .btn-link) {
+      --btn-bg: color-mix(in srgb, var(--fx-yellow) 8%, transparent);
+      --btn-fg: var(--fx-yellow);
+      --btn-border: color-mix(in srgb, var(--fx-yellow) 38%, transparent);
+    }
+
+    /* ---------- Badge: bare coloured uppercase text ---------- */
+    .badge {
+      border-color: transparent;
+      background-color: transparent;
+      padding: 0;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      box-shadow: none;
+      color: var(--fx-yellow);
+    }
+    .badge-info { border-color: transparent; background-color: transparent; color: var(--fx-blue-lit); }
+    .badge-success { border-color: transparent; background-color: transparent; color: var(--eu-muted); }
+    .badge-error, .badge-plate { border-color: transparent; background-color: transparent; color: var(--fx-red); box-shadow: none; }
+    .badge-neutral { border-color: transparent; background-color: transparent; color: var(--fx-white); }
+
+    /* ---------- Card: tone, not lines ---------- */
+    .card { border-color: transparent; background-color: var(--fx-card); }
+    .card-title { font-size: 18px; font-weight: 600; letter-spacing: 0.05em; }
+
+    /* ---------- Alert: card + 2px rail, no outline (border colour is outside daisyUI's layers => !important) ---------- */
+    .alert {
+      border-color: transparent !important;
+      background-color: var(--fx-card);
+      font-family: var(--eva-mono);
+      box-shadow: inset 2px 0 0 0 var(--alert-border-color);
+      padding-inline-start: 1rem;
+    }
+    .alert-error {
+      background-color: color-mix(in srgb, var(--fx-red-fill) 16%, var(--fx-overlay));
+      box-shadow: inset 2px 0 0 0 var(--alert-border-color);
+      padding-inline-start: 1rem;
+    }
+
+    /* ---------- Fields: underline only ---------- */
+    .input, .textarea, .file-input, .select {
+      background-color: transparent;
+      border: 1px solid transparent;
+      border-bottom-color: var(--fx-line-2);
+      color: var(--eu-ink);
+    }
+    .select { font: 400 14px / 1 var(--eva-telop); letter-spacing: 0; text-transform: none; }
+    .fieldset-legend, .label { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; }
+
+    /* ---------- Check / radio / switch ---------- */
+    .eva-row { background-color: var(--fx-card-2); border-color: transparent; }
+    .eva-row-label { font: 400 14px / 1.1 var(--eva-telop); letter-spacing: 0; }
+    .eva-jp { color: var(--fx-yellow-mid); }
+    .checkbox, .radio { border-color: var(--fx-line-2); background-color: transparent; }
+    .checkbox:checked, .checkbox[aria-checked="true"], .radio:checked, .radio[aria-checked="true"] { background-color: transparent; border-color: var(--fx-line-2); }
+    .checkbox:checked:before, .checkbox[aria-checked="true"]:before { background-color: var(--fx-yellow); }
+    .radio:checked:before, .radio[aria-checked="true"]:before { background-color: var(--fx-yellow); }
+    .checkbox:indeterminate:before, .checkbox[aria-checked="mixed"]:before { background-color: var(--fx-yellow); }
+
+    .toggle { border-color: var(--fx-line-2); background-color: transparent; color: var(--fx-grey-mid); }
+    .toggle:checked, .toggle[aria-checked="true"] { border-color: var(--fx-yellow); background-color: var(--fx-yellow); color: var(--fx-card); }
+
+    /* ---------- Slider: 1px track, 3px yellow run, 6x18 solid yellow tab with an ink ring ---------- */
+    .range { color: var(--fx-yellow); --range-thumb: var(--fx-yellow); }
+    .range::-webkit-slider-runnable-track {
+      height: 3px;
+      background:
+        linear-gradient(var(--fx-yellow), var(--fx-yellow)) 0 50% / var(--eva-pct, 0%) 3px no-repeat,
+        linear-gradient(var(--fx-yellow-dim), var(--fx-yellow-dim)) 0 50% / 100% 1px no-repeat;
+    }
+    .range::-moz-range-track { height: 1px; background: var(--fx-yellow-dim); }
+    .range::-moz-range-progress { height: 3px; background: var(--fx-yellow); box-shadow: none; }
+    .range::-webkit-slider-thumb { width: 6px; height: 18px; border: 0; background-color: var(--fx-yellow); box-shadow: 0 0 0 2px var(--fx-ink); }
+    .range::-moz-range-thumb { width: 6px; height: 18px; border: 0; background-color: var(--fx-yellow); box-shadow: 0 0 0 2px var(--fx-ink); }
+
+    /* ---------- Progress: 5px hatched track, thin fill ---------- */
+    .progress {
+      height: 5px;
+      border: 0;
+      background-color: transparent;
+      background-image: repeating-linear-gradient(90deg, var(--fx-yellow-dim) 0 1px, transparent 1px 10px);
+      background-size: 100% 2px;
+      background-repeat: no-repeat;
+      background-position: bottom;
+      color: var(--fx-yellow);
+    }
+    .progress-success { color: var(--fx-yellow); }
+    .progress-error { color: var(--fx-red); }
+
+    /* ---------- Tabs: selected = white type on a 4.5% tint (no slab) ---------- */
+    .tab { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; color: var(--eu-muted); }
+    .tab:is([aria-selected="true"], .tab-active, :checked) {
+      background-color: color-mix(in srgb, var(--fx-white) 4.5%, transparent);
+      color: var(--fx-white);
+    }
+    .tabs-box { background-color: var(--fx-card); border-color: transparent; border-bottom: 1px solid var(--fx-line); }
+    .tabs-box .tab { border-inline-end: 0; }
+
+    /* ---------- Table: frameless ---------- */
+    .table :where(thead, tfoot) { background-color: transparent; color: var(--fx-yellow-mid); font-size: 11px; font-weight: 500; letter-spacing: 0.05em; border-bottom: 1px solid var(--fx-line); }
+    .table :where(th, td) { border-color: var(--fx-line); }
+    .table { font-family: var(--eva-mono); }
+
+    /* ---------- Floating surfaces: overlay, 1px line, the theme's only shadow ---------- */
+    .tooltip:before, .dropdown-content, .modal-box {
+      background-color: var(--fx-overlay);
+      border: 1px solid var(--fx-line);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
+    }
+    .menu { background-color: var(--fx-overlay); }
+    .menu :where(li > *:not(ul, .menu-title, details, .btn):is(:hover, :focus-visible, .menu-active, [aria-current="page"])) {
+      background-color: color-mix(in srgb, var(--fx-yellow) 10%, transparent);
+      color: var(--fx-yellow);
+    }
+    .modal-box :is(h1, h2, h3) { font-size: 18px; font-weight: 600; letter-spacing: 0.05em; }
+
+    /* ---------- Accordion / collapse ---------- */
+    .collapse { border-color: transparent; background-color: var(--fx-card); }
+    .collapse-title { font: 400 14px / 1.1 var(--eva-telop); letter-spacing: 0; text-transform: none; }
+    .collapse:is([open], :has(> input:checked)) > .collapse-title {
+      background-color: transparent;
+      color: var(--fx-yellow);
+      box-shadow: inset 2px 0 0 var(--fx-yellow);
+    }
+
+    .kbd { border-color: var(--fx-line-2); }
+    .navbar { border-bottom-color: var(--fx-line); }
+
+    :focus-visible { outline: 1px solid var(--fx-yellow); outline-offset: 2px; }
+  }
+}

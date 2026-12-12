@@ -1,0 +1,16 @@
+/*
+ * eva-daisyui. Import AFTER tailwindcss and daisyui so the overrides layer
+ * sorts after daisyUI's own component layers:
+ *
+ *   @import "tailwindcss";
+ *   @plugin "daisyui";
+ *   @import "eva-daisyui";
+ *
+ * Then set data-theme="eva-original" | "eva-modern" | "eva-mono" on <html>
+ * (or on any container).
+ */
+@import "./fonts.css";
+@import "./themes.css";
+@import "./vars.css";
+@import "./components.css";
+@import "./modern.css";

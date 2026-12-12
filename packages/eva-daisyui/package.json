@@ -1,0 +1,36 @@
+{
+  "name": "eva-daisyui",
+  "version": "0.0.1",
+  "description": "Evangelion (EVA-UI) themes for daisyUI v5: eva-original, eva-modern, eva-mono. CSS only, fonts bundled (no CDN).",
+  "license": "MIT",
+  "type": "module",
+  "keywords": ["daisyui", "tailwindcss", "theme", "evangelion"],
+  "files": ["src"],
+  "exports": {
+    ".": "./src/index.css",
+    "./index.css": "./src/index.css",
+    "./fonts.css": "./src/fonts.css",
+    "./themes.css": "./src/themes.css",
+    "./vars.css": "./src/vars.css",
+    "./components.css": "./src/components.css"
+  },
+  "dependencies": {
+    "@fontsource/archivo": "^5.2.0",
+    "@fontsource/barlow-condensed": "^5.2.0",
+    "@fontsource/courier-prime": "^5.2.0",
+    "@fontsource/geist-mono": "^5.2.0",
+    "@fontsource/geist-sans": "^5.2.0",
+    "@fontsource/league-gothic": "^5.2.0",
+    "@fontsource/newsreader": "^5.2.0",
+    "@fontsource/share-tech-mono": "^5.2.0",
+    "@fontsource/shippori-mincho-b1": "^5.2.0"
+  },
+  "peerDependencies": {
+    "daisyui": "^5.0.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "devDependencies": {
+    "daisyui": "^5.8.3",
+    "tailwindcss": "^4.3.5"
+  }
+}

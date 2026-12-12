@@ -1,0 +1,171 @@
+/* EVA-UI's own design tokens, with the source's names and values.
+ *   --eu-*   the semantic set every component reads (bg, surface, accent, ink, mint, alert ...)
+ *   --fx-*   the zinc/greys set Modern and Mono derive --eu-* from
+ *   --eva-*  fonts (as in the source) plus a few layout helpers we derive
+ * Source: reference/evangelion-react/styles/evangelion.css and evangelion-themes.css.
+ * Values are copied, not invented. Components in this package read these, never hex. */
+
+:root {
+  --eu-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --eu-beat: 500ms;
+}
+
+/* ---------------------------------------------------------------- Original */
+[data-theme="eva-original"] {
+  --eu-bg: #060405;
+  --eu-surface: #0b0607;
+  --eu-surface-2: #12090a;
+  --eu-accent: #f08724;
+  --eu-accent-ink: #060405;
+  --eu-border: rgba(240, 135, 36, 0.5);
+  --eu-border-soft: rgba(240, 135, 36, 0.24);
+  --eu-ink: #f4e8dc;
+  --eu-muted: rgba(244, 232, 220, 0.62);
+  --eu-mint: #5ee39b;
+  --eu-alert: #e31c18;
+  --eu-alert-lift: #4a0700;
+  --eu-blue: #4c96ff;
+  --eu-glow: 0 0 12px rgba(240, 135, 36, 0.42);
+  --eu-alert-glow: 0 0 14px rgba(227, 28, 24, 0.55);
+
+  --eva-mincho: "Shippori Mincho B1", serif;
+  --eva-telop: "Barlow Condensed", sans-serif;
+  --eva-display: "League Gothic", sans-serif;
+  --eva-serif: "Newsreader", Georgia, serif;
+  --eva-mono: "Share Tech Mono", ui-monospace, monospace;
+  --eva-wide: "Archivo", sans-serif;
+  --eva-type: "Courier Prime", ui-monospace, monospace;
+
+  /* derived layout helpers (Original: 2px frames, telop caps labels) */
+  --eva-body-font: var(--eva-telop);
+  --eva-label-font: var(--eva-telop);
+  --eva-label-weight: 700;
+  --eva-label-size: 13px;
+  --eva-label-tracking: 0.08em;
+  --eva-frame: 2px;
+}
+
+/* ------------------------------------------------------- Modern (data-fui) */
+[data-theme="eva-modern"] {
+  --fx-ink: #09090b;
+  --fx-white: #fafafa;
+  --fx-grey: #9f9fa9;
+  --fx-grey-mid: #71717b;
+  --fx-grey-dim: #27272a;
+  --fx-off: #1f1f23;
+  --fx-plate: #09090b;
+  --fx-yellow: #d5b465;
+  --fx-yellow-mid: #8a733f;
+  --fx-yellow-dim: #372d17;
+  --fx-red: #e0361c;
+  --fx-red-fill: #7e1f10;
+  --fx-frame: #e8441f;
+  --fx-frame-mid: #8c2810;
+  --fx-frame-dim: #331007;
+  --fx-blue: #5a69c4;
+  --fx-blue-lit: #8f9bdc;
+  --fx-card: #18181b;
+  --fx-card-2: #27272a;
+  --fx-line: rgba(255, 255, 255, 0.1);
+  --fx-line-2: rgba(255, 255, 255, 0.15);
+  --fx-overlay: #18181b;
+
+  --eu-bg: var(--fx-ink);
+  --eu-surface: #0f0f12;
+  --eu-surface-2: #18181b;
+  --eu-accent: var(--fx-yellow);
+  --eu-accent-ink: var(--fx-ink);
+  --eu-border: var(--fx-line-2);
+  --eu-border-soft: var(--fx-line);
+  --eu-ink: var(--fx-white);
+  --eu-muted: #9f9fa9;
+  --eu-mint: var(--fx-grey);
+  --eu-alert: var(--fx-red);
+  --eu-alert-lift: var(--fx-ink);
+  --eu-blue: var(--fx-blue);
+  /* the source says "none"; a zero shadow keeps comma-combined box-shadows valid */
+  --eu-glow: 0 0 0 0 transparent;
+  --eu-alert-glow: 0 0 0 0 transparent;
+
+  --eva-mincho: "Shippori Mincho B1", serif;
+  --eva-telop: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --eva-display: var(--eva-telop);
+  --eva-serif: var(--eva-telop);
+  --eva-wide: var(--eva-telop);
+  --eva-mono: "Geist Mono", ui-monospace, monospace;
+  --eva-type: var(--eva-mono);
+
+  --eva-body-font: var(--eva-telop);
+  --eva-label-font: var(--eva-telop);
+  --eva-label-weight: 600;
+  --eva-label-size: 12px;
+  --eva-label-tracking: 0.1em;
+  --eva-frame: 1px;
+}
+
+/* ------------------------------------------------------------------- Mono */
+[data-theme="eva-mono"] {
+  --fx-ink: #0a0a0a;
+  --fx-white: #ffffff;
+  --fx-grey: #9c9c9c;
+  --fx-grey-mid: #5f5f5f;
+  --fx-grey-dim: #262626;
+  --fx-off: #1a1a1a;
+  --fx-plate: #0a0a0a;
+  --fx-yellow: #e9e9e9;
+  --fx-yellow-mid: #8a8a8a;
+  --fx-yellow-dim: #333333;
+  --fx-red: #ffffff;
+  --fx-red-fill: #8c8c8c;
+  --fx-frame: #6a6a6a;
+  --fx-frame-mid: #444444;
+  --fx-frame-dim: #232323;
+  --fx-blue: #7a7a7a;
+  --fx-blue-lit: #b4b4b4;
+  --fx-card: #171717;
+  --fx-card-2: #212121;
+  --fx-line: rgba(255, 255, 255, 0.1);
+  --fx-line-2: rgba(255, 255, 255, 0.16);
+  --fx-overlay: #171717;
+
+  --eu-bg: var(--fx-ink);
+  --eu-surface: #0e0e0e;
+  --eu-surface-2: #171717;
+  --eu-accent: var(--fx-yellow);
+  --eu-accent-ink: var(--fx-ink);
+  --eu-border: var(--fx-line-2);
+  --eu-border-soft: var(--fx-line);
+  --eu-ink: var(--fx-white);
+  --eu-muted: #a1a1a1;
+  --eu-mint: var(--fx-grey);
+  --eu-alert: var(--fx-red);
+  --eu-alert-lift: var(--fx-ink);
+  --eu-blue: #b4b4b4;
+  --eu-glow: 0 0 0 0 transparent;
+  --eu-alert-glow: 0 0 0 0 transparent;
+
+  --eva-mincho: "Shippori Mincho B1", serif;
+  --eva-telop: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --eva-display: var(--eva-telop);
+  --eva-serif: var(--eva-telop);
+  --eva-wide: var(--eva-telop);
+  --eva-mono: "Geist Mono", ui-monospace, monospace;
+  --eva-type: var(--eva-mono);
+
+  --eva-body-font: var(--eva-telop);
+  --eva-label-font: var(--eva-telop);
+  --eva-label-weight: 600;
+  --eva-label-size: 12px;
+  --eva-label-tracking: 0.1em;
+  --eva-frame: 1px;
+}
+
+[data-theme^="eva-"] {
+  font-family: var(--eva-body-font);
+  -webkit-font-smoothing: antialiased;
+}
+[data-theme^="eva-"] ::selection {
+  background: var(--eu-accent);
+  color: var(--eu-accent-ink);
+  text-shadow: none;
+}
