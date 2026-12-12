@@ -32,22 +32,7 @@
     @media (prefers-reduced-motion: reduce) {
       :is([role="tooltip"], [role="dialog"])[data-state="open"] { transition: none; }
     }
-
-    /* popover content: kanji caption, title, description */
-    .eva-pop-jp {
-      margin-bottom: 4px;
-      color: var(--eu-alert);
-      font: 800 18px / 1 var(--eva-mincho);
-      transform: scaleX(0.78);
-      transform-origin: left;
-    }
-    .eva-pop-title {
-      margin: 0 0 6px;
-      color: var(--eu-accent);
-      font: 700 15px / 1 var(--eva-telop);
-      letter-spacing: 0.06em;
-    }
-    .eva-pop-desc { margin: 0; color: var(--eu-muted); }
+    /* popover content classes (.eva-pop-*) live in components.css */
   }
 
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]) {
@@ -56,11 +41,6 @@
       box-shadow: 0 16px 48px rgb(0 0 0 / 0.75);
 
       > [data-floating-arrow] { stroke: var(--eu-border-soft); }
-    }
-    .eva-pop-title {
-      font: 500 11px / 1 var(--eva-telop);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
     }
   }
 }
