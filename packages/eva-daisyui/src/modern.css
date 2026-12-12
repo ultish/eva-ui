@@ -200,6 +200,7 @@
       box-shadow: inset 2px 0 0 var(--fx-yellow);
     }
     .eva-accordion, .eva-collapsible { border-color: transparent; background-color: var(--fx-card); }
+    .eva-collapsible { background-color: var(--fx-card-2); }
     .eva-collapsible:is([open], :has(> input:checked)) > .collapse-title { color: var(--fx-white); box-shadow: none; }
     .eva-collapsible > .collapse-title,
     .eva-collapsible:is([open], :has(> input:checked)) > .collapse-title { font-size: 14px; }
