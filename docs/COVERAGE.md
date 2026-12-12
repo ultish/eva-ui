@@ -85,6 +85,11 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 | Modern | ✅ | accordion, alert, alert dialog, button, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast, focus states |
 | Mono | ✅ | accordion, alert, alert dialog, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast, focus states |
 
+Known differences on the compared pages, left to the open Button and Input comparison item in `PLAN.md` (Phase 1b):
+
+- Original buttons outside dialog actions and the collapsible header are daisyUI's 40px; Eva's are 33px (`padding: 8px 14px`). This includes the popover, tooltip and dialog triggers on the demo page. Modern and Mono are 40px on both.
+- The unit designation input in the dialog is 40px (`padding-inline: 12px`) against Eva's 36px (`padding: 8px 10px`), in all three themes, so the open dialog is 4px taller. In Original its label is also 13px high against Eva's 12px.
+
 Choices list, floating-ember tooltip and popover comparison (live pages with `?post=0`):
 
 - Choices list: the ▶ indicator (9px, item colour, selected item only), 14px column, 8px gap, 32px text start, frame width and item type match.
