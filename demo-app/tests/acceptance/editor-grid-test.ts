@@ -72,7 +72,8 @@ const style = (selector: string, pseudo?: string) =>
 
 /** Every icon under the selector is filled with the theme's ink. */
 function assertInkIcons(assert: Assert, selector: string, ink: Rgb) {
-  const paths = findAll(`${selector} svg path`);
+  // fill="none" paths are an icon's invisible bounding box.
+  const paths = findAll(`${selector} svg path:not([fill="none"])`);
   assert.true(paths.length > 0, `${selector}: has icons`);
   for (const path of paths) {
     assert.strictEqual(
