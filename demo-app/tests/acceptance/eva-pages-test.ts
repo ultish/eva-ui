@@ -278,7 +278,10 @@ module('Acceptance | Eva page parity', function (hooks) {
 
       await visit(`/navigation?theme=${theme}`);
       const popover = '.eva-popover';
-      await focus(`.dropdown:has(${popover}) > [role="button"]`);
+      await click('[data-open="popover"]');
+      // floating-ember portals the panel to <body>, outside the test container
+      const style = (selector: string) =>
+        getComputedStyle(document.querySelector(selector)!);
       await waitUntil(() => style(popover).opacity === '1');
       assert.strictEqual(style(popover).padding, '12px 14px');
       assert.strictEqual(style(popover).maxWidth, '280px');

@@ -109,7 +109,11 @@ const THEMES = [
       'background-color': 'rgba(0, 0, 0, 0)',
       color: 'rgb(95, 95, 95)',
     },
-    progress: ['rgb(200, 200, 200)', 'rgb(156, 156, 156)', 'rgb(255, 255, 255)'],
+    progress: [
+      'rgb(200, 200, 200)',
+      'rgb(156, 156, 156)',
+      'rgb(255, 255, 255)',
+    ],
   },
 ];
 
@@ -122,10 +126,7 @@ module('Acceptance | controls', function (hooks) {
     test(`${theme.name}: buttons and toggle group`, async function (assert) {
       await visit(`/actions?theme=${theme.name}`);
 
-      assert.deepEqual(
-        style(primary, ['padding', 'height']),
-        theme.button,
-      );
+      assert.deepEqual(style(primary, ['padding', 'height']), theme.button);
       assert.deepEqual(
         style('[data-component="button"] .btn:disabled', [
           'background-color',
@@ -165,7 +166,11 @@ module('Acceptance | controls', function (hooks) {
       ]);
       // 13px/1.4 text, 8px padding and a 1px frame around it
       assert.strictEqual(input['padding'], '8px 10px');
-      assert.strictEqual(Math.round(parseFloat(input['height']!)), 36);
+      // the input sits in Eva's group, which carries the frame
+      const group = style('[data-component="input"] .eva-input-group', [
+        'height',
+      ]);
+      assert.strictEqual(Math.round(parseFloat(group['height']!)), 36);
       assert.deepEqual(style('.textarea', ['padding']), {
         padding: '8px 10px',
       });
@@ -233,7 +238,11 @@ module('Acceptance | controls', function (hooks) {
             'outline-color',
             'outline-offset',
           ]);
-          assert.strictEqual(Object.values(ring).join(' '), theme.ring, selector);
+          assert.strictEqual(
+            Object.values(ring).join(' '),
+            theme.ring,
+            selector,
+          );
         }
       }
     });

@@ -197,9 +197,7 @@ module('Integration | Eva widgets', function (hooks) {
     assert.false(dialog.open);
     assert.dom(dialog).hasAttribute('role', 'alertdialog');
     const named = (name: string) =>
-      document
-        .getElementById(dialog.getAttribute(name)!)!
-        .textContent?.trim();
+      document.getElementById(dialog.getAttribute(name)!)!.textContent?.trim();
     assert.strictEqual(named('aria-labelledby'), 'Sever cable?');
     assert.strictEqual(named('aria-describedby'), 'Battery reserve only.');
 

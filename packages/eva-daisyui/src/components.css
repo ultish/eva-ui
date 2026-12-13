@@ -448,6 +448,63 @@
     /* Eva's tooltip has no tail */
     .tooltip:after { display: none; }
     .dropdown-content { background-color: var(--color-base-200); border: 2px solid var(--eu-accent); box-shadow: var(--eu-glow); }
+    /* ---------- Segmented control: .eva-seg > .eva-seg-item[role=radio] ---------- */
+    .eva-seg { display: inline-flex; flex-wrap: wrap; border: 1.5px solid var(--eu-accent); background: var(--eu-bg); }
+    .eva-seg-item {
+      padding: 6px 12px;
+      border: 0;
+      border-right: 1px solid var(--eu-border-soft);
+      background: transparent;
+      color: var(--eu-accent);
+      font: 700 12px / 1 var(--eva-telop);
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .eva-seg-item:last-child { border-right: 0; }
+    .eva-seg-item[aria-checked="true"] { background: var(--eu-accent); color: var(--eu-accent-ink); }
+    .eva-seg-item[data-tone="mint"][aria-checked="true"] { background: var(--eu-mint); color: #050a07; }
+    .eva-seg-item[data-tone="alert"][aria-checked="true"] { background: var(--eu-alert); color: var(--eu-alert-lift); }
+
+    /* ---------- Field label and input group with clear button ---------- */
+    .eva-field { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+    .eva-field-label { font: 700 12px / 1 var(--eva-telop); letter-spacing: 0.08em; text-transform: uppercase; color: var(--eu-accent); }
+    .eva-input-group { display: flex; align-items: stretch; width: 100%; border: 1.5px solid var(--eu-border); background: var(--eu-bg); }
+    .eva-input-group > .input { flex: 1; min-width: 0; width: 100%; border: 0; }
+    .eva-input-clear {
+      padding: 0 10px;
+      border: 0;
+      border-left: 1px solid var(--eu-border-soft);
+      background: var(--eu-surface);
+      color: var(--eu-accent);
+      font: 400 11px / 1 var(--eva-mono);
+      cursor: pointer;
+    }
+
+    /* ---------- Toast: .eva-toast-stack > .eva-toast (not daisyUI's .toast, which only positions) ---------- */
+    .eva-toast-stack { display: flex; flex-direction: column; gap: 8px; }
+    .eva-toast {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 2px solid var(--eu-accent);
+      background: var(--eu-surface);
+      /* a new telop slides down into the top of the stack */
+      transition: opacity 200ms var(--eu-ease-out), transform 200ms var(--eu-ease-out);
+      @starting-style { opacity: 0; transform: translateY(-8px); }
+    }
+    .eva-toast[data-variant="mint"] { border-color: var(--eu-mint); }
+    .eva-toast[data-variant="emergency"] { border-color: var(--eu-alert); box-shadow: var(--eu-alert-glow); }
+    .eva-toast-jp { grid-column: 1; font: 800 18px / 1 var(--eva-mincho); color: var(--eu-accent); transform: scaleX(0.76); transform-origin: left; }
+    .eva-toast[data-variant="mint"] .eva-toast-jp { color: var(--eu-mint); }
+    .eva-toast[data-variant="emergency"] .eva-toast-jp { color: var(--eu-alert); }
+    .eva-toast-msg { grid-column: 2; font: 400 12px / 1.3 var(--eva-mono); color: var(--eu-ink); }
+    .eva-toast-x { grid-column: 3; min-width: 28px; min-height: 28px; padding: 2px 6px; border: 1px solid var(--eu-border-soft); background: transparent; color: var(--eu-muted); cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) {
+      .eva-toast { transition: opacity 200ms ease; @starting-style { transform: none; } }
+    }
+
     /* Popover: .dropdown-content.eva-popover > .eva-pop-jp + .eva-pop-title + .eva-pop-desc
        (the content classes are shared with floating-ember popovers) */
     .dropdown-content.eva-popover { width: max-content; max-width: 280px; padding: 12px 14px; }
