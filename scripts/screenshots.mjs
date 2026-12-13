@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Screenshots one component on the demo and on the live Eva site in all three
-// themes. See docs/SCREENSHOTS.md.
-import { spawn } from 'node:child_process';
+// Compares one component on the demo with the live Eva site in all three themes,
+// at desktop width and at 390px with touch: screenshots, computed styles,
+// keyboard focus, reduced motion and fonts. See docs/SCREENSHOTS.md.
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
+import { deadline } from './deadline.mjs';
+import { startDemo } from './demo-server.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const LIVE = 'https://www.ff.bio/ui/evangelion';
@@ -35,49 +37,50 @@ const OPEN = {
   },
 };
 const NAV = 'nav[aria-label="Component groups"] a';
+const VIEWPORTS = [
+  { width: 1440, height: 900, suffix: '' },
+  { width: 390, height: 844, isMobile: true, hasTouch: true, suffix: '-390' },
+];
+// The parts to compare: [name, selector in the live page, selector in the demo].
+const variant = (name) => [
+  name,
+  `.eu-btn[data-variant="${name}"]:not(:disabled)`,
+  `.btn-${name}`,
+];
+const PARTS = {
+  button: [
+    ...['primary', 'secondary', 'nominal', 'emergency', 'monolith'].map(variant),
+    ['disabled', '.eu-btn:disabled', '.btn:disabled'],
+  ],
+};
+const PROPS = [
+  'width', 'height', 'padding', 'borderTopWidth', 'borderTopStyle',
+  'borderTopColor', 'borderRadius', 'backgroundColor', 'color', 'fontFamily',
+  'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform',
+  'opacity', 'boxShadow',
+];
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { out: { type: 'string', default: path.join(ROOT, 'screenshots') } },
+  options: {
+    out: { type: 'string', default: path.join(ROOT, 'screenshots') },
+    live: { type: 'string' },
+    demo: { type: 'string' },
+    // seconds for the whole run; a full run takes well under a minute
+    deadline: { type: 'string', default: '150' },
+  },
 });
 const [component] = positionals;
-if (positionals.length !== 1 || !/^[a-z0-9-]+$/.test(component)) {
-  console.error('usage: pnpm screenshots <component> [--out <dir>]');
+if (
+  positionals.length !== 1 ||
+  !/^[a-z0-9-]+$/.test(component) ||
+  !values.live !== !values.demo ||
+  !(Number(values.deadline) > 0)
+) {
+  console.error(
+    'usage: pnpm screenshots <component> [--out <dir>] [--live <selector> --demo <selector>] [--deadline <seconds>]',
+  );
   process.exit(2);
-}
-
-/** Starts the demo dev server on port 4300, or the next free one. */
-async function startDemo() {
-  const cwd = path.join(ROOT, 'demo-app');
-  const server = spawn('node_modules/.bin/vite', ['--port', '4300'], {
-    cwd,
-    env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
-  });
-  let log = '';
-  const url = await new Promise((resolve, reject) => {
-    const timer = setTimeout(
-      () => reject(new Error(`demo server did not start:\n${log}`)),
-      60_000,
-    );
-    const read = (chunk) => {
-      log += chunk;
-      const match = log.match(/Local:\s*(http\S+?)\/?\s/);
-      if (match) {
-        clearTimeout(timer);
-        resolve(match[1]);
-      }
-    };
-    server.stdout.on('data', read);
-    server.stderr.on('data', read);
-    server.on('exit', () => {
-      clearTimeout(timer);
-      reject(new Error(`demo server exited:\n${log}`));
-    });
-  }).catch((error) => {
-    server.kill();
-    throw error;
-  });
-  return { url, stop: () => server.kill() };
 }
 
 async function openDemo(page, url) {
@@ -130,11 +133,151 @@ async function shootDemo(page, url, theme, file) {
   await capture(page, `[data-component="${component}"]`, file);
 }
 
+const parts = values.live
+  ? [['custom', values.live, values.demo]]
+  : (PARTS[component] ?? []);
+const failures = new Set();
+
+const media = () =>
+  `pointer:coarse=${matchMedia('(pointer: coarse)').matches} ` +
+  `max-width:600px=${matchMedia('(max-width: 600px)').matches}`;
+
+function computed(element, props) {
+  const style = getComputedStyle(element);
+  return Object.fromEntries(props.map((prop) => [prop, style[prop]]));
+}
+
+/** Tabs from the top of the page until the element has keyboard focus. */
+async function focusRing(page, element) {
+  await page.evaluate(() => document.activeElement?.blur());
+  for (let i = 0; i < 200; i++) {
+    await page.keyboard.press('Tab');
+    const ring = await element.evaluate((el) => {
+      if (document.activeElement !== el) return null;
+      const s = getComputedStyle(el);
+      return `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor} +${s.outlineOffset}`;
+    });
+    if (ring) {
+      await page.evaluate(() => document.activeElement.blur());
+      return ring;
+    }
+  }
+  return 'not reachable';
+}
+
+/** The element's animation and transition while reduced motion is preferred. */
+async function reducedMotion(page, element) {
+  await page.emulateMediaFeatures([
+    { name: 'prefers-reduced-motion', value: 'reduce' },
+  ]);
+  const result = await element.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return `animation ${s.animationName} ${s.animationDuration}, transition ${s.transitionDuration}, running ${el.getAnimations({ subtree: true }).length}`;
+  });
+  await page.emulateMediaFeatures([]);
+  return result;
+}
+
+/** Styles, keyboard focus and reduced motion of each part on the open page. */
+async function measure(page, side, scope) {
+  const result = { media: await page.evaluate(media) };
+  for (const [name, live, demo] of parts) {
+    const selector = `${scope} ${side === 'live' ? live : demo}`;
+    const element = await page.$(selector);
+    if (!element) {
+      failures.add(`${side}: nothing matches "${selector}"`);
+      continue;
+    }
+    // Styles first: measuring focus and motion changes the page's state.
+    result[name] = {
+      ...(await element.evaluate(computed, PROPS)),
+      focus: await focusRing(page, element),
+      reducedMotion: await reducedMotion(page, element),
+    };
+  }
+  return result;
+}
+
+/**
+ * Fails when a font family that text in the demo section asks for has no loaded
+ * face: a misspelt bundled family falls back without any other sign.
+ */
+async function checkFonts(page, theme, scope) {
+  const fonts = await page.$eval(scope, async (root) => {
+    await document.fonts.ready;
+    const generic = /^(serif|sans-serif|monospace|cursive|system-ui|ui-.+)$/;
+    const unquote = (name) => name.trim().replace(/^["']|["']$/g, '');
+    const loaded = new Set(
+      [...document.fonts]
+        .filter((face) => face.status === 'loaded')
+        .map((face) => unquote(face.family)),
+    );
+    const used = [root, ...root.querySelectorAll('*')]
+      .filter((el) =>
+        [...el.childNodes].some(
+          (node) => node.nodeType === 3 && node.textContent.trim(),
+        ),
+      )
+      .map((el) => unquote(getComputedStyle(el).fontFamily.split(',')[0]))
+      .filter((name) => !generic.test(name));
+    return [...new Set(used)].map((name) => [name, loaded.has(name)]);
+  });
+  for (const [name, ok] of fonts) {
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${theme} demo font "${name}"`);
+    if (!ok) failures.add(`font "${name}" never loaded`);
+  }
+}
+
+function report(heading, live, demo) {
+  const keys = new Set([...Object.keys(live), ...Object.keys(demo)]);
+  const lines = [...keys].map(
+    (key) =>
+      `${live[key] === demo[key] ? ' ' : '!'} ${key}: live=${live[key]} | demo=${demo[key]}`,
+  );
+  return `## ${heading}\n${lines.join('\n')}\n`;
+}
+
 const settle = () => new Promise((resolve) => setTimeout(resolve, 700));
 
+/**
+ * Says so when a page overflows: Chrome then lays it out wider than the viewport
+ * and zooms out, so the shot is not a true picture of that width.
+ */
+async function noteOverflow(page, theme, side, width) {
+  const laidOut = await page.evaluate(
+    () => document.documentElement.scrollWidth,
+  );
+  if (laidOut > width) {
+    console.log(
+      `note: ${theme} ${side} page is laid out ${laidOut}px wide, not ${width}px: it overflows`,
+    );
+  }
+}
+
 async function shootOpen(page, trigger, file) {
-  if (OPEN[component].hover) await trigger.hover();
-  else await trigger.click();
+  const { hover } = OPEN[component];
+  // Not trigger.click(): on an overflowing mobile page the visual viewport is
+  // offset inside the layout, and Puppeteer's aim is off by that much.
+  const point = await trigger.evaluate((el) => {
+    el.scrollIntoView({ block: 'center', inline: 'center' });
+    // mousedown, not click: a daisyUI dropdown trigger stops taking pointer
+    // events once focused, so no click follows.
+    el.addEventListener('mousedown', () => (el.dataset.pressed = ''), {
+      once: true,
+    });
+    const box = el.getBoundingClientRect();
+    return {
+      x: box.x + box.width / 2 - visualViewport.offsetLeft,
+      y: box.y + box.height / 2 - visualViewport.offsetTop,
+    };
+  });
+  if (hover) await page.mouse.move(point.x, point.y);
+  else await page.mouse.click(point.x, point.y);
+  const reached = await trigger.evaluate(
+    (el, hover) => (hover ? el.matches(':hover') : 'pressed' in el.dataset),
+    hover,
+  );
+  if (!reached) failures.add(`the mouse missed the trigger for ${file}`);
   await settle();
   await page.screenshot({ path: file });
   console.log(file);
@@ -165,61 +308,101 @@ async function shootLive(page, theme, file) {
 }
 
 const directory = path.resolve(values.out, component);
+const run = deadline('screenshots', Number(values.deadline));
+run.step('start the demo server');
 const demo = await startDemo();
 let browser;
 try {
+  run.step('start the browser');
   browser = await puppeteer.launch(
     process.env.CHROME_PATH
       ? { executablePath: process.env.CHROME_PATH }
       : { channel: 'chrome' },
   );
+  run.watch(browser);
   const page = await browser.newPage();
-  await page.setViewport({ width: 1440, height: 900 });
+  // Everything the demo asks for must come from its own server.
+  const external = new Set();
+  page.on('request', (request) => {
+    const url = request.url();
+    if (/^(https?|wss?):/.test(url)) {
+      if (new URL(url).hostname !== '127.0.0.1') external.add(url);
+    }
+  });
+  // The live site gets its own tab, so its requests are not counted as the demo's.
+  const livePage = await browser.newPage();
+  // a cached live page answers 304 on the second width
+  await livePage.setCacheEnabled(false);
+  await page.bringToFront();
+  await page.setViewport(VIEWPORTS[0]);
+  run.step('find the demo page');
   const pathname = await findDemoPage(page, demo.url);
   await mkdir(directory, { recursive: true });
 
   const rows = [];
+  const styles = [];
+  const scope = `[data-component="${component}"]`;
   for (const theme of Object.keys(THEMES)) {
-    await shootDemo(
-      page,
-      demo.url + pathname,
-      theme,
-      path.join(directory, `${theme}-demo.png`),
-    );
-    if (OPEN[component]) {
-      await shootOpen(
-        page,
-        await page.$(OPEN[component].demo),
-        path.join(directory, `${theme}-demo-open.png`),
-      );
+    for (const viewport of VIEWPORTS) {
+      const { suffix, width } = viewport;
+      const file = (name) =>
+        path.join(directory, `${theme}-${name}${suffix}.png`);
+      const figure = (name, caption) =>
+        `<figure><figcaption>${caption}</figcaption><img src="${theme}-${name}${suffix}.png"></figure>`;
+      run.step(`demo ${theme} ${width}`);
+      await page.bringToFront();
+      await page.setViewport(viewport);
+      await shootDemo(page, demo.url + pathname, theme, file('demo'));
+      await noteOverflow(page, theme, 'demo', width);
+      await checkFonts(page, theme, scope);
+      const demoStyles = await measure(page, 'demo', scope);
+      if (OPEN[component]) {
+        await shootOpen(
+          page,
+          await page.$(OPEN[component].demo),
+          file('demo-open'),
+        );
+      }
+
+      run.step(`live ${theme} ${width}`);
+      await livePage.bringToFront();
+      await livePage.setViewport(viewport);
+      const live = await shootLive(livePage, theme, file('live'));
+      if (live) await noteOverflow(livePage, theme, 'live', width);
+      let body = figure('demo', 'demo');
+      body += live ? figure('live', 'live') : '<p>No live Eva page.</p>';
+      if (live && parts.length) {
+        const liveStyles = await measure(livePage, 'live', 'main.eu-main');
+        for (const name of Object.keys(demoStyles)) {
+          const pair = [liveStyles[name], demoStyles[name]].map((value) =>
+            typeof value === 'string' ? { media: value } : (value ?? {}),
+          );
+          styles.push(report(`${theme} ${width} ${name}`, ...pair));
+        }
+      }
+      if (OPEN[component]) {
+        body += figure('demo-open', 'demo, open');
+        if (live) {
+          const trigger = await livePage.waitForSelector(
+            `main.eu-main button ::-p-text(${OPEN[component].live})`,
+          );
+          await shootOpen(livePage, trigger, file('live-open'));
+          body += figure('live-open', 'live, open');
+        }
+      }
+      rows.push(`<h2>${theme} at ${width}px</h2><div>${body}</div>`);
+      if (!live) console.log(`no live Eva page for "${component}" (${theme})`);
     }
-    const live = await shootLive(
-      page,
-      theme,
-      path.join(directory, `${theme}-live.png`),
-    );
-    if (OPEN[component]) {
-      const trigger = await page.waitForSelector(
-        `main.eu-main button ::-p-text(${OPEN[component].live})`,
-      );
-      await shootOpen(
-        page,
-        trigger,
-        path.join(directory, `${theme}-live-open.png`),
-      );
-    }
-    rows.push(
-      `<h2>${theme}</h2><div><figure><figcaption>demo</figcaption><img src="${theme}-demo.png"></figure>` +
-        (live
-          ? `<figure><figcaption>live</figcaption><img src="${theme}-live.png"></figure>`
-          : '<p>No live Eva page.</p>') +
-        (OPEN[component]
-          ? `<figure><figcaption>demo, open</figcaption><img src="${theme}-demo-open.png"></figure>` +
-            `<figure><figcaption>live, open</figcaption><img src="${theme}-live-open.png"></figure>`
-          : '') +
-        '</div>',
-    );
-    if (!live) console.log(`no live Eva page for "${component}" (${theme})`);
+  }
+  run.step('write the report');
+  for (const url of external) {
+    failures.add(`the demo requested another host: ${url}`);
+  }
+  if (!external.size) console.log('ok   the demo requested no other host');
+  if (styles.length) {
+    const file = path.join(directory, 'styles.txt');
+    await writeFile(file, styles.join('\n'));
+    console.log(file);
   }
 
   const index = path.join(directory, 'index.html');
@@ -238,6 +421,14 @@ ${rows.join('\n')}
   );
   console.log(index);
 } finally {
+  run.step('close the browser and demo server');
   await browser?.close();
   demo.stop();
+  run.done();
 }
+
+if (failures.size) {
+  console.error(`screenshots: failed\n${[...failures].join('\n')}`);
+  process.exit(1);
+}
+console.log('screenshots: ok');
