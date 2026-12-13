@@ -25,3 +25,23 @@ export function ground(canvas: HTMLCanvasElement): Rgba {
   }
   return [...counts].sort((a, b) => b[1] - a[1])[0]![0];
 }
+
+/** Says the user does or does not ask for reduced motion; returns the undo. */
+export function preferReducedMotion(reduce: boolean): () => void {
+  const real = window.matchMedia;
+  window.matchMedia = (query: string) => {
+    const list = real.call(window, query);
+    if (!query.includes('prefers-reduced-motion')) return list;
+    return Object.defineProperty(list, 'matches', { get: () => reduce });
+  };
+  return () => (window.matchMedia = real);
+}
+
+/** Whether the picture differs after a few hundred milliseconds. */
+export async function moves(canvas: HTMLCanvasElement): Promise<boolean> {
+  const wait = () => new Promise((resolve) => setTimeout(resolve, 300));
+  await wait();
+  const before = canvas.toDataURL();
+  await wait();
+  return canvas.toDataURL() !== before;
+}

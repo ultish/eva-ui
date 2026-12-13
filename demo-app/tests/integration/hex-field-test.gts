@@ -2,7 +2,11 @@ import { render, waitUntil } from '@ember/test-helpers';
 import { EvaHexField } from 'eva-ember';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
-import { ground } from 'demo-app/tests/helpers/canvas';
+import {
+  ground,
+  moves,
+  preferReducedMotion,
+} from 'demo-app/tests/helpers/canvas';
 
 const canvas = () =>
   document.querySelector<HTMLCanvasElement>('.eu-atf canvas')!;
@@ -106,4 +110,19 @@ module('Integration | hex field', function (hooks) {
     await waitUntil(() => ground(canvas()) === '1,2,3,255');
     assert.strictEqual(ground(canvas()), '1,2,3,255');
   });
+  for (const reduce of [false, true]) {
+    test(`the canvas ${reduce ? 'holds still' : 'animates'} when reduced motion is ${reduce ? 'on' : 'off'}`, async function (assert) {
+      const restore = preferReducedMotion(reduce);
+      try {
+        await render(
+          <template>
+            <div style="width: 320px"><EvaHexField /></div>
+          </template>,
+        );
+        assert.strictEqual(await moves(canvas()), !reduce);
+      } finally {
+        restore();
+      }
+    });
+  }
 });

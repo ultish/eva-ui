@@ -4,7 +4,12 @@ import { rerender } from '@ember/test-helpers';
 import { EvaHexField, EvaWaveform } from 'eva-ember';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
-import { ground, pixel } from 'demo-app/tests/helpers/canvas';
+import {
+  ground,
+  moves,
+  pixel,
+  preferReducedMotion,
+} from 'demo-app/tests/helpers/canvas';
 
 const canvas = () =>
   document.querySelector<HTMLCanvasElement>('.eu-wf canvas')!;
@@ -99,6 +104,21 @@ module('Integration | waveform', function (hooks) {
     await waitUntil(() => rail() === '1,2,3,255');
     assert.strictEqual(rail(), '1,2,3,255');
   });
+  for (const reduce of [false, true]) {
+    test(`the canvas ${reduce ? 'holds still' : 'animates'} when reduced motion is ${reduce ? 'on' : 'off'}`, async function (assert) {
+      const restore = preferReducedMotion(reduce);
+      try {
+        await render(
+          <template>
+            <div style="width: 600px; height: 240px"><EvaWaveform /></div>
+          </template>,
+        );
+        assert.strictEqual(await moves(canvas()), !reduce);
+      } finally {
+        restore();
+      }
+    });
+  }
 });
 
 module('Integration | instrument styles', function (hooks) {
@@ -126,6 +146,24 @@ module('Integration | instrument styles', function (hooks) {
       assert.strictEqual(css('.eu-atf-band').height, band);
       assert.strictEqual(css('.eu-wf[data-chrome]').padding, padding);
       assert.strictEqual(css('.eu-wf-plot').height, '200px');
+    });
+  }
+
+  // live fills the bare frame with the card colour in Modern and Mono
+  for (const [theme, fill] of [
+    ['eva-original', 'rgba(0, 0, 0, 0)'],
+    ['eva-modern', 'rgb(24, 24, 27)'],
+    ['eva-mono', 'rgb(23, 23, 23)'],
+  ] as const) {
+    test(`${theme}: the harmonics frame has the live fill`, async function (assert) {
+      document.documentElement.dataset['theme'] = theme;
+      await render(
+        <template>
+          <div class="eu-harmonics-frame"><EvaWaveform /></div>
+        </template>,
+      );
+      const frame = document.querySelector('.eu-harmonics-frame')!;
+      assert.strictEqual(getComputedStyle(frame).backgroundColor, fill);
     });
   }
 });
