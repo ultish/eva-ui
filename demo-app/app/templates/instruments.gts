@@ -123,10 +123,10 @@ class AlertFlashDemo extends Component {
       />
     </div>
     <div class="flex flex-wrap items-center justify-center gap-4">
-      <EvaEmergencyHex @size={{92}} />
-      <EvaEmergencyHex @size={{92}} @word="EVACUATE" @tone="amber" />
-      <EvaEmergencyHex @size={{92}} @word="STANDBY" @tone="grey" />
-      <EvaEmergencyHex @size={{92}} @lit={{true}} />
+      <EvaEmergencyHex @size={{96}} />
+      <EvaEmergencyHex @size={{96}} @word="EVACUATE" @tone="amber" />
+      <EvaEmergencyHex @size={{96}} @word="STANDBY" @tone="grey" />
+      <EvaEmergencyHex @size={{96}} @lit={{true}} />
     </div>
     <div class="flex flex-wrap items-center justify-center gap-4">
       <EvaEmergencyHex />

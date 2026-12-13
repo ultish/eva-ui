@@ -387,6 +387,9 @@
     }
     .eu-cd-lamp,
     .eu-cd-power-box {
+      /* no 300ms tap delay and no grey tap flash on phones */
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       transition:
         background-color 120ms ease,
         border-color 120ms ease,
