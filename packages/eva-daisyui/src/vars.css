@@ -88,6 +88,30 @@
   --eu-sync-out-ink: #3a0603;
   /* unlit cell of a level bar */
   --eu-life-off: #160a0a;
+
+  /* charts (Area, Bar, Line): the source's literals */
+  --eu-chart-amber: #f08724;
+  --eu-chart-red: #e3241b;
+  --eu-chart-blue: #5a69c4;
+  --eu-chart-mint: #55f0b1;
+  --eu-chart-grey: #8a8f99;
+  --eu-chart-fill: 0.34;
+  --eu-chart-line-w: 1.8px;
+  --eu-chart-glow: drop-shadow(0 0 4px rgba(240, 135, 36, 0.55));
+  --eu-chart-card: #050403;
+  --eu-chart-border: #7a3a12;
+  --eu-chart-grid: rgba(240, 135, 36, 0.18);
+  --eu-chart-tick: #c9742e;
+  --eu-chart-ink: #f6c08a;
+  --eu-chart-muted: #b06a33;
+  --eu-chart-tip: rgba(12, 5, 2, 0.94);
+  --eu-chart-pad: 16px 18px 14px;
+  --eu-chart-gap: 10px;
+  --eu-chart-range-ink: #120802;
+  --eu-chart-focus: var(--eu-ink);
+  --eu-chart-plate-card: #000;
+  --eu-chart-plate-border: #2c1606;
+  --eu-chart-strike: #ffffff;
 }
 
 /* ------------------------------------------------------- Modern (data-fui) */
@@ -164,6 +188,30 @@
   --mtr-red: var(--fx-red);
   --mtr-grey: var(--fx-grey-mid);
   --eu-sync-drift: var(--fx-yellow);
+
+  /* charts (Area, Bar, Line) */
+  --eu-chart-amber: var(--fx-yellow);
+  --eu-chart-red: var(--fx-red);
+  --eu-chart-blue: var(--fx-blue);
+  --eu-chart-mint: #6fcf97;
+  --eu-chart-grey: var(--fx-grey-mid);
+  --eu-chart-fill: 0.4;
+  --eu-chart-ink: var(--fx-white);
+  --eu-chart-muted: #9f9fa9;
+  --eu-chart-tip: #09090b;
+  --eu-chart-line-w: 2px;
+  --eu-chart-glow: none;
+  --eu-chart-card: var(--fx-card);
+  --eu-chart-border: var(--fx-line);
+  --eu-chart-grid: rgba(255, 255, 255, 0.08);
+  --eu-chart-tick: var(--eu-chart-muted);
+  --eu-chart-pad: 24px;
+  --eu-chart-gap: 14px;
+  --eu-chart-plate-card: var(--eu-chart-card);
+  --eu-chart-plate-border: var(--eu-chart-border);
+  --eu-chart-range-ink: #120802;
+  --eu-chart-focus: var(--eu-chart-amber);
+  --eu-chart-strike: #ffffff;
 }
 
 /* ------------------------------------------------------------------- Mono */
@@ -239,9 +287,62 @@
   --mtr-red: #ffffff;
   --mtr-grey: #4a4a4a;
   --eu-sync-drift: #b4b4b4;
+
+  /* charts (Area, Bar, Line) */
+  --eu-chart-amber: #f2f2f2;
+  --eu-chart-red: #9c9c9c;
+  --eu-chart-blue: #6a6a6a;
+  --eu-chart-mint: #c4c4c4;
+  --eu-chart-grey: #5f5f5f;
+  --eu-chart-fill: 0.3;
+  --eu-chart-ink: var(--fx-white);
+  --eu-chart-muted: #9c9c9c;
+  --eu-chart-tip: #0a0a0a;
+  --eu-chart-line-w: 2px;
+  --eu-chart-glow: none;
+  --eu-chart-card: var(--fx-card);
+  --eu-chart-border: var(--fx-line);
+  --eu-chart-grid: rgba(255, 255, 255, 0.08);
+  --eu-chart-tick: var(--eu-chart-muted);
+  --eu-chart-pad: 24px;
+  --eu-chart-gap: 14px;
+  --eu-chart-plate-card: var(--eu-chart-card);
+  --eu-chart-plate-border: var(--eu-chart-border);
+  --eu-chart-range-ink: #120802;
+  --eu-chart-focus: var(--eu-chart-amber);
+  --eu-chart-strike: #ffffff;
+  --eu-chart-bar-mint: #6f6f6f;
+  --eu-chart-bar-blue: #474747;
+  --eu-chart-bar-warn: #c8c8c8;
+  --eu-chart-bar-alert: #ffffff;
 }
 
 [data-theme^="eva-"] {
+  /* chart literals the source sets outside any theme (evangelion-charts.css) */
+  --eu-chart-plate-amber: #ffa31a;
+  --eu-chart-plate-red: #ff3b28;
+  --eu-chart-plate-mint: #5cf2b4;
+  --eu-chart-mint-top: #a7ee3a;
+  --eu-chart-mint-low: #1fb3a3;
+  --eu-chart-blue-top: #5f7cff;
+  --eu-chart-blue-low: #24317e;
+  --eu-chart-amber-top: #ffb43a;
+  --eu-chart-amber-low: #c46a0c;
+  --eu-chart-red-top: #ff5a3c;
+  --eu-chart-red-low: #8e1a0c;
+  --eu-chart-grey-top: #b4b8bf;
+  --eu-chart-grey-low: #4f535a;
+  --eu-chart-title-glow: rgba(255, 140, 20, 0.55);
+  --eu-chart-title-halo: rgba(255, 140, 20, 0.3);
+  --eu-chart-title-inner: rgba(255, 140, 20, 0.18);
+  --eu-chart-amber-glow: rgba(255, 150, 20, 0.6);
+  --eu-chart-cap-glow: rgba(255, 150, 20, 0.55);
+  --eu-chart-step-glow: rgba(150, 240, 80, 0.28);
+  --eu-chart-level-glow: rgba(255, 70, 40, 0.45);
+  --eu-chart-mint-glow: rgba(92, 242, 180, 0.6);
+  --eu-chart-alarm-glow: rgba(255, 50, 30, 0.7);
+  --eu-chart-alarm-halo: rgba(255, 50, 30, 0.45);
+  --eu-chart-alarm-ground: rgba(0, 0, 0, 0.7);
   font-family: var(--eva-body-font);
   -webkit-font-smoothing: antialiased;
 }

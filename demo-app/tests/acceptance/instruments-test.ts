@@ -10,6 +10,17 @@ module('Acceptance | instruments', function (hooks) {
     delete document.documentElement.dataset['theme'];
   });
 
+  test('the page shows all three charts', async function (assert) {
+    await visit('/instruments');
+    for (const [name, title] of [
+      ['area-chart', 'Power draw'],
+      ['bar-chart', 'Energy output'],
+      ['line-chart', 'Link monitor'],
+    ] as const) {
+      assert.dom(`[data-component="${name}"] .eu-ac-title`).includesText(title);
+    }
+  });
+
   test('the centred LOCKDOWN card fades on a 2s cycle, as on the live page', async function (assert) {
     await visit('/instruments');
     const card = find('.eu-af[aria-label^="LOCKDOWN"]') as HTMLElement;

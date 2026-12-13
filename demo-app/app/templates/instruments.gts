@@ -15,6 +15,11 @@ import {
   type AlertFlashVariant,
   type StatusTone,
 } from 'eva-ember';
+import {
+  AreaChartDemo,
+  BarChartDemo,
+  LineChartDemo,
+} from '../components/chart-demos.gts';
 import Specimen from '../components/specimen.gts';
 
 const VARIANTS = ['emergency', 'danger', 'alert'] as const;
@@ -274,4 +279,10 @@ class StatusPlateDemo extends Component {
     </div>
     <StatusPlateDemo />
   </Specimen>
+
+  <AreaChartDemo />
+
+  <BarChartDemo />
+
+  <LineChartDemo />
 </template>

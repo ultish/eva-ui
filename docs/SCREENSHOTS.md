@@ -20,6 +20,7 @@ The command starts its own demo server on a free port and stops it when it finis
 | `eva-original-live.png`, `eva-modern-live.png`, `eva-mono-live.png` | the live Eva page for the component |
 | the same names ending `-390.png` | both at 390px wide with touch emulation, so `max-width: 600px` and `pointer: coarse` rules apply |
 | `styles.txt` | computed styles, keyboard focus outline and reduced-motion behaviour of each part, live beside demo, per theme and width. `!` marks a difference. |
+| `cards.txt` | charts only: computed styles, text and box of every element of every card, the hover tooltips and SPIKE/RESET, per theme and width. Only differences are listed, one `!` line each. Boxes may differ by 3px. |
 | `index.html` | demo and live side by side, per theme and width. Open it in a browser. |
 
 `styles.txt` needs to know which elements to compare. `button` has this built in; for another component pass `--live <selector> --demo <selector>`.
@@ -44,7 +45,7 @@ With your own demo server running, `node scripts/controls.mjs <its url>` prints 
 
 ## Options
 
-- `--deadline <seconds>` (default 150 for screenshots, 240 for `popups.mjs`) bounds the whole run. The script prints `step: …` before each step, and past the deadline it names that step, stops its browser and server, and exits 1.
+- `--deadline <seconds>` (default 240) bounds the whole run. The script prints `step: …` before each step, and past the deadline it names that step, stops its browser and server, and exits 1.
 - `--out <dir>` writes to `<dir>/<component>/` instead of `screenshots/<component>/`.
 - `CHROME_PATH=/path/to/chrome` uses that browser instead of the installed Google Chrome.
 
