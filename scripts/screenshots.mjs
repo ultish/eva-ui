@@ -55,6 +55,17 @@ const PARTS = {
     ...['primary', 'secondary', 'nominal', 'emergency', 'monolith'].map(variant),
     ['disabled', '.eu-btn:disabled', '.btn:disabled'],
   ],
+  'hex-field': same(
+    '.eu-atf', '.eu-atf-band-top', '.eu-atf-band-bot', '.eu-atf-nameplate span',
+    '.eu-atf-stage', '.eu-atf-plate-outer', '.eu-atf-plate-inner', '.eu-atf-unit',
+    '.eu-atf-headline', '.eu-atf-rule', '.eu-atf-subline', '.eu-atf-tag',
+    '.eu-atf-tag-code', '.eu-atf-tag-label', '.eu-atf-alarm', '.eu-atf-alarm-word',
+  ),
+  waveform: same(
+    '.eu-harmonics-frame', '.eu-wf[data-chrome]', '.eu-wf-title', '.eu-wf-sub',
+    '.eu-wf-readout', '.eu-wf-readout-lbl', '.eu-wf-readout-val',
+    '.eu-wf-plot', '.eu-wf-legend', '.eu-wf-legend i',
+  ),
   meter: same(
     '.eu-mtr-box', '.eu-field-label', '.eu-mtr-val', '.eu-prog-track',
     '.eu-mtr-fill', '.eu-mtr-mark', '.eu-mtr-tick',
