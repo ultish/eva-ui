@@ -41,10 +41,11 @@ Port of EVA-UI (https://www.ff.bio/ui/evangelion/, MIT, React 19 / shadcn regist
 
 - [x] Put these on the demo page: modal, dropdown, kbd, stat, navbar, divider, link, file-input, join, fieldset
 - [x] Exercise popups in all 3 themes: modal open, dropdown open, tooltip on hover, select list
-- [ ] Compare each widget side by side with its **live Eva page** in all 3 themes and fix differences: badge, button, checkbox, input, progress, radio, select, slider, switch, textarea, toast, toggle group
+- [ ] Compare each widget side by side with its **live Eva page** in all 3 themes and fix differences: toast (the only one left)
+- [x] The same for the form controls: button, toggle group, badge, checkbox, radio, switch, slider, progress, input, textarea, select (`scripts/controls.mjs` prints demo and live computed styles side by side)
 - [x] Compared with live Eva and fixed: accordion, alert, alert dialog, card (base), collapsible, dialog, popover, table, tabs, tooltip
 - [x] Original alert emergency: red/black hazard stripe rail (Modern/Mono: 1px hatch)
-- [ ] Original/Modern focus rings and keyboard states checked (2px ink / 1px accent)
+- [x] Original/Modern focus rings and keyboard states checked (2px ink / 1px accent); Mono follows Modern
 - [x] Decide for daisyUI components Eva lacks (loading, skeleton, steps, timeline, breadcrumbs, avatar, indicator, status, rating, swap, filter, list, stack, drawer, dock, hero, ...): style from the guide's rules, or leave themed-by-colour only (decided: THEME-GUIDE D7)
 - [x] Mono: confirm severity-by-weight rules on widgets that use red/alarm (alert, alert dialog, table badges, buttons, progress match live: alarm white, nominal grey)
 
@@ -54,7 +55,8 @@ CSS in `eva-daisyui`; Ember wrappers in `eva-ember` where behaviour is needed.
 
 - [ ] Toast (stack, slide-in, mint/emergency variants)
 - [ ] Popover positioning with floating-ember (styles for popover and Alert Dialog done: `.eva-popover`, `.modal-box.eva-emergency`)
-- [ ] Segmented control (`.eva-seg`) and Toggle Group (`join` + `aria-pressed`)
+- [ ] Segmented control (`.eva-seg`)
+- [x] Toggle Group (`btn` + `aria-pressed`, separate buttons with a 6px gap)
 - [x] Card variants: episode, monolith (outlined numerals), chamber (clipped vote card): `.card.eva-card-*`
 - [x] Accordion columns (`.eva-accordion`: number, kanji caption, chevron); Collapsible header (`.eva-collapsible`)
 - [x] Hazard bar as a standalone utility (`.eva-hazard`); Japanese caption `.eva-jp`

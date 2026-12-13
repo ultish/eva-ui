@@ -33,7 +33,7 @@ const sync = 41.3; // percent
       <fieldset class="fieldset">
         <legend class="fieldset-legend">Callsign</legend>
         <input class="input w-full" placeholder="type here" />
-        <textarea class="textarea w-full" placeholder="notes"></textarea>
+        <textarea class="textarea w-full" rows="3" placeholder="notes"></textarea>
       </fieldset>
     </Specimen>
 
@@ -76,6 +76,10 @@ const sync = 41.3; // percent
       <label class="flex items-center gap-3">
         <input type="checkbox" class="toggle" checked />
         Toggle
+      </label>
+      <label class="flex items-center gap-3">
+        <input type="checkbox" class="toggle" />
+        Toggle off
       </label>
     </Specimen>
 

@@ -22,6 +22,8 @@
     /* ---------- Button ---------- */
     .btn {
       --btn-p: 0.875rem;
+      height: auto;
+      padding-block: 8px;
       border-width: var(--eva-frame);
       border-style: solid;
       font: var(--eva-label);
@@ -37,6 +39,7 @@
         color 120ms ease,
         border-color 120ms ease;
     }
+    .btn:is(.btn-square, .btn-circle) { height: var(--size); padding-block: 0; }
     /* default = secondary = outlined accent on the card surface */
     .btn:not(
         .btn-primary, .btn-neutral, .btn-monolith, .btn-info, .btn-success, .btn-nominal,
@@ -56,12 +59,31 @@
       --btn-border: #f4f1ea;
       font-family: var(--eva-serif);
     }
+    /* Toggle (a button with aria-pressed): Eva's smaller, softly framed button. Joined
+       groups are segmented controls, not toggles. */
+    .btn[aria-pressed]:not(.join-item) {
+      --btn-p: 11px;
+      padding-block: 7px;
+      border-width: var(--border);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: none;
+      --btn-bg: var(--color-base-200);
+      --btn-fg: var(--eu-accent);
+      --btn-border: var(--eu-border);
+    }
     /* hover: buttons only (fine pointer), as in the source */
     @media (hover: hover) and (pointer: fine) {
-      .btn:not(:disabled, .btn-disabled):hover { filter: brightness(1.12); }
+      .btn:not(:disabled, .btn-disabled, [aria-pressed]):hover { filter: brightness(1.12); }
     }
     .btn:not(:disabled, .btn-disabled):active { scale: 0.97; translate: none; }
     .btn:disabled, .btn-disabled { opacity: 0.36; }
+    /* Eva dims a disabled button and keeps its colours; daisyUI would grey them out too */
+    .btn:is(:disabled, .btn-disabled):not(.btn-ghost, .btn-link) {
+      background-color: var(--btn-bg);
+      border-color: var(--btn-border);
+      color: var(--btn-fg);
+    }
     /* daisyUI's own toggled-button states are rewritten away by our --btn-bg, so restate them */
     .btn:is(.btn-active, [aria-pressed="true"], :checked):not(.btn-ghost, .btn-link) {
       --btn-bg: var(--eu-mint);
@@ -205,7 +227,17 @@
       font-family: var(--eva-mono);
       font-size: 13px;
     }
+    .input, .textarea {
+      padding: 8px 10px;
+      line-height: 1.4;
+    }
+    .input { height: auto; }
+    .textarea { min-height: 0; }
     .select {
+      height: auto;
+      padding-block: 8px;
+      padding-inline-start: 12px;
+      line-height: 1;
       background-color: var(--color-base-200);
       border: var(--border) solid var(--eu-accent);
       box-shadow: none;
@@ -220,6 +252,7 @@
       text-transform: uppercase;
       color: var(--eu-accent);
     }
+    .fieldset-legend { padding: 0; margin-block-end: 6px; font-size: 12px; }
     /* a <p class="label"> is daisyUI's hint line, not a field name: Eva's description type */
     p.label {
       font: 400 12px / 1.45 var(--eva-mono);
@@ -287,6 +320,8 @@
       opacity: 1;
       transition: none;
     }
+    /* Eva's check mark is a small square glyph, half the radio's dot */
+    .checkbox:before { width: 4px; height: 4px; }
     .checkbox:checked, .checkbox[aria-checked="true"] { background-color: var(--eu-bg); }
     .checkbox:checked:before, .checkbox[aria-checked="true"]:before { background-color: var(--eu-mint); }
     .checkbox:indeterminate:before, .checkbox[aria-checked="mixed"]:before { height: 2px; width: 10px; background-color: var(--eu-accent); }
@@ -318,11 +353,17 @@
     /* Switch (daisyUI toggle) */
     .toggle {
       --size: 22px;
+      --toggle-p: 2px;
+      width: 44px;
+      padding: var(--toggle-p);
       border: var(--border) solid var(--eu-accent);
       background-color: var(--eu-bg);
       color: var(--eu-accent);
       box-shadow: none;
     }
+    /* Eva's 16px thumb; daisyUI would stretch it to half the track */
+    .toggle:before { width: 16px; height: 16px; }
+    .toggle:checked:before, .toggle[aria-checked="true"]:before { justify-self: end; }
     .toggle:checked, .toggle[aria-checked="true"] {
       border-color: var(--eu-mint);
       color: var(--eu-mint);
@@ -355,10 +396,10 @@
       height: 12px;
       border: var(--border) solid var(--eu-border);
       background-color: var(--eu-bg);
-      color: var(--eu-accent);
+      color: var(--mtr-amber);
     }
-    .progress-success { color: var(--eu-mint); }
-    .progress-error { color: var(--eu-alert); }
+    .progress-success { color: var(--mtr-mint); }
+    .progress-error { color: var(--mtr-red); }
 
     /* ---------- Tabs ----------
        Framed panel: .eva-tabs > .tabs.tabs-box + .eva-tabpanel */

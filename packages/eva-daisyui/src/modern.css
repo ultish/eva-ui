@@ -5,7 +5,7 @@
 @layer utilities.eva {
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]) {
     /* ---------- Button: 40px blocks ---------- */
-    .btn { min-height: 40px; height: auto; --btn-p: 24px; border-width: 1px; }
+    .btn { min-height: 40px; --btn-p: 24px; padding-block: 0; border-width: 1px; }
     .btn:not(
         .btn-primary, .btn-neutral, .btn-monolith, .btn-info, .btn-success, .btn-nominal,
         .btn-error, .btn-emergency, .btn-ghost, .btn-link, .btn-outline, .btn-soft, .btn-dash
@@ -22,6 +22,16 @@
       --btn-border: transparent;
     }
     .btn-neutral, .btn-monolith { --btn-bg: transparent; --btn-fg: var(--fx-white); --btn-border: var(--fx-line-2); font-family: var(--eva-wide); }
+    .btn[aria-pressed]:not(.join-item) {
+      min-height: 0;
+      --btn-p: 11px;
+      padding-block: 7px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      --btn-bg: transparent;
+      --btn-fg: var(--fx-yellow-mid);
+      --btn-border: var(--fx-line-2);
+    }
     .btn:is(.btn-active, [aria-pressed="true"], :checked):not(.btn-ghost, .btn-link) {
       --btn-bg: color-mix(in srgb, var(--fx-yellow) 8%, transparent);
       --btn-fg: var(--fx-yellow);
@@ -142,10 +152,9 @@
       background-size: 100% 2px;
       background-repeat: no-repeat;
       background-position: bottom;
-      color: var(--fx-yellow);
     }
-    .progress-success { color: var(--fx-yellow); }
-    .progress-error { color: var(--fx-red); }
+    .progress::-webkit-progress-value { height: 3px; }
+    .progress::-moz-progress-bar { height: 3px; }
 
     /* ---------- Tabs: selected = white type on a 4.5% tint (no slab) ---------- */
     .tab { border: 0; border-inline-end: 1px solid transparent; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; color: var(--eu-muted); }

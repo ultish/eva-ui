@@ -154,6 +154,7 @@ All our CSS goes in `@layer utilities.eva` (declared after daisyUI's plugin) and
 ### Don't
 
 - Don't write a hex or `rgb()` literal. (Eva's own hardcodes are the only exceptions: monolith `#050505`/`#f4f1ea`/`#e6e4de`, mint-fill ink `#050a07`, badge blue `#7cc0ff`, and the show cards: monolith card `#060608`, vote card fills and inks `#5ee993`/`#060a08`, `#b8160c`/`#2c0402`, `#7bb8f5`/`#081426`, plus their translucent paper whites.)
+- Gauge tones are Eva's `--mtr-amber` / `--mtr-mint` / `--mtr-red` (from `evangelion-meter.css`), set per theme in `vars.css`. Mono's ramp `#c8c8c8` / `#9c9c9c` / `#ffffff` is Eva's own literal set.
 - Don't invent a colour, a hover state, or a variant Eva doesn't have. Hover exists on buttons only.
 - Don't map a daisyUI key to an Eva token because the hex matches; map it by job.
 - Don't use `secondary` / `accent` / `warning` expecting a different colour. They alias `primary`.
