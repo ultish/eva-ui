@@ -34,5 +34,18 @@ module('Acceptance | instruments', function (hooks) {
         [['Geist Sans', '800']],
       );
     });
+
+    // Live only changes family, size and weight here, so the line-height stays
+    // at each element's own: 1, except the mid plate captions at 1.2.
+    test(`${theme}: countdown labels keep the live line heights`, async function (assert) {
+      await visit('/instruments');
+      document.documentElement.dataset['theme'] = theme;
+      const lineHeight = (selector: string) =>
+        getComputedStyle(find(selector)!).lineHeight;
+      assert.strictEqual(lineHeight('.eu-cd-en'), '11px');
+      assert.strictEqual(lineHeight('.eu-cd-lamp'), '8px');
+      assert.strictEqual(lineHeight('.eu-cd-power-box small'), '11px');
+      assert.strictEqual(lineHeight('.eu-cd-mid-plate small'), '9.6px');
+    });
   }
 });
