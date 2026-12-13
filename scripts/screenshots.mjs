@@ -239,7 +239,25 @@ function report(heading, live, demo) {
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 700));
 
+/**
+ * Says so when a page overflows: Chrome then lays it out wider than the viewport
+ * and zooms out, so the shot is not a true picture of that width.
+ */
+async function noteOverflow(page, theme, side, width) {
+  const laidOut = await page.evaluate(
+    () => document.documentElement.scrollWidth,
+  );
+  if (laidOut > width) {
+    console.log(
+      `note: ${theme} ${side} page is laid out ${laidOut}px wide, not ${width}px: it overflows`,
+    );
+  }
+}
+
 async function shootOpen(page, trigger, file) {
+  // Puppeteer does not scroll for a click on an overflowing mobile page, and
+  // then finds the trigger below the viewport.
+  await trigger.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   if (OPEN[component].hover) await trigger.hover();
   else await trigger.click();
   await settle();
@@ -317,6 +335,7 @@ try {
       await page.bringToFront();
       await page.setViewport(viewport);
       await shootDemo(page, demo.url + pathname, theme, file('demo'));
+      await noteOverflow(page, theme, 'demo', width);
       await checkFonts(page, theme, scope);
       const demoStyles = await measure(page, 'demo', scope);
       if (OPEN[component]) {
@@ -331,6 +350,7 @@ try {
       await livePage.bringToFront();
       await livePage.setViewport(viewport);
       const live = await shootLive(livePage, theme, file('live'));
+      if (live) await noteOverflow(livePage, theme, 'live', width);
       let body = figure('demo', 'demo');
       body += live ? figure('live', 'live') : '<p>No live Eva page.</p>';
       if (live && parts.length) {

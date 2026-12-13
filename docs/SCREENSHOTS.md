@@ -28,6 +28,8 @@ The command prints `screenshots: ok`, and exits 1 if a selector matches nothing,
 
 For `dialog`, `alert-dialog`, `popover` and `tooltip` the script also opens the component on both sides and writes `<theme>-demo-open.png` and `<theme>-live-open.png`.
 
+If a page overflows the viewport, Chrome lays it out wider and zooms out. The command then prints a `note:` line with the real width, and those shots are not true 390px.
+
 The live pages are captured with `?post=0`, which turns off bloom, grain and vignette, because the demo does not have them.
 
 A component with no live Eva page (for example `menu`) gets demo screenshots only, and the command says so.
