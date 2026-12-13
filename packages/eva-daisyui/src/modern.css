@@ -422,11 +422,6 @@
     .eu-sync-ro-v b { font: 600 30px/1.05 var(--sy-num); letter-spacing: -0.02em; }
     .eu-sync-ro-v small { font: 500 12px/1 var(--sy-label); }
     .eu-sync-ro-sub { font-size: 10px; color: var(--fx-grey-mid); }
-  }
-
-  /* Mono: the episode and monolith cards' warm paper whites go neutral */
-  [data-theme="eva-mono"] .eva-ep-sub { color: rgb(242 242 242 / 0.7); border-top-color: rgb(242 242 242 / 0.35); }
-  [data-theme="eva-mono"] .eva-mono-top { color: rgb(228 228 228 / 0.6);
 
     /* ---------- Hex Field: same bands, nameplate and callout, drawn thin ---------- */
     .eu-atf { border: 0; background: transparent; box-shadow: none; }
@@ -492,6 +487,10 @@
       backdrop-filter: var(--fx-card-blur);
     }
   }
+
+  /* Mono: the episode and monolith cards' warm paper whites go neutral */
+  [data-theme="eva-mono"] .eva-ep-sub { color: rgb(242 242 242 / 0.7); border-top-color: rgb(242 242 242 / 0.35); }
+  [data-theme="eva-mono"] .eva-mono-top { color: rgb(228 228 228 / 0.6); }
 
   [data-theme="eva-mono"] .eu-wf[data-alert] .eu-wf-readout {
     border-width: 2px;

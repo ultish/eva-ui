@@ -1,7 +1,7 @@
 import { render, waitUntil } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import { rerender } from '@ember/test-helpers';
-import { EvaWaveform } from 'eva-ember';
+import { EvaHexField, EvaWaveform } from 'eva-ember';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
 import { ground, pixel } from 'demo-app/tests/helpers/canvas';
@@ -98,4 +98,33 @@ module('Integration | waveform', function (hooks) {
     await waitUntil(() => rail() === '1,2,3,255');
     assert.strictEqual(rail(), '1,2,3,255');
   });
+});
+
+module('Integration | instrument styles', function (hooks) {
+  setupRenderingTest(hooks);
+
+  hooks.afterEach(() => {
+    delete document.documentElement.dataset['theme'];
+  });
+
+  for (const [theme, band, padding] of [
+    ['eva-original', '32px', '14px 16px 12px'],
+    ['eva-modern', '32px', '20px 24px 16px'],
+    ['eva-mono', '32px', '20px 24px 16px'],
+  ] as const) {
+    test(`${theme}: the hex field bands and the waveform card are styled`, async function (assert) {
+      document.documentElement.dataset['theme'] = theme;
+      await render(
+        <template>
+          <EvaHexField @nameplate="A" />
+          <EvaWaveform @title="B" />
+        </template>,
+      );
+      const css = (selector: string) =>
+        getComputedStyle(document.querySelector(selector)!);
+      assert.strictEqual(css('.eu-atf-band').height, band);
+      assert.strictEqual(css('.eu-wf[data-chrome]').padding, padding);
+      assert.strictEqual(css('.eu-wf-plot').height, '200px');
+    });
+  }
 });

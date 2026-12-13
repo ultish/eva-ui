@@ -509,49 +509,6 @@
       .eu-sync-ro-k { white-space: normal; line-height: 1.25; }
       .eu-sync-ro-k i { margin-left: 0; display: inline-block; }
     }
-  }
-}
-
-@keyframes eu-af-scroll {
-  to {
-    transform: translateX(calc(-100% / 6));
-  }
-}
-@keyframes eu-af-blink {
-  0% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.06;
-  }
-}
-@keyframes eu-af-drift {
-  to {
-    transform: translateX(-25%);
-  }
-}
-@keyframes eu-af-tape {
-  to {
-    -webkit-mask-position: 13.2cqh 0;
-    mask-position: 13.2cqh 0;
-  }
-}
-@keyframes eu-af-fade {
-  0%,
-  42% {
-    opacity: 1;
-  }
-  55%,
-  88% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes eu-hex-strike {
-  from { fill: var(--hex-strike); }
-  to { fill: var(--hex-fill);
 
     /* ---------- Hex Field ---------- */
     .eu-atf {
@@ -879,4 +836,46 @@
       overflow: hidden;
     }
   }
+}
+
+@keyframes eu-af-scroll {
+  to {
+    transform: translateX(calc(-100% / 6));
+  }
+}
+@keyframes eu-af-blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.06;
+  }
+}
+@keyframes eu-af-drift {
+  to {
+    transform: translateX(-25%);
+  }
+}
+@keyframes eu-af-tape {
+  to {
+    -webkit-mask-position: 13.2cqh 0;
+    mask-position: 13.2cqh 0;
+  }
+}
+@keyframes eu-af-fade {
+  0%,
+  42% {
+    opacity: 1;
+  }
+  55%,
+  88% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes eu-hex-strike {
+  from { fill: var(--hex-strike); }
+  to { fill: var(--hex-fill); }
 }
