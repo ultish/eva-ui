@@ -73,6 +73,7 @@
       "./components/countdown.js": "./dist/_app_/components/countdown.js",
       "./components/emergency-hex.js": "./dist/_app_/components/emergency-hex.js",
       "./components/field.js": "./dist/_app_/components/field.js",
+      "./components/hex-field.js": "./dist/_app_/components/hex-field.js",
       "./components/input-group.js": "./dist/_app_/components/input-group.js",
       "./components/level-bars.js": "./dist/_app_/components/level-bars.js",
       "./components/meter.js": "./dist/_app_/components/meter.js",
@@ -81,6 +82,7 @@
       "./components/status-plate.js": "./dist/_app_/components/status-plate.js",
       "./components/toast-stack.js": "./dist/_app_/components/toast-stack.js",
       "./components/toggle-group.js": "./dist/_app_/components/toggle-group.js",
+      "./components/waveform.js": "./dist/_app_/components/waveform.js",
       "./modifiers/range-fill.js": "./dist/_app_/modifiers/range-fill.js",
       "./services/theme.js": "./dist/_app_/services/theme.js",
       "./services/toast.js": "./dist/_app_/services/toast.js"
