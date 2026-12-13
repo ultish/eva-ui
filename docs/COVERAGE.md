@@ -9,8 +9,8 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | daisyUI | Eva counterpart | Status | Notes |
 |---|---|---|---|
 | btn (+ join) | Button, Toggle Group | ✅ O M Mo | compared with live Eva in all 3 themes; Toggle Group = separate `btn[aria-pressed]`; a joined group is left for Segmented Control |
-| badge | Badge | ✅ O M Mo | compared with live Eva |
-| card | Card | ✅ O M Mo | base card compared with live Eva; episode / monolith / chamber variants ⬜ |
+| badge | Badge | ✅ O M Mo | compared with live Eva; Eva names `badge-nominal`, `badge-emergency`, `badge-monolith` alias success, error, neutral |
+| card | Card | ✅ O M Mo | base card and the episode / monolith / chamber variants (`.eva-card-*`) compared with live Eva |
 | alert | Alert | ✅ O M Mo | compared with live Eva; hazard-stripe emergency (Modern/Mono 1px hatch), kanji + title head |
 | input, textarea | Input, Textarea | ✅ O M Mo | compared with live Eva; clear-button group ⬜ |
 | select | Select | ✅ O M Mo | trigger and open list compared with live Eva; kanji column ⬜; Choices addon ✅ (`integrations/choices.css`) |
@@ -40,6 +40,8 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Accordion, Collapsible | `collapse` | ✅ |
 | Alert, Alert Dialog, Dialog | `alert`, `modal` | ✅ |
 | Badge, Button, Card, Checkbox, Input, Textarea, Progress, Radio, Select, Slider, Switch, Table, Tabs, Tooltip | same-named daisyUI | ✅ (see A) |
+| Card variants | `.card.eva-card-episode` / `-monolith` / `-chamber` | ✅ (chamber takes `data-vote`; the click-to-cycle is demo code) |
+| Hazard bar, kanji caption | `.eva-hazard`, `.eva-jp` | ✅ (no live page of their own; the bar is compared with the alert dialog's) |
 | Popover | `dropdown` / floating-ember | ✅ (`.eva-popover`; floating-ember surfaces O M Mo; base `dropdown` positioning is CSS only) |
 | Toast | `toast` + `alert` | ⬜ |
 | Toggle Group | `btn` + `aria-pressed` | ✅ |
@@ -66,7 +68,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Logic Flow | eva-ember-flow | high | ⬜ |
 | Post layer (bloom, grain, vignette) | eva-ember-post | high | ⬜ |
 
-That is **21 components** with no daisyUI equivalent (plus the optional post layer), **11 more** that need new classes or markup on top of daisyUI (card variants, segmented control, toggle group, toast, popover, accordion columns, hazard bar, kanji caption, select list, alert/dialog hazard), and the rest map directly.
+That is **21 components** with no daisyUI equivalent (plus the optional post layer), **11 more** that need new classes or markup on top of daisyUI (segmented control and toast still open; toggle group, card variants, popover, accordion columns, hazard bar, kanji caption, select list and alert/dialog hazard done), and the rest map directly.
 
 ## C. Your addons in the demo
 
@@ -81,9 +83,9 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 
 | Theme | Gallery seen in browser | Compared against live Eva page | Not yet exercised |
 |---|---|---|---|
-| Original | ✅ | form controls and their focus rings, accordion, alert, alert dialog, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast |
-| Modern | ✅ | form controls and their focus rings, accordion, alert, alert dialog, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast |
-| Mono | ✅ | form controls and their focus rings, accordion, alert, alert dialog, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast |
+| Original | ✅ | form controls and their focus rings, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast |
+| Modern | ✅ | form controls and their focus rings, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast |
+| Mono | ✅ | form controls and their focus rings, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast |
 
 Choices list, floating-ember tooltip and popover comparison (live pages with `?post=0`):
 

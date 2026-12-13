@@ -20,9 +20,9 @@ import Specimen from '../components/specimen.gts';
     <div class="flex flex-wrap gap-2">
       <span class="badge">Default</span>
       <span class="badge badge-info">Blue</span>
-      <span class="badge badge-success">Mint</span>
-      <span class="badge badge-error">Emergency</span>
-      <span class="badge badge-neutral">Monolith</span>
+      <span class="badge badge-nominal">Mint</span>
+      <span class="badge badge-emergency">Emergency</span>
+      <span class="badge badge-monolith">Monolith</span>
       <span class="badge badge-plate">Red plate</span>
     </div>
   </Specimen>

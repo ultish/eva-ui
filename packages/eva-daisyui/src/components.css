@@ -107,10 +107,10 @@
       box-shadow: none;
     }
     .badge-info { border-color: var(--eu-blue); color: #7cc0ff; background-color: rgba(58, 114, 216, 0.16); }
-    .badge-success { border-color: var(--eu-mint); color: var(--eu-mint); background-color: var(--color-base-200); }
-    .badge-error { border-color: var(--eu-alert); color: var(--eu-alert); background-color: var(--color-base-200); box-shadow: var(--eu-alert-glow); }
+    .badge-success, .badge-nominal { border-color: var(--eu-mint); color: var(--eu-mint); background-color: var(--color-base-200); }
+    .badge-error, .badge-emergency { border-color: var(--eu-alert); color: var(--eu-alert); background-color: var(--color-base-200); box-shadow: var(--eu-alert-glow); }
     .badge-plate { border-color: var(--eu-alert); background-color: var(--eu-alert); color: var(--eu-alert-lift); }
-    .badge-neutral { border-color: #e6e4de; background-color: #050505; color: #e6e4de; }
+    .badge-neutral, .badge-monolith { border-color: #e6e4de; background-color: #050505; color: #e6e4de; }
 
     /* ---------- Card ---------- */
     .card {
@@ -124,6 +124,65 @@
       text-transform: uppercase;
       color: var(--eu-accent);
     }
+
+    /* Card variants: .card.eva-card-episode | -monolith | -chamber. The colours
+       are Eva's own hardcodes: these show cards do not follow the tokens. */
+    .card:is(.eva-card-episode, .eva-card-monolith, .eva-card-chamber) {
+      min-height: 196px;
+      justify-content: space-between;
+      padding: 20px 18px;
+      border-width: var(--border);
+    }
+    .card.eva-card-episode { background-color: #050505; border: 2px solid #f4f1ea; color: #f4f1ea; }
+    .eva-ep-kicker { font: 700 16px / 1 var(--eva-serif); transform: scaleX(0.84); transform-origin: left center; }
+    .eva-ep-jp {
+      display: flex;
+      flex-direction: column;
+      margin: 10px 0;
+      font: 800 40px / 0.95 var(--eva-mincho);
+      transform: scaleX(0.76);
+      transform-origin: left center;
+    }
+    .eva-ep-sub {
+      padding-top: 8px;
+      border-top: 1px solid rgb(244 241 234 / 0.35);
+      font: 700 11px / 1 var(--eva-telop);
+      letter-spacing: 0.1em;
+      color: rgb(244 241 234 / 0.7);
+    }
+    .card.eva-card-monolith { align-items: center; background-color: #060608; border: 2px solid rgb(230 228 222 / 0.55); }
+    .eva-mono-top { font: 400 11px / 1 var(--eva-mono); letter-spacing: 0.12em; color: rgb(230 228 222 / 0.6); }
+    .eva-mono-num {
+      font: 400 84px / 0.85 var(--eva-display);
+      letter-spacing: 0.04em;
+      color: transparent;
+      -webkit-text-stroke: 2px #f4f1ea;
+    }
+    .eva-mono-label {
+      width: 100%;
+      padding-top: 8px;
+      border-top: 1.5px solid var(--eu-alert);
+      text-align: center;
+      font: 700 17px / 1 var(--eva-telop);
+      letter-spacing: 0.18em;
+      color: #f4f1ea;
+    }
+    .card.eva-card-chamber {
+      padding: 18px;
+      border: 2.5px solid var(--eu-accent);
+      background-color: #5ee993;
+      color: #060a08;
+      clip-path: polygon(0 0, 100% 0, 100% 80%, 84% 100%, 16% 100%, 0 80%);
+      text-align: start;
+      cursor: pointer;
+    }
+    .card.eva-card-chamber[data-vote="rejected"] { background-color: #b8160c; color: #2c0402; }
+    .card.eva-card-chamber[data-vote="deliberating"] { background-color: #7bb8f5; color: #081426; }
+    /* the clip would cut an outset focus ring off, and ink is faint on the fills */
+    .card.eva-card-chamber:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; }
+    .eva-chamber-code { font: 400 11px / 1 var(--eva-mono); opacity: 0.78; }
+    .eva-chamber-name { text-align: center; font: 700 32px / 1 var(--eva-telop); letter-spacing: 0.04em; }
+    .eva-chamber-verdict { text-align: center; font: 700 13px / 1 var(--eva-mono); }
 
     /* ---------- Alert ----------
        daisyUI sets alert border colour/width outside its nested layers, so: colour
@@ -280,7 +339,10 @@
       cursor: pointer;
     }
     .eva-row-label { flex: 1; font: 700 14px / 1.1 var(--eva-telop); letter-spacing: 0.04em; }
+    /* Japanese caption, in a row or on its own (inline-block so the squash applies
+       to the text's own box) */
     .eva-jp {
+      display: inline-block;
       margin-inline-start: auto;
       font: 800 13px / 1 var(--eva-mincho);
       color: var(--eu-muted);
@@ -434,9 +496,11 @@
     }
     /* Alert dialog: alarm frame and the hazard bar */
     .modal-box.eva-emergency { border-color: var(--eu-alert); box-shadow: var(--eu-alert-glow); }
-    .modal-box > .eva-hazard {
+    .modal-box > .eva-hazard { margin: -20px -22px 20px; }
+
+    /* ---------- Hazard bar ---------- */
+    .eva-hazard {
       height: 14px;
-      margin: -20px -22px 20px;
       background: repeating-linear-gradient(-45deg, var(--eu-alert) 0 12px, var(--eu-bg) 12px 24px);
     }
 
