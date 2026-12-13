@@ -69,7 +69,7 @@ Only Modern and Mono define it, and **only `modern.css` and Modern/Mono-specific
 
 | Token | Original | Modern / Mono |
 |---|---|---|
-| `--eva-telop` (labels, headings, page font) | Barlow Condensed | Geist |
+| `--eva-telop` (labels, headings, page font) | Barlow Condensed | Geist (family `Geist Sans`) |
 | `--eva-mono` (data, inputs, cells, tooltips) | Share Tech Mono | Geist Mono |
 | `--eva-mincho` (kanji) | Shippori Mincho B1 | same |
 | `--eva-serif`, `--eva-display`, `--eva-wide`, `--eva-type` | Newsreader, League Gothic, Archivo, Courier Prime | Geist / Geist / Geist / Geist Mono |

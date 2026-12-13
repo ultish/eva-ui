@@ -97,3 +97,9 @@ Choices list, floating-ember tooltip and popover comparison (live pages with `?p
 - Choices list: the ▶ indicator (9px, item colour, selected item only), 14px column, 8px gap, 32px text start, frame width and item type match.
 - Tooltip and popover: frame width and colour, padding, and the Modern/Mono shadow match. Tooltip type (11.5px mono) matches.
 - Differences: in Modern and Mono the live surfaces (select list, tooltip, popover) are `#18181b` / `#171717` (`--fx-overlay`), as is our native select list, while the addon surfaces are `base-200` (`#0f0f12` / `#0e0e0e`), as `THEME-GUIDE.md` section 8 specifies. In Original the live surfaces show no glow with `?post=0`; ours keep the glow that section 8 specifies.
+
+Instruments comparison (Alert Flash, Emergency Hex, Countdown):
+
+- Modern and Mono set type in the bundled `Geist Sans` (static `@fontsource/geist-sans`, 400 to 800). Before, the stack asked for `Geist`, which no bundled face declares, so every component fell back to a system sans. The fix applies to all components.
+- The live page uses the variable `Geist` face. In the alert card the word is 1.071 of the card width against 1.054 live (Original: 0.700 against 0.701).
+
