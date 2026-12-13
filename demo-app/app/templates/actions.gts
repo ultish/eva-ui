@@ -29,9 +29,9 @@ import Specimen from '../components/specimen.gts';
 
   <Specimen @name="toggle-group" @title="Toggle group">
     <div class="flex flex-wrap gap-1.5" role="group" aria-label="Overrides">
-      <button type="button" class="btn" aria-pressed="true">A.T. FIELD</button>
-      <button type="button" class="btn" aria-pressed="false">DUMMY PLUG</button>
-      <button type="button" class="btn" aria-pressed="false">BERSERK</button>
+      <button type="button" class="btn" aria-pressed="true">A.T. field</button>
+      <button type="button" class="btn" aria-pressed="false">Dummy plug</button>
+      <button type="button" class="btn" aria-pressed="false">Berserk</button>
     </div>
   </Specimen>
 
