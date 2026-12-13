@@ -478,14 +478,7 @@
     .eu-wf-sub { font-family: var(--eva-wide), sans-serif; letter-spacing: 0; }
     .eu-wf-readout { border-radius: max(0px, calc(var(--fx-radius-card, 0px) - 6px)); }
     .eu-wf-legend i { border-radius: 2px; }
-    .eu-harmonics-frame {
-      border: 1px solid var(--fx-card-border);
-      border-radius: var(--fx-radius-card);
-      background: var(--fx-card);
-      box-shadow: var(--fx-shadow);
-      -webkit-backdrop-filter: var(--fx-card-blur);
-      backdrop-filter: var(--fx-card-blur);
-    }
+    .eu-harmonics-frame { border: 1px solid transparent; }
   }
 
   /* Mono: the episode and monolith cards' warm paper whites go neutral */
