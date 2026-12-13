@@ -1,0 +1,101 @@
+import { render, waitUntil } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
+import { rerender } from '@ember/test-helpers';
+import { EvaWaveform } from 'eva-ember';
+import { module, test } from 'qunit';
+import { setupRenderingTest } from 'demo-app/tests/helpers';
+import { ground, pixel } from 'demo-app/tests/helpers/canvas';
+
+const canvas = () => document.querySelector<HTMLCanvasElement>('.eu-wf canvas')!;
+const text = (selector: string) =>
+  document.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
+// the top rail is filled from y = 22; its colour at mid width
+const rail = () => pixel(canvas(), 300, 22);
+
+class State {
+  @tracked phase = 12;
+}
+
+module('Integration | waveform', function (hooks) {
+  setupRenderingTest(hooks);
+
+  hooks.beforeEach(() => {
+    document.documentElement.dataset['theme'] = 'eva-original';
+  });
+  hooks.afterEach(() => {
+    delete document.documentElement.dataset['theme'];
+  });
+
+  test('bare, it is only the plot', async function (assert) {
+    await render(<template><EvaWaveform /></template>);
+    assert.dom('.eu-wf').doesNotHaveAttribute('data-chrome');
+    assert.dom('.eu-wf-head').doesNotExist();
+    assert.dom('.eu-wf-legend').doesNotExist();
+    assert
+      .dom('canvas')
+      .hasAttribute('role', 'img')
+      .hasAttribute('aria-label', 'Live dual-phase waveform');
+  });
+
+  test('title, readout and legend make a card that alerts past tolerance', async function (assert) {
+    const state = new State();
+    await render(
+      <template>
+        <EvaWaveform
+          @phase={{state.phase}}
+          @title="KESTREL-04"
+          @subtitle="Phase alignment"
+          @readout={{true}}
+          @legend={{true}}
+        />
+      </template>,
+    );
+    assert.dom('.eu-wf').hasAttribute('data-chrome');
+    assert.dom('.eu-wf').doesNotHaveAttribute('data-alert');
+    assert.strictEqual(text('.eu-wf-readout'), 'PHASE +12');
+    assert.strictEqual(text('.eu-wf-legend'), 'SIGNAL OFFSET CARRIER');
+    assert
+      .dom('canvas')
+      .hasAttribute('aria-label', 'KESTREL-04: live waveform');
+
+    state.phase = -31;
+    await rerender();
+    assert.dom('.eu-wf').hasAttribute('data-alert');
+    assert.strictEqual(text('.eu-wf-readout'), 'PHASE -31');
+  });
+
+  test('a still canvas is repainted from tokens when the theme changes', async function (assert) {
+    await render(
+      <template>
+        <div style="width: 600px; height: 240px">
+          <EvaWaveform @paused={{true}} />
+        </div>
+      </template>,
+    );
+    await waitUntil(() => rail() === '244,232,220,255');
+    assert.strictEqual(rail(), '244,232,220,255', 'original rail');
+    assert.strictEqual(ground(canvas()), '6,4,5,255', 'original ground');
+    for (const [theme, colour] of [
+      ['eva-modern', '140,40,16,255'],
+      ['eva-mono', '106,106,106,255'],
+    ] as const) {
+      document.documentElement.dataset['theme'] = theme;
+      await waitUntil(() => rail() === colour);
+      assert.strictEqual(rail(), colour, `${theme} rail`);
+      assert.strictEqual(ground(canvas()), '0,0,0,0', `${theme} ground`);
+    }
+  });
+
+  test('@colors wins over the theme', async function (assert) {
+    const colors = { rail: 'rgb(1, 2, 3)' };
+    await render(
+      <template>
+        <div style="width: 600px; height: 240px">
+          <EvaWaveform @paused={{true}} @colors={{colors}} />
+        </div>
+      </template>,
+    );
+    await waitUntil(() => rail() === '1,2,3,255');
+    assert.strictEqual(rail(), '1,2,3,255');
+  });
+});
