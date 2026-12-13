@@ -60,16 +60,6 @@ const EVA = {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Real Tab presses until the element has focus. */
-async function tabTo(page, selector) {
-  for (let i = 0; i < 200; i++) {
-    await page.keyboard.press('Tab');
-    if (await page.evaluate((s) => document.activeElement?.matches(s), selector))
-      return true;
-  }
-  return false;
-}
-
 /** The Phase 2 widgets, keyboard only, then a screenshot of each. */
 async function widgets(page, theme, open, shot, equal) {
   const press = async (key) => {
