@@ -2,6 +2,25 @@ import { find, visit } from '@ember/test-helpers';
 import { module, test } from 'qunit';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
 
+// The test browser cannot take a phone's width or a touch pointer, so switch
+// the matching media blocks of the real stylesheet on and read the cascade.
+function emulate(condition: string): () => void {
+  const matches: CSSMediaRule[] = [];
+  const walk = (rules: CSSRuleList) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSMediaRule && rule.conditionText === condition) {
+        matches.push(rule);
+      }
+      if ('cssRules' in rule) walk((rule as CSSGroupingRule).cssRules);
+    }
+  };
+  for (const sheet of document.styleSheets) walk(sheet.cssRules);
+  for (const rule of matches) rule.media.mediaText = 'all';
+  return () => {
+    for (const rule of matches) rule.media.mediaText = condition;
+  };
+}
+
 module('Acceptance | instruments', function (hooks) {
   setupApplicationTest(hooks);
 
@@ -18,6 +37,40 @@ module('Acceptance | instruments', function (hooks) {
       '2s',
     );
   });
+
+  for (const [theme, padding] of [
+    ['eva-original', '12px'],
+    ['eva-modern', '20px 18px'],
+    ['eva-mono', '20px 18px'],
+  ] as const) {
+    test(`${theme}: on a phone the countdown gutter is ${padding}`, async function (assert) {
+      await visit('/instruments');
+      document.documentElement.dataset['theme'] = theme;
+      const restore = emulate('(max-width: 600px)');
+      try {
+        assert.strictEqual(
+          getComputedStyle(find('.eu-cd-grid')!).padding,
+          padding,
+        );
+      } finally {
+        restore();
+      }
+    });
+
+    test(`${theme}: on a touch screen the tempo lamps are at least 32px high`, async function (assert) {
+      await visit('/instruments');
+      document.documentElement.dataset['theme'] = theme;
+      const restore = emulate('(pointer: coarse)');
+      try {
+        assert.strictEqual(
+          (find('.eu-cd-lamp') as HTMLElement).offsetHeight,
+          32,
+        );
+      } finally {
+        restore();
+      }
+    });
+  }
 
   for (const theme of ['eva-modern', 'eva-mono']) {
     test(`${theme}: the alert word is set in bundled Geist at weight 800`, async function (assert) {
