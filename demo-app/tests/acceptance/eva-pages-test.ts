@@ -1,11 +1,4 @@
-import {
-  click,
-  find,
-  findAll,
-  focus,
-  visit,
-  waitUntil,
-} from '@ember/test-helpers';
+import { click, find, findAll, visit, waitUntil } from '@ember/test-helpers';
 import { module, test } from 'qunit';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
 import { THEMES } from 'eva-ember';

@@ -17,7 +17,6 @@ import {
   EvaSegmented,
   EvaToastStack,
   EvaToggleGroup,
-  type ToastService,
 } from 'eva-ember';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
@@ -41,7 +40,7 @@ module('Integration | Eva widgets', function (hooks) {
   setupRenderingTest(hooks);
 
   test('toasts stack newest first, keep three, and dismiss', async function (assert) {
-    const toast = this.owner.lookup('service:toast') as ToastService;
+    const toast = this.owner.lookup('service:toast');
     await render(<template><EvaToastStack /></template>);
     assert.dom('.eva-toast-stack').hasAttribute('aria-live', 'polite');
 
@@ -62,7 +61,7 @@ module('Integration | Eva widgets', function (hooks) {
   });
 
   test('a toast with a duration goes away by itself, others stay', async function (assert) {
-    const toast = this.owner.lookup('service:toast') as ToastService;
+    const toast = this.owner.lookup('service:toast');
     await render(<template><EvaToastStack /></template>);
     toast.push({ message: 'stays' });
     toast.push({ message: 'goes', duration: 50 });

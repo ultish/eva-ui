@@ -4,6 +4,10 @@ import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { EvaToastStack, type ToastInput, type ToastService } from 'eva-ember';
 
+const IDENTIFIED: ToastInput = {
+  jp: '使徒識別',
+  message: 'Blood type confirmed: pattern blue',
+};
 const NOMINAL: ToastInput = {
   variant: 'mint',
   jp: '冷却完了',
@@ -21,6 +25,16 @@ const EMERGENCY: ToastInput = {
 
 export default class ToastDemo extends Component {
   @service declare toast: ToastService;
+
+  constructor(owner: unknown, args: object) {
+    super(owner as never, args);
+    // the live page opens with one telop in the stack; push after this render
+    queueMicrotask(() => {
+      if (!this.isDestroying && this.toast.toasts.length === 0) {
+        this.toast.push(IDENTIFIED);
+      }
+    });
+  }
 
   <template>
     <div class="grid max-w-lg gap-3">
