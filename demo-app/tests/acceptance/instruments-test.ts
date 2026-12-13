@@ -35,9 +35,7 @@ module('Acceptance | instruments', function (hooks) {
       ['bar-chart', 'Energy output'],
       ['line-chart', 'Link monitor'],
     ] as const) {
-      assert
-        .dom(`[data-component="${name}"] .eu-ac-title`)
-        .includesText(title);
+      assert.dom(`[data-component="${name}"] .eu-ac-title`).includesText(title);
     }
   });
 

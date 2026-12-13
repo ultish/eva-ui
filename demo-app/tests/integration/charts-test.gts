@@ -27,7 +27,7 @@ const RANGES = [
 const THREE = [{ x: 'ZERO', s: 500, t: 500 }, ...ROWS];
 
 const texts = (selector: string) =>
-  findAll(selector).map((el) => el.textContent!.trim());
+  findAll(selector).map((el) => el.textContent.trim());
 
 /** Every y coordinate in an SVG path written with M, L and Z only. */
 const ys = (d: string) =>
@@ -183,7 +183,9 @@ module('Integration | Component | charts', function (hooks) {
   });
 
   test('bar: status lines, tags and footer are written out', async function (assert) {
-    const status = [{ label: 'RELAY', value: 'HOLDING', tone: 'mint' as const }];
+    const status = [
+      { label: 'RELAY', value: 'HOLDING', tone: 'mint' as const },
+    ];
     const tags = ['SECTOR 9', 'CAGE 2'];
     await render(
       <template>

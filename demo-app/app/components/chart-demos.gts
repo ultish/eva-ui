@@ -75,8 +75,12 @@ const SHORT_TRACE = lineTrace(48);
 const PAIR_TRACE = lineTrace(12);
 const STEP_TRACE = lineTrace(24);
 const LINK: ChartSeries[] = [{ key: 'link', label: 'LINK A', tone: 'amber' }];
-const LINK_MINT: ChartSeries[] = [{ key: 'link', label: 'LINK A', tone: 'mint' }];
-const REFERENCE: ChartSeries[] = [{ key: 'ref', label: 'REFERENCE', tone: 'blue' }];
+const LINK_MINT: ChartSeries[] = [
+  { key: 'link', label: 'LINK A', tone: 'mint' },
+];
+const REFERENCE: ChartSeries[] = [
+  { key: 'ref', label: 'REFERENCE', tone: 'blue' },
+];
 const LINKS = [...LINK, ...REFERENCE];
 const PILOT: ChartSeries[] = [
   { key: 'sync', label: 'SYNC', tone: 'amber' },
