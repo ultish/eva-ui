@@ -17,6 +17,36 @@ const style = (selector: string, props: string[]): Styles => {
 const pseudo = (selector: string, which: string, prop: string) =>
   getComputedStyle(find(selector)!, which).getPropertyValue(prop);
 
+// testem can neither hold the mouse down nor turn reduced motion on, so this
+// reads the scale the stylesheets give the element while it is :active.
+// scripts/popups.mjs checks the same with a real mouse.
+const pressedScale = (selector: string, reducedMotion: boolean) => {
+  const element = find(selector)!;
+  let scale = 'none';
+  const walk = (rules: CSSRuleList) => {
+    for (const rule of rules) {
+      if (
+        rule instanceof CSSMediaRule &&
+        rule.media.mediaText.includes('prefers-reduced-motion') &&
+        !reducedMotion
+      ) {
+        continue;
+      }
+      if (
+        rule instanceof CSSStyleRule &&
+        rule.style.scale &&
+        rule.selectorText.includes(':active') &&
+        element.matches(rule.selectorText.replaceAll(':active', ''))
+      ) {
+        scale = rule.style.scale;
+      }
+      if ('cssRules' in rule) walk(rule.cssRules as CSSRuleList);
+    }
+  };
+  for (const sheet of document.styleSheets) walk(sheet.cssRules);
+  return scale;
+};
+
 const primary = '[data-component="button"] .btn-primary';
 const toggle = '[data-component="toggle-group"] .btn';
 const switchOff = '.toggle:not(:checked)';
@@ -182,6 +212,24 @@ module('Acceptance | controls', function (hooks) {
         style('.eva-seg-item', Object.keys(theme.segment)),
         theme.segment,
       );
+    });
+
+    test(`${theme.name}: segmented and toggle items answer a press`, async function (assert) {
+      await visit(`/actions?theme=${theme.name}`);
+
+      for (const item of ['.eva-seg-item', toggle]) {
+        assert.deepEqual(
+          style(item, ['transition-property', 'transition-duration']),
+          {
+            'transition-property':
+              'background-color, border-color, color, scale',
+            'transition-duration': '0.12s, 0.12s, 0.12s, 0.12s',
+          },
+          item,
+        );
+        assert.strictEqual(pressedScale(item, false), '0.97', item);
+        assert.strictEqual(pressedScale(item, true), 'none', item);
+      }
     });
 
     test(`${theme.name}: fields`, async function (assert) {

@@ -125,6 +125,26 @@ async function widgets(page, theme, open, shot, equal) {
   equal(`${theme} segmented focus follows`, await focus(), await text(segment));
   await shot(`${theme}-segmented`);
 
+  // held down with a real mouse, as on live: 0.97, and no movement under reduced motion
+  for (const [name, item] of [
+    ['segment', '.eva-seg-item'],
+    ['toggle', '[data-component="toggle-group"] button'],
+  ]) {
+    for (const [motion, expected] of [['no-preference', '0.97'], ['reduce', 'none']]) {
+      await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: motion }]);
+      await (await page.$(item)).hover();
+      await page.mouse.down();
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      equal(
+        `${theme} ${name} pressed, motion ${motion}`,
+        await page.$eval(item, (el) => getComputedStyle(el).scale),
+        expected,
+      );
+      await page.mouse.up();
+    }
+  }
+  await page.emulateMediaFeatures([]);
+
   const toggle = '[data-component="toggle-group"] button';
   await reach('toggle group', toggle);
   await press('ArrowRight');
