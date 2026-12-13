@@ -829,6 +829,13 @@
       height: 9px;
     }
 
+    :is(.eu-atf, .eu-wf, .eu-harmonics-frame) {
+      /* inherited from the live page, which their text relies on (as the charts do) */
+      font-size: 14px;
+      font-weight: 460;
+      line-height: 20px;
+      letter-spacing: -0.09008px;
+    }
     .eu-harmonics-frame {
       width: 100%;
       height: 210px;
