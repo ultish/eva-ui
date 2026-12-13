@@ -42,6 +42,7 @@ With your own demo server running, `node scripts/controls.mjs <its url>` prints 
 
 ## Options
 
+- `--deadline <seconds>` (default 150) bounds the whole run. The script prints `step: …` before each step, and past the deadline it names that step, stops its browser and server, and exits 1. `popups.mjs` takes it too.
 - `--out <dir>` writes to `<dir>/<component>/` instead of `screenshots/<component>/`.
 - `CHROME_PATH=/path/to/chrome` uses that browser instead of the installed Google Chrome.
 
