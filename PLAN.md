@@ -55,11 +55,11 @@ CSS in `eva-daisyui`; Ember wrappers in `eva-ember` where behaviour is needed.
 - [ ] Toast (stack, slide-in, mint/emergency variants)
 - [ ] Popover positioning with floating-ember (styles for popover and Alert Dialog done: `.eva-popover`, `.modal-box.eva-emergency`)
 - [ ] Segmented control (`.eva-seg`) and Toggle Group (`join` + `aria-pressed`)
-- [ ] Card variants: episode, monolith (outlined numerals), chamber (clipped vote card)
+- [x] Card variants: episode, monolith (outlined numerals), chamber (clipped vote card): `.card.eva-card-*`
 - [x] Accordion columns (`.eva-accordion`: number, kanji caption, chevron); Collapsible header (`.eva-collapsible`)
-- [ ] Hazard bar as a standalone utility (today only inside alert and alert dialog); Japanese caption `.eva-jp`
+- [x] Hazard bar as a standalone utility (`.eva-hazard`); Japanese caption `.eva-jp`
 - [ ] Input group with clear button; field label pattern
-- [ ] Badge Eva aliases (`badge-nominal`, `badge-emergency`, `badge-monolith`)
+- [x] Badge Eva aliases (`badge-nominal`, `badge-emergency`, `badge-monolith`)
 - [x] Scaffold `eva-ember` v2 addon (shape of floating-ember); move `range-fill` modifier in; theme service (`data-theme`, persistence, `?theme=`)
 - [ ] Sound effects (`sfx.ts` equivalent), optional
 
@@ -67,9 +67,9 @@ CSS in `eva-daisyui`; Ember wrappers in `eva-ember` where behaviour is needed.
 
 - [x] choices-ember: map `--choices-*` to Eva tokens; select list = Eva select content (`integrations/choices.css`)
 - [x] floating-ember: tooltip/popover surfaces per the floating-surface spec (`integrations/floating.css`)
-- [ ] milkdown-ember: editor body, headings, code, selection
-- [ ] glide-data-grid-ember: canvas colours read from computed Eva tokens; re-read on theme change; header = Eva table header
-- [ ] Demo page sections for all four in all 3 themes (choices-ember and floating-ember done)
+- [x] milkdown-ember: editor body, headings, code, selection (`integrations/milkdown.css`)
+- [x] glide-data-grid-ember: canvas colours read from computed Eva tokens; re-read on theme change; header = Eva table header (`demo-app/app/components/eva-grid.gts`; move it to `eva-ember`)
+- [x] Demo page sections for all four in all 3 themes
 
 ## Phase 4: instrument components (`eva-ember`), simplest first
 
@@ -97,7 +97,7 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 ## Phase 6: finish
 
 - [ ] `eva-ember-post` (WebGPU bloom/grain/vignette; halation off in Mono)
-- [ ] Demo app: one page per component group, theme switcher, all four of your addons (pages and switcher with `?theme=` done; choices-ember and floating-ember done, other two pending)
+- [x] Demo app: one page per component group, theme switcher with `?theme=`, all four of your addons
 - [ ] Ember tests for components; contract check in CI
 - [ ] Accessibility pass (keyboard, focus, reduced motion)
 - [ ] READMEs, licence notices (Eva is MIT; credit it), publish setup

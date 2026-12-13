@@ -40,13 +40,38 @@
       color: var(--fx-yellow);
     }
     .badge-info { border-color: transparent; background-color: transparent; color: var(--fx-blue-lit); }
-    .badge-success { border-color: transparent; background-color: transparent; color: var(--eu-muted); }
-    .badge-error, .badge-plate { border-color: transparent; background-color: transparent; color: var(--fx-red); box-shadow: none; }
-    .badge-neutral { border-color: transparent; background-color: transparent; color: var(--fx-white); }
+    .badge-success, .badge-nominal { border-color: transparent; background-color: transparent; color: var(--eu-muted); }
+    .badge-error, .badge-emergency, .badge-plate { border-color: transparent; background-color: transparent; color: var(--fx-red); box-shadow: none; }
+    .badge-neutral, .badge-monolith { border-color: transparent; background-color: transparent; color: var(--fx-white); }
 
     /* ---------- Card: tone, not lines ---------- */
     .card { border-color: transparent; background-color: var(--fx-card); }
     .card-title { font-size: 18px; font-weight: 600; letter-spacing: 0.05em; }
+
+    /* show cards keep their composition, drawn thin */
+    .card:is(.eva-card-episode, .eva-card-monolith) { background-color: var(--fx-ink); border: 1px solid var(--fx-line-2); color: var(--fx-white); }
+    .eva-ep-sub { font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+    .eva-mono-label { border-top: 1px solid var(--fx-red); font: 500 11px / 1 var(--eva-telop); letter-spacing: 0.05em; text-transform: uppercase; color: var(--fx-white); }
+    .eva-chamber-name { font: 600 18px / 1 var(--eva-telop); letter-spacing: 0.05em; text-transform: uppercase; }
+    .eva-chamber-verdict { font: 500 11px / 1 var(--eva-telop); letter-spacing: 0.05em; text-transform: uppercase; }
+    /* vote card: dark glass inside a plate of the vote's colour, so the notches are outlined */
+    .card.eva-card-chamber {
+      isolation: isolate;
+      border-color: transparent;
+      background-color: color-mix(in srgb, var(--fx-yellow) 34%, var(--fx-ink));
+      color: var(--fx-yellow);
+    }
+    .card.eva-card-chamber::before {
+      content: "";
+      position: absolute;
+      inset: -1.5px;
+      z-index: -1;
+      background-color: var(--fx-overlay);
+      clip-path: polygon(0 0, 100% 0, 100% 80%, 84% 100%, 16% 100%, 0 80%);
+    }
+    .card.eva-card-chamber[data-vote="rejected"] { background-color: color-mix(in srgb, var(--fx-red) 50%, var(--fx-ink)); color: var(--fx-red); }
+    .card.eva-card-chamber[data-vote="rejected"]::before { background-color: color-mix(in srgb, var(--fx-red-fill) 30%, var(--fx-ink)); }
+    .card.eva-card-chamber[data-vote="deliberating"] { background-color: color-mix(in srgb, var(--fx-blue) 50%, var(--fx-ink)); color: var(--fx-blue-lit); }
 
     /* ---------- Alert: card + 2px rail, no outline (border colour is outside daisyUI's layers => !important) ---------- */
     .alert {
@@ -142,6 +167,8 @@
     .table { border-color: transparent; background-color: var(--fx-card); }
     .table :where(th, td) { border-color: var(--fx-line); }
     .table :where(thead tr, tbody tr:not(:last-child)) { border-bottom-color: var(--fx-line); }
+    /* `.ProseMirror` outweighs the accent `th` in integrations/milkdown.css, which loads later. */
+    [data-milkdown-ember-editor] .ProseMirror th { color: var(--fx-yellow-mid); background-color: transparent; }
 
     /* ---------- Floating surfaces: overlay, 1px line, the theme's only shadow ---------- */
     .tooltip:before, .dropdown-content, .modal-box, .select::picker(select) {
@@ -153,10 +180,11 @@
       border-color: color-mix(in srgb, var(--fx-red) 32%, transparent);
       background-color: color-mix(in srgb, var(--fx-red-fill) 16%, var(--fx-overlay));
     }
-    .modal-box > .eva-hazard {
+    .eva-hazard {
       background: repeating-linear-gradient(-45deg, var(--fx-red) 0 1px, transparent 1px 7px);
-      border-bottom: 1px solid var(--fx-line);
+      opacity: 0.85;
     }
+    .modal-box > .eva-hazard { border-bottom: 1px solid var(--fx-line); }
     .eva-pop-title { font: 500 11px / 1 var(--eva-telop); letter-spacing: 0.05em; }
     .menu { background-color: var(--fx-overlay); }
     .menu :where(li > *:not(ul, .menu-title, details, .btn):is(:hover, :focus-visible, .menu-active, [aria-current="page"])) {
@@ -173,7 +201,8 @@
       color: var(--fx-yellow);
       box-shadow: inset 2px 0 0 var(--fx-yellow);
     }
-    .eva-accordion, .eva-collapsible { border-color: transparent; background-color: var(--fx-card); }
+    .eva-accordion, .eva-collapsible { border-color: transparent; background-color: var(--fx-card-2); }
+    .eva-accordion .collapse { background-color: transparent; }
     .eva-collapsible:is([open], :has(> input:checked)) > .collapse-title { color: var(--fx-white); box-shadow: none; }
     .eva-collapsible > .collapse-title,
     .eva-collapsible:is([open], :has(> input:checked)) > .collapse-title { font-size: 14px; }
@@ -265,4 +294,8 @@
     .eu-cd-mid-plate { gap: 5px; padding: 7px 8px; border-color: var(--fx-line); color: var(--fx-yellow-mid); }
     .eu-cd-mid-plate strong { font-size: 12px; }
   }
+
+  /* Mono: the episode and monolith cards' warm paper whites go neutral */
+  [data-theme="eva-mono"] .eva-ep-sub { color: rgb(242 242 242 / 0.7); border-top-color: rgb(242 242 242 / 0.35); }
+  [data-theme="eva-mono"] .eva-mono-top { color: rgb(228 228 228 / 0.6); }
 }
