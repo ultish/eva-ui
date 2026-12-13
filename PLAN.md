@@ -41,22 +41,23 @@ Port of EVA-UI (https://www.ff.bio/ui/evangelion/, MIT, React 19 / shadcn regist
 
 - [x] Put these on the demo page: modal, dropdown, kbd, stat, navbar, divider, link, file-input, join, fieldset
 - [x] Exercise popups in all 3 themes: modal open, dropdown open, tooltip on hover, select list
-- [ ] Compare each widget side by side with its **live Eva page** in all 3 themes and fix differences: accordion, alert, alert dialog, badge, button, card, checkbox, collapsible, dialog, input, popover, progress, radio, select, slider, switch, table, tabs, textarea, toast, toggle group, tooltip
-- [ ] Original alert emergency: red/black hazard stripe rail (currently a plain rail)
+- [ ] Compare each widget side by side with its **live Eva page** in all 3 themes and fix differences: badge, button, checkbox, input, progress, radio, select, slider, switch, textarea, toast, toggle group
+- [x] Compared with live Eva and fixed: accordion, alert, alert dialog, card (base), collapsible, dialog, popover, table, tabs, tooltip
+- [x] Original alert emergency: red/black hazard stripe rail (Modern/Mono: 1px hatch)
 - [ ] Original/Modern focus rings and keyboard states checked (2px ink / 1px accent)
 - [x] Decide for daisyUI components Eva lacks (loading, skeleton, steps, timeline, breadcrumbs, avatar, indicator, status, rating, swap, filter, list, stack, drawer, dock, hero, ...): style from the guide's rules, or leave themed-by-colour only (decided: THEME-GUIDE D7)
-- [ ] Mono: confirm severity-by-weight rules on widgets that use red/alarm
+- [x] Mono: confirm severity-by-weight rules on widgets that use red/alarm (alert, alert dialog, table badges, buttons, progress match live: alarm white, nominal grey)
 
 ## Phase 2: Eva widgets that need new classes or markup
 
 CSS in `eva-daisyui`; Ember wrappers in `eva-ember` where behaviour is needed.
 
 - [ ] Toast (stack, slide-in, mint/emergency variants)
-- [ ] Popover (with floating-ember) and Alert Dialog
+- [ ] Popover positioning with floating-ember (styles for popover and Alert Dialog done: `.eva-popover`, `.modal-box.eva-emergency`)
 - [ ] Segmented control (`.eva-seg`) and Toggle Group (`join` + `aria-pressed`)
 - [ ] Card variants: episode, monolith (outlined numerals), chamber (clipped vote card)
-- [ ] Accordion columns (number, kanji caption, chevron); Collapsible header
-- [ ] Hazard bar utility (Original thick stripe, Modern/Mono 1px hatch); Japanese caption `.eva-jp`
+- [x] Accordion columns (`.eva-accordion`: number, kanji caption, chevron); Collapsible header (`.eva-collapsible`)
+- [ ] Hazard bar as a standalone utility (today only inside alert and alert dialog); Japanese caption `.eva-jp`
 - [ ] Input group with clear button; field label pattern
 - [ ] Badge Eva aliases (`badge-nominal`, `badge-emergency`, `badge-monolith`)
 - [x] Scaffold `eva-ember` v2 addon (shape of floating-ember); move `range-fill` modifier in; theme service (`data-theme`, persistence, `?theme=`)
@@ -64,11 +65,11 @@ CSS in `eva-daisyui`; Ember wrappers in `eva-ember` where behaviour is needed.
 
 ## Phase 3: theme your four addons (integration CSS + demo sections)
 
-- [ ] choices-ember: map `--choices-*` to Eva tokens; select list = Eva select content
-- [ ] floating-ember: tooltip/popover surfaces per the floating-surface spec
+- [x] choices-ember: map `--choices-*` to Eva tokens; select list = Eva select content (`integrations/choices.css`)
+- [x] floating-ember: tooltip/popover surfaces per the floating-surface spec (`integrations/floating.css`)
 - [ ] milkdown-ember: editor body, headings, code, selection
 - [ ] glide-data-grid-ember: canvas colours read from computed Eva tokens; re-read on theme change; header = Eva table header
-- [ ] Demo page sections for all four in all 3 themes
+- [ ] Demo page sections for all four in all 3 themes (choices-ember and floating-ember done)
 
 ## Phase 4: instrument components (`eva-ember`), simplest first
 
@@ -96,7 +97,7 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 ## Phase 6: finish
 
 - [ ] `eva-ember-post` (WebGPU bloom/grain/vignette; halation off in Mono)
-- [ ] Demo app: one page per component group, theme switcher, all four of your addons (pages and switcher with `?theme=` done; addons pending)
+- [ ] Demo app: one page per component group, theme switcher, all four of your addons (pages and switcher with `?theme=` done; choices-ember and floating-ember done, other two pending)
 - [ ] Ember tests for components; contract check in CI
 - [ ] Accessibility pass (keyboard, focus, reduced motion)
 - [ ] READMEs, licence notices (Eva is MIT; credit it), publish setup

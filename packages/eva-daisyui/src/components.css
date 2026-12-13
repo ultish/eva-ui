@@ -105,20 +105,36 @@
 
     /* ---------- Alert ----------
        daisyUI sets alert border colour/width outside its nested layers, so: colour
-       via --alert-border-color, width via a local --border, rail as an inset shadow. */
+       via --alert-border-color, width via a local --border, rail as an inset shadow.
+       Anatomy: .alert > div > .eva-alert-head (.eva-jp, .eva-alert-title) + p */
     .alert {
       --border: var(--eva-frame);
       background-color: var(--color-base-200);
       color: var(--eu-ink);
       background-image: none;
-      font-family: var(--eva-mono);
-      font-size: 12px;
+      font: 400 12px / 1.45 var(--eva-mono);
+      padding: 11px 14px 11px 24px;
       box-shadow: inset 10px 0 0 0 var(--alert-border-color);
     }
     .alert:not(.alert-info, .alert-success, .alert-warning, .alert-error) { --alert-border-color: var(--eu-accent); }
+    /* emergency swaps the rail for the hazard stripe */
     .alert-error {
-      box-shadow: inset 22px 0 0 0 var(--alert-border-color), var(--eu-alert-glow);
-      padding-inline-start: 2.25rem;
+      background-image: repeating-linear-gradient(-45deg, var(--eu-alert) 0 8px, var(--eu-bg) 8px 16px);
+      background-size: 22px 100%;
+      background-repeat: no-repeat;
+      box-shadow: var(--eu-alert-glow);
+      padding-inline-start: 36px;
+    }
+    .alert p { color: var(--eu-muted); }
+    .eva-alert-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+    .eva-alert-title { font: 700 15px / 1 var(--eva-telop); letter-spacing: 0.06em; text-transform: uppercase; color: var(--alert-border-color); }
+    .alert .eva-jp {
+      display: inline-block;
+      margin: 0;
+      font-size: 18px;
+      color: var(--alert-border-color);
+      transform: scaleX(0.76);
+      transform-origin: left center;
     }
 
     /* ---------- Fields ---------- */
@@ -282,41 +298,59 @@
     .progress-success { color: var(--eu-mint); }
     .progress-error { color: var(--eu-alert); }
 
-    /* ---------- Tabs ---------- */
+    /* ---------- Tabs ----------
+       Framed panel: .eva-tabs > .tabs.tabs-box + .eva-tabpanel */
     .tab {
+      height: auto;
+      padding: 8px 12px;
       font: var(--eva-label);
       font-size: 13px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--eu-muted);
     }
-    .tab:is([aria-selected="true"], .tab-active, :checked) { background-color: var(--eu-accent); color: var(--eu-accent-ink); }
-    .tabs-box { background-color: var(--color-base-300); border: var(--border) solid var(--eu-border); padding: 0; }
+    .tab:is([aria-selected="true"], .tab-active, :checked) { background-color: var(--eu-accent); color: var(--eu-accent-ink); box-shadow: none; }
+    .tabs-box { background-color: var(--color-base-300); border: var(--border) solid var(--eu-border); padding: 0; box-shadow: none; }
     .tabs-box .tab { border-radius: 0; border-inline-end: 1px solid var(--eu-border-soft); }
+    .eva-tabs { border: var(--border) solid var(--eu-border); background-color: var(--color-base-200); }
+    .eva-tabs > .tabs-box { border: 0; border-bottom: var(--border) solid var(--eu-border); }
+    .eva-tabpanel { padding: 16px; font: 400 12.5px / 1.6 var(--eva-mono); }
 
     /* ---------- Table ---------- */
-    .table { font-family: var(--eva-mono); font-size: 12.5px; }
+    .table { border: var(--border) solid var(--eu-border); border-collapse: collapse; font-family: var(--eva-mono); font-size: 12.5px; }
     .table :where(thead, tfoot) {
       background-color: var(--color-base-300);
       color: var(--eu-accent);
       font: var(--eva-label);
+      font-size: 12px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-    .table :where(th, td) { border-color: var(--eu-border-soft); }
+    .table :where(th, td) { padding: 9px 12px; border-color: var(--eu-border-soft); }
+    .table :where(thead tr) { border-bottom: var(--border) solid var(--eu-border); }
+    .table :where(tbody tr:not(:last-child)) { border-bottom: 1px solid var(--eu-border-soft); }
 
     /* ---------- Floating surfaces: tooltip, dropdown, menu panel ---------- */
     .tooltip { --tt-bg: var(--color-base-200); }
     .tooltip:before {
+      max-width: 280px;
       padding: 7px 10px;
+      text-align: left;
       background-color: var(--color-base-200);
       color: var(--eu-ink);
       border: 2px solid var(--eu-accent);
       box-shadow: var(--eu-glow);
-      font-family: var(--eva-mono);
-      font-size: 11.5px;
+      font: 400 11.5px / 1.4 var(--eva-mono);
     }
+    /* Eva's tooltip has no tail */
+    .tooltip:after { display: none; }
     .dropdown-content { background-color: var(--color-base-200); border: 2px solid var(--eu-accent); box-shadow: var(--eu-glow); }
+    /* Popover: .dropdown-content.eva-popover > .eva-pop-jp + .eva-pop-title + .eva-pop-desc
+       (the content classes are shared with floating-ember popovers) */
+    .dropdown-content.eva-popover { width: max-content; max-width: 280px; padding: 12px 14px; }
+    .eva-pop-jp { font: 800 18px / 1 var(--eva-mincho); color: var(--eu-alert); transform: scaleX(0.78); transform-origin: left; margin-bottom: 4px; }
+    .eva-pop-title { margin: 0 0 6px; font: 700 15px / 1 var(--eva-telop); letter-spacing: 0.06em; text-transform: uppercase; color: var(--eu-accent); }
+    .eva-pop-desc { margin: 0; font: 400 12px / 1.45 var(--eva-mono); color: var(--eu-muted); }
     .menu { background-color: var(--color-base-200); }
     .menu li > *:not(ul, .menu-title, details, .btn) { font: var(--eva-label); font-size: 13px; letter-spacing: 0.05em; }
     /* highlighted item = solid accent, same as Eva's select item */
@@ -328,6 +362,7 @@
     /* ---------- Modal (dialog) ---------- */
     .modal { background-color: rgb(4 2 3 / 0.84); }
     .modal-box {
+      max-width: 480px;
       padding: 20px 22px;
       border: 2.5px solid var(--eu-accent);
       background-color: var(--color-base-200);
@@ -338,16 +373,85 @@
       font-size: 22px;
       letter-spacing: 0.05em;
       text-transform: uppercase;
+      line-height: 1.1;
       color: var(--eu-accent);
     }
-    .modal-box p { margin-top: 8px; font: 400 12.5px / 1.55 var(--eva-mono); color: var(--eu-muted); }
+    .modal-box p { margin: 8px 0 18px; font: 400 12.5px / 1.55 var(--eva-mono); color: var(--eu-muted); }
+    /* Eva's field stack: the description and actions set the 18px around it */
+    .modal-box .fieldset { gap: 10px; padding-block: 0; }
     .modal-action { gap: 10px; margin-top: 18px; }
+    /* Eva's plain button (33px) in dialog actions and the collapsible header.
+       :where keeps Modern's 40px block winning */
+    :where(.modal-action, .eva-collapsible > .collapse-title) .btn { height: auto; min-height: 0; padding-block: 8px; --btn-p: 14px; }
+    .eva-dialog-jp {
+      display: inline-block;
+      margin-bottom: 8px;
+      font: 800 28px / 1 var(--eva-mincho);
+      color: var(--eu-alert);
+      transform: scaleX(0.76);
+      transform-origin: left;
+    }
+    /* Alert dialog: alarm frame and the hazard bar */
+    .modal-box.eva-emergency { border-color: var(--eu-alert); box-shadow: var(--eu-alert-glow); }
+    .modal-box > .eva-hazard {
+      height: 14px;
+      margin: -20px -22px 20px;
+      background: repeating-linear-gradient(-45deg, var(--eu-alert) 0 12px, var(--eu-bg) 12px 24px);
+    }
 
     /* ---------- Collapse / accordion ---------- */
     .collapse { border: var(--border) solid var(--eu-border); background-color: var(--color-base-200); }
     .collapse-title { font: var(--eva-label); font-size: 16px; letter-spacing: 0.05em; text-transform: uppercase; }
-    .collapse-content { font-family: var(--eva-mono); font-size: 12.5px; color: var(--eu-muted); }
+    .collapse-content { font: 400 12.5px / 1.55 var(--eva-mono); color: var(--eu-muted); }
     .collapse:is([open], :has(> input:checked)) > .collapse-title { background-color: var(--color-base-300); color: var(--eu-accent); }
+
+    /* Accordion: one framed list. .eva-accordion > .collapse (no collapse-arrow);
+       title = .eva-acc-num + name + .eva-jp */
+    .eva-accordion { border: var(--eva-frame) solid var(--eu-border); background-color: var(--color-base-200); }
+    .eva-accordion .collapse { border: 0; background-color: transparent; }
+    .eva-accordion .collapse:not(:last-child) { border-bottom: 1px solid var(--eu-border-soft); }
+    .eva-accordion :is(.collapse-title, .collapse > input) { min-height: 0; padding-block: 12px; padding-inline: 14px; }
+    .eva-accordion .collapse-title { display: flex; align-items: center; gap: 10px; }
+    .eva-accordion .collapse-title::after {
+      content: "▸";
+      font-size: 13px;
+      color: var(--eu-accent);
+      transition: rotate 120ms var(--eu-ease-out);
+    }
+    .eva-accordion .collapse:is([open], :has(> input:checked)) > .collapse-title::after { rotate: 90deg; }
+    .eva-acc-num { width: 28px; flex: none; font: 400 12px / 1 var(--eva-mono); color: var(--eu-accent); }
+    .eva-accordion .eva-jp { font-size: 15px; color: var(--eu-accent); transform: scaleX(0.78); }
+    .eva-accordion .collapse-content { padding-inline: 52px 14px; }
+    .eva-accordion .collapse:is([open], :has(> input:checked)) > .collapse-content { padding-block: 12px 14px; border-top: 1px solid var(--eu-border-soft); }
+
+    /* Collapsible: .collapse.eva-collapsible; the header stays put, its button label swaps */
+    .eva-collapsible { border: var(--eva-frame) solid var(--eu-border); }
+    .eva-collapsible :is(.collapse-title, input) { min-height: 0; padding: 12px 14px; }
+    .eva-collapsible > .collapse-title,
+    .eva-collapsible:is([open], :has(> input:checked)) > .collapse-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: transparent;
+      color: var(--eu-ink);
+      box-shadow: none;
+      font-size: 17px;
+    }
+    .eva-coll-jp { margin-bottom: 3px; font: 800 12px / 1 var(--eva-mincho); color: var(--eu-accent); }
+    .eva-collapsible .collapse-content { padding-inline: 14px; }
+    .eva-collapsible:is([open], :has(> input:checked)) > .collapse-content {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-block: 12px;
+      border-top: 1px solid var(--eu-border-soft);
+    }
+    .eva-kv-row { display: flex; justify-content: space-between; gap: 12px; font: 400 12px / 1.3 var(--eva-mono); }
+    .eva-kv-row strong { color: var(--eu-ink); font-weight: 400; }
+    .eva-collapsible .eva-when-open,
+    .eva-collapsible:is([open], :has(> input:checked)) .eva-when-closed { display: none; }
+    .eva-collapsible:is([open], :has(> input:checked)) .eva-when-open { display: inline; }
 
     /* ---------- Misc ---------- */
     .kbd { border: var(--border) solid var(--eu-border); background-color: var(--color-base-200); font-family: var(--eva-mono); }

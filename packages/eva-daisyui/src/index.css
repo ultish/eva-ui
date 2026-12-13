@@ -15,3 +15,6 @@
 @import "./components.css";
 @import "./instruments.css";
 @import "./modern.css";
+/* Ember addon skins */
+@import "./integrations/choices.css";
+@import "./integrations/floating.css";

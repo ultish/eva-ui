@@ -16,6 +16,24 @@ const THEMES = {
   'eva-modern': { query: 'modern', attribute: 'modern' },
   'eva-mono': { query: 'mono', attribute: 'mono' },
 };
+// Components that show nothing until opened: also capture the viewport with each
+// one open. `live` is the trigger's text in the live page's preview.
+const OPEN = {
+  dialog: { demo: '[data-open="dialog"]', live: 'OPEN PLUG CONFIG' },
+  'alert-dialog': {
+    demo: '[data-open="alert-dialog"]',
+    live: 'SEVER UMBILICAL CABLE',
+  },
+  popover: {
+    demo: '[data-component="popover"] [role="button"]',
+    live: 'INSPECT SECTOR',
+  },
+  tooltip: {
+    demo: '[data-component="tooltip"] button',
+    live: 'A10 NERVE',
+    hover: true,
+  },
+};
 const NAV = 'nav[aria-label="Component groups"] a';
 
 const { values, positionals } = parseArgs({
@@ -112,6 +130,16 @@ async function shootDemo(page, url, theme, file) {
   await capture(page, `[data-component="${component}"]`, file);
 }
 
+const settle = () => new Promise((resolve) => setTimeout(resolve, 700));
+
+async function shootOpen(page, trigger, file) {
+  if (OPEN[component].hover) await trigger.hover();
+  else await trigger.click();
+  await settle();
+  await page.screenshot({ path: file });
+  console.log(file);
+}
+
 /** Returns false when the live site has no page for this component. */
 async function shootLive(page, theme, file) {
   const { query, attribute } = THEMES[theme];
@@ -158,16 +186,37 @@ try {
       theme,
       path.join(directory, `${theme}-demo.png`),
     );
+    if (OPEN[component]) {
+      await shootOpen(
+        page,
+        await page.$(OPEN[component].demo),
+        path.join(directory, `${theme}-demo-open.png`),
+      );
+    }
     const live = await shootLive(
       page,
       theme,
       path.join(directory, `${theme}-live.png`),
     );
+    if (OPEN[component]) {
+      const trigger = await page.waitForSelector(
+        `main.eu-main button ::-p-text(${OPEN[component].live})`,
+      );
+      await shootOpen(
+        page,
+        trigger,
+        path.join(directory, `${theme}-live-open.png`),
+      );
+    }
     rows.push(
       `<h2>${theme}</h2><div><figure><figcaption>demo</figcaption><img src="${theme}-demo.png"></figure>` +
         (live
           ? `<figure><figcaption>live</figcaption><img src="${theme}-live.png"></figure>`
           : '<p>No live Eva page.</p>') +
+        (OPEN[component]
+          ? `<figure><figcaption>demo, open</figcaption><img src="${theme}-demo-open.png"></figure>` +
+            `<figure><figcaption>live, open</figcaption><img src="${theme}-live-open.png"></figure>`
+          : '') +
         '</div>',
     );
     if (!live) console.log(`no live Eva page for "${component}" (${theme})`);

@@ -17,13 +17,20 @@ import Specimen from '../components/specimen.gts';
   </Specimen>
 
   <Specimen @name="table" @title="Table">
-    <div class="overflow-x-auto border border-base-300">
+    <div class="overflow-x-auto">
       <table class="table">
-        <thead><tr><th>Unit</th><th>Pilot</th><th>Sync</th></tr></thead>
+        <thead><tr><th>Unit</th><th>Pilot</th><th>Sync</th><th
+            >Status</th></tr></thead>
         <tbody>
-          <tr><td>EVA-00</td><td>Ayanami</td><td>38.2</td></tr>
-          <tr><td>EVA-01</td><td>Ikari</td><td>41.3</td></tr>
-          <tr><td>EVA-02</td><td>Langley</td><td>63.9</td></tr>
+          <tr><td>EVA-00</td><td>Ayanami</td><td>38.2</td><td><span
+                class="badge badge-success"
+              >Nominal</span></td></tr>
+          <tr><td>EVA-01</td><td>Ikari</td><td>41.3</td><td><span
+                class="badge badge-error"
+              >Critical</span></td></tr>
+          <tr><td>EVA-02</td><td>Langley</td><td>63.9</td><td><span
+                class="badge"
+              >Alert</span></td></tr>
         </tbody>
       </table>
     </div>
