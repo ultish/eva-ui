@@ -63,6 +63,18 @@ const showModal = (id: string) =>
       value="85"
       max="100"
     ></progress>
+    <progress
+      class="progress progress-grey progress-sm w-full"
+      value="45"
+      max="100"
+      aria-label="Small grey"
+    ></progress>
+    <progress
+      class="progress progress-success progress-lg w-full"
+      value="62"
+      max="100"
+      aria-label="Large mint"
+    ></progress>
   </Specimen>
 
   <Specimen @name="tooltip" @title="Tooltip">

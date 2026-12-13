@@ -101,92 +101,95 @@ const EVA = {
   },
 };
 
-module('Acceptance | card variants, hazard bar, caption, badges', function (hooks) {
-  setupApplicationTest(hooks);
+module(
+  'Acceptance | card variants, hazard bar, caption, badges',
+  function (hooks) {
+    setupApplicationTest(hooks);
 
-  hooks.beforeEach(() => localStorage.removeItem('eva-theme'));
-  hooks.afterEach(() => localStorage.removeItem('eva-theme'));
+    hooks.beforeEach(() => localStorage.removeItem('eva-theme'));
+    hooks.afterEach(() => localStorage.removeItem('eva-theme'));
 
-  for (const theme of THEMES) {
-    const eva = EVA[theme];
-    const surface = (selector: string) => {
-      const drawn = style(selector);
-      return [
-        drawn.backgroundColor,
-        drawn.borderTopColor,
-        Math.floor(parseFloat(drawn.borderTopWidth)),
-      ];
-    };
+    for (const theme of THEMES) {
+      const eva = EVA[theme];
+      const surface = (selector: string) => {
+        const drawn = style(selector);
+        return [
+          drawn.backgroundColor,
+          drawn.borderTopColor,
+          Math.floor(parseFloat(drawn.borderTopWidth)),
+        ];
+      };
 
-    test(`${theme}: episode and monolith cards`, async function (assert) {
-      await visit(`/data?theme=${theme}`);
-      assert.deepEqual(surface('.eva-card-episode'), eva.episode);
-      assert.deepEqual(surface('.eva-card-monolith'), eva.monolith);
-      assert.strictEqual(style('.eva-ep-jp').fontSize, '40px');
-      assert.strictEqual(
-        style('.eva-ep-jp').transform,
-        'matrix(0.76, 0, 0, 1, 0, 0)',
-      );
-      const sub = style('.eva-ep-sub');
-      assert.deepEqual([sub.fontSize, sub.fontWeight, sub.color], eva.epSub);
-      assert.strictEqual(style('.eva-mono-top').color, eva.monoTop);
-      const numeral = style('.eva-mono-num');
-      assert.strictEqual(numeral.fontSize, '84px');
-      assert.strictEqual(numeral.color, 'rgba(0, 0, 0, 0)', 'outlined');
-      assert.strictEqual(numeral.webkitTextStrokeWidth, '2px');
-      const label = style('.eva-mono-label');
-      assert.deepEqual([label.fontSize, label.borderTopColor], eva.monoLabel);
-    });
+      test(`${theme}: episode and monolith cards`, async function (assert) {
+        await visit(`/data?theme=${theme}`);
+        assert.deepEqual(surface('.eva-card-episode'), eva.episode);
+        assert.deepEqual(surface('.eva-card-monolith'), eva.monolith);
+        assert.strictEqual(style('.eva-ep-jp').fontSize, '40px');
+        assert.strictEqual(
+          style('.eva-ep-jp').transform,
+          'matrix(0.76, 0, 0, 1, 0, 0)',
+        );
+        const sub = style('.eva-ep-sub');
+        assert.deepEqual([sub.fontSize, sub.fontWeight, sub.color], eva.epSub);
+        assert.strictEqual(style('.eva-mono-top').color, eva.monoTop);
+        const numeral = style('.eva-mono-num');
+        assert.strictEqual(numeral.fontSize, '84px');
+        assert.strictEqual(numeral.color, 'rgba(0, 0, 0, 0)', 'outlined');
+        assert.strictEqual(numeral.webkitTextStrokeWidth, '2px');
+        const label = style('.eva-mono-label');
+        assert.deepEqual([label.fontSize, label.borderTopColor], eva.monoLabel);
+      });
 
-    test(`${theme}: the chamber card is clipped and cycles its vote`, async function (assert) {
-      await visit(`/data?theme=${theme}`);
-      const card = '.eva-card-chamber';
-      const name = style('.eva-chamber-name');
-      assert.deepEqual([name.fontSize, name.fontWeight], eva.chamberName);
-      assert.true(style(card).clipPath.startsWith('polygon('));
-      for (const [vote, fill, ink] of eva.votes) {
-        assert.dom(card).hasAttribute('data-vote', vote);
-        assert.strictEqual(style(card).backgroundColor, fill, vote);
-        assert.strictEqual(style(card).color, ink, vote);
-        await click(card);
-      }
-      assert.dom(card).hasAttribute('data-vote', 'approved');
-    });
+      test(`${theme}: the chamber card is clipped and cycles its vote`, async function (assert) {
+        await visit(`/data?theme=${theme}`);
+        const card = '.eva-card-chamber';
+        const name = style('.eva-chamber-name');
+        assert.deepEqual([name.fontSize, name.fontWeight], eva.chamberName);
+        assert.true(style(card).clipPath.startsWith('polygon('));
+        for (const [vote, fill, ink] of eva.votes) {
+          assert.dom(card).hasAttribute('data-vote', vote);
+          assert.strictEqual(style(card).backgroundColor, fill, vote);
+          assert.strictEqual(style(card).color, ink, vote);
+          await click(card);
+        }
+        assert.dom(card).hasAttribute('data-vote', 'approved');
+      });
 
-    test(`${theme}: the collapsible panel is on Eva's surface`, async function (assert) {
-      await visit(`/navigation?theme=${theme}`);
-      assert.strictEqual(
-        style('.eva-collapsible').backgroundColor,
-        eva.collapsible,
-      );
-    });
+      test(`${theme}: the collapsible panel is on Eva's surface`, async function (assert) {
+        await visit(`/navigation?theme=${theme}`);
+        assert.strictEqual(
+          style('.eva-collapsible').backgroundColor,
+          eva.collapsible,
+        );
+      });
 
-    test(`${theme}: the standalone hazard bar and Japanese caption`, async function (assert) {
-      await visit(`/feedback?theme=${theme}`);
-      const bar = '[data-component="hazard"] .eva-hazard';
-      assert.strictEqual(style(bar).height, '14px');
-      assert.true(
-        eva.hazard.test(style(bar).backgroundImage),
-        style(bar).backgroundImage,
-      );
-      const caption = '[data-component="hazard"] .eva-jp';
-      assert.strictEqual(style(caption).fontWeight, '800');
-      assert.strictEqual(
-        style(caption).transform,
-        'matrix(0.8, 0, 0, 1, 0, 0)',
-      );
-      // a block-level caption shrinks to its text, so the squash stays put
-      assert.ok(
-        (find(caption) as HTMLElement).offsetWidth <
-          (find(bar) as HTMLElement).offsetWidth / 2,
-      );
-    });
+      test(`${theme}: the standalone hazard bar and Japanese caption`, async function (assert) {
+        await visit(`/feedback?theme=${theme}`);
+        const bar = '[data-component="hazard"] .eva-hazard';
+        assert.strictEqual(style(bar).height, '14px');
+        assert.true(
+          eva.hazard.test(style(bar).backgroundImage),
+          style(bar).backgroundImage,
+        );
+        const caption = '[data-component="hazard"] .eva-jp';
+        assert.strictEqual(style(caption).fontWeight, '800');
+        assert.strictEqual(
+          style(caption).transform,
+          'matrix(0.8, 0, 0, 1, 0, 0)',
+        );
+        // a block-level caption shrinks to its text, so the squash stays put
+        assert.ok(
+          (find(caption) as HTMLElement).offsetWidth <
+            (find(bar) as HTMLElement).offsetWidth / 2,
+        );
+      });
 
-    test(`${theme}: badges under Eva's names`, async function (assert) {
-      await visit(`/actions?theme=${theme}`);
-      for (const [alias, colour] of Object.entries(eva.badges)) {
-        assert.strictEqual(style(`.badge-${alias}`).color, colour, alias);
-      }
-    });
-  }
-});
+      test(`${theme}: badges under Eva's names`, async function (assert) {
+        await visit(`/actions?theme=${theme}`);
+        for (const [alias, colour] of Object.entries(eva.badges)) {
+          assert.strictEqual(style(`.badge-${alias}`).color, colour, alias);
+        }
+      });
+    }
+  },
+);

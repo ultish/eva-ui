@@ -43,7 +43,10 @@ module('Integration | Component | stat-tile', function (hooks) {
     assert.dom('.eu-sync-ro-v b').hasText('0');
     assert.dom('.eu-sync-ro-k').doesNotExist();
     assert.dom('.eu-sync-ro-v small').doesNotExist();
-    assert.strictEqual((find('.eu-sync-ro-sub') as HTMLElement).offsetHeight, 11);
+    assert.strictEqual(
+      (find('.eu-sync-ro-sub') as HTMLElement).offsetHeight,
+      11,
+    );
   });
 
   test('the tone colours the value', async function (assert) {

@@ -144,7 +144,10 @@ module('Integration | Component | countdown', function (hooks) {
         style.transitionProperty,
         'background-color, border-color, color, scale',
       );
-      assert.strictEqual(style.transitionDuration, '0.12s, 0.12s, 0.12s, 0.12s');
+      assert.strictEqual(
+        style.transitionDuration,
+        '0.12s, 0.12s, 0.12s, 0.12s',
+      );
     }
   });
 

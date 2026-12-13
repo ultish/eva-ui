@@ -400,6 +400,9 @@
     }
     .progress-success { color: var(--mtr-mint); }
     .progress-error { color: var(--mtr-red); }
+    .progress-grey { color: var(--mtr-grey); }
+    .progress-sm { height: 6px; }
+    .progress-lg { height: 18px; }
 
     /* ---------- Tabs ----------
        Framed panel: .eva-tabs > .tabs.tabs-box + .eva-tabpanel */

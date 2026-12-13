@@ -71,6 +71,10 @@
       "./components/countdown.js": "./dist/_app_/components/countdown.js",
       "./components/countdown-digits.js": "./dist/_app_/components/countdown-digits.js",
       "./components/emergency-hex.js": "./dist/_app_/components/emergency-hex.js",
+      "./components/level-bars.js": "./dist/_app_/components/level-bars.js",
+      "./components/meter.js": "./dist/_app_/components/meter.js",
+      "./components/stat-tile.js": "./dist/_app_/components/stat-tile.js",
+      "./components/status-plate.js": "./dist/_app_/components/status-plate.js",
       "./modifiers/range-fill.js": "./dist/_app_/modifiers/range-fill.js",
       "./services/theme.js": "./dist/_app_/services/theme.js"
     }

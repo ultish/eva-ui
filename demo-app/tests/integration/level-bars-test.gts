@@ -85,7 +85,12 @@ module('Integration | Component | level-bars', function (hooks) {
   });
 
   for (const [theme, ok, bad, amber] of [
-    ['eva-original', 'rgb(94, 227, 155)', 'rgb(227, 28, 24)', 'rgb(240, 135, 36)'],
+    [
+      'eva-original',
+      'rgb(94, 227, 155)',
+      'rgb(227, 28, 24)',
+      'rgb(240, 135, 36)',
+    ],
     ['eva-mono', null, null, null],
   ] as const) {
     test(`${theme}: lit cells are coloured by their state`, async function (assert) {

@@ -109,7 +109,11 @@ const THEMES = [
       'background-color': 'rgba(0, 0, 0, 0)',
       color: 'rgb(95, 95, 95)',
     },
-    progress: ['rgb(200, 200, 200)', 'rgb(156, 156, 156)', 'rgb(255, 255, 255)'],
+    progress: [
+      'rgb(200, 200, 200)',
+      'rgb(156, 156, 156)',
+      'rgb(255, 255, 255)',
+    ],
   },
 ];
 
@@ -122,10 +126,7 @@ module('Acceptance | controls', function (hooks) {
     test(`${theme.name}: buttons and toggle group`, async function (assert) {
       await visit(`/actions?theme=${theme.name}`);
 
-      assert.deepEqual(
-        style(primary, ['padding', 'height']),
-        theme.button,
-      );
+      assert.deepEqual(style(primary, ['padding', 'height']), theme.button);
       assert.deepEqual(
         style('[data-component="button"] .btn:disabled', [
           'background-color',
@@ -233,7 +234,11 @@ module('Acceptance | controls', function (hooks) {
             'outline-color',
             'outline-offset',
           ]);
-          assert.strictEqual(Object.values(ring).join(' '), theme.ring, selector);
+          assert.strictEqual(
+            Object.values(ring).join(' '),
+            theme.ring,
+            selector,
+          );
         }
       }
     });

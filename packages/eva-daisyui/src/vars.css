@@ -80,6 +80,13 @@
   --mtr-amber: var(--eu-accent);
   --mtr-mint: var(--eu-mint);
   --mtr-red: var(--eu-alert);
+  --mtr-grey: var(--eu-muted);
+
+  /* stat tile and status plate, as in evangelion-sync.css */
+  --eu-sync-muted: rgba(244, 232, 220, 0.58);
+  --eu-sync-out-ink: #3a0603;
+  /* unlit cell of a level bar */
+  --eu-life-off: #160a0a;
 }
 
 /* ------------------------------------------------------- Modern (data-fui) */
@@ -154,6 +161,7 @@
   --mtr-amber: color-mix(in srgb, var(--fx-yellow) 50%, var(--fx-red));
   --mtr-mint: var(--fx-yellow);
   --mtr-red: var(--fx-red);
+  --mtr-grey: var(--fx-grey-mid);
 }
 
 /* ------------------------------------------------------------------- Mono */
@@ -227,6 +235,7 @@
   --mtr-amber: #c8c8c8;
   --mtr-mint: #9c9c9c;
   --mtr-red: #ffffff;
+  --mtr-grey: #4a4a4a;
 }
 
 [data-theme^="eva-"] {
