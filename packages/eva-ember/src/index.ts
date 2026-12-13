@@ -30,3 +30,14 @@ export {
 export { default as EvaField } from './components/field.gts';
 export { default as EvaInputGroup } from './components/input-group.gts';
 export { default as EvaAlertDialog } from './components/alert-dialog.gts';
+export { default as EvaAreaChart } from './components/area-chart.gts';
+export { default as EvaBarChart } from './components/bar-chart.gts';
+export { default as EvaLineChart } from './components/line-chart.gts';
+export type {
+  ChartCurve,
+  ChartDatum,
+  ChartRange,
+  ChartSeries,
+  ChartStatus,
+  ChartTone,
+} from './chart.ts';

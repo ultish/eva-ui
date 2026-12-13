@@ -1,0 +1,538 @@
+/* Area, Bar and Line Chart of eva-ember, from
+ * reference/evangelion-react/styles/evangelion-{area-chart,charts}.css.
+ * Colours and per-theme numbers are --eu-chart-* (vars.css). Modern and Mono
+ * differences live in modern.css. */
+@layer utilities.eva {
+  .eu-ac {
+    --ac-amber: var(--eu-chart-amber);
+    --ac-red: var(--eu-chart-red);
+    --ac-blue: var(--eu-chart-blue);
+    --ac-mint: var(--eu-chart-mint);
+    --ac-grey: var(--eu-chart-grey);
+    --ac-fill: var(--eu-chart-fill);
+    --ac-line-w: var(--eu-chart-line-w);
+    --ac-glow: var(--eu-chart-glow);
+    --ac-card: var(--eu-chart-card);
+    --ac-border: var(--eu-chart-border);
+    --ac-grid: var(--eu-chart-grid);
+    --ac-tick: var(--eu-chart-tick);
+    --ac-ink: var(--eu-chart-ink);
+    --ac-muted: var(--eu-chart-muted);
+    --ac-tip: var(--eu-chart-tip);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--eu-chart-gap);
+    padding: var(--eu-chart-pad);
+    background: var(--ac-card);
+    border: 1.5px solid var(--ac-border);
+    color: var(--ac-ink);
+    min-width: 0;
+  }
+  .eu-ac-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .eu-ac-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font: 700 17px/1.1 var(--eva-telop), sans-serif;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .eu-ac-jp {
+    font: 600 13px/1 var(--eva-mincho), serif;
+    color: var(--ac-muted);
+  }
+  .eu-ac-desc {
+    margin-top: 4px;
+    font: 500 12px/1.35 var(--eva-mono), monospace;
+    color: var(--ac-muted);
+  }
+  .eu-ac-ranges {
+    display: inline-flex;
+    border: 1px solid var(--ac-border);
+  }
+  .eu-ac-range {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ac-muted);
+    font: 600 11px/1 var(--eva-mono), monospace;
+    letter-spacing: 0.08em;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  .eu-ac-range + .eu-ac-range {
+    border-left: 1px solid var(--ac-border);
+  }
+  .eu-ac-range[aria-pressed="true"] {
+    background: var(--ac-amber);
+    color: var(--eu-chart-range-ink);
+  }
+  .eu-ac-range:focus-visible {
+    outline: 2px solid var(--ac-amber);
+    outline-offset: 2px;
+  }
+  .eu-ac-plot {
+    position: relative;
+    width: 100%;
+  }
+  .eu-ac-plot svg {
+    display: block;
+    overflow: visible;
+    touch-action: none;
+  }
+  .eu-ac-grid {
+    stroke: var(--ac-grid);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+  }
+  .eu-ac-tick {
+    fill: var(--ac-tick);
+    font: 500 10.5px/1 var(--eva-mono), monospace;
+    letter-spacing: 0.04em;
+  }
+  .eu-ac-series[data-tone="amber"], [data-tone="amber"] > i, .eu-ac-cursor circle[data-tone="amber"] { --tone: var(--ac-amber); }
+  .eu-ac-series[data-tone="red"], [data-tone="red"] > i, .eu-ac-cursor circle[data-tone="red"] { --tone: var(--ac-red); }
+  .eu-ac-series[data-tone="blue"], [data-tone="blue"] > i, .eu-ac-cursor circle[data-tone="blue"] { --tone: var(--ac-blue); }
+  .eu-ac-series[data-tone="mint"], [data-tone="mint"] > i, .eu-ac-cursor circle[data-tone="mint"] { --tone: var(--ac-mint); }
+  .eu-ac-series[data-tone="grey"], [data-tone="grey"] > i, .eu-ac-cursor circle[data-tone="grey"] { --tone: var(--ac-grey); }
+  .eu-ac-area {
+    fill: var(--tone);
+    fill-opacity: var(--ac-fill);
+  }
+  .eu-ac-line {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: var(--ac-line-w);
+    stroke-linejoin: round;
+    filter: var(--ac-glow);
+  }
+  .eu-ac-cursor line {
+    stroke: var(--ac-tick);
+    stroke-width: 1;
+  }
+  .eu-ac-cursor circle {
+    fill: var(--tone);
+    stroke: var(--ac-card);
+    stroke-width: 2;
+  }
+  .eu-ac-tip {
+    position: absolute;
+    top: 6px;
+    min-width: 150px;
+    padding: 8px 10px;
+    background: var(--ac-tip);
+    border: 1px solid var(--ac-border);
+    pointer-events: none;
+    font: 500 11.5px/1.5 var(--eva-mono), monospace;
+  }
+  .eu-ac-tip-x {
+    margin-bottom: 4px;
+    color: var(--ac-ink);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .eu-ac-tip-row {
+    display: grid;
+    grid-template-columns: 9px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    color: var(--ac-muted);
+  }
+  .eu-ac-tip-row b {
+    color: var(--ac-ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .eu-ac-tip-row i,
+  .eu-ac-legend i {
+    display: block;
+    width: 9px;
+    height: 9px;
+    background: var(--tone);
+  }
+  .eu-ac-legend {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    font: 600 11px/1 var(--eva-mono), monospace;
+    letter-spacing: 0.06em;
+    color: var(--ac-muted);
+  }
+  .eu-ac-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .eu-ac-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-top: 2px;
+  }
+  .eu-ac-foot-main {
+    font: 600 13px/1.3 var(--eva-telop), sans-serif;
+    letter-spacing: 0.02em;
+  }
+  .eu-ac-foot-note {
+    font: 500 11.5px/1.3 var(--eva-mono), monospace;
+    color: var(--ac-muted);
+  }
+
+  /* the docs gallery: shadcn's chart page rhythm */
+  .eu-ac-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+  }
+  .eu-ac-gallery > .eu-ac-wide {
+    grid-column: 1 / -1;
+  }
+  @media (max-width: 760px) {
+    .eu-ac-gallery {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+
+  /* ============================================================== shared */
+  .eu-bc,
+  .eu-lc {
+    --ac-card: var(--eu-chart-plate-card);
+    --ac-border: var(--eu-chart-plate-border);
+    --chart-amber: var(--eu-chart-plate-amber);
+    --chart-red: var(--eu-chart-plate-red);
+    --chart-mint: var(--eu-chart-plate-mint);
+  }
+
+  /* the title and the status lines in thick rounded outline boxes */
+  :is(.eu-bc, .eu-lc) .eu-ac-title {
+    display: inline-flex;
+    padding: 4px 9px 3px;
+    border: 3px solid var(--chart-amber);
+    border-radius: 8px;
+    color: var(--chart-amber);
+    font: 700 21px/1 var(--eva-telop), "Barlow Condensed", sans-serif;
+    letter-spacing: -0.01em;
+    text-shadow: 0 0 6px var(--eu-chart-title-glow);
+    box-shadow: 0 0 8px var(--eu-chart-title-halo), inset 0 0 6px var(--eu-chart-title-inner);
+  }
+  :is(.eu-bc, .eu-lc) .eu-ac-jp {
+    color: var(--chart-amber);
+    opacity: 0.8;
+    text-shadow: none;
+  }
+  :is(.eu-bc, .eu-lc) .eu-ac-desc {
+    margin-top: 6px;
+    padding-left: 12px;
+    font: 700 13px/1.2 var(--eva-telop), sans-serif;
+    letter-spacing: 0.02em;
+    color: var(--chart-amber);
+  }
+
+  .eu-chart-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+  .eu-chart-status li {
+    --c: var(--chart-amber);
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 3px 8px 2px;
+    border: 2.5px solid var(--c);
+    border-radius: 7px;
+    color: var(--c);
+    font: 700 15px/1 var(--eva-telop), sans-serif;
+    letter-spacing: -0.01em;
+    text-shadow: 0 0 5px color-mix(in srgb, var(--c) 60%, transparent);
+    box-shadow: 0 0 7px color-mix(in srgb, var(--c) 30%, transparent);
+    /* the lines come up one after another, a hard cut each */
+    animation: eu-chart-on 1ms linear calc(500ms + var(--i) * 650ms) both;
+  }
+  .eu-chart-status li[data-tone="red"] { --c: var(--chart-red); }
+  .eu-chart-status li[data-tone="mint"] { --c: var(--chart-mint); }
+  .eu-chart-status li span {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+  .eu-chart-status li span::after {
+    content: ":";
+  }
+
+  .eu-chart-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .eu-chart-tags li {
+    padding: 3px 8px 2px;
+    border: 2.5px solid var(--chart-amber);
+    border-radius: 7px;
+    color: var(--chart-amber);
+    font: 700 12px/1 var(--eva-telop), sans-serif;
+    letter-spacing: 0.02em;
+  }
+
+
+  /* ======================================================= Original: bars */
+  .eu-bc .eu-ac-grid,
+  .eu-bc .eu-bc-bars,
+  .eu-bc .eu-bc-xlabel {
+    display: none;
+  }
+  .eu-bc .eu-bc-hover {
+    fill: var(--chart-amber);
+    fill-opacity: 0.08;
+  }
+
+  .eu-bc .eu-bc-guides line {
+    stroke: var(--chart-amber);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 0 10;
+    opacity: 0.5;
+  }
+  .eu-bc .eu-bc-ruler line {
+    stroke: var(--chart-amber);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 3px var(--eu-chart-amber-glow));
+  }
+
+  /* the green plate: lime at the top, teal at the floor */
+  .eu-bc-stop-top { stop-color: var(--top); }
+  .eu-bc-stop-low { stop-color: var(--low); }
+  .eu-bc [data-tone="mint"] { --top: var(--eu-chart-mint-top); --low: var(--eu-chart-mint-low); }
+  .eu-bc [data-tone="blue"] { --top: var(--eu-chart-blue-top); --low: var(--eu-chart-blue-low); }
+  .eu-bc [data-tone="amber"] { --top: var(--eu-chart-amber-top); --low: var(--eu-chart-amber-low); }
+  .eu-bc [data-tone="red"] { --top: var(--eu-chart-red-top); --low: var(--eu-chart-red-low); }
+  .eu-bc [data-tone="grey"] { --top: var(--eu-chart-grey-top); --low: var(--eu-chart-grey-low); }
+  .eu-bc .eu-bc-step {
+    filter: drop-shadow(0 0 5px var(--eu-chart-step-glow));
+  }
+  .eu-bc .eu-bc-step[data-level] {
+    filter: drop-shadow(0 0 7px var(--eu-chart-level-glow));
+  }
+  /* settling back down: quick and linear */
+  .eu-bc-step,
+  .eu-bc-bar {
+    transition:
+      y 260ms linear calc(var(--i, 0) * 6ms),
+      height 260ms linear calc(var(--i, 0) * 6ms);
+  }
+  /* a spike: the component drives every frame of the rise and the live jitter
+     (bar-chart.tsx), so nothing transitions while it is set */
+  .eu-bc[data-spike] :is(.eu-bc-step, .eu-bc-bar) {
+    transition: none;
+  }
+  /* the columns past the limit flash twice a second from the moment they
+     cross it, until reset */
+  .eu-ac.eu-bc[data-spike] :is(.eu-bc-step, .eu-bc-bar)[data-level="alert"] {
+    animation: eu-bc-alarm 500ms linear infinite;
+  }
+  /* a frame of white where each column hits the ceiling */
+  .eu-bc .eu-bc-impact {
+    fill: var(--eu-chart-strike);
+    filter: drop-shadow(0 0 8px var(--eu-chart-strike));
+    pointer-events: none;
+  }
+  /* the ceiling: a red hairline with spike set, a white bar while columns hit */
+  .eu-bc .eu-bc-ceiling {
+    stroke: var(--chart-red);
+    stroke-width: 1.5;
+    opacity: 0;
+  }
+  .eu-bc[data-spike] .eu-bc-ceiling { opacity: 0.7; }
+  .eu-bc[data-spike] .eu-bc-ceiling[data-hit] {
+    stroke: var(--eu-chart-strike);
+    stroke-width: 3;
+    opacity: 1;
+    filter: drop-shadow(0 0 6px var(--eu-chart-strike));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .eu-bc-step,
+    .eu-bc-bar,
+    .eu-bc[data-spike] :is(.eu-bc-step, .eu-bc-bar) { transition: none; }
+    .eu-ac.eu-bc[data-spike] :is(.eu-bc-step, .eu-bc-bar)[data-level="alert"] { animation: none; }
+  }
+  .eu-bc .eu-bc-rise {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: eu-bc-rise 1.5s steps(10, end) both;
+  }
+
+  /* amber capsules, stacked from the floor */
+  .eu-bc .eu-bc-cap {
+    fill: var(--chart-amber);
+    filter: drop-shadow(0 0 3px var(--eu-chart-cap-glow));
+    animation: eu-chart-on 1ms linear calc(200ms + var(--j) * 90ms) both;
+  }
+
+  /* the mint floor ruler */
+  .eu-bc .eu-bc-axis line {
+    stroke: var(--chart-mint);
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 2px var(--eu-chart-mint-glow));
+  }
+  .eu-bc .eu-bc-axis .eu-bc-axis-tick[data-major] {
+    stroke-width: 2;
+  }
+
+  /* ===================================================== Original: lines */
+  .eu-lc .eu-lc-row,
+  .eu-lc .eu-lc-xlabel {
+    display: none;
+  }
+  .eu-lc .eu-lc-cols line {
+    stroke: var(--chart-mint);
+    stroke-width: 1.6;
+    opacity: 0.85;
+    filter: drop-shadow(0 0 2px var(--eu-chart-mint-glow));
+  }
+  .eu-lc .eu-lc-cross path {
+    fill: none;
+    stroke: var(--chart-mint);
+    stroke-width: 1.4;
+    opacity: 0.85;
+  }
+  .eu-lc .eu-lc-ruler line {
+    stroke: var(--chart-amber);
+    stroke-width: 1.5;
+  }
+  .eu-lc .eu-lc-ruler .eu-lc-ruler-spine {
+    stroke-width: 2;
+  }
+  .eu-lc .eu-lc-ylabel {
+    fill: var(--chart-amber);
+    font: 700 12px/1 var(--eva-telop), sans-serif;
+    letter-spacing: 0;
+  }
+  .eu-lc .eu-lc-floor {
+    stroke: var(--chart-amber);
+    stroke-width: 3;
+    filter: drop-shadow(0 0 4px var(--eu-chart-amber-glow));
+  }
+  .eu-lc .eu-lc-limit {
+    stroke: var(--chart-red);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 6;
+    opacity: 0.75;
+  }
+  .eu-lc .eu-ac-series[data-tone="amber"] { --tone: var(--chart-amber); }
+  .eu-lc .eu-lc-line {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tone) 70%, transparent));
+    stroke-dasharray: 1;
+    animation: eu-lc-draw 1.8s cubic-bezier(0.45, 0, 0.25, 1) calc(var(--k) * 300ms) both;
+  }
+  .eu-lc .eu-lc-dot {
+    fill: var(--tone);
+  }
+
+  /* the alarm boxes: red, outlined, blinking once a second */
+  .eu-lc-alarm {
+    position: absolute;
+    right: 18px;
+    top: 46%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .eu-lc-alarm span {
+    padding: 3px 9px 2px;
+    border: 3px solid var(--chart-red);
+    border-radius: 8px;
+    background: var(--eu-chart-alarm-ground);
+    color: var(--chart-red);
+    font: 700 19px/1 var(--eva-telop), sans-serif;
+    letter-spacing: -0.01em;
+    text-shadow: 0 0 6px var(--eu-chart-alarm-glow);
+    box-shadow: 0 0 10px var(--eu-chart-alarm-halo);
+    animation: eu-lc-blink 1s steps(1, end) 1.8s infinite;
+  }
+  .eu-lc-alarm span:last-child {
+    font-size: 23px;
+  }
+
+
+  .eu-bc-bar[data-tone="amber"] { --tone: var(--eu-chart-bar-amber, var(--ac-amber)); }
+  .eu-bc-bar[data-tone="red"] { --tone: var(--eu-chart-bar-red, var(--ac-red)); }
+  .eu-bc-bar[data-tone="blue"] { --tone: var(--eu-chart-bar-blue, var(--ac-blue)); }
+  .eu-bc-bar[data-tone="mint"] { --tone: var(--eu-chart-bar-mint, var(--ac-mint)); }
+  .eu-bc-bar[data-tone="grey"] { --tone: var(--eu-chart-bar-grey, var(--ac-grey)); }
+  .eu-bc-bar[data-level="warn"] { --tone: var(--eu-chart-bar-warn, var(--ac-amber)); }
+  .eu-bc-bar[data-level="alert"] { --tone: var(--eu-chart-bar-alert, var(--ac-red)); }
+
+  /* .eu-shell's press behaviour and the 32px touch target (evangelion.css,
+     evangelion-connectors.css) */
+  .eu-ac-range {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  @media (pointer: coarse) {
+    .eu-ac-range { min-height: 32px; }
+  }
+
+  /* ===================================================== reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .eu-chart-status li,
+    .eu-bc .eu-bc-rise,
+    .eu-bc .eu-bc-cap,
+    .eu-bc .eu-bc-bar,
+    .eu-lc .eu-lc-line,
+    .eu-bc-step,
+    .eu-lc-alarm span {
+      animation: none !important;
+    }
+    .eu-bc-step,
+    .eu-bc-bar {
+      transition: none;
+    }
+  }
+}
+@keyframes eu-chart-on {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+@keyframes eu-bc-alarm {
+  0%, 49.9% { opacity: 1; }
+  50%, 100% { opacity: 0.28; }
+}
+@keyframes eu-bc-rise {
+  from { transform: scaleY(0.12); }
+  to { transform: scaleY(1); }
+}
+@keyframes eu-lc-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes eu-lc-blink {
+  0% { opacity: 1; }
+  70% { opacity: 0.25; }
+}
+@keyframes eu-bc-grow {
+  from { transform: scaleY(0); }
+}

@@ -10,6 +10,11 @@ import {
   EvaEmergencyHex,
   type AlertFlashVariant,
 } from 'eva-ember';
+import {
+  AreaChartDemo,
+  BarChartDemo,
+  LineChartDemo,
+} from '../components/chart-demos.gts';
 import Specimen from '../components/specimen.gts';
 
 const VARIANTS = ['emergency', 'danger', 'alert'] as const;
@@ -163,4 +168,10 @@ class AlertFlashDemo extends Component {
       <EvaCountdownDigits @mins="0" @secs="09" @centis="87" />
     </div>
   </Specimen>
+
+  <AreaChartDemo />
+
+  <BarChartDemo />
+
+  <LineChartDemo />
 </template>

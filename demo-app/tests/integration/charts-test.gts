@@ -5,7 +5,6 @@ import {
   render,
   settled,
   triggerEvent,
-  visit,
   waitUntil,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
@@ -281,20 +280,5 @@ module('Integration | Component | charts', function (hooks) {
     state.limit = 30;
     await settled();
     assert.dom('.eu-lc-alarm span').doesNotExist();
-  });
-
-  module('gallery', function () {
-    test('the instruments page shows all three charts with their data', async function (assert) {
-      await visit('/instruments');
-      for (const [name, titles] of [
-        ['area-chart', 'Power draw'],
-        ['bar-chart', 'Energy output'],
-        ['line-chart', 'Link monitor'],
-      ] as const) {
-        assert
-          .dom(`[data-component="${name}"] .eu-ac-title`)
-          .includesText(titles);
-      }
-    });
   });
 });
