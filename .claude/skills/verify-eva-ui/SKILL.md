@@ -26,7 +26,7 @@ cd demo-app
 node_modules/.bin/vite --host 127.0.0.1 --port "$PORT" --strictPort >"$LOG" 2>&1 &
 SERVER=$!
 cd ..
-until curl -fsS "http://127.0.0.1:$PORT/" >/dev/null; do kill -0 "$SERVER" || { cat "$LOG"; break; }; sleep 1; done
+until curl -fsS "http://127.0.0.1:$PORT/" >/dev/null 2>&1; do kill -0 "$SERVER" || { cat "$LOG"; break; }; sleep 1; done
 ```
 
 Never use port 4300 or reuse a server that was already listening: it may serve another checkout, and you would verify someone else's code. `--strictPort` makes vite fail instead of moving to another port.
@@ -70,6 +70,6 @@ kill "$SERVER"; rm -f "$LOG"
 | `sh .claude/skills/verify-eva-ui/prove.sh` | install, tests, types, contract, button comparison, popups; prints `verify-eva-ui: ok` |
 | `pnpm screenshots <component> [--out <dir>]` | demo and live screenshots, computed styles, focus, reduced motion, fonts |
 | `node scripts/popups.mjs [--out <dir>]` | opens popups by mouse and keyboard in all themes |
-| `node scripts/controls.mjs "http://127.0.0.1:$PORT" [--shots <dir>]` | computed styles of the form controls, demo beside live (needs your own server) |
+| `node scripts/controls.mjs "http://127.0.0.1:$PORT" [--shots <dir>]` | computed styles of the form controls, demo beside live (needs your own server, as in Launch) |
 
 See `docs/SCREENSHOTS.md` for the screenshot files and `docs/THEME-GUIDE.md` for what each theme should look like.

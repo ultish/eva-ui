@@ -12,13 +12,19 @@ pnpm screenshots button
 
 The argument is a component name, such as `button`, `input` or `tooltip`. An unknown name prints the list of names the demo has.
 
-The command starts the demo server itself, on port 4300 or the next free port, and stops it when it finishes. It writes these files to `screenshots/button/` (ignored by git):
+The command starts its own demo server on a free port and stops it when it finishes, so it never touches a server another checkout is running. It writes these files to `screenshots/button/` (ignored by git):
 
 | file | content |
 |---|---|
 | `eva-original-demo.png`, `eva-modern-demo.png`, `eva-mono-demo.png` | the component's section of the demo page |
 | `eva-original-live.png`, `eva-modern-live.png`, `eva-mono-live.png` | the live Eva page for the component |
-| `index.html` | demo and live side by side, per theme. Open it in a browser. |
+| the same names ending `-390.png` | both at 390px wide with touch emulation, so `max-width: 600px` and `pointer: coarse` rules apply |
+| `styles.txt` | computed styles, keyboard focus outline and reduced-motion behaviour of each part, live beside demo, per theme and width. `!` marks a difference. |
+| `index.html` | demo and live side by side, per theme and width. Open it in a browser. |
+
+`styles.txt` needs to know which elements to compare. `button` has this built in; for another component pass `--live <selector> --demo <selector>`.
+
+The command prints `screenshots: ok`, and exits 1 if a selector matches nothing, a font the demo asks for never loads, or the demo requests another host.
 
 For `dialog`, `alert-dialog`, `popover` and `tooltip` the script also opens the component on both sides and writes `<theme>-demo-open.png` and `<theme>-live-open.png`.
 
@@ -28,7 +34,11 @@ A component with no live Eva page (for example `menu`) gets demo screenshots onl
 
 ## Compare computed styles
 
-With the demo running, `node scripts/controls.mjs http://localhost:4300` prints size, colour, type and keyboard focus ring of each form control, demo beside live, in all three themes. Lines marked `!` differ. For the slider it also reads the thumb and fill from a screenshot (`thumbHeight`, `thumbAboveLine`, `fillHeight`). `--shots <dir>` also saves each demo control while it has focus.
+With your own demo server running, `node scripts/controls.mjs <its url>` prints size, colour, type and keyboard focus ring of each form control, demo beside live, in all three themes. Lines marked `!` differ. For the slider it also reads the thumb and fill from a screenshot (`thumbHeight`, `thumbAboveLine`, `fillHeight`). `--shots <dir>` also saves each demo control while it has focus.
+
+## Popups and keyboard
+
+`node scripts/popups.mjs` opens the popups by mouse, and the modal and select by keyboard, in all three themes.
 
 ## Options
 

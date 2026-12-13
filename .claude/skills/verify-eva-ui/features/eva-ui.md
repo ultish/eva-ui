@@ -32,6 +32,6 @@ It writes to `$YAGURA_EVIDENCE` (or a new temporary directory, printed at the en
 
 ## Gotchas
 
-- Demo tests are one smoke test today. They show the app builds and boots, not that a component works.
+- The demo tests check structure, computed styles and loaded fonts in headless Chrome. They do not compare with the live site and cannot use `:hover` or the select picker.
 - `WARN components.css: literal #0000` above `contract: ok` is expected.
 - `pnpm install` builds `packages/eva-ember`; after editing its source, build it again before a browser check.

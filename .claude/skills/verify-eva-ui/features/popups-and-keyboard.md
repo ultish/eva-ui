@@ -5,7 +5,7 @@ Modal, dropdown, tooltip and select list open and are readable in every theme, a
 ## Sub-features
 
 - `mouse` real click and hover open each popup with readable text.
-- `keyboard` Tab to the trigger, Enter opens, Escape closes, focus returns.
+- `keyboard` Tab to the trigger, Enter (modal) or Space (select) opens, Escape closes, focus returns.
 
 ## How to get to it (user POV)
 
@@ -24,4 +24,6 @@ Every line starts `ok`, including `<theme> modal keyboard` and `<theme> select k
 ## Gotchas
 
 - CSS `:hover` and the select picker react only to real input, so test helpers and `element.click()` in the console prove nothing about them.
+- Chrome does not open a closed select with Enter.
+- Dropdown and tooltip have no scripted keyboard check yet.
 - Park the mouse before checking that a tooltip is hidden.
