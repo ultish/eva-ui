@@ -387,11 +387,22 @@
     }
     .eu-cd-lamp,
     .eu-cd-power-box {
-      transition: scale 100ms var(--eu-ease-out);
+      transition:
+        background-color 120ms ease,
+        border-color 120ms ease,
+        color 120ms ease,
+        scale 120ms var(--eu-ease-out);
     }
     .eu-cd-lamp:active,
     .eu-cd-power-box:active {
       scale: 0.97;
+    }
+    /* reduced motion keeps the colour fades and drops the press movement */
+    @media (prefers-reduced-motion: reduce) {
+      .eu-cd-lamp:active,
+      .eu-cd-power-box:active {
+        scale: none;
+      }
     }
   }
 }

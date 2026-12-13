@@ -36,6 +36,13 @@ const RECHARGE = 0.35 * SECOND;
 const FULL = 340 * SECOND;
 const RESTART = 299.99 * SECOND;
 
+const ARROWS: Record<string, -1 | 1> = {
+  ArrowLeft: -1,
+  ArrowUp: -1,
+  ArrowRight: 1,
+  ArrowDown: 1,
+};
+
 const clock = modifier((_element: Element, [tick]: [() => void]) => {
   const id = window.setInterval(tick, TICK_MS);
   return () => window.clearInterval(id);
@@ -66,6 +73,7 @@ export default class EvaCountdown extends Component<Signature> {
       tempo,
       label: tempo.toUpperCase(),
       checked: tempo === this.tempo,
+      tabindex: tempo === this.tempo ? '0' : '-1',
     }));
   }
 
@@ -83,6 +91,19 @@ export default class EvaCountdown extends Component<Signature> {
   };
 
   setTempo = (tempo: CountdownTempo) => (this.tempo = tempo);
+
+  /** Arrows move the selection and the focus, wrapping, as in a radio group. */
+  onLampKey = (event: KeyboardEvent) => {
+    const step = ARROWS[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const tempos = Object.keys(TEMPOS) as CountdownTempo[];
+    const next =
+      (tempos.indexOf(this.tempo) + step + tempos.length) % tempos.length;
+    this.tempo = tempos[next]!;
+    const group = (event.currentTarget as HTMLElement).parentElement!;
+    (group.children[next] as HTMLElement).focus();
+  };
 
   setPower = (power: CountdownPower) => (this.power = power);
 
@@ -116,6 +137,8 @@ export default class EvaCountdown extends Component<Signature> {
                 class="eu-cd-lamp"
                 role="radio"
                 aria-checked={{if lamp.checked "true" "false"}}
+                tabindex={{lamp.tabindex}}
+                {{on "keydown" this.onLampKey}}
                 {{on "click" (fn this.setTempo lamp.tempo)}}
               >
                 <span>{{lamp.label}}</span>

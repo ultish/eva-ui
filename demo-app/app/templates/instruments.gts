@@ -95,7 +95,7 @@ class AlertFlashDemo extends Component {
         @word="LOCKDOWN"
         @tag="SECTOR 7"
         @align="center"
-        @rate={{0.5}}
+        @rate={{1}}
       />
     </div>
     <div class="relative h-56">

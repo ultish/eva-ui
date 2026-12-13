@@ -120,7 +120,7 @@
   --eu-alert-glow: 0 0 0 0 transparent;
 
   --eva-mincho: "Shippori Mincho B1", serif;
-  --eva-telop: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --eva-telop: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
   --eva-display: var(--eva-telop);
   --eva-serif: var(--eva-telop);
   --eva-wide: var(--eva-telop);
@@ -188,7 +188,7 @@
   --eu-alert-glow: 0 0 0 0 transparent;
 
   --eva-mincho: "Shippori Mincho B1", serif;
-  --eva-telop: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --eva-telop: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
   --eva-display: var(--eva-telop);
   --eva-serif: var(--eva-telop);
   --eva-wide: var(--eva-telop);
