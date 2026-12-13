@@ -397,6 +397,12 @@
     .eu-cd-power-box:active {
       scale: 0.97;
     }
+    /* touch: a 32px hit area (padding, not a new look) */
+    @media (pointer: coarse) {
+      .eu-cd-lamp {
+        min-height: 32px;
+      }
+    }
     /* reduced motion keeps the colour fades and drops the press movement */
     @media (prefers-reduced-motion: reduce) {
       .eu-cd-lamp:active,

@@ -263,6 +263,9 @@
     }
     .eu-cd-beam-top { height: 1px; opacity: 0.5; }
     .eu-cd-grid { gap: 20px; padding: 28px 32px; }
+    @media (max-width: 600px) {
+      .eu-cd-grid { padding: 20px 18px; }
+    }
     .eu-cd-en,
     .eu-cd-lamp,
     .eu-cd-power-box small,
