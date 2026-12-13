@@ -10,22 +10,22 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 |---|---|---|---|
 | btn (+ join) | Button, Toggle Group | ✅ O M Mo | compared with live Eva in all 3 themes; Toggle Group = separate `btn[aria-pressed]`; a joined group is left for Segmented Control |
 | badge | Badge | ✅ O M Mo | compared with live Eva |
-| card | Card | ✅ O M Mo | episode / monolith / chamber variants ⬜ |
-| alert | Alert | ✅ O M Mo | O hazard-stripe emergency variant ⬜ |
+| card | Card | ✅ O M Mo | base card compared with live Eva; episode / monolith / chamber variants ⬜ |
+| alert | Alert | ✅ O M Mo | compared with live Eva; hazard-stripe emergency (Modern/Mono 1px hatch), kanji + title head |
 | input, textarea | Input, Textarea | ✅ O M Mo | compared with live Eva; clear-button group ⬜ |
-| select | Select | ✅ O M Mo | trigger compared with live Eva (all 3), open list O/M; kanji column ⬜; Choices addon ✅ (`integrations/choices.css`) |
+| select | Select | ✅ O M Mo | trigger and open list compared with live Eva; kanji column ⬜; Choices addon ✅ (`integrations/choices.css`) |
 | file-input | — | ✅ O M Mo | field rule plus styled button (D7) |
 | checkbox, radio | Checkbox, Radio Group | ✅ O M Mo | compared with live Eva |
 | toggle | Switch | ✅ O M Mo | compared with live Eva |
 | range | Slider | ✅ O M Mo | compared with live Eva; needs `range-fill` modifier for the fill; Original fill glow not reproduced |
 | progress | Progress | ✅ O M Mo | compared with live Eva; default = amber tone, `-success` = mint, `-error` = red (`--mtr-*`); label/value/box/indeterminate ⬜ |
-| tab | Tabs | ✅ O M Mo | |
-| table | Table | ✅ O M Mo | |
-| tooltip | Tooltip | ✅ O M Mo | hover exercised by `scripts/popups.mjs`; floating-ember tooltips opened in the tests |
-| collapse | Accordion, Collapsible | ✅ O M Mo | number/kanji columns ⬜ |
+| tab | Tabs | ✅ O M Mo | compared with live Eva; `.eva-tabs` panel |
+| table | Table | ✅ O M Mo | compared with live Eva |
+| tooltip | Tooltip | ✅ O M Mo | compared with live Eva; hover exercised by `scripts/popups.mjs`; floating-ember tooltips opened in the tests |
+| collapse | Accordion, Collapsible | ✅ O M Mo | compared with live Eva; `.eva-accordion`, `.eva-collapsible` |
 | menu | — (derived from select item) | ✅ O M Mo | |
-| modal | Dialog, Alert Dialog | ✅ O M Mo | Dialog opened; O/M compared with live Eva. Alert Dialog, kanji caption and hazard bar ⬜ |
-| dropdown | Popover | ✅ O M Mo | opened as a menu dropdown; Eva's popover content layout is shown through floating-ember |
+| modal | Dialog, Alert Dialog | ✅ O M Mo | compared open with live Eva; alert dialog is `.eva-emergency` + `.eva-hazard` |
+| dropdown | Popover | ✅ O M Mo | compared open with live Eva (`.eva-popover`); also opened as a menu dropdown |
 | kbd, stat, navbar, divider, link, label, fieldset | — | ✅ O M Mo | styled from the guide's rules (D7) |
 | toast | Toast | ⬜ | daisyUI's toast is layout only; Eva toast needs alert-style item + slide-in |
 | validator | — (Eva has no invalid state) | ⬜ | by D4 we add none |
@@ -37,10 +37,10 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 
 | Eva component | Via | Status |
 |---|---|---|
-| Accordion, Collapsible | `collapse` | ✅ (columns ⬜) |
-| Alert, Alert Dialog, Dialog | `alert`, `modal` | alert ✅, Dialog ✅, Alert Dialog ⬜ |
+| Accordion, Collapsible | `collapse` | ✅ |
+| Alert, Alert Dialog, Dialog | `alert`, `modal` | ✅ |
 | Badge, Button, Card, Checkbox, Input, Textarea, Progress, Radio, Select, Slider, Switch, Table, Tabs, Tooltip | same-named daisyUI | ✅ (see A) |
-| Popover | `dropdown` / floating-ember | ✅ floating-ember (O M Mo); `dropdown` ✅ as a menu |
+| Popover | `dropdown` / floating-ember | ✅ (`.eva-popover`; floating-ember surfaces O M Mo; base `dropdown` positioning is CSS only) |
 | Toast | `toast` + `alert` | ⬜ |
 | Toggle Group | `btn` + `aria-pressed` | ✅ |
 | Segmented Control | `join` of `btn` (new `.eva-seg`) | ⬜ |
@@ -70,20 +70,20 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 
 ## C. Your addons in the demo
 
-| Addon | Status | Notes |
-|---|---|---|
-| choices-ember 0.1.7 | ✅ O M Mo | single and multiple select; `@theme="default"` only (the `daisy` preset's utility classes override the Eva skin). Selected item draws Eva's ▶ in a 14px column; the per-item kanji column is demo content and is not drawn |
-| floating-ember 0.2.0 | ✅ O M Mo | tooltip (modifier, component with arrow) and popover; `@modal` and `TooltipGroup` not shown |
-| glide-data-grid-ember | ⬜ | Phase 3 |
-| milkdown-ember | ⬜ | Phase 3 |
+| Addon | Demo | Status | Notes |
+|---|---|---|---|
+| choices-ember 0.1.7 | Forms | ✅ O M Mo | single and multiple select; `@theme="default"` only (the `daisy` preset's utility classes override the Eva skin). Selected item draws Eva's ▶ in a 14px column; the per-item kanji column is demo content and is not drawn |
+| floating-ember 0.2.0 | Feedback | ✅ O M Mo | tooltip (modifier, component with arrow) and popover; `@modal` and `TooltipGroup` not shown |
+| milkdown-ember 0.2.2 | Forms | ✅ O M Mo | body, headings, code, selection (text and table cells). Opened and measured in all three themes: selection toolbar, slash menu, block handle, code language list, link preview and edit, table row/column handles and menus, LaTeX editor, image block (empty and loaded). Not in the demo, so never opened: mention, diff, top bar, AI (styled from addon variables or not at all). Code has no syntax colours (Eva defines none) |
+| glide-data-grid-ember 0.6.0 | Data | ✅ O M Mo | header, cell type and fills read from the Eva `.table`; re-read on theme change; read-only cells, so overlay editors are not themed |
 
 ## D. Theme verification
 
 | Theme | Gallery seen in browser | Compared against live Eva page | Not yet exercised |
 |---|---|---|---|
-| Original | ✅ | form controls and their focus rings, dialog, select list, tooltip, popover | toast |
-| Modern | ✅ | form controls and their focus rings, dialog, select list, tooltip, popover | toast |
-| Mono | ✅ | form controls and their focus rings, select list, tooltip, popover | toast |
+| Original | ✅ | form controls and their focus rings, accordion, alert, alert dialog, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast |
+| Modern | ✅ | form controls and their focus rings, accordion, alert, alert dialog, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast |
+| Mono | ✅ | form controls and their focus rings, accordion, alert, alert dialog, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast |
 
 Choices list, floating-ember tooltip and popover comparison (live pages with `?post=0`):
 

@@ -197,7 +197,10 @@ module('Acceptance | addons', function (hooks) {
       const popover = document.querySelector(
         '[role="dialog"][data-state="open"]',
       )!;
-      assert.dom('.eva-pop-title', popover).hasText('Entry plug');
+      const title = popover.querySelector('.eva-pop-title')!;
+      assert.dom(title).hasText('Entry plug');
+      // The live Eva popover sets its title in capitals in every theme.
+      assert.strictEqual(getComputedStyle(title).textTransform, 'uppercase');
       assert.deepEqual(styles(popover, expected.surface), expected.surface);
     });
   }

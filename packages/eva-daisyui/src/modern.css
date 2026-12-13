@@ -61,15 +61,17 @@
     .alert {
       border-color: transparent !important;
       background-color: var(--fx-card);
-      font-family: var(--eva-mono);
       box-shadow: inset 2px 0 0 0 var(--alert-border-color);
-      padding-inline-start: 1rem;
+      padding-inline-start: 16px;
     }
     .alert-error {
+      border-color: color-mix(in srgb, var(--fx-red) 32%, transparent) !important;
       background-color: color-mix(in srgb, var(--fx-red-fill) 16%, var(--fx-overlay));
-      box-shadow: inset 2px 0 0 0 var(--alert-border-color);
-      padding-inline-start: 1rem;
+      background-image: repeating-linear-gradient(-45deg, var(--fx-red) 0 1px, transparent 1px 7px);
+      box-shadow: none;
+      padding-inline-start: 36px;
     }
+    .eva-alert-title { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; }
 
     /* ---------- Fields: underline only ---------- */
     .input, .textarea, .file-input, .select {
@@ -129,18 +131,27 @@
     .progress::-moz-progress-bar { height: 3px; }
 
     /* ---------- Tabs: selected = white type on a 4.5% tint (no slab) ---------- */
-    .tab { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; color: var(--eu-muted); }
+    .tab { border: 0; border-inline-end: 1px solid transparent; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; color: var(--eu-muted); }
     .tab:is([aria-selected="true"], .tab-active, :checked) {
+      border-inline-end-color: var(--fx-line-2);
       background-color: color-mix(in srgb, var(--fx-white) 4.5%, transparent);
       color: var(--fx-white);
     }
     .tabs-box { background-color: var(--fx-card); border-color: transparent; border-bottom: 1px solid var(--fx-line); }
-    .tabs-box .tab { border-inline-end: 0; }
+    /* outranks the Original segment rule in components.css */
+    .tabs-box .tab { border-inline-end-color: transparent; }
+    .tabs-box .tab:is([aria-selected="true"], .tab-active, :checked) { border-inline-end-color: var(--fx-line-2); }
+    .eva-tabs { border-color: transparent; background-color: var(--fx-card); }
+    .eva-tabs > .tabs-box { background-color: transparent; border-bottom: 1px solid var(--fx-line); }
 
     /* ---------- Table: frameless ---------- */
     .table :where(thead, tfoot) { background-color: transparent; color: var(--fx-yellow-mid); font-size: 11px; font-weight: 500; letter-spacing: 0.05em; border-bottom: 1px solid var(--fx-line); }
+    .table :where(thead, tfoot) th { font-weight: 500; }
+    .table { border-color: transparent; background-color: var(--fx-card); }
     .table :where(th, td) { border-color: var(--fx-line); }
-    .table { font-family: var(--eva-mono); }
+    .table :where(thead tr, tbody tr:not(:last-child)) { border-bottom-color: var(--fx-line); }
+    /* `.ProseMirror` outweighs the accent `th` in integrations/milkdown.css, which loads later. */
+    [data-milkdown-ember-editor] .ProseMirror th { color: var(--fx-yellow-mid); background-color: transparent; }
 
     /* ---------- Floating surfaces: overlay, 1px line, the theme's only shadow ---------- */
     .tooltip:before, .dropdown-content, .modal-box, .select::picker(select) {
@@ -148,6 +159,15 @@
       border: 1px solid var(--fx-line);
       box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
     }
+    .modal-box.eva-emergency {
+      border-color: color-mix(in srgb, var(--fx-red) 32%, transparent);
+      background-color: color-mix(in srgb, var(--fx-red-fill) 16%, var(--fx-overlay));
+    }
+    .modal-box > .eva-hazard {
+      background: repeating-linear-gradient(-45deg, var(--fx-red) 0 1px, transparent 1px 7px);
+      border-bottom: 1px solid var(--fx-line);
+    }
+    .eva-pop-title { font: 500 11px / 1 var(--eva-telop); letter-spacing: 0.05em; }
     .menu { background-color: var(--fx-overlay); }
     .menu :where(li > *:not(ul, .menu-title, details, .btn):is(:hover, :focus-visible, .menu-active, [aria-current="page"])) {
       background-color: color-mix(in srgb, var(--fx-yellow) 10%, transparent);
@@ -163,6 +183,10 @@
       color: var(--fx-yellow);
       box-shadow: inset 2px 0 0 var(--fx-yellow);
     }
+    .eva-accordion, .eva-collapsible { border-color: transparent; background-color: var(--fx-card); }
+    .eva-collapsible:is([open], :has(> input:checked)) > .collapse-title { color: var(--fx-white); box-shadow: none; }
+    .eva-collapsible > .collapse-title,
+    .eva-collapsible:is([open], :has(> input:checked)) > .collapse-title { font-size: 14px; }
 
     .kbd { border-color: var(--fx-line-2); color: var(--eu-muted); }
     .divider { color: var(--eu-muted); }

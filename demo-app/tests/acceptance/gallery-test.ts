@@ -49,6 +49,7 @@ const PAGES: Record<
     radio: { 'input.radio': 1 },
     switch: { 'input.toggle': 2 },
     slider: { 'input.range': 1 },
+    'markdown-editor': { '.ProseMirror h1': ['Operation Yashima'] },
     'file-input': { 'input.file-input[type="file"]': 1 },
     fieldset: {
       'legend.fieldset-legend': ['Pilot registration'],
@@ -57,19 +58,22 @@ const PAGES: Record<
   },
   Feedback: {
     alert: {
-      '.alert': [
-        'MAGI consensus pending. Awaiting third vote.',
-        'Synchronisation nominal.',
-        'A.T. field output unstable.',
-        'EMERGENCY: containment breach in sector 7.',
+      '.eva-alert-title': [
+        'External umbilical nominal',
+        'Blood type: pattern blue detected',
+        'Emergency · internal battery only',
       ],
     },
     progress: { 'progress.progress': 3 },
-    tooltip: { '.tooltip[data-tip="Tooltip"] button': ['Hover target'] },
+    tooltip: { '.tooltip[data-tip] button': ['A10 nerve'] },
     'floating-tooltip': { button: ['Modifier', 'With arrow'] },
-    popover: { button: ['Details'] },
+    'floating-popover': { button: ['Details'] },
     dialog: {
       'button[data-open]': ['Open dialog'],
+      'dialog.modal': 1,
+    },
+    'alert-dialog': {
+      'button[data-open]': ['Sever umbilical cable'],
       'dialog.modal': 1,
     },
   },
@@ -78,6 +82,10 @@ const PAGES: Record<
     table: {
       'tbody td:first-child': ['EVA-00', 'EVA-01', 'EVA-02'],
     },
+    'data-grid': {
+      // Canvas text is checked in addons-test; here the grid is on the page.
+      '.gdg-root': 1,
+    },
     stat: {
       '.stat-title': ['Sync ratio', 'Internal battery'],
       '.stat-value': ['41.3%', '04:53'],
@@ -85,10 +93,15 @@ const PAGES: Record<
     kbd: { 'kbd.kbd': ['Ctrl', 'K'] },
   },
   Navigation: {
-    tabs: { '[role="tab"]': ['Status', 'Log', 'Config'] },
-    accordion: { '.collapse-title': ['01 Procedures', '02 Safeties'] },
+    tabs: { '[role="tab"]': ['01 Anatomy', '02 Harmonics', '03 Core hex'] },
+    accordion: { '.eva-acc-num': ['01', '02'] },
+    collapsible: { '.eva-kv-row': 3 },
     menu: { '.menu a': ['Dashboard', 'Telemetry', 'Archive'] },
     popover: {
+      '.dropdown > [role="button"]': ['Inspect sector K4-05 ▾'],
+      '.eva-popover h3': ['K4-05 · Sternal bio-core'],
+    },
+    dropdown: {
       '.dropdown > [role="button"]': ['Unit options'],
       '.dropdown-content button': ['Recalibrate', 'Eject plug'],
     },
