@@ -45,7 +45,23 @@ For `area-chart`, `bar-chart` and `line-chart`, `$DIR/<name>/cards.txt` compares
 
 In the text-width cases the computed font size, weight and letter-spacing match and only widths differ. The likely cause is that the demo bundles `@fontsource` Geist Sans and the live site ships its own Geist build (not proved by swapping the font).
 
-`button`, `area-chart`, `bar-chart` and `line-chart` have their parts built in. For any other component, name one pair of selectors:
+For `hex-field` and `waveform`, run both comparisons and then the canvas check:
+
+```sh
+DIR="${YAGURA_EVIDENCE:-$(mktemp -d)}"
+pnpm screenshots hex-field --out "$DIR" && pnpm screenshots waveform --out "$DIR" && node scripts/canvases.mjs --out "$DIR"
+```
+
+It ends with `canvases: ok` and exit status 0. It checks, in all three themes, that at 390px both components are as tall as live when given live's width; that the Original glow equals live's loaded without `?post=0`; that both canvases move, hold still under reduced motion, and repaint on a theme change without a reload; and that `styles.txt` has no `!` line other than these:
+
+- `fontFamily`: fallback names differ; the nameplate is live's `mincho`, the demo's Shippori Mincho.
+- `width`: the demo column is wider at 390px, and bundled Geist sets some text a few px wider or narrower.
+- `boxShadow` on `.eu-atf` in Original: live is loaded with `?post=0`, which drops the glow.
+- `height` at 390 on `.eu-atf`, `.eu-atf-stage` (the stage keeps its aspect ratio in a wider column) and the Original `.eu-wf` card (live's header wraps in its narrower column).
+
+In Modern and Mono the Waveform card's title is about 4px wider with bundled Geist, so at exactly live's width the demo's readout wraps under the title while live has under 3px to spare; `canvases.mjs` gives the demo card those 4px.
+
+`button`, `area-chart`, `bar-chart`, `line-chart`, `hex-field` and `waveform` have their parts built in. For any other component, name one pair of selectors:
 
 ```sh
 pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge'

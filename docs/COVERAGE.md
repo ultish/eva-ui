@@ -58,8 +58,8 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Stat Tile, Status Plate | eva-ember | low | ✅ O M Mo, compared with the live page |
 | Area Chart | eva-ember | low-med | ✅ |
 | Bar Chart, Line Chart | eva-ember | med | ✅ |
-| Hex Field (A.T. field) | eva-ember | med | ⬜ |
-| Waveform (Harmonics) | eva-ember | med | ⬜ |
+| Hex Field (A.T. field) | eva-ember | med | ✅ O M Mo, compared with the live page |
+| Waveform (Harmonics) | eva-ember | med | ✅ O M Mo, compared with the live page |
 | Emergency (full-viewport) | eva-ember | med | ✅ O M Mo, `EvaEmergency` / `EvaEmergencyTrigger`, compared open with the live page at 1440px and 390px touch (`node scripts/emergency.mjs`); no sound cue |
 | Scope, Phase Plot, Offset Strips, Sync Block | eva-ember | med | ⬜ |
 | Connectors | eva-ember | med-high | ⬜ |
