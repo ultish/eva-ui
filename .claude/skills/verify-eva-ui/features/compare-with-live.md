@@ -53,6 +53,19 @@ pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge'
 
 `--demo` is searched inside the component's demo section, `--live` inside the live page. Without them you get screenshots and font checks but no `styles.txt`.
 
+## Emergency takeover
+
+The takeover shows nothing until it is raised, so it has its own script:
+
+```sh
+DIR="${YAGURA_EVIDENCE:-$(mktemp -d)}"
+node scripts/emergency.mjs --out "$DIR"
+```
+
+- Ends with `emergency: ok` and exit status 0.
+- For all three themes at 1440px and 390px touch it raises each of the three live triggers on both sides and compares every part's computed style (strobe lit and dark), the tile layout and ignition delays, and reduced motion. On the demo it also checks that Tab stays on ACKNOWLEDGE, and that Escape and ACKNOWLEDGE (click or tap) close it, unlock scrolling and return focus to the trigger.
+- `$DIR/emergency/styles.txt` lists every check; `!` lines are differences. `<theme>-<width>-<demo|live>-<lit|dark>.png` are the open takeover.
+
 ## Gotchas
 
 - A `!` line is not a failure by itself. Decide whether it is a defect.
