@@ -267,12 +267,13 @@
     .eu-cd-lamp,
     .eu-cd-power-box small,
     .eu-cd-mid-plate small {
-      font: 500 11px/1.2 var(--eva-telop);
+      font: 500 11px/1 var(--eva-telop);
       letter-spacing: 0.05em;
       text-transform: uppercase;
     }
     .eu-cd-lamp,
     .eu-cd-mid-plate small { font-size: 8px; }
+    .eu-cd-mid-plate small { line-height: 1.2; }
     .eu-cd-lamps { padding: 6px 0 0; background: none; border-top: 1px solid var(--fx-line); }
     .eu-cd-lamp { background: transparent; color: var(--fx-yellow-mid); }
     .eu-cd-lamp-bar { height: 2px; background: var(--fx-grey-dim); }
