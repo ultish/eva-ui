@@ -46,7 +46,8 @@ module('Acceptance | instruments', function (hooks) {
     test(`${theme}: on a phone the countdown gutter is ${padding}`, async function (assert) {
       await visit('/instruments');
       document.documentElement.dataset['theme'] = theme;
-      const restore = emulate('(max-width: 600px)');
+      // the build rewrites max-width queries to this range form
+      const restore = emulate('(width <= 600px)');
       try {
         assert.strictEqual(
           getComputedStyle(find('.eu-cd-grid')!).padding,
@@ -71,6 +72,16 @@ module('Acceptance | instruments', function (hooks) {
       }
     });
   }
+
+  test('a tap on a lamp or power switch is not held back for a double-tap zoom', async function (assert) {
+    await visit('/instruments');
+    for (const selector of ['.eu-cd-lamp', '.eu-cd-power-box']) {
+      assert.strictEqual(
+        getComputedStyle(find(selector)!).touchAction,
+        'manipulation',
+      );
+    }
+  });
 
   for (const theme of ['eva-modern', 'eva-mono']) {
     test(`${theme}: the alert word is set in bundled Geist at weight 800`, async function (assert) {
