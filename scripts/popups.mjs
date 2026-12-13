@@ -13,7 +13,14 @@ import { startDemo } from './demo-server.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const THEMES = ['eva-original', 'eva-modern', 'eva-mono'];
-const PAGES = ['actions', 'forms', 'feedback', 'data', 'navigation'];
+const PAGES = [
+  'actions',
+  'forms',
+  'feedback',
+  'data',
+  'navigation',
+  'instruments',
+];
 const { values } = parseArgs({
   options: {
     out: {

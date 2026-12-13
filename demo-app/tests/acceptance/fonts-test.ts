@@ -17,6 +17,7 @@ module('Acceptance | fonts', function (hooks) {
         'feedback',
         'data',
         'navigation',
+        'instruments',
       ]) {
         await visit(`/${page}?theme=${theme}`);
         const root = document.querySelector('#ember-testing')!;
