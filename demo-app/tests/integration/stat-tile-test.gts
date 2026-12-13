@@ -57,6 +57,14 @@ module('Integration | Component | stat-tile', function (hooks) {
     assert.strictEqual(style('.eu-sync-ro-v b').fontSize, '40px');
   });
 
+  test('in Mono a warning is dimmer than an alarm', async function (assert) {
+    await render(
+      <template><EvaStatTile @value="482" @tone="warn" /></template>,
+    );
+    document.documentElement.dataset['theme'] = 'eva-mono';
+    assert.strictEqual(style('.eu-sync-ro-v').color, 'rgb(180, 180, 180)');
+  });
+
   test('at 720px and below the value shrinks and the key wraps', async function (assert) {
     await render(
       <template><EvaStatTile @label="UPTIME" @value="99" /></template>,
