@@ -13,6 +13,7 @@
 @import "./themes.css";
 @import "./vars.css";
 @import "./components.css";
+@import "./instruments.css";
 @import "./modern.css";
 /* Ember addon skins */
 @import "./integrations/choices.css";

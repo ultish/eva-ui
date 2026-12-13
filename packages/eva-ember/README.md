@@ -2,6 +2,26 @@
 
 Ember v2 addon for the Eva port. Pair it with the `eva-daisyui` themes.
 
+## Components
+
+Styled by `eva-daisyui`; colours follow `data-theme`.
+
+```gts
+import { EvaAlertFlash, EvaCountdown, EvaCountdownDigits, EvaEmergencyHex } from 'eva-ember';
+
+<template>
+  <EvaAlertFlash @variant="danger" @open={{this.tripped}} @duration={{2400}} @onDone={{this.reset}} />
+  <EvaEmergencyHex @word="LOCKDOWN" @tone="amber" @size={{160}} />
+  <EvaCountdown @seconds={{294.08}} @tempo="racing" @power="internal" />
+  <EvaCountdownDigits @mins="4" @secs="54" @centis="08" />
+</template>
+```
+
+- `EvaAlertFlash`: `@variant` (`emergency`, `danger`, `alert`), `@open`, `@word`, `@jp`, `@tag`, `@speed`, `@align` (`marquee`, `center`), `@rate` (at most 3 per second), `@duration`, `@onDone`, `@contained`. Full screen unless `@contained`; `onDone` also fires on Escape.
+- `EvaEmergencyHex`: `@word`, `@size`, `@tone` (`red`, `amber`, `grey`), `@lit`, `@ignite`, `@grain`, `@decorative`.
+- `EvaCountdown`: the chassis with its tempo lamps and power switches. `@seconds`, `@tempo` and `@power` set the starting state.
+- `EvaCountdownDigits`: the 7-segment numerals alone. Wrap them in `<div class="eu-countdown-chassis" data-power="internal">` for the frame and colour.
+
 ## `theme` service
 
 Sets `data-theme` on `<html>` to `eva-original`, `eva-modern` or `eva-mono`.

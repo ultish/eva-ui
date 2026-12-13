@@ -1,7 +1,7 @@
 // Enforces the token contract described at the top of src/themes.css.
 //  1. themes.css: every --color-* value is var(--eu-*) or var(--color-*)  (no literals, no --fx-*)
 //  2. themes.css: every --eu-* it references is defined in vars.css for ALL THREE themes
-//  3. components.css / modern.css: report hex/rgb literals (EVA's own hardcodes are allow-listed)
+//  3. components.css / instruments.css / modern.css / integrations: report hex/rgb literals (EVA's own hardcodes are allow-listed)
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -36,7 +36,7 @@ for (const tok of used) for (const [t, body] of Object.entries(themeBlocks)) {
 }
 
 const allow = new Set(['#050505', '#f4f1ea', '#e6e4de', '#050a07', '#7cc0ff', '#081426', '#060608', '#5ee993', '#060a08', '#b8160c', '#2c0402', '#7bb8f5', '#000', '#fff']);
-for (const f of ['components.css', 'modern.css', 'integrations/choices.css', 'integrations/floating.css', 'integrations/milkdown.css', 'integrations/glide-data-grid.css']) {
+for (const f of ['components.css', 'instruments.css', 'modern.css', 'integrations/choices.css', 'integrations/floating.css', 'integrations/milkdown.css', 'integrations/glide-data-grid.css']) {
   const css = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
     if (!allow.has(m[0].toLowerCase())) console.warn(`WARN ${f}: literal ${m[0]}`);
