@@ -84,34 +84,30 @@ module('Integration | Component | level-bars', function (hooks) {
     assert.dom('.eu-life-seg[data-bad="true"]').exists({ count: 8 });
   });
 
-  for (const [theme, ok, bad, amber] of [
-    [
-      'eva-original',
-      'rgb(94, 227, 155)',
-      'rgb(227, 28, 24)',
-      'rgb(240, 135, 36)',
-    ],
-    ['eva-mono', null, null, null],
-  ] as const) {
-    test(`${theme}: lit cells are coloured by their state`, async function (assert) {
-      await render(
-        <template>
-          <EvaLevelBars @columns={{COLUMNS}} @threshold={{55}} />
-        </template>,
-      );
-      document.documentElement.dataset['theme'] = theme;
-      const cell = (i: number) =>
-        getComputedStyle(
-          findAll('[role="meter"]')[i]!.querySelector('[data-lit="true"]')!,
-        );
-      if (ok) {
-        assert.strictEqual(cell(0).backgroundColor, ok);
-        assert.strictEqual(cell(1).backgroundColor, bad);
-        assert.strictEqual(cell(3).backgroundColor, amber);
-      } else {
-        assert.strictEqual(cell(1).borderTopColor, 'rgb(255, 255, 255)');
-        assert.strictEqual(cell(3).borderTopColor, 'rgb(200, 200, 200)');
-      }
-    });
-  }
+  const cell = (i: number) =>
+    getComputedStyle(
+      findAll('[role="meter"]')[i]!.querySelector('[data-lit="true"]')!,
+    );
+
+  test('eva-original: lit cells are coloured by their state', async function (assert) {
+    await render(
+      <template>
+        <EvaLevelBars @columns={{COLUMNS}} @threshold={{55}} />
+      </template>,
+    );
+    assert.strictEqual(cell(0).backgroundColor, 'rgb(94, 227, 155)');
+    assert.strictEqual(cell(1).backgroundColor, 'rgb(227, 28, 24)');
+    assert.strictEqual(cell(3).backgroundColor, 'rgb(240, 135, 36)');
+  });
+
+  test('eva-mono: lit cells are outlined by their state', async function (assert) {
+    await render(
+      <template>
+        <EvaLevelBars @columns={{COLUMNS}} @threshold={{55}} />
+      </template>,
+    );
+    document.documentElement.dataset['theme'] = 'eva-mono';
+    assert.strictEqual(cell(1).borderTopColor, 'rgb(255, 255, 255)');
+    assert.strictEqual(cell(3).borderTopColor, 'rgb(200, 200, 200)');
+  });
 });

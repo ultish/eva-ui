@@ -33,11 +33,7 @@ const sync = 41.3; // percent
       <fieldset class="fieldset">
         <legend class="fieldset-legend">Callsign</legend>
         <input class="input w-full" placeholder="type here" />
-        <textarea
-          class="textarea w-full"
-          rows="3"
-          placeholder="notes"
-        ></textarea>
+        <textarea class="textarea w-full" rows="3" placeholder="notes"></textarea>
       </fieldset>
     </Specimen>
 

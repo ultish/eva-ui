@@ -19,8 +19,7 @@ import Specimen from '../components/specimen.gts';
     <div class="grid max-w-3xl gap-3.5 md:grid-cols-3">
       <article class="card eva-card-episode">
         <div class="eva-ep-kicker">EPISODE: 01</div>
-        <div class="eva-ep-jp" lang="ja"><span>使</span><span
-          >徒、襲来</span></div>
+        <div class="eva-ep-jp" lang="ja"><span>使</span><span>徒、襲来</span></div>
         <div class="eva-ep-sub">ANGEL ATTACK // MATISSE EB 800</div>
       </article>
       <article class="card eva-card-monolith">
