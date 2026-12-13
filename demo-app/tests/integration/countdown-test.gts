@@ -1,4 +1,11 @@
-import { click, find, findAll, render, settled } from '@ember/test-helpers';
+import {
+  click,
+  find,
+  findAll,
+  render,
+  settled,
+  triggerKeyEvent,
+} from '@ember/test-helpers';
 import { EvaCountdown, EvaCountdownDigits } from 'eva-ember';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
@@ -98,6 +105,46 @@ module('Integration | Component | countdown', function (hooks) {
       assert.dom('[aria-checked="true"]').exists({ count: 1 });
       await run(20);
       assert.strictEqual(reading(), expected, tempo);
+    }
+  });
+
+  test('the lamps are one radio group: one tab stop, arrows select and wrap', async function (assert) {
+    await render(<template><EvaCountdown @seconds={{100}} /></template>);
+    const stops = () =>
+      findAll('[role="radio"]')
+        .filter((el) => (el as HTMLElement).tabIndex === 0)
+        .map((el) => el.textContent?.trim());
+    assert.deepEqual(stops(), ['RACING']);
+
+    lamp('RACING').focus();
+    for (const [key, expected] of [
+      ['ArrowRight', 'DANGER'],
+      ['ArrowRight', 'STOP'],
+      ['ArrowLeft', 'DANGER'],
+      ['ArrowDown', 'STOP'],
+      ['ArrowUp', 'DANGER'],
+      ['ArrowUp', 'RACING'],
+    ] as const) {
+      await triggerKeyEvent(document.activeElement!, 'keydown', key);
+      assert.dom(lamp(expected)).isFocused(`${key} to ${expected}`);
+      assert.dom(lamp(expected)).hasAria('checked', 'true');
+      assert.dom('[aria-checked="true"]').exists({ count: 1 });
+      assert.deepEqual(stops(), [expected]);
+    }
+
+    await run(20);
+    assert.strictEqual(reading(), '1:38.60', 'the clock follows the keys');
+  });
+
+  test('lamps and power switches fade their colours as they change', async function (assert) {
+    await render(<template><EvaCountdown /></template>);
+    for (const el of [lamp('STOP'), power('EXTERNAL')]) {
+      const style = getComputedStyle(el);
+      assert.strictEqual(
+        style.transitionProperty,
+        'background-color, border-color, color, scale',
+      );
+      assert.strictEqual(style.transitionDuration, '0.12s, 0.12s, 0.12s, 0.12s');
     }
   });
 
