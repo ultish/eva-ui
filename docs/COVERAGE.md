@@ -99,7 +99,9 @@ Button, toggle group, badge, checkbox, radio, switch, slider, progress, input, t
 - **Focus.** Rings match (Original 2px ink, Modern/Mono 1px accent, offset 2px). Live Eva's slider focuses a clipped, transparent input, so it shows no ring; the demo rings the range input. Live Eva's toggle and radio groups are one Tab stop with arrow keys; demo toggle buttons are each a Tab stop.
 - **Checkbox.** Eva's mark is a `■` glyph that sits about 1px low; ours is a centred 4px square.
 - **Switch.** The live specimen puts each switch in a titled row; the demo uses a plain label.
-- **Slider.** The Original fill has no glow: it is a gradient on the track.
+- **Slider, thumb position (all themes).** The live thumb sits raised: its centre is 9px above the line and its bottom edge meets it. It is also left of the value (its right edge is at the value in Original, its centre 3px left in Modern and Mono). The demo centres the thumb on the line and on the value. Reason: Eva's stylesheet centres it (`top: 50%; transform: translate(-50%, -50%)`), and the live component adds an inline `translate: 0 -50%` and inline insets on top, so the offsets apply twice. We follow the stylesheet's intent.
+- **Slider, fill height (Modern and Mono).** The live fill is 1px high, the same as the track; the demo draws a 3px run on the 1px track. Reason: Eva's theme stylesheet (`top: -1px; bottom: -1px`) and `THEME-GUIDE.md` section 4 give 3px, and the live component's inline `top: 0; bottom: 0` overrides it.
+- **Slider, glow (Original).** The demo fill has no glow: it is a gradient on the track.
 - **Progress.** The unmodified daisyUI bar is Eva's amber tone (Eva's component defaults to mint: use `progress-success`). Eva's label, value, box and indeterminate sweep are not built.
 - **Input.** The live specimen wraps the input in a group with a CLR button (still to do, Phase 2). The demo input is framed itself, at the group's 36px.
 - **Select.** 16px more end padding for daisyUI's chevron, drawn as two triangles rather than `▾`. The open list has no kanji column.

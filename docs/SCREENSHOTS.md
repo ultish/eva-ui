@@ -26,7 +26,7 @@ A component with no live Eva page (for example `menu`) gets demo screenshots onl
 
 ## Compare computed styles
 
-With the demo running, `node scripts/controls.mjs http://localhost:4300` prints size, colour, type and keyboard focus ring of each form control, demo beside live, in all three themes. Lines marked `!` differ. `--shots <dir>` also saves each demo control while it has focus.
+With the demo running, `node scripts/controls.mjs http://localhost:4300` prints size, colour, type and keyboard focus ring of each form control, demo beside live, in all three themes. Lines marked `!` differ. For the slider it also reads the thumb and fill from a screenshot (`thumbHeight`, `thumbAboveLine`, `fillHeight`). `--shots <dir>` also saves each demo control while it has focus.
 
 ## Options
 

@@ -73,6 +73,41 @@ async function measure(selector) {
   return { ...rest, focus: 'not reachable' };
 }
 
+// Where the slider's thumb and fill are painted, read from a screenshot so the
+// demo's pseudo-elements and the live page's elements are measured the same way.
+// thumbAt is the x of the thumb's centre and fillAt an x well inside the fill,
+// both as fractions of the line's width.
+async function paint(selector, thumbAt, fillAt) {
+  const box = await (await page.waitForSelector(selector)).boundingBox();
+  const clip = { x: box.x, y: box.y + box.height / 2 - 24, width: box.width, height: 48 };
+  const png = await page.screenshot({ clip, encoding: 'base64', captureBeyondViewport: true });
+  return page.evaluate(async (data, thumbAt, fillAt) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = Object.assign(document.createElement('canvas'), image);
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    const column = (x) => {
+      const pixels = context.getImageData(x, 0, 1, image.height).data;
+      const lit = [];
+      for (let y = 0; y < image.height; y++) {
+        const i = y * 4;
+        const off = [0, 1, 2].reduce((sum, c) => sum + Math.abs(pixels[i + c] - pixels[c]), 0);
+        if (off > 60) lit.push(y);
+      }
+      return { height: lit.length, centre: (lit[0] + lit.at(-1) + 1) / 2 };
+    };
+    const thumb = column(Math.round(image.width * thumbAt));
+    const fill = column(Math.round(image.width * fillAt));
+    return {
+      thumbHeight: thumb.height,
+      thumbAboveLine: fill.centre - thumb.centre,
+      fillHeight: fill.height,
+    };
+  }, png, thumbAt, fillAt);
+}
+
 let url = '';
 async function open(next) {
   if (next !== url) await page.goto((url = next), { waitUntil: 'networkidle2' });
@@ -95,6 +130,28 @@ for (const [theme, query] of Object.entries(THEMES)) {
         )
       ).asElement();
       await section.screenshot({ path: path.join(values.shots, `${theme}-${name}-focus.png`) });
+    }
+    if (name === 'slider') {
+      // the live page's first slider is at 74%, the demo's at 40%
+      await open(`${LIVE}/${livePage}?theme=${query}&post=0`);
+      await page.waitForSelector('.eu-slider-thumb');
+      const live = await page.$eval('.eu-slider-thumb', (thumb) => {
+        const line = thumb.parentElement.getBoundingClientRect();
+        const box = thumb.getBoundingClientRect();
+        const centre = box.x + box.width / 2 - line.x;
+        return {
+          at: centre / line.width,
+          // how far the thumb's centre is to the right of the value
+          aheadOfValue: centre - 0.74 * line.width,
+          above: line.y + line.height / 2 - (box.y + box.height / 2),
+        };
+      });
+      Object.assign(a, await paint('.eu-slider-track', live.at, 0.37));
+      a.thumbAheadOfValue = Math.round(live.aheadOfValue * 2) / 2;
+      a.thumbBoxAboveLine = Math.round(live.above * 2) / 2;
+      await open(`${demo}/${demoPage}?theme=${theme}`);
+      // a native range centres its thumb on the value, give or take half a thumb
+      Object.assign(b, await paint(demoSel, 0.4, 0.2));
     }
     console.log(`\n## ${theme} ${name}`);
     for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
