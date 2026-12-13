@@ -28,7 +28,7 @@ The command prints `screenshots: ok`, and exits 1 if a selector matches nothing,
 
 For `dialog`, `alert-dialog`, `popover` and `tooltip` the script also opens the component on both sides and writes `<theme>-demo-open.png` and `<theme>-live-open.png`.
 
-If a page overflows the viewport, Chrome lays it out wider and zooms out. The command then prints a `note:` line with the real width, and those shots are not true 390px.
+If a page overflows the viewport, Chrome lays it out wider and zooms out. The command then prints a `note:` line with the real width, and those shots are not true 390px. A trigger the mouse cannot reach on such a page is opened from script, with a `note:` line.
 
 The live pages are captured with `?post=0`, which turns off bloom, grain and vignette, because the demo does not have them.
 

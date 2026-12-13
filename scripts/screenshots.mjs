@@ -255,11 +255,22 @@ async function noteOverflow(page, theme, side, width) {
 }
 
 async function shootOpen(page, trigger, file) {
-  // Puppeteer does not scroll for a click on an overflowing mobile page, and
-  // then finds the trigger below the viewport.
-  await trigger.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   if (OPEN[component].hover) await trigger.hover();
-  else await trigger.click();
+  else {
+    try {
+      await trigger.click();
+    } catch (error) {
+      // On an overflowing mobile page the layout is taller than the area
+      // Puppeteer clicks in, so a trigger at the bottom is out of its reach.
+      if (!/not clickable/.test(error.message)) throw error;
+      // focus() as well: a CSS dropdown opens on focus, not on click
+      await trigger.evaluate((el) => {
+        el.focus();
+        el.click();
+      });
+      console.log(`note: opened from script, not by mouse, for ${file}`);
+    }
+  }
   await settle();
   await page.screenshot({ path: file });
   console.log(file);

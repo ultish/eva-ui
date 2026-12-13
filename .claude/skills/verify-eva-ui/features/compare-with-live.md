@@ -39,7 +39,7 @@ pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge'
 
 - A `!` line is not a failure by itself. Decide whether it is a defect.
 - A `note: <theme> <demo|live> page is laid out <n>px wide, not 390px: it overflows` line means that side's `-390` shots and `390` styles are of an `<n>px` layout, zoomed out, even though `390 media` still says `max-width:600px=true`. Do not take them as true 390px. It does not fail the run. The demo's Modern and Mono pages do this today (442px).
-- For `dialog`, `alert-dialog`, `popover` and `tooltip`, look at the `-open` shots: the script does not check that the component opened.
+- For `dialog`, `alert-dialog`, `popover` and `tooltip`, look at the `-open` shots: the script does not check that the component opened. A `note: opened from script, not by mouse` line means the trigger was out of the mouse's reach on an overflowing page, so that shot says nothing about clicking it.
 - Live pages are loaded with `?post=0` (no bloom, grain or vignette).
 - Sizes differ when the two pages use different label text; compare height, padding and type before width.
 - Some live entries are under `/blocks/`, and some demo components (`menu`) have no live page.
