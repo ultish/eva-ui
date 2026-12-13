@@ -1,0 +1,37 @@
+# eva-ui as a whole
+
+A fresh checkout installs, passes its tests, types and token contract, renders the gallery in three themes, and its button matches what you can compare on the live Eva page.
+
+## Sub-features
+
+- `build-and-tests` install, demo tests, `pnpm lint:types`, contract check.
+- `button-compare` demo and live button at 1440px and at 390px with touch.
+- `popups-keyboard` popups open by mouse and keyboard.
+
+## How to get to it (user POV)
+
+- Open the demo (`SKILL.md`, Launch) and go to Actions for the buttons.
+
+## Driving it with prove.sh
+
+Preconditions: Chrome, network access to `www.ff.bio`. No server needs to be running.
+
+```sh
+sh .claude/skills/verify-eva-ui/prove.sh
+```
+
+Expect, in order, and exit status 0:
+
+- the demo tests end with `# fail  0`;
+- `contract: ok`;
+- `screenshots: ok`;
+- `popups: ok`;
+- `verify-eva-ui: ok`.
+
+It writes to `$YAGURA_EVIDENCE` (or a new temporary directory, printed at the end): `button/<theme>-{demo,live}[-390].png`, `button/styles.txt`, `button/index.html` and `popups/*.png`.
+
+## Gotchas
+
+- Demo tests are one smoke test today. They show the app builds and boots, not that a component works.
+- `WARN components.css: literal #0000` above `contract: ok` is expected.
+- `pnpm install` builds `packages/eva-ember`; after editing its source, build it again before a browser check.
