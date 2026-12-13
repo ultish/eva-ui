@@ -56,7 +56,12 @@ function collect(root, props, fonts) {
           .join('')
           .replace(/\s+/g, '');
         const box = el.getBoundingClientRect();
-        values.box = [box.x - origin.x, box.y - origin.y, box.width, box.height]
+        // what is not rendered has no place to compare
+        values.box = (
+          box.width || box.height
+            ? [box.x - origin.x, box.y - origin.y, box.width, box.height]
+            : [0, 0, 0, 0]
+        )
           .map(Math.round)
           .join(' ');
         return [`${name} #${seen[name]}`, values];

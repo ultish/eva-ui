@@ -97,7 +97,7 @@ const signed = (v: number) => `+${String(Math.round(v)).padStart(2, '0')}`;
 // The live preview's column, so labels thin out and chips wrap where they do
 // there: 716px (302px on a 390px phone), and 702px (324px) in Modern and Mono.
 const COLUMN =
-  'w-full max-w-[716px] space-y-3 max-[600px]:px-5 [[data-theme=eva-modern]_&]:max-w-[702px] [[data-theme=eva-mono]_&]:max-w-[702px] max-[600px]:[[data-theme=eva-modern]_&]:px-[9px] max-[600px]:[[data-theme=eva-mono]_&]:px-[9px]';
+  'flex w-full max-w-[716px] flex-col gap-3 max-[600px]:px-5 [[data-theme=eva-modern]_&]:max-w-[702px] [[data-theme=eva-mono]_&]:max-w-[702px] max-[600px]:[[data-theme=eva-modern]_&]:px-[9px] max-[600px]:[[data-theme=eva-mono]_&]:px-[9px]';
 
 export const AreaChartDemo = <template>
   <Specimen @name="area-chart" @title="Area Chart">
