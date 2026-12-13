@@ -20,6 +20,7 @@ const SERIES = [
   { key: 's', label: 'SYNC', tone: 'amber' as const },
   { key: 't', label: 'FIELD', tone: 'red' as const },
 ];
+const MINT = [{ key: 's', label: 'SYNC', tone: 'mint' as const }];
 const RANGES = [
   { label: 'ALL', points: 3 },
   { label: 'LAST', points: 2 },
@@ -283,4 +284,43 @@ module('Integration | Component | charts', function (hooks) {
     await settled();
     assert.dom('.eu-lc-alarm span').doesNotExist();
   });
+
+  // evangelion-charts.css writes the plate gradient and the glows as literals
+  // outside any theme, so Modern and Mono carry them too.
+  for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) {
+    test(`${theme}: plate gradients and glows are Eva's literals`, async function (assert) {
+      document.documentElement.dataset['theme'] = theme;
+      await render(
+        <template>
+          <EvaBarChart
+            @data={{ROWS}}
+            @xKey="x"
+            @series={{MINT}}
+            @title="Bars"
+          />
+          <EvaLineChart
+            @data={{ROWS}}
+            @xKey="x"
+            @series={{MINT}}
+            @title="Line"
+          />
+        </template>,
+      );
+      const css = (selector: string) => getComputedStyle(find(selector)!);
+      assert.strictEqual(css('.eu-bc-stop-top').stopColor, 'rgb(167, 238, 58)');
+      assert.strictEqual(css('.eu-bc-stop-low').stopColor, 'rgb(31, 179, 163)');
+      assert.strictEqual(
+        css('.eu-bc-step').filter,
+        'drop-shadow(rgba(150, 240, 80, 0.28) 0px 0px 5px)',
+      );
+      assert.strictEqual(
+        css('.eu-bc-axis-tick').filter,
+        'drop-shadow(rgba(92, 242, 180, 0.6) 0px 0px 2px)',
+      );
+      assert.strictEqual(
+        css('.eu-lc-floor').filter,
+        'drop-shadow(rgba(255, 150, 20, 0.6) 0px 0px 4px)',
+      );
+    });
+  }
 });
