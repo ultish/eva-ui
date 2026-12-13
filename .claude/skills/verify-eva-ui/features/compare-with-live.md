@@ -27,7 +27,23 @@ pnpm screenshots button --out "$DIR"
 - `$DIR/button/styles.txt` has one `## <theme> <width> <part>` section per theme, width (1440, 390) and part. `!` marks a line where live and demo differ.
 - `## <theme> 390 media` must say `pointer:coarse=true max-width:600px=true` for both sides, or the touch pass tested nothing.
 
-For `area-chart`, `bar-chart` and `line-chart`, `$DIR/<name>/cards.txt` compares every card, not only the first match of each part. Each section heading gives `differences=<n>`; explain every `!` line. The one expected line is a `margin` of `4px 0px 0px` on a `li` of the last bar card's `.eu-chart-tags` (with the boxes it moves), which comes from the live docs page's own stylesheet.
+For `area-chart`, `bar-chart` and `line-chart`, `$DIR/<name>/cards.txt` compares every card, not only the first match of each part. Each section heading gives `differences=<n>`; explain every `!` line. These are the expected ones. A count or a line that does not fit this table is a difference to look into.
+
+| chart | theme | `differences` at 1440 | at 390 | expected lines |
+|---|---|---|---|---|
+| area | original | 0 | 0 | none |
+| area | modern, mono | 3 | 0 | card0 title block, title and description 336px wide, live 329 (text width) |
+| bar | original | 5 | 5 | li margin |
+| bar | modern, mono | 16 | 8 | li margin, status chips, JP title |
+| line | original | 0 | 0 | none |
+| line | modern, mono | 5 | 48 | 1440: status chips. 390: chip wrap |
+
+- **li margin:** live has a `margin` of `4px 0px 0px` on the second `li` of the last bar card's `.eu-chart-tags`, so that card and its tags are 4px taller and the chip sits 4px lower. The margin comes from the live docs page's own stylesheet, not the component.
+- **status chips:** each text run in a chip is up to about 2px wider or narrower on the demo, so the chips' `box` and the status list's `margin-left` shift by a few pixels.
+- **JP title:** the first bar card's `.eu-ac-jp` starts 4px later on the demo (text width of the title before it).
+- **chip wrap (visible):** on the line chart at 390px in Modern and Mono, the Link monitor card's two status chips wrap onto two lines on the demo and stay on one line live. The demo card is 509px tall, live 481, and everything below the chips sits 28px lower. Live has only 0.5px spare on that line.
+
+In the text-width cases the computed font size, weight and letter-spacing match and only widths differ. The likely cause is that the demo bundles `@fontsource` Geist Sans and the live site ships its own Geist build (not proved by swapping the font).
 
 `button`, `area-chart`, `bar-chart` and `line-chart` have their parts built in. For any other component, name one pair of selectors:
 
