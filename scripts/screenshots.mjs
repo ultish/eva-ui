@@ -47,11 +47,35 @@ const variant = (name) => [
   `.eu-btn[data-variant="${name}"]:not(:disabled)`,
   `.btn-${name}`,
 ];
+// Ports that keep Eva's class names use one selector for both sides.
+const same = (...selectors) =>
+  selectors.map((selector) => [selector, selector, selector]);
 const PARTS = {
   button: [
     ...['primary', 'secondary', 'nominal', 'emergency', 'monolith'].map(variant),
     ['disabled', '.eu-btn:disabled', '.btn:disabled'],
   ],
+  meter: same(
+    '.eu-mtr-box', '.eu-field-label', '.eu-mtr-val', '.eu-prog-track',
+    '.eu-mtr-fill', '.eu-mtr-mark', '.eu-mtr-tick',
+  ),
+  'level-bars': same(
+    '.eu-mtr-box', '.eu-life-head', '.eu-txt-alert', '.eu-safety-line',
+    '.eu-life-segs', '.eu-life-seg[data-lit="true"][data-bad="false"]',
+    '.eu-life-seg[data-lit="true"][data-bad="true"]',
+    '.eu-life-seg[data-lit="false"]', '.eu-life-lbl',
+  ),
+  'stat-tile': same(
+    '.eu-sync-ro', '.eu-sync-ro-k', '.eu-sync-ro-k i', '.eu-sync-ro-v b',
+    '.eu-sync-ro-v small', '.eu-sync-ro-sub',
+    '.eu-sync-ro[data-tone="warn"] .eu-sync-ro-v',
+    '.eu-sync-ro[data-tone="alert"] .eu-sync-ro-v',
+    '.eu-sync-ro[data-tone="ok"] .eu-sync-ro-v',
+  ),
+  'status-plate': same(
+    '.eu-sync-plate[data-tone="neutral"]', '.eu-sync-plate[data-tone="ok"]',
+    '.eu-sync-plate[data-tone="warn"]', '.eu-sync-plate[data-tone="alert"]',
+  ),
 };
 const PROPS = [
   'width', 'height', 'padding', 'borderTopWidth', 'borderTopStyle',

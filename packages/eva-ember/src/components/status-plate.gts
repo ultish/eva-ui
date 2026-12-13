@@ -1,0 +1,47 @@
+import Component from '@glimmer/component';
+
+export type StatusTone = 'neutral' | 'ok' | 'warn' | 'alert';
+
+const DEFAULT_LABEL: Record<StatusTone, string> = {
+  neutral: 'STANDBY',
+  ok: 'NOMINAL',
+  warn: 'WARNING',
+  alert: 'ALERT',
+};
+
+interface Signature {
+  Args: {
+    tone?: StatusTone;
+    /** Main text; defaults to a word for the tone. null hides it. */
+    label?: string | null;
+    labelJp?: string;
+    /** role="status" with aria-live="polite"; false for a static badge. */
+    live?: boolean;
+  };
+  Element: HTMLDivElement;
+}
+
+export default class EvaStatusPlate extends Component<Signature> {
+  get tone() {
+    return this.args.tone ?? 'neutral';
+  }
+
+  get text() {
+    const { label } = this.args;
+    return label === undefined ? DEFAULT_LABEL[this.tone] : label;
+  }
+
+  get live() {
+    return this.args.live ?? true;
+  }
+
+  <template>
+    <div
+      class="eu-sync-plate eu-sync-part"
+      data-tone={{this.tone}}
+      role={{if this.live "status"}}
+      aria-live={{if this.live "polite"}}
+      ...attributes
+    >{{this.text}} {{#if @labelJp}}<i>{{@labelJp}}</i>{{/if}}</div>
+  </template>
+}

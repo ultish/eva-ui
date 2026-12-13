@@ -18,7 +18,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | checkbox, radio | Checkbox, Radio Group | ✅ O M Mo | compared with live Eva |
 | toggle | Switch | ✅ O M Mo | compared with live Eva |
 | range | Slider | ✅ O M Mo | compared with live Eva; needs `range-fill` modifier for the fill; Original fill glow not reproduced |
-| progress | Progress | ✅ O M Mo | compared with live Eva; default = amber tone, `-success` = mint, `-error` = red (`--mtr-*`); label/value/box/indeterminate ⬜ |
+| progress | Progress | ✅ O M Mo | compared with live Eva; default = amber tone, `-success` = mint, `-error` = red (`--mtr-*`); `-grey` and `progress-sm` / `-lg` added; label/value/box/indeterminate ⬜ |
 | tab | Tabs | ✅ O M Mo | compared with live Eva; `.eva-tabs` panel |
 | table | Table | ✅ O M Mo | compared with live Eva |
 | tooltip | Tooltip | ✅ O M Mo | compared with live Eva; hover exercised by `scripts/popups.mjs`; floating-ember tooltips opened in the tests |
@@ -54,8 +54,8 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Alert Flash | eva-ember | low | ✅ O M Mo, compared with the live page |
 | Emergency Hex | eva-ember | low | ✅ O M Mo, compared with the live page |
 | Countdown (7-seg + chassis) | eva-ember | low | ✅ O M Mo, compared with the live page (not daisyUI's `countdown`, which is a number flipper) |
-| Meter, Level Bars | eva-ember | low | ⬜ |
-| Stat Tile, Status Plate | eva-ember | low | ⬜ |
+| Meter, Level Bars | eva-ember | low | ✅ O M Mo, compared with the live page |
+| Stat Tile, Status Plate | eva-ember | low | ✅ O M Mo, compared with the live page |
 | Area Chart | eva-ember | low-med | ⬜ |
 | Bar Chart, Line Chart | eva-ember | med | ⬜ |
 | Hex Field (A.T. field) | eva-ember | med | ⬜ |
@@ -103,6 +103,13 @@ Instruments comparison (Alert Flash, Emergency Hex, Countdown):
   - Demo shell, not the components: at 390px the 200px hex tile shrinks to its row (163px, live 144 to 154px). In Modern and Mono the page scrolls sideways (442px) because of the header's theme switcher, on every demo page.
   - The live tempo lamps include a hidden `input`; ours are buttons with `role="radio"`.
 
+Gauges and readouts (Meter, Level Bars, Stat Tile, Status Plate), `pnpm screenshots <name>`:
+
+- Modern and Mono widths differ by up to a few px: the live page uses the variable `Geist` face, the demo the bundled static `Geist Sans`.
+- Font family lists differ by the live site's fallback names only.
+- The live Stat Tile's value row inherits the docs site's body type (14px, weight 460); the demo's inherits its own. The number and unit set their own type.
+- The live specimens' controls (sliders, toggles, segmented control) are docs-site demo UI and are not ported; the demo shows fixed specimens and a plate tone switcher.
+
 ## E. Form controls against live Eva: differences left on purpose
 
 Button, toggle group, badge, checkbox, radio, switch, slider, progress, input, textarea and select, in all three themes (2026-12-13). `scripts/controls.mjs` prints demo and live computed styles; `pnpm screenshots <name>` shows the pages.
@@ -117,7 +124,7 @@ Button, toggle group, badge, checkbox, radio, switch, slider, progress, input, t
 - **Slider, thumb position (all themes).** The live thumb sits raised: its centre is 9px above the line and its bottom edge meets it. It is also left of the value (its right edge is at the value in Original, its centre 3px left in Modern and Mono). The demo centres the thumb on the line and on the value. Reason: Eva's stylesheet centres it (`top: 50%; transform: translate(-50%, -50%)`), and the live component adds an inline `translate: 0 -50%` and inline insets on top, so the offsets apply twice. We follow the stylesheet's intent.
 - **Slider, fill height (Modern and Mono).** The live fill is 1px high, the same as the track; the demo draws a 3px run on the 1px track. Reason: Eva's theme stylesheet (`top: -1px; bottom: -1px`) and `THEME-GUIDE.md` section 4 give 3px, and the live component's inline `top: 0; bottom: 0` overrides it.
 - **Slider, glow (Original).** The demo fill has no glow: it is a gradient on the track.
-- **Progress.** The unmodified daisyUI bar is Eva's amber tone (Eva's component defaults to mint: use `progress-success`). Eva's label, value, box and indeterminate sweep are not built.
+- **Progress.** The unmodified daisyUI bar is Eva's amber tone (Eva's component defaults to mint: use `progress-success`). `progress-grey`, `progress-sm` and `progress-lg` give Eva's fourth tone and its sizes. Eva's label, value, box and indeterminate sweep are not built.
 - **Input.** The demo input sits in Eva's group with a CLR button, shown only while there is text, as live.
 - **Select.** 16px more end padding for daisyUI's chevron, drawn as two triangles rather than `▾`. The open list has no kanji column.
 

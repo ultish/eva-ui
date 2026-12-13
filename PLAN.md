@@ -80,8 +80,8 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 - [x] Alert Flash
 - [x] Emergency Hex
 - [x] Countdown (7-seg + chassis)
-- [ ] Meter, Level Bars (progress tones/sizes)
-- [ ] Stat Tile, Status Plate
+- [x] Meter, Level Bars (progress tones/sizes)
+- [x] Stat Tile, Status Plate
 - [ ] Area Chart
 - [ ] Bar Chart, Line Chart
 - [ ] Hex Field (A.T. field; canvas skin from tokens, observe theme change)

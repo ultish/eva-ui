@@ -156,8 +156,15 @@
       background-repeat: no-repeat;
       background-position: bottom;
     }
-    .progress::-webkit-progress-value { height: 3px; }
+    /* max-height: Chrome writes height: 100% on the value as an inline style */
+    .progress::-webkit-progress-value { max-height: 3px; }
     .progress::-moz-progress-bar { height: 3px; }
+    .progress-sm { height: 4px; }
+    .progress-sm::-webkit-progress-value { max-height: 2px; }
+    .progress-sm::-moz-progress-bar { height: 2px; }
+    .progress-lg { height: 10px; }
+    .progress-lg::-webkit-progress-value { max-height: 8px; }
+    .progress-lg::-moz-progress-bar { height: 8px; }
 
     /* ---------- Tabs: selected = white type on a 4.5% tint (no slab) ---------- */
     .tab { border: 0; border-inline-end: 1px solid transparent; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; color: var(--eu-muted); }
@@ -352,6 +359,69 @@
     .eu-cd-power-box[data-lit="true"] .eu-cd-stripes { opacity: 0.6; }
     .eu-cd-mid-plate { gap: 5px; padding: 7px 8px; border-color: var(--fx-line); color: var(--fx-yellow-mid); }
     .eu-cd-mid-plate strong { font-size: 12px; }
+
+    /* ---------- Meter and Level Bars ---------- */
+    .eu-field-label,
+    .eu-life-head,
+    .eu-life-lbl {
+      font-family: var(--eva-telop);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .eu-life-box { border: 1px solid transparent; background: var(--fx-card); }
+    .eu-mtr-box.eu-life-box { padding: 16px 20px 18px; }
+    .eu-prog-track {
+      height: 5px;
+      border: 0;
+      background: repeating-linear-gradient(90deg, var(--fx-yellow-dim) 0 1px, transparent 1px 10px) bottom / 100% 2px no-repeat;
+      overflow: visible;
+    }
+    .eu-prog-fill { height: 3px; }
+    .eu-mtr .eu-prog-track[data-size="sm"] { height: 4px; }
+    .eu-mtr .eu-prog-track[data-size="sm"] .eu-prog-fill { height: 2px; }
+    .eu-mtr .eu-prog-track[data-size="lg"] { height: 10px; }
+    .eu-mtr .eu-prog-track[data-size="lg"] .eu-prog-fill { height: 8px; }
+    .eu-mtr-mark { width: 1px; margin-inline-start: 0; background: var(--fx-white); opacity: 0.55; }
+    .eu-mtr-tick { background: var(--fx-grey-mid); }
+    .eu-mtr-cells { height: 8px; }
+    .eu-mtr-cells[data-size="sm"] { height: 4px; }
+    .eu-mtr-cells[data-size="lg"] { height: 14px; }
+    .eu-mtr-cell { border: 1px solid var(--fx-grey-dim); background: transparent; }
+    .eu-mtr-cell[data-lit] { border-color: var(--mtr-c); background: color-mix(in srgb, var(--mtr-c) 45%, transparent); }
+    .eu-life-seg { border: 1px solid var(--fx-grey-dim); background: transparent; }
+    .eu-life-seg[data-lit="true"] { border-color: var(--fx-blue); background: color-mix(in srgb, var(--fx-blue) 42%, transparent); }
+    .eu-life-seg[data-lit="true"]:nth-child(odd) { border-color: var(--fx-blue-lit); background: color-mix(in srgb, var(--fx-blue-lit) 38%, transparent); }
+    .eu-life-seg[data-lit="true"][data-bad="true"] {
+      border-color: var(--fx-red);
+      background: linear-gradient(var(--fx-yellow), var(--fx-yellow)) center / 60% 1px no-repeat, var(--fx-red-fill);
+    }
+    .eu-mtr-lb .eu-life-segs .eu-life-seg[data-lit="true"][data-tone] { border-color: var(--mtr-c); background: color-mix(in srgb, var(--mtr-c) 42%, transparent); }
+    .eu-safety-line { height: 0; background: none; border-top: 1px dashed var(--fx-white); box-shadow: none; opacity: 0.7; }
+
+    /* ---------- Stat Tile and Status Plate ---------- */
+    .eu-sync-part {
+      --sy-frame: var(--fx-grey);
+      --sy-ink: var(--fx-white);
+      --sy-muted: var(--fx-grey);
+      --sy-out: var(--fx-red);
+      --sy-out-ink: var(--fx-ink);
+      --sy-mint: var(--fx-grey);
+      --sy-label: var(--eva-wide), ui-sans-serif, sans-serif;
+      --sy-num: var(--eva-telop), ui-sans-serif, sans-serif;
+      --sy-mono: var(--eva-mono), ui-monospace, monospace;
+    }
+    .eu-sync-plate { padding: 5px 9px; border-width: 1px; font: 500 10px/1 var(--sy-label); letter-spacing: 0.12em; }
+    .eu-sync-plate i { font-size: 11px; }
+    .eu-sync-plate:is([data-tone="ok"], [data-tone="neutral"]) { color: var(--fx-grey); border-color: var(--fx-line-2); }
+    .eu-sync-plate[data-tone="warn"] { color: var(--fx-yellow); border-color: var(--fx-yellow-mid); }
+    .eu-sync-ro { padding: 12px 16px; gap: 4px; }
+    .eu-sync-ro-k { color: var(--fx-grey); font: 500 10px/1 var(--sy-label); letter-spacing: 0.12em; }
+    .eu-sync-ro-k i { color: var(--fx-grey-mid); }
+    .eu-sync-ro-v b { font: 600 30px/1.05 var(--sy-num); letter-spacing: -0.02em; }
+    .eu-sync-ro-v small { font: 500 12px/1 var(--sy-label); }
+    .eu-sync-ro-sub { font-size: 10px; color: var(--fx-grey-mid); }
   }
 
   /* Mono: the episode and monolith cards' warm paper whites go neutral */
