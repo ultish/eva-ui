@@ -156,6 +156,16 @@ async function findDemoPage(page, demo) {
 async function capture(page, selector, file) {
   await page.evaluate(() => document.fonts.ready);
   const element = await page.waitForSelector(selector);
+  // Entry animations (charts draw in over a few seconds) finish before the shot;
+  // endless blinks are left running.
+  await element.evaluate((el) =>
+    Promise.all(
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  );
   const box = await element.boundingBox();
   const margin = 16;
   await page.screenshot({
