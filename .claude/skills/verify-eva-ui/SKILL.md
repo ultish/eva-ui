@@ -53,7 +53,7 @@ lsof -a -d cwd -Fn -p "$(lsof -t -iTCP:"$PORT" -sTCP:LISTEN)" | sed -n 's/^n//p'
 
 Write proof outside the checkout: `--out "$DIR"` on both scripts, with `DIR="${YAGURA_EVIDENCE:-$(mktemp -d)}"`.
 
-`prove.sh` takes DURATION, and `yagura evidence run` stops a command at 300s by default. Under yagura, commit, then run it with a longer limit:
+A full `prove.sh` run took 125s measured on a warm machine (installed store, fast network), can take much longer otherwise, and `yagura evidence run` stops a command at 300s by default. Under yagura, commit, then run it with a longer limit:
 
 ```sh
 yagura evidence run --page eva-ui --timeout 900 -- sh .claude/skills/verify-eva-ui/prove.sh
