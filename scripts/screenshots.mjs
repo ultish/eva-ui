@@ -255,22 +255,27 @@ async function noteOverflow(page, theme, side, width) {
 }
 
 async function shootOpen(page, trigger, file) {
-  if (OPEN[component].hover) await trigger.hover();
-  else {
-    try {
-      await trigger.click();
-    } catch (error) {
-      // On an overflowing mobile page the layout is taller than the area
-      // Puppeteer clicks in, so a trigger at the bottom is out of its reach.
-      if (!/not clickable/.test(error.message)) throw error;
-      // focus() as well: a CSS dropdown opens on focus, not on click
-      await trigger.evaluate((el) => {
-        el.focus();
-        el.click();
-      });
-      console.log(`note: opened from script, not by mouse, for ${file}`);
-    }
-  }
+  const { hover } = OPEN[component];
+  // Not trigger.click(): on an overflowing mobile page the visual viewport is
+  // offset inside the layout, and Puppeteer's aim is off by that much.
+  const point = await trigger.evaluate((el) => {
+    el.scrollIntoView({ block: 'center', inline: 'center' });
+    el.addEventListener('click', () => (el.dataset.clicked = ''), {
+      once: true,
+    });
+    const box = el.getBoundingClientRect();
+    return {
+      x: box.x + box.width / 2 - visualViewport.offsetLeft,
+      y: box.y + box.height / 2 - visualViewport.offsetTop,
+    };
+  });
+  if (hover) await page.mouse.move(point.x, point.y);
+  else await page.mouse.click(point.x, point.y);
+  const reached = await trigger.evaluate(
+    (el, hover) => (hover ? el.matches(':hover') : 'clicked' in el.dataset),
+    hover,
+  );
+  if (!reached) failures.add(`the mouse missed the trigger for ${file}`);
   await settle();
   await page.screenshot({ path: file });
   console.log(file);
