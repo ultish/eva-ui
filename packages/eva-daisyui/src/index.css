@@ -17,3 +17,5 @@
 /* Ember addon skins */
 @import "./integrations/choices.css";
 @import "./integrations/floating.css";
+@import "./integrations/milkdown.css";
+@import "./integrations/glide-data-grid.css";

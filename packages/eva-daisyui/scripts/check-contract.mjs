@@ -36,7 +36,7 @@ for (const tok of used) for (const [t, body] of Object.entries(themeBlocks)) {
 }
 
 const allow = new Set(['#050505', '#f4f1ea', '#e6e4de', '#050a07', '#7cc0ff', '#081426', '#060608', '#5ee993', '#060a08', '#b8160c', '#2c0402', '#7bb8f5', '#000', '#fff']);
-for (const f of ['components.css', 'modern.css', 'integrations/choices.css', 'integrations/floating.css']) {
+for (const f of ['components.css', 'modern.css', 'integrations/choices.css', 'integrations/floating.css', 'integrations/milkdown.css', 'integrations/glide-data-grid.css']) {
   const css = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
     if (!allow.has(m[0].toLowerCase())) console.warn(`WARN ${f}: literal ${m[0]}`);
