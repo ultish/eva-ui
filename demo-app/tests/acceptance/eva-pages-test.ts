@@ -280,17 +280,17 @@ module('Acceptance | Eva page parity', function (hooks) {
       const popover = '.eva-popover';
       await click('[data-open="popover"]');
       // floating-ember portals the panel to <body>, outside the test container
-      const style = (selector: string) =>
+      const portalled = (selector: string) =>
         getComputedStyle(document.querySelector(selector)!);
-      await waitUntil(() => style(popover).opacity === '1');
-      assert.strictEqual(style(popover).padding, '12px 14px');
-      assert.strictEqual(style(popover).maxWidth, '280px');
+      await waitUntil(() => portalled(popover).opacity === '1');
+      assert.strictEqual(portalled(popover).padding, '12px 14px');
+      assert.strictEqual(portalled(popover).maxWidth, '280px');
       assert.strictEqual(
-        style(`${popover} .eva-pop-jp`).color,
+        portalled(`${popover} .eva-pop-jp`).color,
         eva.rails.error,
       );
-      assert.strictEqual(style(`${popover} h3`).color, eva.rails.warning);
-      assert.strictEqual(style(`${popover} h3`).textTransform, 'uppercase');
+      assert.strictEqual(portalled(`${popover} h3`).color, eva.rails.warning);
+      assert.strictEqual(portalled(`${popover} h3`).textTransform, 'uppercase');
     });
   }
 });
