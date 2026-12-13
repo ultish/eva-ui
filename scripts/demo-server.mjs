@@ -19,9 +19,20 @@ export async function startDemo() {
   const port = await freePort();
   const server = spawn(
     'node_modules/.bin/vite',
-    ['--host', '127.0.0.1', '--port', String(port), '--strictPort'],
+    // --bypass-lock: vite otherwise refuses to start while another dev server of
+    // this project is running, such as one left up by `pnpm start`.
+    [
+      '--host',
+      '127.0.0.1',
+      '--port',
+      String(port),
+      '--strictPort',
+      '--bypass-lock',
+    ],
     { cwd: DEMO, env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' } },
   );
+  // also covers an exit that skips stop(), such as a passed deadline
+  process.on('exit', () => server.kill());
   let log = '';
   await new Promise((resolve, reject) => {
     const fail = (reason) => {

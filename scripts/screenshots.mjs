@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
+import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -65,16 +66,19 @@ const { values, positionals } = parseArgs({
     out: { type: 'string', default: path.join(ROOT, 'screenshots') },
     live: { type: 'string' },
     demo: { type: 'string' },
+    // seconds for the whole run; a full run takes well under a minute
+    deadline: { type: 'string', default: '150' },
   },
 });
 const [component] = positionals;
 if (
   positionals.length !== 1 ||
   !/^[a-z0-9-]+$/.test(component) ||
-  !values.live !== !values.demo
+  !values.live !== !values.demo ||
+  !(Number(values.deadline) > 0)
 ) {
   console.error(
-    'usage: pnpm screenshots <component> [--out <dir>] [--live <selector> --demo <selector>]',
+    'usage: pnpm screenshots <component> [--out <dir>] [--live <selector> --demo <selector>] [--deadline <seconds>]',
   );
   process.exit(2);
 }
@@ -268,14 +272,18 @@ async function shootLive(page, theme, file) {
 }
 
 const directory = path.resolve(values.out, component);
+const run = deadline('screenshots', Number(values.deadline));
+run.step('start the demo server');
 const demo = await startDemo();
 let browser;
 try {
+  run.step('start the browser');
   browser = await puppeteer.launch(
     process.env.CHROME_PATH
       ? { executablePath: process.env.CHROME_PATH }
       : { channel: 'chrome' },
   );
+  run.watch(browser);
   const page = await browser.newPage();
   // Everything the demo asks for must come from its own server.
   const external = new Set();
@@ -291,6 +299,7 @@ try {
   await livePage.setCacheEnabled(false);
   await page.bringToFront();
   await page.setViewport(VIEWPORTS[0]);
+  run.step('find the demo page');
   const pathname = await findDemoPage(page, demo.url);
   await mkdir(directory, { recursive: true });
 
@@ -304,6 +313,7 @@ try {
         path.join(directory, `${theme}-${name}${suffix}.png`);
       const figure = (name, caption) =>
         `<figure><figcaption>${caption}</figcaption><img src="${theme}-${name}${suffix}.png"></figure>`;
+      run.step(`demo ${theme} ${width}`);
       await page.bringToFront();
       await page.setViewport(viewport);
       await shootDemo(page, demo.url + pathname, theme, file('demo'));
@@ -317,6 +327,7 @@ try {
         );
       }
 
+      run.step(`live ${theme} ${width}`);
       await livePage.bringToFront();
       await livePage.setViewport(viewport);
       const live = await shootLive(livePage, theme, file('live'));
@@ -345,6 +356,7 @@ try {
       if (!live) console.log(`no live Eva page for "${component}" (${theme})`);
     }
   }
+  run.step('write the report');
   for (const url of external) {
     failures.add(`the demo requested another host: ${url}`);
   }
@@ -371,8 +383,10 @@ ${rows.join('\n')}
   );
   console.log(index);
 } finally {
+  run.step('close the browser and demo server');
   await browser?.close();
   demo.stop();
+  run.done();
 }
 
 if (failures.size) {

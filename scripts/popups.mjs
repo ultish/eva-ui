@@ -3,12 +3,13 @@
 // select list) in all three themes, checks each one is visible and readable,
 // and screenshots it. Then opens the modal and the select from the keyboard. CSS :hover and the select picker only react to real
 // input, so the Ember tests cannot cover them.
-//   node scripts/popups.mjs [--out <dir>]
+//   node scripts/popups.mjs [--out <dir>] [--deadline <seconds>]
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
+import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -28,8 +29,14 @@ const { values } = parseArgs({
       default:
         process.env.YAGURA_EVIDENCE ?? path.join(ROOT, 'screenshots/popups'),
     },
+    // seconds for the whole run; a full run takes well under two minutes
+    deadline: { type: 'string', default: '150' },
   },
 });
+if (!(Number(values.deadline) > 0)) {
+  console.error('usage: node scripts/popups.mjs [--out <dir>] [--deadline <seconds>]');
+  process.exit(2);
+}
 
 // Eva's values, read from reference/evangelion-react/styles: the list frame, the
 // highlighted item's text, and the muted mono dialog description.
@@ -150,14 +157,18 @@ async function keyboard(page, name, trigger, key, isOpen) {
 }
 
 await mkdir(values.out, { recursive: true });
+const run = deadline('popups', Number(values.deadline));
+run.step('start the demo server');
 const demo = await startDemo();
 let browser;
 try {
+  run.step('start the browser');
   browser = await puppeteer.launch(
     process.env.CHROME_PATH
       ? { executablePath: process.env.CHROME_PATH }
       : { channel: 'chrome' },
   );
+  run.watch(browser);
   const page = await browser.newPage();
   await page.setViewport({ width: 1100, height: 800, deviceScaleFactor: 1 });
   page.setDefaultTimeout(20_000);
@@ -173,10 +184,12 @@ try {
 
   for (const theme of THEMES) {
     for (const route of PAGES) {
+      run.step(`${theme} page ${route}`);
       await open(route, theme);
       await shot(`${theme}-page-${route}`, { fullPage: true });
     }
 
+    run.step(`${theme} modal`);
     await open('feedback', theme);
     await page.click('[data-open="dialog"]');
     await sleep(500);
@@ -194,6 +207,7 @@ try {
     await page.click('#dialog .modal-action button');
     await sleep(500);
 
+    run.step(`${theme} tooltip`);
     // The mouse is still where the dialog was, so park it off the button.
     await page.mouse.move(0, 0);
     await sleep(500);
@@ -210,6 +224,7 @@ try {
     await check(page, `${theme} tooltip`, '.tooltip', '::before');
     await shot(`${theme}-tooltip`);
 
+    run.step(`${theme} modal keyboard`);
     await open('feedback', theme);
     await keyboard(
       page,
@@ -219,6 +234,7 @@ try {
       () => document.querySelector('#dialog').open,
     );
 
+    run.step(`${theme} dropdown`);
     await open('navigation', theme);
     await page.click('.dropdown > [role="button"]');
     await sleep(500);
@@ -232,6 +248,7 @@ try {
     );
     await shot(`${theme}-dropdown`);
 
+    run.step(`${theme} select`);
     await open('forms', theme);
     await page.click('select.select');
     await sleep(500);
@@ -278,6 +295,7 @@ try {
     );
     await shot(`${theme}-select`);
 
+    run.step(`${theme} select keyboard`);
     await open('forms', theme);
     // Chrome opens a closed select with Space; Enter does not.
     await keyboard(page, `${theme} select`, 'select.select', 'Space', () =>
@@ -285,8 +303,10 @@ try {
     );
   }
 } finally {
+  run.step('close the browser and demo server');
   await browser?.close();
   demo.stop();
+  run.done();
 }
 
 console.log(values.out);

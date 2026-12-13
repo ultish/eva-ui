@@ -23,13 +23,13 @@ pnpm --filter eva-ember build     # again after any edit in packages/eva-ember/s
 PORT=$(node -e "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")
 LOG=$(mktemp)
 cd demo-app
-node_modules/.bin/vite --host 127.0.0.1 --port "$PORT" --strictPort >"$LOG" 2>&1 &
+node_modules/.bin/vite --host 127.0.0.1 --port "$PORT" --strictPort --bypass-lock >"$LOG" 2>&1 &
 SERVER=$!
 cd ..
 until curl -fsS "http://127.0.0.1:$PORT/" >/dev/null 2>&1; do kill -0 "$SERVER" || { cat "$LOG"; break; }; sleep 1; done
 ```
 
-Never use port 4300 or reuse a server that was already listening: it may serve another checkout, and you would verify someone else's code. `--strictPort` makes vite fail instead of moving to another port.
+Never use port 4300 or reuse a server that was already listening: it may serve another checkout, and you would verify someone else's code. `--strictPort` makes vite fail instead of moving to another port. `--bypass-lock` is needed because vite otherwise refuses to start ("Found another Vite dev process for this project") while this checkout already has a dev server up, such as one from `pnpm start`; with it, a second server comes up beside the first. Both browser scripts pass it too, so leave a server you did not start running.
 
 ## Doctor
 
@@ -51,9 +51,19 @@ lsof -a -d cwd -Fn -p "$(lsof -t -iTCP:"$PORT" -sTCP:LISTEN)" | sed -n 's/^n//p'
 
 ## Evidence
 
-Write proof outside the checkout: `--out "$DIR"` on both scripts, with `DIR="${YAGURA_EVIDENCE:-$(mktemp -d)}"`. Under yagura, run proof as `yagura evidence run --page eva-ui -- sh .claude/skills/verify-eva-ui/prove.sh` after committing.
+Write proof outside the checkout: `--out "$DIR"` on both scripts, with `DIR="${YAGURA_EVIDENCE:-$(mktemp -d)}"`.
+
+`prove.sh` takes DURATION, and `yagura evidence run` stops a command at 300s by default. Under yagura, commit, then run it with a longer limit:
+
+```sh
+yagura evidence run --page eva-ui --timeout 900 -- sh .claude/skills/verify-eva-ui/prove.sh
+```
 
 Look at the screenshots. A passing script shows the selectors, fonts and requests are right, not that the component looks like the live one. Every `!` line in `styles.txt` is a difference to explain or fix.
+
+## When a script hangs
+
+`screenshots.mjs` and `popups.mjs` print `step: …` before each step and give up after 150s (`--deadline <seconds>` to change), exiting 1 with `deadline of <n>s passed during step: <step>` and stopping their own browser and server. Report that line; the live steps depend on the network and `www.ff.bio`.
 
 ## Cleanup
 

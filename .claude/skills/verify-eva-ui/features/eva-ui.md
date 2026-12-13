@@ -14,7 +14,7 @@ A fresh checkout installs, passes its tests, types and token contract, renders t
 
 ## Driving it with prove.sh
 
-Preconditions: Chrome, network access to `www.ff.bio`. No server needs to be running.
+Preconditions: Chrome, network access to `www.ff.bio`. No server needs to be running, and one that is running is left alone. The script holds its own extra dev server up while the browser scripts run, to prove that.
 
 ```sh
 sh .claude/skills/verify-eva-ui/prove.sh
@@ -26,6 +26,7 @@ Expect, in order, and exit status 0:
 - `contract: ok`;
 - `screenshots: ok`;
 - `popups: ok`;
+- `ok   the dev server that was running is still up` (absent if a server you started earlier already held vite's lock);
 - `verify-eva-ui: ok`.
 
 It writes to `$YAGURA_EVIDENCE` (or a new temporary directory, printed at the end): `button/<theme>-{demo,live}[-390].png`, `button/styles.txt`, `button/index.html` and `popups/*.png`.
