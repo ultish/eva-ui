@@ -22,7 +22,7 @@ sh .claude/skills/verify-eva-ui/prove.sh
 
 Expect, in order, and exit status 0:
 
-- the demo tests end with `# fail  0`;
+- the demo tests report `# fail  0` and end `# ok`;
 - `contract: ok`;
 - `screenshots: ok`;
 - `popups: ok`, after the check lines described in [popups-and-keyboard.md](popups-and-keyboard.md);
