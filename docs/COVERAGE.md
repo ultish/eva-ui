@@ -8,17 +8,17 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 
 | daisyUI | Eva counterpart | Status | Notes |
 |---|---|---|---|
-| btn (+ join) | Button, Toggle Group (as join) | ✅ O M Mo | O/M compared with live Eva pages; join demoed with a pressed button |
-| badge | Badge | ✅ O M Mo | Eva names `badge-nominal`, `badge-emergency`, `badge-monolith` alias success, error, neutral |
+| btn (+ join) | Button, Toggle Group | ✅ O M Mo | compared with live Eva in all 3 themes; Toggle Group = separate `btn[aria-pressed]`; a joined group is left for Segmented Control |
+| badge | Badge | ✅ O M Mo | compared with live Eva; Eva names `badge-nominal`, `badge-emergency`, `badge-monolith` alias success, error, neutral |
 | card | Card | ✅ O M Mo | base card and the episode / monolith / chamber variants (`.eva-card-*`) compared with live Eva |
 | alert | Alert | ✅ O M Mo | compared with live Eva; hazard-stripe emergency (Modern/Mono 1px hatch), kanji + title head |
-| input, textarea | Input, Textarea | ✅ O M Mo | clear-button group ⬜ |
-| select | Select | ✅ O M Mo | open list styled (customizable select), O/M compared with live Eva; kanji column ⬜; Choices addon ✅ (`integrations/choices.css`) |
+| input, textarea | Input, Textarea | ✅ O M Mo | compared with live Eva; clear-button group ⬜ |
+| select | Select | ✅ O M Mo | trigger and open list compared with live Eva; kanji column ⬜; Choices addon ✅ (`integrations/choices.css`) |
 | file-input | — | ✅ O M Mo | field rule plus styled button (D7) |
-| checkbox, radio | Checkbox, Radio Group | ✅ O M Mo | O compared with live Eva |
-| toggle | Switch | ✅ O M Mo | |
-| range | Slider | ✅ O M Mo | needs `range-fill` modifier for the fill |
-| progress | Progress | ✅ O M Mo | |
+| checkbox, radio | Checkbox, Radio Group | ✅ O M Mo | compared with live Eva |
+| toggle | Switch | ✅ O M Mo | compared with live Eva |
+| range | Slider | ✅ O M Mo | compared with live Eva; needs `range-fill` modifier for the fill; Original fill glow not reproduced |
+| progress | Progress | ✅ O M Mo | compared with live Eva; default = amber tone, `-success` = mint, `-error` = red (`--mtr-*`); label/value/box/indeterminate ⬜ |
 | tab | Tabs | ✅ O M Mo | compared with live Eva; `.eva-tabs` panel |
 | table | Table | ✅ O M Mo | compared with live Eva |
 | tooltip | Tooltip | ✅ O M Mo | compared with live Eva; hover exercised by `scripts/popups.mjs`; floating-ember tooltips opened in the tests |
@@ -44,7 +44,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Hazard bar, kanji caption | `.eva-hazard`, `.eva-jp` | ✅ (no live page of their own; the bar is compared with the alert dialog's) |
 | Popover | `dropdown` / floating-ember | ✅ (`.eva-popover`; floating-ember surfaces O M Mo; base `dropdown` positioning is CSS only) |
 | Toast | `toast` + `alert` | ⬜ |
-| Toggle Group | `join` of `btn` + `aria-pressed` | 🟡 (pressed state done) |
+| Toggle Group | `btn` + `aria-pressed` | ✅ |
 | Segmented Control | `join` of `btn` (new `.eva-seg`) | ⬜ |
 
 **Not in daisyUI: need new Ember components (`eva-ember` unless noted)**
@@ -68,7 +68,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Logic Flow | eva-ember-flow | high | ⬜ |
 | Post layer (bloom, grain, vignette) | eva-ember-post | high | ⬜ |
 
-That is **21 components** with no daisyUI equivalent (plus the optional post layer), **11 more** that need new classes or markup on top of daisyUI (segmented control, toggle group and toast still open; card variants, popover, accordion columns, hazard bar, kanji caption, select list and alert/dialog hazard done), and the rest map directly.
+That is **21 components** with no daisyUI equivalent (plus the optional post layer), **11 more** that need new classes or markup on top of daisyUI (segmented control and toast still open; toggle group, card variants, popover, accordion columns, hazard bar, kanji caption, select list and alert/dialog hazard done), and the rest map directly.
 
 ## C. Your addons in the demo
 
@@ -83,14 +83,9 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 
 | Theme | Gallery seen in browser | Compared against live Eva page | Not yet exercised |
 |---|---|---|---|
-| Original | ✅ | accordion, alert, alert dialog, badge, button, card, checkbox, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, countdown | toast, focus states |
-| Modern | ✅ | accordion, alert, alert dialog, badge, button, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, countdown | toast, focus states |
-| Mono | ✅ | accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, countdown | toast, focus states |
-
-Known differences on the compared pages, left to the open Button and Input comparison item in `PLAN.md` (Phase 1b):
-
-- Original buttons outside dialog actions and the collapsible header are daisyUI's 40px; Eva's are 33px (`padding: 8px 14px`). This includes the popover, tooltip and dialog triggers on the demo page. Modern and Mono are 40px on both.
-- The unit designation input in the dialog is 40px (`padding-inline: 12px`) against Eva's 36px (`padding: 8px 10px`), in all three themes, so the open dialog is 4px taller. In Original its label is also 13px high against Eva's 12px.
+| Original | ✅ | form controls and their focus rings, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, countdown | toast, instrument focus states |
+| Modern | ✅ | form controls and their focus rings, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, countdown | toast, instrument focus states |
+| Mono | ✅ | form controls and their focus rings, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, countdown | toast, instrument focus states |
 
 Choices list, floating-ember tooltip and popover comparison (live pages with `?post=0`):
 
@@ -108,3 +103,20 @@ Instruments comparison (Alert Flash, Emergency Hex, Countdown):
   - Demo shell, not the components: at 390px the 200px hex tile shrinks to its row (163px, live 144 to 154px). In Modern and Mono the page scrolls sideways (442px) because of the header's theme switcher, on every demo page.
   - The live tempo lamps include a hidden `input`; ours are buttons with `role="radio"`.
 
+## E. Form controls against live Eva: differences left on purpose
+
+Button, toggle group, badge, checkbox, radio, switch, slider, progress, input, textarea and select, in all three themes (2026-12-13). `scripts/controls.mjs` prints demo and live computed styles; `pnpm screenshots <name>` shows the pages.
+
+- **Content and width.** The demo specimens use their own labels and fill a narrower column.
+- **Docs-site page styles.** The live page sets `font-weight: 460`, `letter-spacing: -0.00563rem` and 14px type on `body`; controls without type of their own inherit them. Not part of the components, so not copied.
+- **Script-only lines.** `scripts/controls.mjs` reads the element, so it also marks: text colour and type on controls that hold no text (checkbox, radio, switch, slider, progress), next/font's `… Fallback` family names, the live slider's thumb against the demo's whole range input, and the demo's transparent `box-shadow` layers.
+- **Glow with effects off.** The script and `pnpm screenshots` open the live page with `?post=0`, which also removes its Original glows. With effects on, live Eva's primary and emergency buttons and emergency badge carry the same `box-shadow` as the demo.
+- **Focus.** Rings match (Original 2px ink, Modern/Mono 1px accent, offset 2px). Live Eva's slider focuses a clipped, transparent input, so it shows no ring; the demo rings the range input. Live Eva's toggle and radio groups are one Tab stop with arrow keys; demo toggle buttons are each a Tab stop.
+- **Checkbox.** Eva's mark is a `■` glyph that sits about 1px low; ours is a centred 4px square.
+- **Switch.** The live specimen puts each switch in a titled row; the demo uses a plain label.
+- **Slider, thumb position (all themes).** The live thumb sits raised: its centre is 9px above the line and its bottom edge meets it. It is also left of the value (its right edge is at the value in Original, its centre 3px left in Modern and Mono). The demo centres the thumb on the line and on the value. Reason: Eva's stylesheet centres it (`top: 50%; transform: translate(-50%, -50%)`), and the live component adds an inline `translate: 0 -50%` and inline insets on top, so the offsets apply twice. We follow the stylesheet's intent.
+- **Slider, fill height (Modern and Mono).** The live fill is 1px high, the same as the track; the demo draws a 3px run on the 1px track. Reason: Eva's theme stylesheet (`top: -1px; bottom: -1px`) and `THEME-GUIDE.md` section 4 give 3px, and the live component's inline `top: 0; bottom: 0` overrides it.
+- **Slider, glow (Original).** The demo fill has no glow: it is a gradient on the track.
+- **Progress.** The unmodified daisyUI bar is Eva's amber tone (Eva's component defaults to mint: use `progress-success`). Eva's label, value, box and indeterminate sweep are not built.
+- **Input.** The live specimen wraps the input in a group with a CLR button (still to do, Phase 2). The demo input is framed itself, at the group's 36px.
+- **Select.** 16px more end padding for daisyUI's chevron, drawn as two triangles rather than `▾`. The open list has no kanji column.

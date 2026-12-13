@@ -75,6 +75,11 @@
   --eu-cd-external-dim: #4c420c;
   --eu-cd-external-beam-from: #ff7a14;
   --eu-cd-external-beam-to: #38f078;
+
+  /* gauge tones, as in evangelion-meter.css */
+  --mtr-amber: var(--eu-accent);
+  --mtr-mint: var(--eu-mint);
+  --mtr-red: var(--eu-alert);
 }
 
 /* ------------------------------------------------------- Modern (data-fui) */
@@ -144,6 +149,11 @@
   --eu-flash-field: var(--fx-red);
   --eu-flash-field-alert: var(--fx-yellow);
   --eu-flash-ink: var(--fx-ink);
+
+  /* gauge tones, as in evangelion-meter.css */
+  --mtr-amber: color-mix(in srgb, var(--fx-yellow) 50%, var(--fx-red));
+  --mtr-mint: var(--fx-yellow);
+  --mtr-red: var(--fx-red);
 }
 
 /* ------------------------------------------------------------------- Mono */
@@ -212,6 +222,11 @@
   --eu-flash-field: #e5e5e5;
   --eu-flash-field-alert: #d4d4d4;
   --eu-flash-ink: var(--fx-ink);
+
+  /* gauge tones, as in evangelion-meter.css */
+  --mtr-amber: #c8c8c8;
+  --mtr-mint: #9c9c9c;
+  --mtr-red: #ffffff;
 }
 
 [data-theme^="eva-"] {
