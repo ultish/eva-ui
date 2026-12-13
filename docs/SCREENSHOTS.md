@@ -40,11 +40,11 @@ With your own demo server running, `node scripts/controls.mjs <its url>` prints 
 
 ## Popups and keyboard
 
-`node scripts/popups.mjs` opens the popups by mouse, and the modal and select by keyboard, in all three themes.
+`node scripts/popups.mjs` opens the popups by mouse, and the modal and select by keyboard, in all three themes. It also drives the popover, alert dialog, toast, segmented control, toggle group and input clear button by keyboard. It holds the mouse down on a segment and a toggle to check the press scale, with and without reduced motion.
 
 ## Options
 
-- `--deadline <seconds>` (default 150) bounds the whole run. The script prints `step: …` before each step, and past the deadline it names that step, stops its browser and server, and exits 1. `popups.mjs` takes it too.
+- `--deadline <seconds>` (default 150 for screenshots, 240 for `popups.mjs`) bounds the whole run. The script prints `step: …` before each step, and past the deadline it names that step, stops its browser and server, and exits 1.
 - `--out <dir>` writes to `<dir>/<component>/` instead of `screenshots/<component>/`.
 - `CHROME_PATH=/path/to/chrome` uses that browser instead of the installed Google Chrome.
 

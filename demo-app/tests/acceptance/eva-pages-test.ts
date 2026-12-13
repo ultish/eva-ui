@@ -1,11 +1,4 @@
-import {
-  click,
-  find,
-  findAll,
-  focus,
-  visit,
-  waitUntil,
-} from '@ember/test-helpers';
+import { click, find, findAll, visit, waitUntil } from '@ember/test-helpers';
 import { module, test } from 'qunit';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
 import { THEMES } from 'eva-ember';
@@ -278,16 +271,19 @@ module('Acceptance | Eva page parity', function (hooks) {
 
       await visit(`/navigation?theme=${theme}`);
       const popover = '.eva-popover';
-      await focus(`.dropdown:has(${popover}) > [role="button"]`);
-      await waitUntil(() => style(popover).opacity === '1');
-      assert.strictEqual(style(popover).padding, '12px 14px');
-      assert.strictEqual(style(popover).maxWidth, '280px');
+      await click('[data-open="popover"]');
+      // floating-ember portals the panel to <body>, outside the test container
+      const portalled = (selector: string) =>
+        getComputedStyle(document.querySelector(selector)!);
+      await waitUntil(() => portalled(popover).opacity === '1');
+      assert.strictEqual(portalled(popover).padding, '12px 14px');
+      assert.strictEqual(portalled(popover).maxWidth, '280px');
       assert.strictEqual(
-        style(`${popover} .eva-pop-jp`).color,
+        portalled(`${popover} .eva-pop-jp`).color,
         eva.rails.error,
       );
-      assert.strictEqual(style(`${popover} h3`).color, eva.rails.warning);
-      assert.strictEqual(style(`${popover} h3`).textTransform, 'uppercase');
+      assert.strictEqual(portalled(`${popover} h3`).color, eva.rails.warning);
+      assert.strictEqual(portalled(`${popover} h3`).textTransform, 'uppercase');
     });
   }
 });

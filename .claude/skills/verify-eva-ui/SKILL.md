@@ -63,7 +63,7 @@ Look at the screenshots. A passing script shows the selectors, fonts and request
 
 ## When a script hangs
 
-`screenshots.mjs` and `popups.mjs` print `step: …` before each step and give up after 150s (`--deadline <seconds>` to change), exiting 1 with `deadline of <n>s passed during step: <step>` and stopping their own browser and server. Report that line; the live steps depend on the network and `www.ff.bio`.
+`screenshots.mjs` and `popups.mjs` print `step: …` before each step and give up after 150s and 240s respectively (`--deadline <seconds>` changes either), exiting 1 with `deadline of <n>s passed during step: <step>` and stopping their own browser and server. Report that line; the live steps depend on the network and `www.ff.bio`.
 
 ## Cleanup
 
@@ -79,7 +79,7 @@ kill "$SERVER"; rm -f "$LOG"
 |---|---|
 | `sh .claude/skills/verify-eva-ui/prove.sh` | install, tests, types, contract, button comparison, popups; prints `verify-eva-ui: ok` |
 | `pnpm screenshots <component> [--out <dir>]` | demo and live screenshots, computed styles, focus, reduced motion, fonts |
-| `node scripts/popups.mjs [--out <dir>]` | opens popups by mouse and keyboard in all themes |
+| `node scripts/popups.mjs [--out <dir>]` | opens popups by mouse and keyboard and drives the Phase 2 widgets by keyboard, in all themes |
 | `node scripts/controls.mjs "http://127.0.0.1:$PORT" [--shots <dir>]` | computed styles of the form controls, demo beside live (needs your own server, as in Launch) |
 
 See `docs/SCREENSHOTS.md` for the screenshot files and `docs/THEME-GUIDE.md` for what each theme should look like.

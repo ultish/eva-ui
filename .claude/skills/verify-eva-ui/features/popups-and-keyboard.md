@@ -1,15 +1,16 @@
 # Popups and keyboard use
 
-Modal, dropdown, tooltip and select list open and are readable in every theme, and the modal and select work from the keyboard.
+Modal, dropdown, tooltip and select list open and are readable in every theme, and the modal and select work from the keyboard. So do the popover, alert dialog, toast, segmented control, toggle group and input clear button.
 
 ## Sub-features
 
 - `mouse` real click and hover open each popup with readable text.
+- `widgets` popover (Enter, focus moves in, Escape returns it), alert dialog (focus on Abort), toast (push, dismiss), segmented control (arrow selects), toggle group (arrow moves, Space flips), input CLR (empties, refocuses). A held mouse on a segment and a toggle scales it, except under reduced motion.
 - `keyboard` Tab to the trigger, Enter (modal) or Space (select) opens, Escape closes, focus returns.
 
 ## How to get to it (user POV)
 
-- Modal and tooltip on Feedback, dropdown on Navigation, select on Forms.
+- Modal, tooltip, alert dialog and toast on Feedback; dropdown and popover on Navigation; select and input group on Forms; segmented control and toggle group on Actions.
 
 ## Driving it with scripts/popups.mjs
 
@@ -25,7 +26,7 @@ Expect exit status 0 and, on stdout:
 - one line per check, starting `ok` or `FAIL`, all of them `ok`, including `ok   <theme> modal keyboard: …` and `ok   <theme> select keyboard: …`;
 - the output directory on its own line, then `popups: ok` last.
 
-The directory holds `<theme>-page-<route>.png` for every gallery page, and `<theme>-{modal,tooltip,dropdown,select}.png`.
+The directory holds `<theme>-page-<route>.png` for every gallery page, and `<theme>-{modal,tooltip,dropdown,select,popover,alert-dialog,toast,segmented,toggle-group,input-group}.png`.
 
 ## Gotchas
 
