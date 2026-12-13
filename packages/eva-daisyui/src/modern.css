@@ -27,6 +27,7 @@
       --btn-p: 11px;
       padding-block: 7px;
       letter-spacing: 0.05em;
+      text-transform: uppercase;
       --btn-bg: transparent;
       --btn-fg: var(--fx-yellow-mid);
       --btn-border: var(--fx-line-2);
