@@ -28,6 +28,11 @@
     border: 1.5px solid var(--ac-border);
     color: var(--ac-ink);
     min-width: 0;
+    /* inherited from the live page, which these cards' text relies on */
+    font-size: 14px;
+    font-weight: 460;
+    line-height: 20px;
+    letter-spacing: -0.09008px;
   }
   .eu-ac-head {
     display: flex;
@@ -75,7 +80,7 @@
     color: var(--eu-chart-range-ink);
   }
   .eu-ac-range:focus-visible {
-    outline: 2px solid var(--ac-amber);
+    outline: 2px solid var(--eu-chart-focus);
     outline-offset: 2px;
   }
   .eu-ac-plot {

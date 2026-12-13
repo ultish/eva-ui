@@ -100,6 +100,7 @@
   --eu-chart-pad: 16px 18px 14px;
   --eu-chart-gap: 10px;
   --eu-chart-range-ink: #120802;
+  --eu-chart-focus: var(--eu-ink);
   --eu-chart-plate-card: #000;
   --eu-chart-plate-border: #2c1606;
   --eu-chart-plate-amber: #ffa31a;
@@ -223,6 +224,7 @@
   --eu-chart-plate-card: var(--eu-chart-card);
   --eu-chart-plate-border: var(--eu-chart-border);
   --eu-chart-range-ink: #120802;
+  --eu-chart-focus: var(--eu-chart-amber);
   --eu-chart-strike: #ffffff;
 }
 
@@ -319,6 +321,7 @@
   --eu-chart-plate-card: var(--eu-chart-card);
   --eu-chart-plate-border: var(--eu-chart-border);
   --eu-chart-range-ink: #120802;
+  --eu-chart-focus: var(--eu-chart-amber);
   --eu-chart-strike: #ffffff;
   --eu-chart-bar-mint: #6f6f6f;
   --eu-chart-bar-blue: #474747;
