@@ -8,10 +8,15 @@ import {
   EvaCountdown,
   EvaCountdownDigits,
   EvaEmergencyHex,
+  EvaHexField,
   EvaLevelBars,
   EvaMeter,
   EvaStatTile,
   EvaStatusPlate,
+  EvaWaveform,
+  EvaSegmented,
+  rangeFill,
+  type HexFieldMode,
   type AlertFlashVariant,
   type StatusTone,
 } from 'eva-ember';
@@ -110,6 +115,132 @@ class StatusPlateDemo extends Component {
         {{/each}}
       </div>
       <EvaStatusPlate @tone={{this.tone}} @label="IN STEP" />
+    </div>
+  </template>
+}
+
+const MODES = [
+  { value: 'operation', label: 'OPERATION' },
+  { value: 'breach', label: 'BREACH' },
+  { value: 'spread', label: 'SPREAD' },
+];
+const TAGS = [{ code: 'ZONE A-17', label: 'EDGE CACHE' }];
+const ALARM = { line: 'AFFECTED AREA', word: 'ALERT' };
+
+class HexFieldDemo extends Component {
+  @tracked mode: HexFieldMode = 'operation';
+  @tracked intensity = 74;
+  @tracked labelled = true;
+  @tracked bands = true;
+
+  setMode = (mode: string) => (this.mode = mode as HexFieldMode);
+  setIntensity = (event: Event) =>
+    (this.intensity = Number((event.target as HTMLInputElement).value));
+  toggleLabel = () => (this.labelled = !this.labelled);
+  toggleBands = () => (this.bands = !this.bands);
+
+  get headline() {
+    return this.mode === 'breach' ? 'SHIELD BREACHED' : 'SHIELD HOLDING';
+  }
+
+  <template>
+    <div class="flex w-full max-w-[448px] flex-col gap-3">
+      <EvaHexField
+        @mode={{this.mode}}
+        @intensity={{this.intensity}}
+        @label={{this.labelled}}
+        @bands={{this.bands}}
+        @eyebrow="KESTREL-04"
+        @title={{this.headline}}
+        @subtitle="LOAD AT 74% OF LIMIT"
+        @nameplate="防壁"
+      />
+      <EvaSegmented
+        @label="Mode"
+        @options={{MODES}}
+        @value={{this.mode}}
+        @onChange={{this.setMode}}
+      />
+      <div class="flex items-center gap-3">
+        <input
+          type="range"
+          class="range range-primary grow"
+          aria-label="Intensity"
+          value={{this.intensity}}
+          {{rangeFill this.intensity}}
+          {{on "input" this.setIntensity}}
+        />
+        <span class="w-10 text-right text-xs">{{this.intensity}}%</span>
+        <button
+          type="button"
+          class="btn btn-sm"
+          aria-pressed={{if this.labelled "true" "false"}}
+          {{on "click" this.toggleLabel}}
+        >LABEL</button>
+        <button
+          type="button"
+          class="btn btn-sm"
+          aria-pressed={{if this.bands "true" "false"}}
+          {{on "click" this.toggleBands}}
+        >BANDS</button>
+      </div>
+    </div>
+  </template>
+}
+
+const percent = (n: number) => `${n}%`;
+const PERCENT_TICKS = { min: 0, max: 100, step: 25, format: percent };
+const TOKEN_COLORS = {
+  carrier: 'var(--eu-border-soft)',
+  reference: ['var(--eu-accent)', 'var(--eu-ink)'] as [string, string],
+};
+const OFFSET = { label: 'OFFSET', unit: '°' };
+
+class WaveformDemo extends Component {
+  @tracked phase = 14;
+  @tracked reference = false;
+  @tracked axis = true;
+
+  setPhase = (event: Event) =>
+    (this.phase = Number((event.target as HTMLInputElement).value));
+  toggleReference = () => (this.reference = !this.reference);
+  toggleAxis = () => (this.axis = !this.axis);
+
+  <template>
+    <div class="flex w-full max-w-[620px] flex-col gap-3">
+      <div class="eu-harmonics-frame">
+        <EvaWaveform
+          @phase={{this.phase}}
+          @reference={{this.reference}}
+          @axis={{this.axis}}
+          @ariaLabel="KESTREL-04 phase waveform"
+        />
+      </div>
+      <div class="flex items-center gap-3">
+        <input
+          type="range"
+          class="range range-primary grow"
+          aria-label="Phase"
+          min="-50"
+          max="50"
+          value={{this.phase}}
+          {{rangeFill this.phase}}
+          {{on "input" this.setPhase}}
+        />
+        <span class="w-10 text-right text-xs">{{this.phase}}</span>
+        <button
+          type="button"
+          class="btn btn-sm"
+          aria-pressed={{if this.reference "true" "false"}}
+          {{on "click" this.toggleReference}}
+        >REFERENCE</button>
+        <button
+          type="button"
+          class="btn btn-sm"
+          aria-pressed={{if this.axis "true" "false"}}
+          {{on "click" this.toggleAxis}}
+        >AXIS</button>
+      </div>
     </div>
   </template>
 }
@@ -285,4 +416,73 @@ class StatusPlateDemo extends Component {
   <BarChartDemo />
 
   <LineChartDemo />
+
+  <Specimen @name="hex-field" @title="Hex Field">
+    <HexFieldDemo />
+    <div class="w-full max-w-[320px]">
+      <EvaHexField
+        @label={{false}}
+        @bands={{false}}
+        @frame={{false}}
+        @interactive={{false}}
+      />
+    </div>
+    <div class="w-full max-w-[320px]">
+      <EvaHexField @intensity={{58}} @title="QUOTA HOLDING" />
+    </div>
+    <div class="w-full max-w-[320px]">
+      <EvaHexField
+        @mode="breach"
+        @intensity={{86}}
+        @eyebrow="KESTREL-04"
+        @title="SHIELD BREACHED"
+        @subtitle="ISOLATE THE ZONE"
+        @nameplate="防壁"
+      />
+    </div>
+    <div class="w-full max-w-[320px]">
+      <EvaHexField
+        @mode="spread"
+        @spreadCurve="exponential"
+        @spreadDuration={{6}}
+        @spreadLoop={{true}}
+        @title={{null}}
+        @bands="bottom"
+        @tags={{TAGS}}
+        @alarm={{ALARM}}
+      />
+    </div>
+    <div class="w-full max-w-[320px]">
+      <EvaHexField
+        @mode="spread"
+        @spreadProgress={{0.4}}
+        @title="40% OF HOSTS"
+      />
+    </div>
+  </Specimen>
+
+  <Specimen @name="waveform" @title="Waveform">
+    <WaveformDemo />
+    <div class="w-full max-w-[520px]">
+      <EvaWaveform @height={{140}} @axis={{false}} @grid={{false}} />
+    </div>
+    <div class="w-full max-w-[560px]">
+      <EvaWaveform
+        @phase={{31}}
+        @title="KESTREL-04"
+        @subtitle="Phase alignment · out of tolerance"
+        @readout={{OFFSET}}
+        @legend={{true}}
+      />
+    </div>
+    <div class="w-full max-w-[560px]">
+      <EvaWaveform
+        @reference={{true}}
+        @title="Reference carrier"
+        @colors={{TOKEN_COLORS}}
+        @ticks={{PERCENT_TICKS}}
+        @legend={{true}}
+      />
+    </div>
+  </Specimen>
 </template>

@@ -30,6 +30,20 @@ export {
   type StatusTone,
 } from './components/status-plate.gts';
 export {
+  default as EvaHexField,
+  type HexFieldCurve,
+  type HexFieldMode,
+  type HexFieldTag,
+} from './components/hex-field.gts';
+export {
+  default as EvaWaveform,
+  type WaveformColors,
+  type WaveformLegendItem,
+  type WaveformReadout,
+  type WaveformTicks,
+  type WaveformTone,
+} from './components/waveform.gts';
+export {
   default as ToastService,
   type Toast,
   type ToastInput,

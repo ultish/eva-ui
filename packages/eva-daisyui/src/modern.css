@@ -422,11 +422,72 @@
     .eu-sync-ro-v b { font: 600 30px/1.05 var(--sy-num); letter-spacing: -0.02em; }
     .eu-sync-ro-v small { font: 500 12px/1 var(--sy-label); }
     .eu-sync-ro-sub { font-size: 10px; color: var(--fx-grey-mid); }
+
+    /* ---------- Hex Field: same bands, nameplate and callout, drawn thin ---------- */
+    .eu-atf { border: 0; background: transparent; box-shadow: none; }
+    .eu-atf-band {
+      border: 0;
+      border-block: 1px solid var(--fx-line-2);
+      background: repeating-linear-gradient(-62deg, var(--fx-yellow-mid) 0 1px, transparent 1px 10px);
+      box-shadow: none;
+    }
+    .eu-atf-nameplate { background: var(--fx-card); border-inline: 1px solid var(--fx-line-2); box-shadow: none; }
+    .eu-atf-nameplate span { font-size: 14px; color: var(--fx-yellow); text-shadow: none; }
+    .eu-atf-plate-outer {
+      border: 1px solid var(--fx-line-2);
+      background: color-mix(in srgb, var(--fx-card-2) 92%, transparent);
+      box-shadow: none;
+    }
+    .eu-atf-plate-inner { border: 1px solid transparent; color: var(--fx-yellow-mid); text-shadow: none; }
+    .eu-atf-unit {
+      font-family: var(--eva-wide), ui-sans-serif, system-ui, sans-serif;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 600;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+      color: var(--fx-yellow);
+      text-shadow: none;
+    }
+    .eu-atf-headline,
+    .eu-atf-subline {
+      font-family: var(--eva-wide), ui-sans-serif, system-ui, sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .eu-atf-headline { margin-top: 6px; font-size: 9px; color: var(--fx-white); }
+    .eu-atf-subline { font-size: 8px; white-space: normal; }
+    .eu-atf-rule { height: 1px; background: var(--fx-line-2); box-shadow: none; }
+    .eu-atf-spread { color: var(--fx-yellow); text-shadow: none; }
+    :is(.eu-atf-tag, .eu-atf-alarm) {
+      border-color: var(--fx-yellow-mid);
+      outline-color: var(--fx-yellow-mid);
+      background: color-mix(in srgb, var(--fx-card) 78%, transparent);
+      box-shadow: none;
+    }
+    .eu-atf-alarm-line { border-color: var(--fx-yellow-mid); }
+
+    /* ---------- Waveform ---------- */
+    .eu-wf[data-chrome] {
+      padding: 20px 24px 16px;
+      gap: 14px;
+      border-width: 1px;
+      border-radius: var(--fx-radius-card, 0);
+    }
+    .eu-wf-title { font: 600 18px/1.2 var(--eva-wide), sans-serif; letter-spacing: 0.05em; }
+    .eu-wf-sub { font-family: var(--eva-wide), sans-serif; letter-spacing: 0; }
+    .eu-wf-readout { border-radius: max(0px, calc(var(--fx-radius-card, 0px) - 6px)); }
+    .eu-wf-legend i { border-radius: 2px; }
+    .eu-harmonics-frame { border: 1px solid transparent; background: var(--fx-card); }
   }
 
   /* Mono: the episode and monolith cards' warm paper whites go neutral */
   [data-theme="eva-mono"] .eva-ep-sub { color: rgb(242 242 242 / 0.7); border-top-color: rgb(242 242 242 / 0.35); }
   [data-theme="eva-mono"] .eva-mono-top { color: rgb(228 228 228 / 0.6); }
+
+  [data-theme="eva-mono"] .eu-wf[data-alert] .eu-wf-readout {
+    border-width: 2px;
+  }
 }
 
 /* Charts: shadcn style chart cards (charts.css has the Original reading) */
