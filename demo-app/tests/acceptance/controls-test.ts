@@ -1,4 +1,4 @@
-import { find, visit } from '@ember/test-helpers';
+import { click, find, findAll, visit } from '@ember/test-helpers';
 import { module, test } from 'qunit';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
 
@@ -24,6 +24,12 @@ const switchOff = '.toggle:not(:checked)';
 const THEMES = [
   {
     name: 'eva-original',
+    segment: {
+      'font-size': '12px',
+      'font-weight': '700',
+      'letter-spacing': '0.72px',
+      height: '24px',
+    },
     // Original's toggle keeps the label as written; Modern and Mono upper-case it
     toggleCase: 'none',
     ring: 'solid 2px rgb(244, 232, 220) 2px',
@@ -53,6 +59,12 @@ const THEMES = [
   },
   {
     name: 'eva-modern',
+    segment: {
+      'font-size': '12px',
+      'font-weight': '600',
+      'letter-spacing': '0.6px',
+      height: '26px',
+    },
     toggleCase: 'uppercase',
     ring: 'solid 1px rgb(213, 180, 101) 2px',
     label: '11px',
@@ -85,6 +97,12 @@ const THEMES = [
   },
   {
     name: 'eva-mono',
+    segment: {
+      'font-size': '12px',
+      'font-weight': '600',
+      'letter-spacing': '0.6px',
+      height: '26px',
+    },
     toggleCase: 'uppercase',
     ring: 'solid 1px rgb(233, 233, 233) 2px',
     label: '11px',
@@ -154,6 +172,15 @@ module('Acceptance | controls', function (hooks) {
       assert.deepEqual(
         style(`${toggle}[aria-pressed="true"]`, Object.keys(theme.pressed)),
         theme.pressed,
+      );
+    });
+
+    test(`${theme.name}: segmented control items`, async function (assert) {
+      await visit(`/actions?theme=${theme.name}`);
+
+      assert.deepEqual(
+        style('.eva-seg-item', Object.keys(theme.segment)),
+        theme.segment,
       );
     });
 
@@ -247,4 +274,30 @@ module('Acceptance | controls', function (hooks) {
       }
     });
   }
+
+  test('the operator log textarea shows its text', async function (assert) {
+    await visit('/forms');
+
+    assert
+      .dom('[data-component="input"] textarea')
+      .hasValue('Pattern Blue detected at 380m. Counter-field standing by.');
+  });
+
+  test('toast messages are written in capitals, as on the live page', async function (assert) {
+    await visit('/feedback');
+    const messages = () =>
+      findAll('.eva-toast-msg').map((el) => el.textContent);
+
+    assert.deepEqual(messages(), ['BLOOD TYPE CONFIRMED: PATTERN BLUE']);
+
+    await click('[data-toast="nominal"]');
+    await click('[data-toast="warning"]');
+    await click('[data-toast="emergency"]');
+
+    assert.deepEqual(messages(), [
+      'SYNC EXCEEDS 400% · BERSERK',
+      'TARGET CLOSING · RANGE 280M',
+      'COOLANT FLOOD COMPLETE (96%)',
+    ]);
+  });
 });
