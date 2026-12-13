@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
+import { CHARTS, compareCards, readCards } from './chart-cards.mjs';
 import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
 
@@ -50,7 +51,51 @@ const variant = (name) => [
 // Ports that keep Eva's class names use one selector for both sides.
 const same = (...selectors) =>
   selectors.map((selector) => [selector, selector, selector]);
+/** A part of a chart card: the same class names on both sides. */
+const part = (name, selector) => [name, selector, selector];
+const CARD = [
+  part('card', '.eu-ac'),
+  part('title', '.eu-ac-title'),
+  part('jp', '.eu-ac-jp'),
+  part('desc', '.eu-ac-desc'),
+];
 const PARTS = {
+  'area-chart': [
+    ...CARD,
+    part('range', '.eu-ac-range[aria-pressed="false"]'),
+    part('range-on', '.eu-ac-range[aria-pressed="true"]'),
+    part('tick', '.eu-ac-tick'),
+    part('grid', '.eu-ac-grid'),
+    part('area', '.eu-ac-area'),
+    part('line', '.eu-ac-line'),
+    part('legend', '.eu-ac-legend'),
+    part('foot', '.eu-ac-foot-main'),
+    part('note', '.eu-ac-foot-note'),
+  ],
+  'bar-chart': [
+    ...CARD,
+    part('status', '.eu-chart-status li'),
+    part('tag', '.eu-chart-tags li'),
+    part('step', '.eu-bc-step'),
+    part('cap', '.eu-bc-cap'),
+    part('bar', '.eu-bc-bar'),
+    part('axis', '.eu-bc-axis-line'),
+    part('tick', '.eu-ac-tick'),
+    part('legend', '.eu-ac-legend'),
+    part('foot', '.eu-ac-foot-main'),
+  ],
+  'line-chart': [
+    ...CARD,
+    part('status', '.eu-chart-status li'),
+    part('ylabel', '.eu-lc-ylabel'),
+    part('xlabel', '.eu-lc-xlabel'),
+    part('row', '.eu-lc-row'),
+    part('line', '.eu-lc-line'),
+    part('limit', '.eu-lc-limit'),
+    part('alarm', '.eu-lc-alarm span'),
+    part('dot', '.eu-lc-dot'),
+    part('legend', '.eu-ac-legend'),
+  ],
   button: [
     ...['primary', 'secondary', 'nominal', 'emergency', 'monolith'].map(variant),
     ['disabled', '.eu-btn:disabled', '.btn:disabled'],
@@ -101,8 +146,8 @@ const { values, positionals } = parseArgs({
     out: { type: 'string', default: path.join(ROOT, 'screenshots') },
     live: { type: 'string' },
     demo: { type: 'string' },
-    // seconds for the whole run; a full run takes well under a minute
-    deadline: { type: 'string', default: '150' },
+    // seconds for the whole run; a chart, which compares every card, takes longest
+    deadline: { type: 'string', default: '240' },
   },
 });
 const [component] = positionals;
@@ -147,6 +192,16 @@ async function findDemoPage(page, demo) {
 async function capture(page, selector, file) {
   await page.evaluate(() => document.fonts.ready);
   const element = await page.waitForSelector(selector);
+  // Entry animations (charts draw in over a few seconds) finish before the shot;
+  // endless blinks are left running.
+  await element.evaluate((el) =>
+    Promise.all(
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  );
   const box = await element.boundingBox();
   const margin = 16;
   await page.screenshot({
@@ -376,6 +431,7 @@ try {
 
   const rows = [];
   const styles = [];
+  const cards = [];
   const scope = `[data-component="${component}"]`;
   for (const theme of Object.keys(THEMES)) {
     for (const viewport of VIEWPORTS) {
@@ -391,6 +447,9 @@ try {
       await noteOverflow(page, theme, 'demo', width);
       await checkFonts(page, theme, scope);
       const demoStyles = await measure(page, 'demo', scope);
+      const demoCards =
+        CHARTS.includes(component) &&
+        (await readCards(page, scope, component, width));
       if (OPEN[component]) {
         await shootOpen(
           page,
@@ -415,6 +474,17 @@ try {
           styles.push(report(`${theme} ${width} ${name}`, ...pair));
         }
       }
+      if (demoCards && live) {
+        const liveCards = await readCards(
+          livePage,
+          'main.eu-main',
+          component,
+          width,
+        );
+        const result = compareCards(`${theme} ${width}`, liveCards, demoCards);
+        console.log(`cards ${theme} ${width}: ${result.summary}`);
+        cards.push(result.text);
+      }
       if (OPEN[component]) {
         body += figure('demo-open', 'demo, open');
         if (live) {
@@ -437,6 +507,12 @@ try {
   if (styles.length) {
     const file = path.join(directory, 'styles.txt');
     await writeFile(file, styles.join('\n'));
+    console.log(file);
+  }
+
+  if (cards.length) {
+    const file = path.join(directory, 'cards.txt');
+    await writeFile(file, cards.join('\n'));
     console.log(file);
   }
 

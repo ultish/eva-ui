@@ -63,7 +63,7 @@ Look at the screenshots. A passing script shows the selectors, fonts and request
 
 ## When a script hangs
 
-`screenshots.mjs` and `popups.mjs` print `step: …` before each step and give up after 150s and 240s respectively (`--deadline <seconds>` changes either), exiting 1 with `deadline of <n>s passed during step: <step>` and stopping their own browser and server. Report that line; the live steps depend on the network and `www.ff.bio`.
+`screenshots.mjs` and `popups.mjs` print `step: …` before each step and both give up after 240s (`--deadline <seconds>` changes either), exiting 1 with `deadline of <n>s passed during step: <step>` and stopping their own browser and server. Report that line; the live steps depend on the network and `www.ff.bio`.
 
 ## Cleanup
 

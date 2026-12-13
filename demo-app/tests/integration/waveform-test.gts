@@ -6,7 +6,8 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
 import { ground, pixel } from 'demo-app/tests/helpers/canvas';
 
-const canvas = () => document.querySelector<HTMLCanvasElement>('.eu-wf canvas')!;
+const canvas = () =>
+  document.querySelector<HTMLCanvasElement>('.eu-wf canvas')!;
 const text = (selector: string) =>
   document.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
 // the top rail is filled from y = 22; its colour at mid width

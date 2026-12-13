@@ -4,7 +4,8 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
 import { ground } from 'demo-app/tests/helpers/canvas';
 
-const canvas = () => document.querySelector<HTMLCanvasElement>('.eu-atf canvas')!;
+const canvas = () =>
+  document.querySelector<HTMLCanvasElement>('.eu-atf canvas')!;
 const text = (selector: string) =>
   document.querySelector(selector)?.textContent?.trim();
 

@@ -56,8 +56,8 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Countdown (7-seg + chassis) | eva-ember | low | ✅ O M Mo, compared with the live page (not daisyUI's `countdown`, which is a number flipper) |
 | Meter, Level Bars | eva-ember | low | ✅ O M Mo, compared with the live page |
 | Stat Tile, Status Plate | eva-ember | low | ✅ O M Mo, compared with the live page |
-| Area Chart | eva-ember | low-med | ⬜ |
-| Bar Chart, Line Chart | eva-ember | med | ⬜ |
+| Area Chart | eva-ember | low-med | ✅ |
+| Bar Chart, Line Chart | eva-ember | med | ✅ |
 | Hex Field (A.T. field) | eva-ember | med | ✅ O M Mo, compared with the live page |
 | Waveform (Harmonics) | eva-ember | med | ✅ O M Mo, compared with the live page |
 | Emergency (full-viewport) | eva-ember | med | ⬜ |
