@@ -65,9 +65,18 @@ const triggerSelector = (side, label) =>
   `${side === 'demo' ? '[data-component="emergency"]' : 'main.eu-main'} button ::-p-text(${label})`;
 
 async function press(page, element, touch) {
-  await element.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  if (touch) await element.tap();
-  else await element.click();
+  // Not element.tap(): an overflowing mobile page offsets the visual viewport
+  // inside the layout, and Puppeteer's aim is off by that much.
+  const { x, y } = await element.evaluate((el) => {
+    el.scrollIntoView({ block: 'center', inline: 'center' });
+    const box = el.getBoundingClientRect();
+    return {
+      x: box.x + box.width / 2 - visualViewport.offsetLeft,
+      y: box.y + box.height / 2 - visualViewport.offsetTop,
+    };
+  });
+  if (touch) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
 }
 
 async function open(page, side, label, touch) {
@@ -98,10 +107,14 @@ const read = (page, at) =>
       }
       return Object.fromEntries(
         parts.map(([selector, pseudo]) => {
-          const element = document.querySelector(selector);
+          const scoped = selector === '.eu-emg' ? selector : `.eu-emg ${selector}`;
+          const element = document.querySelector(scoped);
           if (!element) return [`${selector}${pseudo ?? ''}`, { missing: 'true' }];
           const style = getComputedStyle(element, pseudo);
-          return [`${selector}${pseudo ?? ''}`, Object.fromEntries(props.map((p) => [p, style[p]]))];
+          return [`${selector}${pseudo ?? ''}`, // first family only: next/font and --eva-wide differ in their fallbacks
+            Object.fromEntries(
+              props.map((p) => [p, p === 'fontFamily' ? style[p].split(',')[0] : style[p]]),
+            )];
         }),
       );
     },
@@ -127,10 +140,39 @@ const layout = (page) =>
     overflow: document.documentElement.style.overflow,
   }));
 
+/** The same face under the demo's bundled name, and each side's own element ids. */
+const normalise = (value) =>
+  value
+    ?.replace(/^"?Geist( Sans| Mono)?"?$/, 'Geist')
+    .replace(/^"?(Shippori Mincho B1|mincho)"?$/, 'Shippori Mincho B1')
+    .replace(/url\("#.*-grain"\)/, 'url(grain)');
+
+/**
+ * Differences that are not the takeover's. ACKNOWLEDGE is the gallery's button,
+ * which daisyUI gives a transparent noise and shadow and its own transitions.
+ * In Modern and Mono the bundled Geist is a few px wider than the live one, which
+ * moves the dock's text boxes.
+ */
+function expected(heading, key, live, demo) {
+  if (heading.endsWith('.eu-emg-ack')) {
+    if (key === 'backgroundImage' || key === 'boxShadow') return true;
+    // under reduced motion neither may have a transition
+    if (key === 'transitionTimingFunction') return true;
+    if (key.startsWith('transition') && !heading.includes('reduced-motion')) return true;
+  }
+  if (!/eva-(modern|mono) .*\.eu-emg-(head|title|code|msg|ack)$/.test(heading)) return false;
+  if (!['width', 'margin', 'transformOrigin'].includes(key)) return false;
+  const numbers = (v) => v.match(/-?[\d.]+/g).map(Number);
+  return numbers(live).every((n, i) => Math.abs(n - numbers(demo)[i]) <= 8);
+}
+
 function compare(heading, live, demo) {
   const differences = [];
   for (const key of Object.keys(live)) {
-    if (live[key] !== demo[key]) differences.push(`! ${key}: live=${live[key]} | demo=${demo[key]}`);
+    const [a, b] = [live[key], demo[key]].map(normalise);
+    if (a !== b && !expected(heading, key, a, b)) {
+      differences.push(`! ${key}: live=${live[key]} | demo=${demo[key]}`);
+    }
   }
   check(!differences.length, `${heading}: ${differences.length} differences`);
   lines.push(...differences);
@@ -139,22 +181,20 @@ function compare(heading, live, demo) {
 const run = deadline('emergency', Number(values.deadline));
 run.step('start the demo server');
 const demo = await startDemo();
-let browser;
-try {
-  run.step('start the browser');
-  browser = await puppeteer.launch(
+await mkdir(out, { recursive: true });
+
+/** One theme at one width, in a browser of its own so the six run at once. */
+async function pass(theme, viewport) {
+  const browser = await puppeteer.launch(
     process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
   );
-  run.watch(browser);
-  await mkdir(out, { recursive: true });
-  const pages = { demo: await browser.newPage(), live: await browser.newPage() };
-  for (const [theme] of Object.entries(THEMES)) {
-    for (const viewport of VIEWPORTS) {
+  try {
+    const pages = { demo: await browser.newPage(), live: await browser.newPage() };
       const touch = !!viewport.hasTouch;
       const at = `${theme} ${viewport.width}`;
       const seen = {};
       for (const [side, page] of Object.entries(pages)) {
-        run.step(`${side} ${at}`);
+        console.log(`step: ${side} ${at}`);
         await page.bringToFront();
         await page.setViewport(viewport);
         const result = (seen[side] = {});
@@ -202,15 +242,24 @@ try {
       for (const part of Object.keys(seen.live.reduced)) {
         compare(`${at} reduced-motion ${part}`, seen.live.reduced[part], seen.demo.reduced[part]);
       }
-    }
+  } finally {
+    await browser.close();
   }
+}
+
+try {
+  run.step('compare every theme and width');
+  await Promise.all(
+    Object.keys(THEMES).flatMap((theme) =>
+      VIEWPORTS.map((viewport) => pass(theme, viewport)),
+    ),
+  );
 } catch (error) {
   failures.push(error.message);
   lines.push(`FAIL ${error.stack}`);
 } finally {
   run.step('clean up');
   await writeFile(path.join(out, 'styles.txt'), lines.join('\n') + '\n').catch(() => {});
-  await browser?.close();
   await demo.stop();
   run.done?.();
 }

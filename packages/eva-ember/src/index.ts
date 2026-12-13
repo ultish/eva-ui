@@ -13,6 +13,13 @@ export {
 export { default as EvaCountdownDigits } from './components/countdown-digits.gts';
 export { default as EvaEmergencyHex } from './components/emergency-hex.gts';
 export {
+  default as EvaEmergency,
+  type EmergencyOptions,
+  type EmergencyPulse,
+} from './components/emergency.gts';
+export { default as EvaEmergencyTrigger } from './components/emergency-trigger.gts';
+export { type EmergencyFrom } from './emergency-wall.ts';
+export {
   default as EvaMeter,
   meterLevel,
   type GaugeSize,

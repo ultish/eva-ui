@@ -64,12 +64,12 @@ node scripts/emergency.mjs --out "$DIR"
 
 - Ends with `emergency: ok` and exit status 0.
 - For all three themes at 1440px and 390px touch it raises each of the three live triggers on both sides and compares every part's computed style (strobe lit and dark), the tile layout and ignition delays, and reduced motion. On the demo it also checks that Tab stays on ACKNOWLEDGE, and that Escape and ACKNOWLEDGE (click or tap) close it, unlock scrolling and return focus to the trigger.
-- `$DIR/emergency/styles.txt` lists every check; `!` lines are differences. `<theme>-<width>-<demo|live>-<lit|dark>.png` are the open takeover.
+- `$DIR/emergency/styles.txt` lists every check; `!` lines are differences. Expected differences are not listed: ACKNOWLEDGE's noise, shadow and (outside reduced motion) transition, and dock text boxes within 8px in Modern and Mono. `<theme>-<width>-<demo|live>-<lit|dark>.png` are the open takeover.
 
 ## Gotchas
 
 - A `!` line is not a failure by itself. Decide whether it is a defect.
-- A `note: <theme> <demo|live> page is laid out <n>px wide, not 390px: it overflows` line means that side's `-390` shots and `390` styles are of an `<n>px` layout, zoomed out, even though `390 media` still says `max-width:600px=true`. Do not take them as true 390px. It does not fail the run. The demo's Modern and Mono pages do this today (442px).
+- A `note: <theme> <demo|live> page is laid out <n>px wide, not 390px: it overflows` line means that side's `-390` shots and `390` styles are of an `<n>px` layout, zoomed out, even though `390 media` still says `max-width:600px=true`. Do not take them as true 390px. It does not fail the run.
 - For `dialog`, `alert-dialog`, `popover` and `tooltip`, look at the `-open` shots. The script fails if the mouse does not reach the trigger, but it does not check that the component opened.
 - Live pages are loaded with `?post=0` (no bloom, grain or vignette).
 - Sizes differ when the two pages use different label text; compare height, padding and type before width.

@@ -10,7 +10,7 @@ export default class ThemeSwitcher extends Component {
   @service declare theme: ThemeService;
 
   <template>
-    <div class="join" role="group" aria-label="Theme">
+    <div class="join max-w-full overflow-x-auto" role="group" aria-label="Theme">
       {{#each THEMES as |theme|}}
         <button
           type="button"
