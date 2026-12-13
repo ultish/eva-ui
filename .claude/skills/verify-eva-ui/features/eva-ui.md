@@ -25,7 +25,7 @@ Expect, in order, and exit status 0:
 - the demo tests end with `# fail  0`;
 - `contract: ok`;
 - `screenshots: ok`;
-- `popups: ok`;
+- `popups: ok`, after the check lines described in [popups-and-keyboard.md](popups-and-keyboard.md);
 - `ok   the dev server that was running is still up` (absent if a server you started earlier already held vite's lock);
 - `verify-eva-ui: ok`.
 

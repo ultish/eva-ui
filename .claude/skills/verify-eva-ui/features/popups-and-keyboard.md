@@ -19,7 +19,13 @@ Preconditions: Chrome. No network needed.
 node scripts/popups.mjs --out "${YAGURA_EVIDENCE:-$(mktemp -d)}/popups"
 ```
 
-Every line starts `ok`, including `<theme> modal keyboard` and `<theme> select keyboard`, and it ends `popups: ok` with exit status 0.
+Expect exit status 0 and, on stdout:
+
+- a `step: …` line before each step;
+- one line per check, starting `ok` or `FAIL`, all of them `ok`, including `ok   <theme> modal keyboard: …` and `ok   <theme> select keyboard: …`;
+- the output directory on its own line, then `popups: ok` last.
+
+The directory holds `<theme>-page-<route>.png` for every gallery page, and `<theme>-{modal,tooltip,dropdown,select}.png`.
 
 ## Gotchas
 

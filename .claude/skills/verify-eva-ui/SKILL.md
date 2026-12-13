@@ -41,7 +41,7 @@ lsof -a -d cwd -Fn -p "$(lsof -t -iTCP:"$PORT" -sTCP:LISTEN)" | sed -n 's/^n//p'
 
 ## Drive
 
-- **Pages:** `/actions`, `/forms`, `/feedback`, `/data`, `/navigation`. Each component is a `[data-component="<name>"]` section, where `<name>` is its name in the live URL.
+- **Pages:** `/actions`, `/forms`, `/feedback`, `/data`, `/navigation`, `/instruments` (the list is `demo-app/app/pages.ts`). Each component is a `[data-component="<name>"]` section, where `<name>` is its name in the live URL.
 - **Theme:** add `?theme=eva-original|eva-modern|eva-mono`, or set `document.documentElement.dataset.theme` in the console. Ready when `html[data-theme]` matches and `nav[aria-label="Component groups"]` exists.
 - **Scripted checks:** `pnpm screenshots <component>` (demo against live: features/compare-with-live.md) and `node scripts/popups.mjs` (popups and keyboard: features/popups-and-keyboard.md). Extend these instead of writing a one-off probe.
 - **Keyboard focus:** drive with real Tab presses, never `element.focus()`, which may not match `:focus-visible`. The `focus:` lines of `styles.txt` hold the outline after Tab, live beside demo.
