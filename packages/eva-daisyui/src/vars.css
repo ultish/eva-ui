@@ -80,6 +80,14 @@
   --mtr-amber: var(--eu-accent);
   --mtr-mint: var(--eu-mint);
   --mtr-red: var(--eu-alert);
+  --mtr-grey: var(--eu-muted);
+  --eu-sync-drift: var(--eu-accent);
+
+  /* stat tile and status plate, as in evangelion-sync.css */
+  --eu-sync-muted: rgba(244, 232, 220, 0.58);
+  --eu-sync-out-ink: #3a0603;
+  /* unlit cell of a level bar */
+  --eu-life-off: #160a0a;
 
   /* charts (Area, Bar, Line): the source's literals */
   --eu-chart-amber: #f08724;
@@ -202,6 +210,8 @@
   --mtr-amber: color-mix(in srgb, var(--fx-yellow) 50%, var(--fx-red));
   --mtr-mint: var(--fx-yellow);
   --mtr-red: var(--fx-red);
+  --mtr-grey: var(--fx-grey-mid);
+  --eu-sync-drift: var(--fx-yellow);
 
   /* charts (Area, Bar, Line) */
   --eu-chart-amber: var(--fx-yellow);
@@ -299,6 +309,8 @@
   --mtr-amber: #c8c8c8;
   --mtr-mint: #9c9c9c;
   --mtr-red: #ffffff;
+  --mtr-grey: #4a4a4a;
+  --eu-sync-drift: #b4b4b4;
 
   /* charts (Area, Bar, Line) */
   --eu-chart-amber: #f2f2f2;

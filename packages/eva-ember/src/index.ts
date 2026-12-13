@@ -13,6 +13,23 @@ export {
 export { default as EvaCountdownDigits } from './components/countdown-digits.gts';
 export { default as EvaEmergencyHex } from './components/emergency-hex.gts';
 export {
+  default as EvaMeter,
+  meterLevel,
+  type GaugeSize,
+  type GaugeTone,
+  type GaugeValueDetails,
+  type MeterLevel,
+} from './components/meter.gts';
+export {
+  default as EvaLevelBars,
+  type LevelBarsColumn,
+} from './components/level-bars.gts';
+export { default as EvaStatTile, type StatTone } from './components/stat-tile.gts';
+export {
+  default as EvaStatusPlate,
+  type StatusTone,
+} from './components/status-plate.gts';
+export {
   default as ToastService,
   type Toast,
   type ToastInput,

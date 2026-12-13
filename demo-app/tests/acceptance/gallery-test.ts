@@ -65,7 +65,7 @@ const PAGES: Record<
       ],
     },
     hazard: { '.eva-hazard': 1, '.eva-jp': ['非常事態'] },
-    progress: { 'progress.progress': 3 },
+    progress: { 'progress.progress': 5 },
     tooltip: { '.tooltip[data-tip] button': ['A10 nerve'] },
     'floating-tooltip': { button: ['Modifier', 'With arrow'] },
     'floating-popover': { button: ['Details'] },
@@ -118,6 +118,14 @@ const PAGES: Record<
     'alert-flash': { '.eu-af': 4 },
     'emergency-hex': { 'svg.eu-hex': 11 },
     countdown: { '.eu-countdown-chassis': 4 },
+    meter: { '.eu-mtr[role="meter"]': 4 },
+    'level-bars': { '.eu-mtr-lb [role="meter"]': 5 },
+    'stat-tile': {
+      '.eu-sync-ro-v b': ['1,284', '482', '2.4', '99.98'],
+    },
+    'status-plate': {
+      '.eu-sync-plate': ['STANDBY', 'NOMINAL', 'WARNING', 'ALERT', 'IN STEP'],
+    },
   },
 };
 

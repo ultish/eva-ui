@@ -23,6 +23,7 @@ sh .claude/skills/verify-eva-ui/prove.sh
 Expect, in order, and exit status 0:
 
 - the demo tests report `# fail  0` and end `# ok`;
+- `progress: ok`, the last line of the demo tests: `scripts/progress.mjs` measures the track, fill and grey of the daisyUI progress bars from screenshot pixels in all three themes, one `ok` line each;
 - `contract: ok`;
 - `screenshots: ok`;
 - `popups: ok`, after the check lines described in [popups-and-keyboard.md](popups-and-keyboard.md);
@@ -33,6 +34,6 @@ It writes to `$YAGURA_EVIDENCE` (or a new temporary directory, printed at the en
 
 ## Gotchas
 
-- The demo tests check structure, computed styles and loaded fonts in headless Chrome. They do not compare with the live site and cannot use `:hover` or the select picker.
+- The demo tests check structure, computed styles and loaded fonts in headless Chrome. They do not compare with the live site and cannot use `:hover` or the select picker. Parts in a browser shadow tree, such as a progress fill, are measured from pixels by `scripts/progress.mjs`.
 - `WARN components.css: literal #0000` above `contract: ok` is expected.
 - `pnpm install` builds `packages/eva-ember`; after editing its source, build it again before a browser check.

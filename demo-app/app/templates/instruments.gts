@@ -8,7 +8,12 @@ import {
   EvaCountdown,
   EvaCountdownDigits,
   EvaEmergencyHex,
+  EvaLevelBars,
+  EvaMeter,
+  EvaStatTile,
+  EvaStatusPlate,
   type AlertFlashVariant,
+  type StatusTone,
 } from 'eva-ember';
 import {
   AreaChartDemo,
@@ -76,6 +81,36 @@ class AlertFlashDemo extends Component {
       @duration={{3000}}
       @onDone={{this.done}}
     />
+  </template>
+}
+
+const DISKS = [86, 34, 44, 72, 92].map((value, i) => ({
+  key: `d${i + 1}`,
+  label: `DISK ${i + 1}`,
+  value,
+}));
+const TONES = ['neutral', 'ok', 'warn', 'alert'] as const;
+const hot = (value: number) => `${value} °C`;
+
+class StatusPlateDemo extends Component {
+  @tracked tone: StatusTone = 'ok';
+
+  setTone = (tone: StatusTone) => (this.tone = tone);
+
+  <template>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <div class="join">
+        {{#each TONES as |tone|}}
+          <button
+            type="button"
+            class="btn btn-sm join-item"
+            aria-pressed={{same tone this.tone}}
+            {{on "click" (fn this.setTone tone)}}
+          >{{tone}}</button>
+        {{/each}}
+      </div>
+      <EvaStatusPlate @tone={{this.tone}} @label="IN STEP" />
+    </div>
   </template>
 }
 
@@ -167,6 +202,82 @@ class AlertFlashDemo extends Component {
     >
       <EvaCountdownDigits @mins="0" @secs="09" @centis="87" />
     </div>
+  </Specimen>
+
+  <Specimen @name="meter" @title="Meter">
+    <div class="flex w-full max-w-[480px] flex-col gap-3.5">
+      <EvaMeter
+        @label="CPU LOAD"
+        @value={{64}}
+        @low={{60}}
+        @high={{85}}
+        @optimum={{0}}
+        @showValue={{true}}
+        @ticks={{true}}
+        @box={{true}}
+      />
+      <EvaMeter
+        @label="COOLANT"
+        @value={{92}}
+        @low={{60}}
+        @high={{85}}
+        @optimum={{0}}
+        @showValue={{true}}
+        @formatValue={{hot}}
+        @segments={{20}}
+      />
+      <EvaMeter @value={{40}} @size="sm" @tone="grey" aria-label="Small" />
+      <EvaMeter @value={{70}} @size="lg" aria-label="Large" />
+    </div>
+  </Specimen>
+
+  <Specimen @name="level-bars" @title="Level Bars">
+    <div class="w-full max-w-[480px]">
+      <EvaLevelBars
+        @label="KESTREL-04 // FREE SPACE"
+        @columns={{DISKS}}
+        @threshold={{55}}
+        @thresholdLabel="MIN 55%"
+        @box={{true}}
+      />
+    </div>
+  </Specimen>
+
+  <Specimen @name="stat-tile" @title="Stat Tile">
+    <div class="flex flex-wrap gap-7">
+      <EvaStatTile
+        @label="QUEUE DEPTH"
+        @labelJp="待機"
+        @value="1,284"
+        @unit="jobs"
+        @caption="KESTREL-04 · INGEST"
+      />
+      <EvaStatTile
+        @label="P99 LATENCY"
+        @value="482"
+        @unit="ms"
+        @caption="BUDGET 400 ms"
+        @tone="warn"
+      />
+      <EvaStatTile
+        @label="ERROR RATE"
+        @value="2.4"
+        @unit="%"
+        @caption="LIMIT 1.0 %"
+        @tone="alert"
+      />
+      <EvaStatTile @label="UPTIME" @value="99.98" @unit="%" @tone="ok" />
+    </div>
+  </Specimen>
+
+  <Specimen @name="status-plate" @title="Status Plate">
+    <div class="flex flex-wrap justify-center gap-3">
+      <EvaStatusPlate />
+      <EvaStatusPlate @tone="ok" />
+      <EvaStatusPlate @tone="warn" />
+      <EvaStatusPlate @tone="alert" />
+    </div>
+    <StatusPlateDemo />
   </Specimen>
 
   <AreaChartDemo />

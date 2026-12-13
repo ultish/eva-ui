@@ -28,7 +28,7 @@
     "lint:js:fix": "eslint . --fix",
     "lint:types": "pnpm --filter eva-ember build && ember-tsc --noEmit",
     "start": "pnpm --filter eva-ember build && vite",
-    "test": "pnpm --filter eva-ember build && vite build --mode development && testem ci --port 0"
+    "test": "pnpm --filter eva-ember build && vite build --mode development && testem ci --port 0 && node ../scripts/progress.mjs"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
