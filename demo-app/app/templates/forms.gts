@@ -1,7 +1,29 @@
 import { pageTitle } from 'ember-page-title';
+import MilkdownEditor from 'milkdown-ember/components/milkdown-editor';
 import Specimen from '../components/specimen.gts';
 import ChoicesDemo from '../components/choices-demo.gts';
 import { rangeFill } from 'eva-ember';
+
+const BRIEFING = `# Operation Yashima
+
+Route **all** power to the positron rifle. Confirm with \`magi.vote()\` and the [MAGI log](#magi).
+
+## Sequence
+
+- Charge the capacitors
+- Lock the sight
+
+> The second shot is not guaranteed.
+
+\`\`\`js
+const sync = 41.3; // percent
+\`\`\`
+
+| Unit | Role |
+| ---- | ---- |
+| EVA-00 | Shield |
+| EVA-01 | Rifle |
+`;
 
 <template>
   {{pageTitle "Forms"}}
@@ -84,4 +106,8 @@ import { rangeFill } from 'eva-ember';
       </fieldset>
     </Specimen>
   </div>
+
+  <Specimen @name="markdown-editor" @title="Markdown editor (milkdown-ember)">
+    <MilkdownEditor @value={{BRIEFING}} />
+  </Specimen>
 </template>

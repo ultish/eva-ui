@@ -142,6 +142,8 @@
     .table { border-color: transparent; background-color: var(--fx-card); }
     .table :where(th, td) { border-color: var(--fx-line); }
     .table :where(thead tr, tbody tr:not(:last-child)) { border-bottom-color: var(--fx-line); }
+    /* `.ProseMirror` outweighs the accent `th` in integrations/milkdown.css, which loads later. */
+    [data-milkdown-ember-editor] .ProseMirror th { color: var(--fx-yellow-mid); background-color: transparent; }
 
     /* ---------- Floating surfaces: overlay, 1px line, the theme's only shadow ---------- */
     .tooltip:before, .dropdown-content, .modal-box, .select::picker(select) {

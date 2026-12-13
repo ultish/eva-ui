@@ -70,12 +70,12 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 
 ## C. Your addons in the demo
 
-| Addon | Status | Notes |
-|---|---|---|
-| choices-ember 0.1.7 | ✅ O M Mo | single and multiple select; `@theme="default"` only (the `daisy` preset's utility classes override the Eva skin). Selected item draws Eva's ▶ in a 14px column; the per-item kanji column is demo content and is not drawn |
-| floating-ember 0.2.0 | ✅ O M Mo | tooltip (modifier, component with arrow) and popover; `@modal` and `TooltipGroup` not shown |
-| glide-data-grid-ember | ⬜ | Phase 3 |
-| milkdown-ember | ⬜ | Phase 3 |
+| Addon | Demo | Status | Notes |
+|---|---|---|---|
+| choices-ember 0.1.7 | Forms | ✅ O M Mo | single and multiple select; `@theme="default"` only (the `daisy` preset's utility classes override the Eva skin). Selected item draws Eva's ▶ in a 14px column; the per-item kanji column is demo content and is not drawn |
+| floating-ember 0.2.0 | Feedback | ✅ O M Mo | tooltip (modifier, component with arrow) and popover; `@modal` and `TooltipGroup` not shown |
+| milkdown-ember 0.2.2 | Forms | ✅ O M Mo | body, headings, code, selection (text and table cells). Opened and measured in all three themes: selection toolbar, slash menu, block handle, code language list, link preview and edit, table row/column handles and menus, LaTeX editor, image block (empty and loaded). Not in the demo, so never opened: mention, diff, top bar, AI (styled from addon variables or not at all). Code has no syntax colours (Eva defines none) |
+| glide-data-grid-ember 0.6.0 | Data | ✅ O M Mo | header, cell type and fills read from the Eva `.table`; re-read on theme change; read-only cells, so overlay editors are not themed |
 
 ## D. Theme verification
 

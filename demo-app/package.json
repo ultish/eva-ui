@@ -116,6 +116,8 @@
     "@fontsource/shippori-mincho-b1": "^5.3.1",
     "choices-ember": "0.1.7",
     "choices.js": "^11.2.4",
-    "floating-ember": "0.2.0"
+    "floating-ember": "0.2.0",
+    "glide-data-grid-ember": "0.6.0",
+    "milkdown-ember": "0.2.2"
   }
 }

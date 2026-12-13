@@ -46,6 +46,7 @@ const PAGES: Record<
     radio: { 'input.radio': 1 },
     switch: { 'input.toggle': 1 },
     slider: { 'input.range': 1 },
+    'markdown-editor': { '.ProseMirror h1': ['Operation Yashima'] },
     'file-input': { 'input.file-input[type="file"]': 1 },
     fieldset: {
       'legend.fieldset-legend': ['Pilot registration'],
@@ -77,6 +78,10 @@ const PAGES: Record<
     card: { '.card-title': ['Unit-01'], '.card button': ['Deploy'] },
     table: {
       'tbody td:first-child': ['EVA-00', 'EVA-01', 'EVA-02'],
+    },
+    'data-grid': {
+      // Canvas text is checked in addons-test; here the grid is on the page.
+      '.gdg-root': 1,
     },
     stat: {
       '.stat-title': ['Sync ratio', 'Internal battery'],
