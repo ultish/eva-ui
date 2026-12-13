@@ -17,8 +17,12 @@ export default class InputDemo extends Component {
       />
     </EvaField>
     <EvaField @label="Bridge operator log" as |field|>
-      <textarea id={{field.id}} class="textarea w-full" rows="3">Pattern Blue
-        detected at 380m. Counter-field standing by.</textarea>
+      <textarea
+        id={{field.id}}
+        class="textarea w-full"
+        rows="3"
+        value="Pattern Blue detected at 380m. Counter-field standing by."
+      ></textarea>
     </EvaField>
   </template>
 }
