@@ -24,6 +24,8 @@ const switchOff = '.toggle:not(:checked)';
 const THEMES = [
   {
     name: 'eva-original',
+    // Original's toggle keeps the label as written; Modern and Mono upper-case it
+    toggleCase: 'none',
     ring: 'solid 2px rgb(244, 232, 220) 2px',
     label: '12px',
     button: { padding: '8px 14px', height: '33px' },
@@ -51,6 +53,7 @@ const THEMES = [
   },
   {
     name: 'eva-modern',
+    toggleCase: 'uppercase',
     ring: 'solid 1px rgb(213, 180, 101) 2px',
     label: '11px',
     button: { padding: '0px 24px', height: '40px' },
@@ -82,6 +85,7 @@ const THEMES = [
   },
   {
     name: 'eva-mono',
+    toggleCase: 'uppercase',
     ring: 'solid 1px rgb(233, 233, 233) 2px',
     label: '11px',
     button: { padding: '0px 24px', height: '40px' },
@@ -143,8 +147,7 @@ module('Acceptance | controls', function (hooks) {
           padding: '7px 11px',
           height: '28px',
           'font-size': '12px',
-          // Eva's toggle keeps the label as written (.eu-btn upper-cases, .eu-toggle does not)
-          'text-transform': 'none',
+          'text-transform': theme.toggleCase,
         },
       );
       assert.deepEqual(
