@@ -29,8 +29,8 @@ const { values } = parseArgs({
       default:
         process.env.YAGURA_EVIDENCE ?? path.join(ROOT, 'screenshots/popups'),
     },
-    // seconds for the whole run; a full run takes well under two minutes
-    deadline: { type: 'string', default: '150' },
+    // seconds for the whole run; a full run takes about two minutes
+    deadline: { type: 'string', default: '240' },
   },
 });
 if (!(Number(values.deadline) > 0)) {
@@ -59,6 +59,104 @@ const EVA = {
 };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Real Tab presses until the element has focus. */
+async function tabTo(page, selector) {
+  for (let i = 0; i < 200; i++) {
+    await page.keyboard.press('Tab');
+    if (await page.evaluate((s) => document.activeElement?.matches(s), selector))
+      return true;
+  }
+  return false;
+}
+
+/** The Phase 2 widgets, keyboard only, then a screenshot of each. */
+async function widgets(page, theme, open, shot, equal) {
+  const press = async (key) => {
+    await page.keyboard.press(key);
+    await sleep(350);
+  };
+  const reach = async (name, selector) =>
+    equal(`${theme} ${name} reachable`, await tabTo(page, selector), true);
+  const text = (selector) =>
+    page.$$eval(selector, (all) =>
+      all.map((el) => el.textContent.trim()).join(' | '),
+    );
+  const focus = () =>
+    page.evaluate(() => document.activeElement.textContent.trim());
+  const count = (selector) => page.$$eval(selector, (all) => all.length);
+
+  await open('navigation', theme);
+  const trigger = '[data-open="popover"]';
+  await reach('popover', trigger);
+  await press('Enter');
+  equal(`${theme} popover opens`, await count('.eva-popover[role="dialog"]'), 1);
+  equal(
+    `${theme} popover takes focus`,
+    await page.evaluate(() => !!document.activeElement.closest('.eva-popover')),
+    true,
+  );
+  await shot(`${theme}-popover`);
+  await press('Escape');
+  equal(`${theme} popover closes`, await count('.eva-popover'), 0);
+  equal(
+    `${theme} popover returns focus`,
+    await page.evaluate((s) => document.activeElement.matches(s), trigger),
+    true,
+  );
+
+  await open('feedback', theme);
+  await reach('alert dialog', '[data-open="alert-dialog"]');
+  await press('Enter');
+  equal(`${theme} alert dialog focus`, await focus(), 'Abort');
+  await shot(`${theme}-alert-dialog`);
+  await press('Escape');
+  equal(`${theme} alert dialog closes`, await count('dialog[open]'), 0);
+
+  await reach('toast', '[data-toast="emergency"]');
+  await press('Enter');
+  equal(
+    `${theme} toast added`,
+    await count('.eva-toast[data-variant="emergency"]'),
+    1,
+  );
+  await shot(`${theme}-toast`);
+  const toasts = await count('.eva-toast');
+  await reach('toast dismiss', '.eva-toast-x');
+  await press('Enter');
+  equal(`${theme} toast dismissed`, await count('.eva-toast'), toasts - 1);
+
+  await open('actions', theme);
+  const segment = '[data-component="segmented-control"] [aria-checked="true"]';
+  await reach('segmented control', segment);
+  const before = await text(segment);
+  await press('ArrowRight');
+  equal(`${theme} segmented arrow selects`, (await text(segment)) !== before, true);
+  equal(`${theme} segmented focus follows`, await focus(), await text(segment));
+  await shot(`${theme}-segmented`);
+
+  const toggle = '[data-component="toggle-group"] button';
+  await reach('toggle group', toggle);
+  await press('ArrowRight');
+  const pressed = () =>
+    page.evaluate(() => document.activeElement.getAttribute('aria-pressed'));
+  const was = await pressed();
+  await press('Space');
+  equal(`${theme} toggle Space flips`, await pressed(), String(was !== 'true'));
+  await shot(`${theme}-toggle-group`);
+
+  await open('forms', theme);
+  await reach('clear button', '.eva-input-clear');
+  await press('Enter');
+  equal(
+    `${theme} clear empties and refocuses`,
+    await page.evaluate(
+      () => document.activeElement.matches('.eva-input-group input') && document.activeElement.value === '',
+    ),
+    true,
+  );
+  await shot(`${theme}-input-group`);
+}
 
 /**
  * The element's visibility, and the WCAG contrast of its text against the first
@@ -301,6 +399,14 @@ try {
     await keyboard(page, `${theme} select`, 'select.select', 'Space', () =>
       document.querySelector('select.select').matches(':open'),
     );
+
+    run.step(`${theme} widgets keyboard`);
+    try {
+      await widgets(page, theme, open, shot, equal);
+    } catch (error) {
+      failures.push(`${theme} widgets: ${error.message}`);
+      console.log(`FAIL ${theme} widgets: ${error.message}`);
+    }
   }
 } finally {
   run.step('close the browser and demo server');
