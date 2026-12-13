@@ -9,4 +9,5 @@ export const PAGES = [
   { route: 'feedback', title: 'Feedback' },
   { route: 'data', title: 'Data' },
   { route: 'navigation', title: 'Navigation' },
+  { route: 'instruments', title: 'Instruments' },
 ] as const;

@@ -115,6 +115,11 @@ const PAGES: Record<
     link: { 'a.link': ['Read the protocol'] },
     divider: { '.divider': ['OR', ''] },
   },
+  Instruments: {
+    'alert-flash': { '.eu-af': 4 },
+    'emergency-hex': { 'svg.eu-hex': 11 },
+    countdown: { '.eu-countdown-chassis': 4 },
+  },
 };
 
 const theme = () => document.documentElement.dataset['theme'];

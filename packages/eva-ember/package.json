@@ -37,6 +37,7 @@
   },
   "dependencies": {
     "@embroider/addon-shim": "^1.11.0",
+    "@glimmer/component": "^2.2.1",
     "decorator-transforms": "^2.4.0",
     "ember-modifier": "^4.3.0"
   },
@@ -66,6 +67,10 @@
     "type": "addon",
     "main": "addon-main.cjs",
     "app-js": {
+      "./components/alert-flash.js": "./dist/_app_/components/alert-flash.js",
+      "./components/countdown.js": "./dist/_app_/components/countdown.js",
+      "./components/countdown-digits.js": "./dist/_app_/components/countdown-digits.js",
+      "./components/emergency-hex.js": "./dist/_app_/components/emergency-hex.js",
       "./modifiers/range-fill.js": "./dist/_app_/modifiers/range-fill.js",
       "./services/theme.js": "./dist/_app_/services/theme.js"
     }

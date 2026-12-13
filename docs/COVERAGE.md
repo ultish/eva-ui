@@ -51,9 +51,9 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 
 | Eva component | Package | Difficulty | Status |
 |---|---|---|---|
-| Alert Flash | eva-ember | low | ⬜ |
-| Emergency Hex | eva-ember | low | ⬜ |
-| Countdown (7-seg + chassis) | eva-ember | low | ⬜ (not daisyUI's `countdown`, which is a number flipper) |
+| Alert Flash | eva-ember | low | ✅ O M Mo, compared with the live page |
+| Emergency Hex | eva-ember | low | ✅ O M Mo, compared with the live page |
+| Countdown (7-seg + chassis) | eva-ember | low | ✅ O M Mo, compared with the live page (not daisyUI's `countdown`, which is a number flipper) |
 | Meter, Level Bars | eva-ember | low | ⬜ |
 | Stat Tile, Status Plate | eva-ember | low | ⬜ |
 | Area Chart | eva-ember | low-med | ⬜ |
@@ -83,15 +83,25 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 
 | Theme | Gallery seen in browser | Compared against live Eva page | Not yet exercised |
 |---|---|---|---|
-| Original | ✅ | form controls and their focus rings, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast |
-| Modern | ✅ | form controls and their focus rings, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast |
-| Mono | ✅ | form controls and their focus rings, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip | toast |
+| Original | ✅ | form controls and their focus rings, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, countdown | toast, instrument focus states |
+| Modern | ✅ | form controls and their focus rings, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, countdown | toast, instrument focus states |
+| Mono | ✅ | form controls and their focus rings, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, countdown | toast, instrument focus states |
 
 Choices list, floating-ember tooltip and popover comparison (live pages with `?post=0`):
 
 - Choices list: the ▶ indicator (9px, item colour, selected item only), 14px column, 8px gap, 32px text start, frame width and item type match.
 - Tooltip and popover: frame width and colour, padding, and the Modern/Mono shadow match. Tooltip type (11.5px mono) matches.
 - Differences: in Modern and Mono the live surfaces (select list, tooltip, popover) are `#18181b` / `#171717` (`--fx-overlay`), as is our native select list, while the addon surfaces are `base-200` (`#0f0f12` / `#0e0e0e`), as `THEME-GUIDE.md` section 8 specifies. In Original the live surfaces show no glow with `?post=0`; ours keep the glow that section 8 specifies.
+
+Instruments comparison (Alert Flash, Emergency Hex, Countdown):
+
+- Modern and Mono set type in the bundled `Geist Sans` (static `@fontsource/geist-sans`, 400 to 800). Before, the stack asked for `Geist`, which no bundled face declares, so every component fell back to a system sans. The fix applies to all components.
+- The live page uses the variable `Geist` face. In the alert card the word is 1.071 of the card width against 1.054 live (Original: 0.700 against 0.701).
+- Computed styles and box sizes were compared at 390px with touch, 800px and 1400px in all three themes, with the demo given the live shell's text styles and card widths. What still differs:
+  - Modern and Mono: from the same static face, running text is up to 3px wider per label and up to 2% wider in the flash words, and the hex word's box is 1 to 4px shorter at the same width.
+  - Font family lists differ by name only (the live site adds its own fallback faces and renames Shippori Mincho).
+  - Demo shell, not the components: at 390px the 200px hex tile shrinks to its row (163px, live 144 to 154px). In Modern and Mono the page scrolls sideways (442px) because of the header's theme switcher, on every demo page.
+  - The live tempo lamps include a hidden `input`; ours are buttons with `role="radio"`.
 
 ## E. Form controls against live Eva: differences left on purpose
 

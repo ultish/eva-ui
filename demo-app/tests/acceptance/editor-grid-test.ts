@@ -52,7 +52,7 @@ const EXPECTED: Record<
     surface: [15, 15, 18],
     frame: '1px rgba(255, 255, 255, 0.1)',
     tint: /^color\(srgb 0\.835\d* 0\.705\d* 0\.396\d* \/ 0\.1\)$/,
-    body: /^"?Geist"?,/,
+    body: /^"?Geist Sans"?,/,
     mono: /^"?Geist Mono/,
   },
   'eva-mono': {
@@ -65,7 +65,7 @@ const EXPECTED: Record<
     surface: [14, 14, 14],
     frame: '1px rgba(255, 255, 255, 0.1)',
     tint: /^color\(srgb 0\.913\d* 0\.913\d* 0\.913\d* \/ 0\.1\)$/,
-    body: /^"?Geist"?,/,
+    body: /^"?Geist Sans"?,/,
     mono: /^"?Geist Mono/,
   },
 };

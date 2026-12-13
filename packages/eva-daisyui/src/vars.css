@@ -44,6 +44,38 @@
   --eva-label-tracking: 0.08em;
   --eva-frame: 2px;
 
+  /* instrument colours (Alert Flash, Emergency Hex, Countdown) */
+
+  --eu-flash-ground: #000;
+  --eu-flash-red: #e3241b;
+  --eu-flash-red-deep: #6f0d08;
+  --eu-flash-word: #ff7a22;
+  --eu-flash-rule: #ff7a22;
+  --eu-flash-field: #d9261c;
+  --eu-flash-field-alert: #ea451f;
+  --eu-flash-ink: #0d0302;
+  --eu-hex-red: #ff2214;
+  --eu-hex-red-strike: #fff3ee;
+  --eu-hex-amber: #ff9a1a;
+  --eu-hex-amber-strike: #ffe0b0;
+  --eu-hex-grey: #9a9a9a;
+  --eu-hex-grey-strike: #e6e6e6;
+  --eu-hex-ink: #120100;
+  --eu-cd-ground: #030203;
+  --eu-cd-well: #050203;
+  --eu-cd-off: #150909;
+  --eu-cd-lamp-ground: #060203;
+  --eu-cd-lamp-ink: #7c1c18;
+  --eu-cd-lamp-off: #1a0808;
+  --eu-cd-internal: #ff2218;
+  --eu-cd-internal-dim: #4c1412;
+  --eu-cd-internal-beam-from: #ff281e;
+  --eu-cd-internal-beam-to: #e81912;
+  --eu-cd-external: #f8ee18;
+  --eu-cd-external-dim: #4c420c;
+  --eu-cd-external-beam-from: #ff7a14;
+  --eu-cd-external-beam-to: #38f078;
+
   /* gauge tones, as in evangelion-meter.css */
   --mtr-amber: var(--eu-accent);
   --mtr-mint: var(--eu-mint);
@@ -93,7 +125,7 @@
   --eu-alert-glow: 0 0 0 0 transparent;
 
   --eva-mincho: "Shippori Mincho B1", serif;
-  --eva-telop: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --eva-telop: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
   --eva-display: var(--eva-telop);
   --eva-serif: var(--eva-telop);
   --eva-wide: var(--eva-telop);
@@ -106,6 +138,17 @@
   --eva-label-size: 12px;
   --eva-label-tracking: 0.1em;
   --eva-frame: 1px;
+
+  /* instrument colours (Alert Flash, Emergency Hex, Countdown) */
+
+  --eu-flash-ground: var(--fx-ink);
+  --eu-flash-red: var(--fx-red);
+  --eu-flash-red-deep: #7a2213;
+  --eu-flash-word: var(--fx-yellow);
+  --eu-flash-rule: var(--fx-yellow);
+  --eu-flash-field: var(--fx-red);
+  --eu-flash-field-alert: var(--fx-yellow);
+  --eu-flash-ink: var(--fx-ink);
 
   /* gauge tones, as in evangelion-meter.css */
   --mtr-amber: color-mix(in srgb, var(--fx-yellow) 50%, var(--fx-red));
@@ -155,7 +198,7 @@
   --eu-alert-glow: 0 0 0 0 transparent;
 
   --eva-mincho: "Shippori Mincho B1", serif;
-  --eva-telop: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --eva-telop: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
   --eva-display: var(--eva-telop);
   --eva-serif: var(--eva-telop);
   --eva-wide: var(--eva-telop);
@@ -168,6 +211,17 @@
   --eva-label-size: 12px;
   --eva-label-tracking: 0.1em;
   --eva-frame: 1px;
+
+  /* instrument colours (Alert Flash, Emergency Hex, Countdown) */
+
+  --eu-flash-ground: var(--fx-ink);
+  --eu-flash-red: #d4d4d4;
+  --eu-flash-red-deep: #525252;
+  --eu-flash-word: #fafafa;
+  --eu-flash-rule: #a3a3a3;
+  --eu-flash-field: #e5e5e5;
+  --eu-flash-field-alert: #d4d4d4;
+  --eu-flash-ink: var(--fx-ink);
 
   /* gauge tones, as in evangelion-meter.css */
   --mtr-amber: #c8c8c8;
