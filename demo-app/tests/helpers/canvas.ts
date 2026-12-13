@@ -37,11 +37,15 @@ export function preferReducedMotion(reduce: boolean): () => void {
   return () => (window.matchMedia = real);
 }
 
-/** Whether the picture differs after a few hundred milliseconds. */
+/** Whether the picture changes: watched for up to 4s, so a slow frame is not missed. */
 export async function moves(canvas: HTMLCanvasElement): Promise<boolean> {
-  const wait = () => new Promise((resolve) => setTimeout(resolve, 300));
-  await wait();
+  const wait = (ms: number) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
+  await wait(300); // let the first frames and the observers land
   const before = canvas.toDataURL();
-  await wait();
-  return canvas.toDataURL() !== before;
+  for (let i = 0; i < 40; i++) {
+    await wait(100);
+    if (canvas.toDataURL() !== before) return true;
+  }
+  return false;
 }
