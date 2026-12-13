@@ -16,6 +16,15 @@ import { THEMES } from 'eva-ember';
 const style = (selector: string, pseudo?: string) =>
   getComputedStyle(find(selector)!, pseudo);
 
+// The colour seen behind an element: the nearest background that paints.
+const surfaceBehind = (element: Element | null): string => {
+  if (!element) return 'none';
+  const colour = getComputedStyle(element).backgroundColor;
+  return colour === 'rgba(0, 0, 0, 0)'
+    ? surfaceBehind(element.parentElement)
+    : colour;
+};
+
 const EVA = {
   'eva-original': {
     headHeight: 57,
@@ -52,7 +61,7 @@ const EVA = {
     dialogHazard:
       /rgb\(224, 54, 28\).* 1px, (transparent|rgba\(0, 0, 0, 0\)) 1px/,
     alertPadding: '16px',
-    surface: 'rgb(24, 24, 27)',
+    surface: 'rgb(39, 39, 42)',
     frame: 'rgba(0, 0, 0, 0)',
     emergencyFrame: 'color(srgb 0.878431 0.211765 0.109804 / 0.32)',
     accordionFrame: 1,
@@ -73,7 +82,7 @@ const EVA = {
     dialogHazard:
       /rgb\(255, 255, 255\).* 1px, (transparent|rgba\(0, 0, 0, 0\)) 1px/,
     alertPadding: '16px',
-    surface: 'rgb(23, 23, 23)',
+    surface: 'rgb(33, 33, 33)',
     frame: 'rgba(0, 0, 0, 0)',
     emergencyFrame: 'color(srgb 1 1 1 / 0.32)',
     accordionFrame: 1,
@@ -169,6 +178,14 @@ module('Acceptance | Eva page parity', function (hooks) {
       );
       assert.strictEqual(list.backgroundColor, eva.surface);
       const item = '.eva-accordion .collapse';
+      // open and closed items alike show the list's surface
+      for (const row of findAll(item)) {
+        assert.strictEqual(
+          surfaceBehind(row.querySelector('.collapse-content')),
+          eva.surface,
+          row.querySelector('input')!.getAttribute('aria-label')!,
+        );
+      }
       assert.strictEqual(style(item).borderLeftWidth, '0px');
       assert.strictEqual(
         style(`${item} .collapse-title`, '::after').content,
