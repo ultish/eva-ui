@@ -32,6 +32,9 @@
       --btn-fg: var(--fx-yellow-mid);
       --btn-border: var(--fx-line-2);
     }
+    @media (pointer: coarse) {
+      .btn[aria-pressed]:not(.join-item) { min-height: 32px; }
+    }
     .btn:is(.btn-active, [aria-pressed="true"], :checked):not(.btn-ghost, .btn-link) {
       --btn-bg: color-mix(in srgb, var(--fx-yellow) 8%, transparent);
       --btn-fg: var(--fx-yellow);
@@ -224,7 +227,7 @@
 
     /* ---------- Segmented control: selected is white type over a hairline ---------- */
     .eva-seg { padding: 3px; border: 1px solid transparent; background: var(--fx-card-2); }
-    .eva-seg-item { border: 1px solid transparent; color: var(--eu-muted); font: 500 11px / 1 var(--eva-telop); letter-spacing: 0.05em; text-transform: uppercase; }
+    .eva-seg-item { border: 1px solid transparent; color: var(--eu-muted); font: 600 12px / 1 var(--eva-telop); letter-spacing: 0.05em; text-transform: uppercase; }
     .eva-seg-item:last-child { border-right: 1px solid transparent; }
     .eva-seg-item[aria-checked="true"] {
       border-color: var(--fx-line-2);

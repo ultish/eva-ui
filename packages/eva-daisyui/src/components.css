@@ -465,6 +465,11 @@
     .eva-seg-item[data-tone="mint"][aria-checked="true"] { background: var(--eu-mint); color: #050a07; }
     .eva-seg-item[data-tone="alert"][aria-checked="true"] { background: var(--eu-alert); color: var(--eu-alert-lift); }
 
+    /* touch: a 32px hit area, as on the live page */
+    @media (pointer: coarse) {
+      .eva-seg-item, .btn[aria-pressed]:not(.join-item) { min-height: 32px; }
+    }
+
     /* ---------- Field label and input group with clear button ---------- */
     .eva-field { display: flex; flex-direction: column; gap: 6px; width: 100%; }
     .eva-field-label { font: 700 12px / 1 var(--eva-telop); letter-spacing: 0.08em; text-transform: uppercase; color: var(--eu-accent); }

@@ -6,21 +6,21 @@ import { EvaToastStack, type ToastInput, type ToastService } from 'eva-ember';
 
 const IDENTIFIED: ToastInput = {
   jp: '使徒識別',
-  message: 'Blood type confirmed: pattern blue',
+  message: 'BLOOD TYPE CONFIRMED: PATTERN BLUE',
 };
 const NOMINAL: ToastInput = {
   variant: 'mint',
   jp: '冷却完了',
-  message: 'Coolant flood complete (96%)',
+  message: 'COOLANT FLOOD COMPLETE (96%)',
 };
 const WARNING: ToastInput = {
   jp: '使徒接近',
-  message: 'Target closing · range 280m',
+  message: 'TARGET CLOSING · RANGE 280M',
 };
 const EMERGENCY: ToastInput = {
   variant: 'emergency',
   jp: '非常事態',
-  message: 'Sync exceeds 400% · berserk',
+  message: 'SYNC EXCEEDS 400% · BERSERK',
 };
 
 export default class ToastDemo extends Component {

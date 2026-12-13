@@ -25,7 +25,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | collapse | Accordion, Collapsible | ✅ O M Mo | compared with live Eva; `.eva-accordion`, `.eva-collapsible` |
 | menu | — (derived from select item) | ✅ O M Mo | |
 | modal | Dialog, Alert Dialog | ✅ O M Mo | compared open with live Eva; alert dialog is `.eva-emergency` + `.eva-hazard` |
-| dropdown | Popover | floating-ember `Popover` + `.eva-popover` | ✅ (CSS-only `dropdown-content eva-popover` still styled) |
+| dropdown | Popover | ✅ O M Mo | floating-ember `Popover` + `.eva-popover`; CSS-only `dropdown-content eva-popover` still styled |
 | kbd, stat, navbar, divider, link, label, fieldset | — | ✅ O M Mo | styled from the guide's rules (D7) |
 | toast | Toast | ✅ O M Mo | `.eva-toast-stack` + `EvaToastStack` / `toast` service (stack of 3, slide-in, amber / mint / emergency); compared with live Eva. daisyUI's `toast` classes only pin it to a corner |
 | validator | — (Eva has no invalid state) | ⬜ | by D4 we add none |
