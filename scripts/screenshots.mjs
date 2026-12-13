@@ -260,7 +260,9 @@ async function shootOpen(page, trigger, file) {
   // offset inside the layout, and Puppeteer's aim is off by that much.
   const point = await trigger.evaluate((el) => {
     el.scrollIntoView({ block: 'center', inline: 'center' });
-    el.addEventListener('click', () => (el.dataset.clicked = ''), {
+    // mousedown, not click: a daisyUI dropdown trigger stops taking pointer
+    // events once focused, so no click follows.
+    el.addEventListener('mousedown', () => (el.dataset.pressed = ''), {
       once: true,
     });
     const box = el.getBoundingClientRect();
@@ -272,7 +274,7 @@ async function shootOpen(page, trigger, file) {
   if (hover) await page.mouse.move(point.x, point.y);
   else await page.mouse.click(point.x, point.y);
   const reached = await trigger.evaluate(
-    (el, hover) => (hover ? el.matches(':hover') : 'clicked' in el.dataset),
+    (el, hover) => (hover ? el.matches(':hover') : 'pressed' in el.dataset),
     hover,
   );
   if (!reached) failures.add(`the mouse missed the trigger for ${file}`);
