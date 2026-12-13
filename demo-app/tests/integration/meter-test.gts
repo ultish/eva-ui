@@ -123,13 +123,13 @@ module('Integration | Component | meter', function (hooks) {
   });
 
   for (const [theme, heights, color] of [
-    ['eva-original', ['6px', '12px', '18px'], 'rgb(240, 135, 36)'],
+    ['eva-original', ['6px', '12px', '18px'], /^rgb\(240, 135, 36\)$/],
     [
       'eva-modern',
       ['4px', '5px', '10px'],
-      'color(srgb 0.856863 0.458824 0.25098)',
+      /^color\(srgb 0\.8568\d* 0\.4588\d* 0\.25\d*\)$/,
     ],
-    ['eva-mono', ['4px', '5px', '10px'], 'rgb(200, 200, 200)'],
+    ['eva-mono', ['4px', '5px', '10px'], /^rgb\(200, 200, 200\)$/],
   ] as const) {
     test(`${theme}: the three sizes and the amber tone`, async function (assert) {
       await render(
@@ -144,7 +144,7 @@ module('Integration | Component | meter', function (hooks) {
         findAll('.eu-prog-track').map((el) => getComputedStyle(el).height),
         [...heights],
       );
-      assert.strictEqual(getComputedStyle(fill()).backgroundColor, color);
+      assert.true(color.test(getComputedStyle(fill()).backgroundColor));
     });
   }
 

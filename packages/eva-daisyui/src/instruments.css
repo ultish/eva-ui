@@ -476,7 +476,7 @@
       --sy-frame: var(--eu-accent);
       --sy-ink: var(--eu-ink);
       --sy-muted: var(--eu-sync-muted);
-      --sy-drift: var(--eu-accent);
+      --sy-drift: var(--eu-sync-drift);
       --sy-out: var(--eu-alert);
       --sy-out-ink: var(--eu-sync-out-ink);
       --sy-mint: var(--eu-mint);
