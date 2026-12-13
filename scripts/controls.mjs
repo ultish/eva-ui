@@ -39,6 +39,7 @@ const CONTROLS = [
 const PROPS = [
   'width', 'height', 'padding', 'borderTopWidth', 'borderTopColor', 'borderBottomColor',
   'backgroundColor', 'color', 'fontSize', 'fontWeight', 'letterSpacing', 'opacity',
+  'fontFamily', 'textTransform', 'boxShadow',
 ];
 
 const browser = await puppeteer.launch({

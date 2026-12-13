@@ -136,12 +136,15 @@ module('Acceptance | controls', function (hooks) {
           'padding',
           'height',
           'font-size',
+          'text-transform',
         ]),
         {
           ...theme.toggle,
           padding: '7px 11px',
           height: '28px',
           'font-size': '12px',
+          // Eva's toggle keeps the label as written (.eu-btn upper-cases, .eu-toggle does not)
+          'text-transform': 'none',
         },
       );
       assert.deepEqual(
