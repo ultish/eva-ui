@@ -102,4 +102,9 @@ Instruments comparison (Alert Flash, Emergency Hex, Countdown):
 
 - Modern and Mono set type in the bundled `Geist Sans` (static `@fontsource/geist-sans`, 400 to 800). Before, the stack asked for `Geist`, which no bundled face declares, so every component fell back to a system sans. The fix applies to all components.
 - The live page uses the variable `Geist` face. In the alert card the word is 1.071 of the card width against 1.054 live (Original: 0.700 against 0.701).
+- Computed styles and box sizes were compared at 390px with touch, 800px and 1400px in all three themes, with the demo given the live shell's text styles and card widths. What still differs:
+  - Modern and Mono: from the same static face, running text is up to 3px wider per label and up to 2% wider in the flash words, and the hex word's box is 1 to 4px shorter at the same width.
+  - Font family lists differ by name only (the live site adds its own fallback faces and renames Shippori Mincho).
+  - Demo shell, not the components: at 390px the 200px hex tile shrinks to its row (163px, live 144 to 154px). In Modern and Mono the page scrolls sideways (442px) because of the header's theme switcher, on every demo page.
+  - The live tempo lamps include a hidden `input`; ours are buttons with `role="radio"`.
 
