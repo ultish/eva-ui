@@ -82,8 +82,8 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 - [x] Countdown (7-seg + chassis)
 - [ ] Meter, Level Bars (progress tones/sizes)
 - [ ] Stat Tile, Status Plate
-- [ ] Area Chart
-- [ ] Bar Chart, Line Chart
+- [x] Area Chart
+- [x] Bar Chart, Line Chart
 - [ ] Hex Field (A.T. field; canvas skin from tokens, observe theme change)
 - [ ] Waveform (Harmonics)
 - [ ] Emergency (full-viewport takeover)
