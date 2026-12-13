@@ -44,7 +44,7 @@ const SHARE: ChartSeries[] = [
 ];
 
 const CORE: ChartSeries[] = [{ key: 'core', label: 'CORE', tone: 'mint' }];
-const RELAY: ChartSeries[] = [{ key: 'core', label: 'CORE', tone: 'amber' }];
+const RELAY: ChartSeries[] = [{ key: 'core', label: 'LOAD', tone: 'amber' }];
 const SOURCES: ChartSeries[] = [
   ...CORE,
   { key: 'aux', label: 'AUX', tone: 'blue' },
@@ -82,6 +82,10 @@ const REFERENCE: ChartSeries[] = [
   { key: 'ref', label: 'REFERENCE', tone: 'blue' },
 ];
 const LINKS = [...LINK, ...REFERENCE];
+// the live "Reference drift" card abbreviates the label
+const DRIFT_REFERENCE: ChartSeries[] = [
+  { key: 'ref', label: 'REF', tone: 'blue' },
+];
 const PILOT: ChartSeries[] = [
   { key: 'sync', label: 'SYNC', tone: 'amber' },
   { key: 'field', label: 'FIELD', tone: 'mint' },
@@ -90,9 +94,14 @@ const UNIT = [{ label: 'UNIT', value: 'KESTREL-04' }];
 const READERS = [...UNIT, { label: 'READ BY', value: 'NODE 3' }];
 const signed = (v: number) => `+${String(Math.round(v)).padStart(2, '0')}`;
 
+// The live preview's column, so labels thin out and chips wrap where they do
+// there: 716px (302px on a 390px phone), and 702px (324px) in Modern and Mono.
+const COLUMN =
+  'w-full max-w-[716px] space-y-3 max-[600px]:px-5 [[data-theme=eva-modern]_&]:max-w-[702px] [[data-theme=eva-mono]_&]:max-w-[702px] max-[600px]:[[data-theme=eva-modern]_&]:px-[9px] max-[600px]:[[data-theme=eva-mono]_&]:px-[9px]';
+
 export const AreaChartDemo = <template>
   <Specimen @name="area-chart" @title="Area Chart">
-    <div class="max-w-[716px] space-y-3">
+    <div class={{COLUMN}}>
       <div class="eu-ac-gallery">
         <EvaAreaChart
           class="eu-ac-wide"
@@ -187,7 +196,7 @@ export class BarChartDemo extends Component {
 
   <template>
     <Specimen @name="bar-chart" @title="Bar Chart">
-      <div class="max-w-[716px] space-y-3">
+      <div class={{COLUMN}}>
         <div class="flex gap-3">
           <button
             type="button"
@@ -273,7 +282,7 @@ export class BarChartDemo extends Component {
 
 export const LineChartDemo = <template>
   <Specimen @name="line-chart" @title="Line Chart">
-    <div class="max-w-[716px] space-y-3">
+    <div class={{COLUMN}}>
       <div class="eu-ac-gallery">
         <EvaLineChart
           class="eu-ac-wide"
@@ -307,7 +316,7 @@ export const LineChartDemo = <template>
         <EvaLineChart
           @data={{DRIFT}}
           @xKey="t"
-          @series={{REFERENCE}}
+          @series={{DRIFT_REFERENCE}}
           @curve="step"
           @max={{10}}
           @ticks={{5}}

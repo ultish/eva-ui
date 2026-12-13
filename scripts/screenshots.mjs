@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
+import { CHARTS, compareCards, readCards } from './chart-cards.mjs';
 import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
 
@@ -134,8 +135,8 @@ const { values, positionals } = parseArgs({
     out: { type: 'string', default: path.join(ROOT, 'screenshots') },
     live: { type: 'string' },
     demo: { type: 'string' },
-    // seconds for the whole run; a full run takes well under a minute
-    deadline: { type: 'string', default: '150' },
+    // seconds for the whole run; a chart, which compares every card, takes longest
+    deadline: { type: 'string', default: '240' },
   },
 });
 const [component] = positionals;
@@ -419,6 +420,7 @@ try {
 
   const rows = [];
   const styles = [];
+  const cards = [];
   const scope = `[data-component="${component}"]`;
   for (const theme of Object.keys(THEMES)) {
     for (const viewport of VIEWPORTS) {
@@ -434,6 +436,9 @@ try {
       await noteOverflow(page, theme, 'demo', width);
       await checkFonts(page, theme, scope);
       const demoStyles = await measure(page, 'demo', scope);
+      const demoCards =
+        CHARTS.includes(component) &&
+        (await readCards(page, scope, component, width));
       if (OPEN[component]) {
         await shootOpen(
           page,
@@ -458,6 +463,17 @@ try {
           styles.push(report(`${theme} ${width} ${name}`, ...pair));
         }
       }
+      if (demoCards && live) {
+        const liveCards = await readCards(
+          livePage,
+          'main.eu-main',
+          component,
+          width,
+        );
+        const result = compareCards(`${theme} ${width}`, liveCards, demoCards);
+        console.log(`cards ${theme} ${width}: ${result.summary}`);
+        cards.push(result.text);
+      }
       if (OPEN[component]) {
         body += figure('demo-open', 'demo, open');
         if (live) {
@@ -480,6 +496,12 @@ try {
   if (styles.length) {
     const file = path.join(directory, 'styles.txt');
     await writeFile(file, styles.join('\n'));
+    console.log(file);
+  }
+
+  if (cards.length) {
+    const file = path.join(directory, 'cards.txt');
+    await writeFile(file, cards.join('\n'));
     console.log(file);
   }
 

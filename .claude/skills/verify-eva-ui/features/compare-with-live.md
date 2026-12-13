@@ -27,6 +27,8 @@ pnpm screenshots button --out "$DIR"
 - `$DIR/button/styles.txt` has one `## <theme> <width> <part>` section per theme, width (1440, 390) and part. `!` marks a line where live and demo differ.
 - `## <theme> 390 media` must say `pointer:coarse=true max-width:600px=true` for both sides, or the touch pass tested nothing.
 
+For `area-chart`, `bar-chart` and `line-chart`, `$DIR/<name>/cards.txt` compares every card, not only the first match of each part. Each section heading gives `differences=<n>`; explain every `!` line. The one expected line is a `margin` of `4px 0px 0px` on a `li` of the last bar card's `.eu-chart-tags` (with the boxes it moves), which comes from the live docs page's own stylesheet.
+
 `button`, `area-chart`, `bar-chart` and `line-chart` have their parts built in. For any other component, name one pair of selectors:
 
 ```sh

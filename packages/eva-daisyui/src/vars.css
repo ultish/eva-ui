@@ -111,30 +111,6 @@
   --eu-chart-focus: var(--eu-ink);
   --eu-chart-plate-card: #000;
   --eu-chart-plate-border: #2c1606;
-  --eu-chart-plate-amber: #ffa31a;
-  --eu-chart-plate-red: #ff3b28;
-  --eu-chart-plate-mint: #5cf2b4;
-  --eu-chart-mint-top: #a7ee3a;
-  --eu-chart-mint-low: #1fb3a3;
-  --eu-chart-blue-top: #5f7cff;
-  --eu-chart-blue-low: #24317e;
-  --eu-chart-amber-top: #ffb43a;
-  --eu-chart-amber-low: #c46a0c;
-  --eu-chart-red-top: #ff5a3c;
-  --eu-chart-red-low: #8e1a0c;
-  --eu-chart-grey-top: #b4b8bf;
-  --eu-chart-grey-low: #4f535a;
-  --eu-chart-title-glow: rgba(255, 140, 20, 0.55);
-  --eu-chart-title-halo: rgba(255, 140, 20, 0.3);
-  --eu-chart-title-inner: rgba(255, 140, 20, 0.18);
-  --eu-chart-amber-glow: rgba(255, 150, 20, 0.6);
-  --eu-chart-cap-glow: rgba(255, 150, 20, 0.55);
-  --eu-chart-step-glow: rgba(150, 240, 80, 0.28);
-  --eu-chart-level-glow: rgba(255, 70, 40, 0.45);
-  --eu-chart-mint-glow: rgba(92, 242, 180, 0.6);
-  --eu-chart-alarm-glow: rgba(255, 50, 30, 0.7);
-  --eu-chart-alarm-halo: rgba(255, 50, 30, 0.45);
-  --eu-chart-alarm-ground: rgba(0, 0, 0, 0.7);
   --eu-chart-strike: #ffffff;
 }
 
@@ -342,6 +318,31 @@
 }
 
 [data-theme^="eva-"] {
+  /* chart literals the source sets outside any theme (evangelion-charts.css) */
+  --eu-chart-plate-amber: #ffa31a;
+  --eu-chart-plate-red: #ff3b28;
+  --eu-chart-plate-mint: #5cf2b4;
+  --eu-chart-mint-top: #a7ee3a;
+  --eu-chart-mint-low: #1fb3a3;
+  --eu-chart-blue-top: #5f7cff;
+  --eu-chart-blue-low: #24317e;
+  --eu-chart-amber-top: #ffb43a;
+  --eu-chart-amber-low: #c46a0c;
+  --eu-chart-red-top: #ff5a3c;
+  --eu-chart-red-low: #8e1a0c;
+  --eu-chart-grey-top: #b4b8bf;
+  --eu-chart-grey-low: #4f535a;
+  --eu-chart-title-glow: rgba(255, 140, 20, 0.55);
+  --eu-chart-title-halo: rgba(255, 140, 20, 0.3);
+  --eu-chart-title-inner: rgba(255, 140, 20, 0.18);
+  --eu-chart-amber-glow: rgba(255, 150, 20, 0.6);
+  --eu-chart-cap-glow: rgba(255, 150, 20, 0.55);
+  --eu-chart-step-glow: rgba(150, 240, 80, 0.28);
+  --eu-chart-level-glow: rgba(255, 70, 40, 0.45);
+  --eu-chart-mint-glow: rgba(92, 242, 180, 0.6);
+  --eu-chart-alarm-glow: rgba(255, 50, 30, 0.7);
+  --eu-chart-alarm-halo: rgba(255, 50, 30, 0.45);
+  --eu-chart-alarm-ground: rgba(0, 0, 0, 0.7);
   font-family: var(--eva-body-font);
   -webkit-font-smoothing: antialiased;
 }
