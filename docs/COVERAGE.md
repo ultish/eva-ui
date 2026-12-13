@@ -96,6 +96,9 @@ Choices list, floating-ember tooltip and popover comparison (live pages with `?p
 Button, toggle group, badge, checkbox, radio, switch, slider, progress, input, textarea and select, in all three themes (2026-12-13). `scripts/controls.mjs` prints demo and live computed styles; `pnpm screenshots <name>` shows the pages.
 
 - **Content and width.** The demo specimens use their own labels and fill a narrower column.
+- **Docs-site page styles.** The live page sets `font-weight: 460`, `letter-spacing: -0.00563rem` and 14px type on `body`; controls without type of their own inherit them. Not part of the components, so not copied.
+- **Script-only lines.** `scripts/controls.mjs` reads the element, so it also marks: text colour and type on controls that hold no text (checkbox, radio, switch, slider, progress), next/font's `… Fallback` family names, the live slider's thumb against the demo's whole range input, and the demo's transparent `box-shadow` layers.
+- **Glow with effects off.** The script and `pnpm screenshots` open the live page with `?post=0`, which also removes its Original glows. With effects on, live Eva's primary and emergency buttons and emergency badge carry the same `box-shadow` as the demo.
 - **Focus.** Rings match (Original 2px ink, Modern/Mono 1px accent, offset 2px). Live Eva's slider focuses a clipped, transparent input, so it shows no ring; the demo rings the range input. Live Eva's toggle and radio groups are one Tab stop with arrow keys; demo toggle buttons are each a Tab stop.
 - **Checkbox.** Eva's mark is a `■` glyph that sits about 1px low; ours is a centred 4px square.
 - **Switch.** The live specimen puts each switch in a titled row; the demo uses a plain label.

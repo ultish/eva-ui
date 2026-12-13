@@ -67,6 +67,7 @@
       border-width: var(--border);
       font-size: 12px;
       letter-spacing: 0.06em;
+      text-transform: none;
       --btn-bg: var(--color-base-200);
       --btn-fg: var(--eu-accent);
       --btn-border: var(--eu-border);
