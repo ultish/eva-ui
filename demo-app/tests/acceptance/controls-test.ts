@@ -1,4 +1,4 @@
-import { find, visit } from '@ember/test-helpers';
+import { click, find, findAll, visit } from '@ember/test-helpers';
 import { module, test } from 'qunit';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
 
@@ -17,6 +17,36 @@ const style = (selector: string, props: string[]): Styles => {
 const pseudo = (selector: string, which: string, prop: string) =>
   getComputedStyle(find(selector)!, which).getPropertyValue(prop);
 
+// testem can neither hold the mouse down nor turn reduced motion on, so this
+// reads the scale the stylesheets give the element while it is :active.
+// scripts/popups.mjs checks the same with a real mouse.
+const pressedScale = (selector: string, reducedMotion: boolean) => {
+  const element = find(selector)!;
+  let scale = 'none';
+  const walk = (rules: CSSRuleList) => {
+    for (const rule of rules) {
+      if (
+        rule instanceof CSSMediaRule &&
+        rule.media.mediaText.includes('prefers-reduced-motion') &&
+        !reducedMotion
+      ) {
+        continue;
+      }
+      if (
+        rule instanceof CSSStyleRule &&
+        rule.style.scale &&
+        rule.selectorText.includes(':active') &&
+        element.matches(rule.selectorText.replaceAll(':active', ''))
+      ) {
+        scale = rule.style.scale;
+      }
+      if ('cssRules' in rule) walk(rule.cssRules as CSSRuleList);
+    }
+  };
+  for (const sheet of document.styleSheets) walk(sheet.cssRules);
+  return scale;
+};
+
 const primary = '[data-component="button"] .btn-primary';
 const toggle = '[data-component="toggle-group"] .btn';
 const switchOff = '.toggle:not(:checked)';
@@ -24,6 +54,12 @@ const switchOff = '.toggle:not(:checked)';
 const THEMES = [
   {
     name: 'eva-original',
+    segment: {
+      'font-size': '12px',
+      'font-weight': '700',
+      'letter-spacing': '0.72px',
+      height: '24px',
+    },
     // Original's toggle keeps the label as written; Modern and Mono upper-case it
     toggleCase: 'none',
     ring: 'solid 2px rgb(244, 232, 220) 2px',
@@ -53,6 +89,12 @@ const THEMES = [
   },
   {
     name: 'eva-modern',
+    segment: {
+      'font-size': '12px',
+      'font-weight': '600',
+      'letter-spacing': '0.6px',
+      height: '26px',
+    },
     toggleCase: 'uppercase',
     ring: 'solid 1px rgb(213, 180, 101) 2px',
     label: '11px',
@@ -85,6 +127,12 @@ const THEMES = [
   },
   {
     name: 'eva-mono',
+    segment: {
+      'font-size': '12px',
+      'font-weight': '600',
+      'letter-spacing': '0.6px',
+      height: '26px',
+    },
     toggleCase: 'uppercase',
     ring: 'solid 1px rgb(233, 233, 233) 2px',
     label: '11px',
@@ -109,7 +157,11 @@ const THEMES = [
       'background-color': 'rgba(0, 0, 0, 0)',
       color: 'rgb(95, 95, 95)',
     },
-    progress: ['rgb(200, 200, 200)', 'rgb(156, 156, 156)', 'rgb(255, 255, 255)'],
+    progress: [
+      'rgb(200, 200, 200)',
+      'rgb(156, 156, 156)',
+      'rgb(255, 255, 255)',
+    ],
   },
 ];
 
@@ -122,10 +174,7 @@ module('Acceptance | controls', function (hooks) {
     test(`${theme.name}: buttons and toggle group`, async function (assert) {
       await visit(`/actions?theme=${theme.name}`);
 
-      assert.deepEqual(
-        style(primary, ['padding', 'height']),
-        theme.button,
-      );
+      assert.deepEqual(style(primary, ['padding', 'height']), theme.button);
       assert.deepEqual(
         style('[data-component="button"] .btn:disabled', [
           'background-color',
@@ -156,6 +205,33 @@ module('Acceptance | controls', function (hooks) {
       );
     });
 
+    test(`${theme.name}: segmented control items`, async function (assert) {
+      await visit(`/actions?theme=${theme.name}`);
+
+      assert.deepEqual(
+        style('.eva-seg-item', Object.keys(theme.segment)),
+        theme.segment,
+      );
+    });
+
+    test(`${theme.name}: segmented and toggle items answer a press`, async function (assert) {
+      await visit(`/actions?theme=${theme.name}`);
+
+      for (const item of ['.eva-seg-item', toggle]) {
+        assert.deepEqual(
+          style(item, ['transition-property', 'transition-duration']),
+          {
+            'transition-property':
+              'background-color, border-color, color, scale',
+            'transition-duration': '0.12s, 0.12s, 0.12s, 0.12s',
+          },
+          item,
+        );
+        assert.strictEqual(pressedScale(item, false), '0.97', item);
+        assert.strictEqual(pressedScale(item, true), 'none', item);
+      }
+    });
+
     test(`${theme.name}: fields`, async function (assert) {
       await visit(`/forms?theme=${theme.name}`);
 
@@ -165,7 +241,11 @@ module('Acceptance | controls', function (hooks) {
       ]);
       // 13px/1.4 text, 8px padding and a 1px frame around it
       assert.strictEqual(input['padding'], '8px 10px');
-      assert.strictEqual(Math.round(parseFloat(input['height']!)), 36);
+      // the input sits in Eva's group, which carries the frame
+      const group = style('[data-component="input"] .eva-input-group', [
+        'height',
+      ]);
+      assert.strictEqual(Math.round(parseFloat(group['height']!)), 36);
       assert.deepEqual(style('.textarea', ['padding']), {
         padding: '8px 10px',
       });
@@ -233,9 +313,39 @@ module('Acceptance | controls', function (hooks) {
             'outline-color',
             'outline-offset',
           ]);
-          assert.strictEqual(Object.values(ring).join(' '), theme.ring, selector);
+          assert.strictEqual(
+            Object.values(ring).join(' '),
+            theme.ring,
+            selector,
+          );
         }
       }
     });
   }
+
+  test('the operator log textarea shows its text', async function (assert) {
+    await visit('/forms');
+
+    assert
+      .dom('[data-component="input"] textarea')
+      .hasValue('Pattern Blue detected at 380m. Counter-field standing by.');
+  });
+
+  test('toast messages are written in capitals, as on the live page', async function (assert) {
+    await visit('/feedback');
+    const messages = () =>
+      findAll('.eva-toast-msg').map((el) => el.textContent);
+
+    assert.deepEqual(messages(), ['BLOOD TYPE CONFIRMED: PATTERN BLUE']);
+
+    await click('[data-toast="nominal"]');
+    await click('[data-toast="warning"]');
+    await click('[data-toast="emergency"]');
+
+    assert.deepEqual(messages(), [
+      'SYNC EXCEEDS 400% · BERSERK',
+      'TARGET CLOSING · RANGE 280M',
+      'COOLANT FLOOD COMPLETE (96%)',
+    ]);
+  });
 });

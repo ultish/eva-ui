@@ -1,4 +1,5 @@
 import { pageTitle } from 'ember-page-title';
+import Popover from 'floating-ember/components/popover';
 import Specimen from '../components/specimen.gts';
 
 <template>
@@ -90,14 +91,23 @@ import Specimen from '../components/specimen.gts';
   </Specimen>
 
   <Specimen @name="popover" @title="Popover">
-    <div class="dropdown dropdown-center">
-      <div tabindex="0" role="button" class="btn">Inspect sector K4-05 ▾</div>
-      <div tabindex="-1" class="dropdown-content eva-popover mt-1">
-        <div class="eva-pop-jp" aria-hidden="true">胸部核隔壁</div>
-        <h3 class="eva-pop-title">K4-05 · Sternal bio-core</h3>
-        <p class="eva-pop-desc">Core containment integrity at 41%. Recommend
-          immediate coolant flood.</p>
-      </div>
+    <div>
+      <Popover @placement="bottom" @contentClass="eva-popover">
+        <:trigger as |trigger|>
+          <button
+            type="button"
+            class="btn"
+            data-open="popover"
+            {{trigger}}
+          >Inspect sector K4-05 ▾</button>
+        </:trigger>
+        <:content>
+          <div class="eva-pop-jp" aria-hidden="true">胸部核隔壁</div>
+          <h3 class="eva-pop-title">K4-05 · Sternal bio-core</h3>
+          <p class="eva-pop-desc">Core containment integrity at 41%. Recommend
+            immediate coolant flood.</p>
+        </:content>
+      </Popover>
     </div>
   </Specimen>
 

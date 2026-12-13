@@ -32,6 +32,9 @@
       --btn-fg: var(--fx-yellow-mid);
       --btn-border: var(--fx-line-2);
     }
+    @media (pointer: coarse) {
+      .btn[aria-pressed]:not(.join-item) { min-height: 32px; }
+    }
     .btn:is(.btn-active, [aria-pressed="true"], :checked):not(.btn-ghost, .btn-link) {
       --btn-bg: color-mix(in srgb, var(--fx-yellow) 8%, transparent);
       --btn-fg: var(--fx-yellow);
@@ -227,6 +230,49 @@
     .stats { background-color: var(--fx-card); border-color: transparent; }
     .stat-title { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; color: var(--fx-yellow-mid); }
     .navbar { border-bottom-color: var(--fx-line); }
+
+    /* ---------- Segmented control: selected is white type over a hairline ---------- */
+    .eva-seg { padding: 3px; border: 1px solid transparent; background: var(--fx-card-2); }
+    .eva-seg-item { border: 1px solid transparent; color: var(--eu-muted); font: 600 12px / 1 var(--eva-telop); letter-spacing: 0.05em; text-transform: uppercase; }
+    .eva-seg-item:last-child { border-right: 1px solid transparent; }
+    .eva-seg-item[aria-checked="true"] {
+      border-color: var(--fx-line-2);
+      background: color-mix(in srgb, var(--fx-white) 4.5%, transparent);
+      color: var(--fx-white);
+    }
+    .eva-seg-item[data-tone="mint"][aria-checked="true"] {
+      background: color-mix(in srgb, var(--fx-grey) 8%, transparent);
+      color: var(--fx-white);
+      box-shadow: inset 0 -1px 0 var(--fx-grey);
+    }
+    .eva-seg-item[data-tone="alert"][aria-checked="true"] {
+      background: color-mix(in srgb, var(--fx-red-fill) 26%, transparent);
+      color: var(--fx-red);
+      box-shadow: inset 0 -1px 0 var(--fx-red);
+    }
+
+    /* ---------- Field and input group: underline only ---------- */
+    .eva-field-label { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; }
+    .eva-input-group { border: 1px solid transparent; border-bottom-color: var(--fx-line-2); background: transparent; }
+    .eva-input-group > .input { border: 0; }
+    .eva-input-clear { background: transparent; }
+
+    /* ---------- Toast: hairline on the overlay surface ---------- */
+    .eva-toast,
+    .eva-toast[data-variant="mint"] {
+      border: 1px solid var(--fx-line);
+      background: var(--fx-overlay);
+      box-shadow: 0 16px 48px rgb(0 0 0 / 0.75);
+    }
+    .eva-toast[data-variant="emergency"] {
+      border: 1px solid color-mix(in srgb, var(--fx-red) 32%, transparent);
+      background: color-mix(in srgb, var(--fx-red-fill) 16%, var(--fx-overlay));
+      box-shadow: 0 16px 48px rgb(0 0 0 / 0.75);
+    }
+    .eva-toast-msg { font: 500 11px / 1.3 var(--eva-telop); letter-spacing: 0.05em; text-transform: uppercase; }
+
+    /* a floating-ember popover takes the popover surface, not the addon's */
+    .eva-popover[role="dialog"][data-state="open"] { background-color: var(--fx-overlay); }
 
     :focus-visible { outline: 1px solid var(--fx-yellow); outline-offset: 2px; }
 

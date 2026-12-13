@@ -1,5 +1,6 @@
 import { pageTitle } from 'ember-page-title';
 import Specimen from '../components/specimen.gts';
+import ChoiceGroupsDemo from '../components/choice-groups-demo.gts';
 
 <template>
   {{pageTitle "Actions"}}
@@ -27,13 +28,7 @@ import Specimen from '../components/specimen.gts';
     </div>
   </Specimen>
 
-  <Specimen @name="toggle-group" @title="Toggle group">
-    <div class="flex flex-wrap gap-1.5" role="group" aria-label="Overrides">
-      <button type="button" class="btn" aria-pressed="true">A.T. field</button>
-      <button type="button" class="btn" aria-pressed="false">Dummy plug</button>
-      <button type="button" class="btn" aria-pressed="false">Berserk</button>
-    </div>
-  </Specimen>
+  <ChoiceGroupsDemo />
 
   <Specimen @name="join" @title="Join">
     <div class="join" role="group" aria-label="Range">

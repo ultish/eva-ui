@@ -104,8 +104,7 @@ const PAGES: Record<
     collapsible: { '.eva-kv-row': 3 },
     menu: { '.menu a': ['Dashboard', 'Telemetry', 'Archive'] },
     popover: {
-      '.dropdown > [role="button"]': ['Inspect sector K4-05 ▾'],
-      '.eva-popover h3': ['K4-05 · Sternal bio-core'],
+      'button[data-open="popover"]': ['Inspect sector K4-05 ▾'],
     },
     dropdown: {
       '.dropdown > [role="button"]': ['Unit options'],

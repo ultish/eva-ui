@@ -5,6 +5,8 @@ import Popover from 'floating-ember/components/popover';
 import Tooltip from 'floating-ember/components/tooltip';
 import tooltip from 'floating-ember/modifiers/tooltip';
 import Specimen from '../components/specimen.gts';
+import AlertDialogDemo from '../components/alert-dialog-demo.gts';
+import ToastDemo from '../components/toast-demo.gts';
 
 const showModal = (id: string) =>
   (document.getElementById(id) as HTMLDialogElement).showModal();
@@ -156,28 +158,10 @@ const showModal = (id: string) =>
   </Specimen>
 
   <Specimen @name="alert-dialog" @title="Alert dialog">
-    <button
-      type="button"
-      class="btn btn-emergency"
-      data-open="alert-dialog"
-      {{on "click" (fn showModal "alert-dialog")}}
-    >Sever umbilical cable</button>
-    <dialog
-      id="alert-dialog"
-      class="modal"
-      role="alertdialog"
-      aria-labelledby="alert-dialog-title"
-    >
-      <div class="modal-box eva-emergency">
-        <div class="eva-hazard" aria-hidden="true"></div>
-        <div class="eva-dialog-jp" aria-hidden="true">電源供給切断確認</div>
-        <h3 id="alert-dialog-title">Confirm umbilical cable severance?</h3>
-        <p>Unit-01 will drop immediately to internal battery reserve.</p>
-        <form method="dialog" class="modal-action">
-          <button type="submit" class="btn">Abort</button>
-          <button type="submit" class="btn btn-emergency">Confirm sever</button>
-        </form>
-      </div>
-    </dialog>
+    <AlertDialogDemo />
+  </Specimen>
+
+  <Specimen @name="toast" @title="Toast">
+    <ToastDemo />
   </Specimen>
 </template>

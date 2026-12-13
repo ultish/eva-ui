@@ -1,6 +1,7 @@
 import { pageTitle } from 'ember-page-title';
 import MilkdownEditor from 'milkdown-ember/components/milkdown-editor';
 import Specimen from '../components/specimen.gts';
+import InputDemo from '../components/input-demo.gts';
 import ChoicesDemo from '../components/choices-demo.gts';
 import { rangeFill } from 'eva-ember';
 
@@ -30,11 +31,7 @@ const sync = 41.3; // percent
 
   <div class="grid gap-8 md:grid-cols-2">
     <Specimen @name="input" @title="Input and textarea">
-      <fieldset class="fieldset">
-        <legend class="fieldset-legend">Callsign</legend>
-        <input class="input w-full" placeholder="type here" />
-        <textarea class="textarea w-full" rows="3" placeholder="notes"></textarea>
-      </fieldset>
+      <InputDemo />
     </Specimen>
 
     <Specimen @name="select" @title="Select">

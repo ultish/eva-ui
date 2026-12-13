@@ -27,7 +27,7 @@ const OPEN = {
     live: 'SEVER UMBILICAL CABLE',
   },
   popover: {
-    demo: '[data-component="popover"] [role="button"]',
+    demo: '[data-open="popover"]',
     live: 'INSPECT SECTOR',
   },
   tooltip: {
