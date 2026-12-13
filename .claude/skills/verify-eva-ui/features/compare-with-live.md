@@ -27,7 +27,7 @@ pnpm screenshots button --out "$DIR"
 - `$DIR/button/styles.txt` has one `## <theme> <width> <part>` section per theme, width (1440, 390) and part. `!` marks a line where live and demo differ.
 - `## <theme> 390 media` must say `pointer:coarse=true max-width:600px=true` for both sides, or the touch pass tested nothing.
 
-`button` has its parts built in. For any other component, name one pair of selectors:
+`button`, `area-chart`, `bar-chart` and `line-chart` have their parts built in. For any other component, name one pair of selectors:
 
 ```sh
 pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge'
