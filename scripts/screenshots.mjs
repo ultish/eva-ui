@@ -47,7 +47,51 @@ const variant = (name) => [
   `.eu-btn[data-variant="${name}"]:not(:disabled)`,
   `.btn-${name}`,
 ];
+/** A part of a chart card: the same class names on both sides. */
+const same = (name, selector) => [name, selector, selector];
+const CARD = [
+  same('card', '.eu-ac'),
+  same('title', '.eu-ac-title'),
+  same('jp', '.eu-ac-jp'),
+  same('desc', '.eu-ac-desc'),
+];
 const PARTS = {
+  'area-chart': [
+    ...CARD,
+    same('range', '.eu-ac-range[aria-pressed="false"]'),
+    same('range-on', '.eu-ac-range[aria-pressed="true"]'),
+    same('tick', '.eu-ac-tick'),
+    same('grid', '.eu-ac-grid'),
+    same('area', '.eu-ac-area'),
+    same('line', '.eu-ac-line'),
+    same('legend', '.eu-ac-legend'),
+    same('foot', '.eu-ac-foot-main'),
+    same('note', '.eu-ac-foot-note'),
+  ],
+  'bar-chart': [
+    ...CARD,
+    same('status', '.eu-chart-status li'),
+    same('tag', '.eu-chart-tags li'),
+    same('step', '.eu-bc-step'),
+    same('cap', '.eu-bc-cap'),
+    same('bar', '.eu-bc-bar'),
+    same('axis', '.eu-bc-axis-line'),
+    same('tick', '.eu-ac-tick'),
+    same('legend', '.eu-ac-legend'),
+    same('foot', '.eu-ac-foot-main'),
+  ],
+  'line-chart': [
+    ...CARD,
+    same('status', '.eu-chart-status li'),
+    same('ylabel', '.eu-lc-ylabel'),
+    same('xlabel', '.eu-lc-xlabel'),
+    same('row', '.eu-lc-row'),
+    same('line', '.eu-lc-line'),
+    same('limit', '.eu-lc-limit'),
+    same('alarm', '.eu-lc-alarm span'),
+    same('dot', '.eu-lc-dot'),
+    same('legend', '.eu-ac-legend'),
+  ],
   button: [
     ...['primary', 'secondary', 'nominal', 'emergency', 'monolith'].map(variant),
     ['disabled', '.eu-btn:disabled', '.btn:disabled'],
