@@ -603,6 +603,10 @@
       font-size: 0.6cqw;
       opacity: 0.75;
     }
+    .eu-cb-tx[data-kind="cap"] {
+      font-size: 0.72cqw;
+      letter-spacing: 0.03em;
+    }
     .eu-cb-tx[data-kind="num"] {
       font-size: 1.15cqw;
       font-weight: 500;
