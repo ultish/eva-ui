@@ -35,7 +35,7 @@ for (const tok of used) for (const [t, body] of Object.entries(themeBlocks)) {
   if (!new RegExp(`${tok}\\s*:`).test(body)) fail(`${tok} not defined for ${t} in vars.css`);
 }
 
-const allow = new Set(['#050505', '#f4f1ea', '#e6e4de', '#050a07', '#7cc0ff', '#081426', '#060608', '#5ee993', '#060a08', '#b8160c', '#2c0402', '#7bb8f5', '#000', '#fff']);
+const allow = new Set(['#050505', '#f4f1ea', '#e6e4de', '#050a07', '#7cc0ff', '#081426', '#060608', '#5ee993', '#060a08', '#b8160c', '#2c0402', '#7bb8f5', '#000', '#fff', '#cfcfcf', '#0a0a0a', '#ffffff']);
 for (const f of ['components.css', 'instruments.css', 'charts.css', 'modern.css', 'integrations/choices.css', 'integrations/floating.css', 'integrations/milkdown.css', 'integrations/glide-data-grid.css']) {
   const css = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {

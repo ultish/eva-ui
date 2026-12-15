@@ -807,4 +807,186 @@
     box-shadow: none;
     animation: none;
   }
+
+  /* System Map (eva-ember-topo): Modern and Mono */
+  /* ============================================================================
+     2 · FUI (modern, mono)
+     ============================================================================ */
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap {
+    --sm-select: var(--fx-white);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap-svg {
+    font-family: var(--eva-telop), ui-sans-serif, system-ui, sans-serif;
+  }
+  /* Geist runs wider than the condensed original: the same boxes, smaller type */
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap text {
+    font-size: calc(var(--fs, 12) * 0.84px);
+  }
+
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-group-frame {
+    stroke: var(--fx-line-2);
+    stroke-dasharray: 3 4;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-group-label {
+    fill: var(--fx-grey);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) :is(.eu-sm-bar, .eu-sm-bar polygon) {
+    fill: var(--fx-card-2);
+    stroke: var(--fx-line-2);
+    stroke-width: 1;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-bar[data-state="warn"] {
+    fill: var(--fx-yellow-dim);
+    stroke: var(--fx-yellow-mid);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-bar[data-state="severed"] polygon {
+    fill: var(--fx-red-fill);
+    stroke: var(--fx-red);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap:not([data-layout="triad"]) .eu-sm-bar[data-state="ok"] {
+    fill: var(--fx-grey-mid);
+    stroke: none;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap:not([data-layout="triad"]) .eu-sm-bar[data-state="warn"] {
+    fill: var(--fx-yellow-mid);
+    stroke: none;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap:not([data-layout="triad"]) .eu-sm-bar[data-state="severed"] polygon {
+    fill: var(--fx-red);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap:not([data-layout="triad"]) .eu-sm-packet { fill: var(--fx-yellow); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-trace {
+    stroke: var(--fx-grey-mid);
+    stroke-width: 1;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-packet { fill: var(--fx-yellow); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-packet[data-state="warn"] { fill: var(--fx-yellow-mid); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-link-label rect { fill: var(--fx-ink); stroke: var(--fx-line-2); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-link-label text { fill: var(--fx-grey); font-family: var(--eva-mono), monospace; }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-link-label[data-state="severed"] rect { stroke: var(--fx-red); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-link-label[data-state="severed"] text { fill: var(--fx-red); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-link-label[data-state="offline"] rect { stroke: var(--fx-grey-dim); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-link-label[data-state="offline"] text { fill: var(--fx-grey-mid); }
+
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab-shape {
+    fill: var(--fx-card-2);
+    stroke: var(--fx-line-2);
+    stroke-width: 1;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap:not([data-layout="triad"]) .eu-sm-slab-shape { stroke-width: 1; }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab-label {
+    fill: var(--fx-white);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab-value {
+    fill: var(--fx-grey);
+    font-family: var(--eva-mono), monospace;
+    opacity: 1;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab[data-status="warn"] .eu-sm-slab-shape { fill: var(--fx-yellow-dim); stroke: var(--fx-yellow); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab[data-status="warn"] :is(.eu-sm-slab-label, .eu-sm-slab-value) { fill: var(--fx-yellow); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab[data-status="fail"] .eu-sm-slab-shape { fill: var(--fx-red-fill); stroke: var(--fx-red); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab[data-status="fail"] .eu-sm-slab-label { fill: var(--fx-white); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab[data-status="fail"] .eu-sm-slab-value { fill: var(--fx-white); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab[data-status="idle"] .eu-sm-slab-shape { fill: var(--fx-card); stroke: var(--fx-blue); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab[data-status="idle"] :is(.eu-sm-slab-label, .eu-sm-slab-value) { fill: var(--fx-blue-lit); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab[data-status="offline"] .eu-sm-slab-shape {
+    fill: var(--fx-ink);
+    stroke: var(--fx-grey-dim);
+    stroke-dasharray: 4 3;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab[data-status="offline"] :is(.eu-sm-slab-label, .eu-sm-slab-value) { fill: var(--fx-grey-mid); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-breach rect { fill: var(--fx-red); opacity: 0.35; }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab[data-selected] .eu-sm-slab-shape,
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-slab:focus-visible .eu-sm-slab-shape {
+    stroke: var(--fx-white);
+    stroke-width: 2;
+  }
+
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-core-shape {
+    fill: var(--fx-ink);
+    stroke: var(--fx-yellow);
+    stroke-width: 1;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-core-label {
+    fill: var(--fx-yellow);
+    font-family: var(--eva-telop), sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-core[data-selected] .eu-sm-core-shape,
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-core:focus-visible .eu-sm-core-shape { stroke: var(--fx-white); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-core[data-status="fail"] .eu-sm-core-shape { fill: var(--fx-red-fill); stroke: var(--fx-red); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-core[data-status="fail"] .eu-sm-core-label { fill: var(--fx-white); }
+
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-verdict rect {
+    fill: var(--fx-card);
+    stroke: var(--fx-line-2);
+    stroke-width: 1;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) :is(.eu-sm-verdict text, .eu-sm-verdict-mark) {
+    fill: var(--fx-white);
+    font-family: var(--eva-telop), sans-serif;
+    font-weight: 400;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-verdict[data-verdict="reject"] rect { fill: var(--fx-red-fill); stroke: var(--fx-red); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-verdict[data-verdict="reject"] text { fill: var(--fx-white); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-verdict[data-verdict="pending"] text { fill: var(--fx-yellow); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-verdict-mark[data-verdict="reject"] { fill: var(--fx-red); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-verdict-mark[data-verdict="pending"] { fill: var(--fx-yellow); }
+
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-file text {
+    fill: var(--fx-grey);
+    font-family: var(--eva-mono), monospace;
+    letter-spacing: 0.02em;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-file text[data-strong] {
+    fill: var(--fx-white);
+    font-family: var(--eva-telop), sans-serif;
+    font-weight: 500;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-title-jp {
+    fill: var(--fx-white);
+    font-family: var(--eva-telop), sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.06em;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-result rect {
+    fill: var(--fx-ink);
+    stroke: var(--fx-line-2);
+    stroke-width: 1;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-result text {
+    fill: var(--fx-yellow);
+    font-family: var(--eva-telop), sans-serif;
+    font-weight: 500;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-result[data-tone="fail"] rect { fill: var(--fx-red-fill); stroke: var(--fx-red); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-result[data-tone="fail"] text { fill: var(--fx-white); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-result[data-tone="warn"] rect { stroke: var(--fx-yellow-mid); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-result[data-tone="warn"] text { fill: var(--fx-yellow); }
+
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap-demo-meta {
+    font: 500 11px/1 var(--eva-mono), monospace;
+    letter-spacing: 0.04em;
+    color: var(--fx-grey);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap-demo-meta strong { color: var(--fx-white); }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap-demo-meta[data-hot] strong { color: var(--fx-red); }
+
+  /* ============================================================================
+     3 · MONO
+     ============================================================================ */
+  /* greys only: a failed slab reads by its light fill and the snapped bars */
+  [data-theme="eva-mono"]:is([data-theme]) .eu-sm-slab[data-status="fail"] .eu-sm-slab-shape { fill: #cfcfcf; stroke: #ffffff; }
+  [data-theme="eva-mono"]:is([data-theme]) .eu-sm-slab[data-status="fail"] :is(.eu-sm-slab-label, .eu-sm-slab-value) { fill: #0a0a0a; }
+  [data-theme="eva-mono"]:is([data-theme]) .eu-sm-breach rect { fill: #0a0a0a; opacity: 0.55; }
+  [data-theme="eva-mono"]:is([data-theme]) .eu-sm-bar[data-state="severed"] polygon { fill: #cfcfcf; stroke: #ffffff; }
+  [data-theme="eva-mono"]:is([data-theme]) .eu-sm-verdict[data-verdict="reject"] rect,
+  [data-theme="eva-mono"]:is([data-theme]) .eu-sm-result[data-tone="fail"] rect { fill: #cfcfcf; stroke: #ffffff; }
+  [data-theme="eva-mono"]:is([data-theme]) :is(.eu-sm-verdict[data-verdict="reject"] text, .eu-sm-result[data-tone="fail"] text) { fill: #0a0a0a; }
 }
