@@ -4,7 +4,9 @@ import { fn, hash } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { pageTitle } from 'ember-page-title';
 import {
+  ConnectorsAutoplay,
   EvaAlertFlash,
+  EvaConnectors,
   EvaCountdown,
   EvaCountdownDigits,
   EvaEmergency,
@@ -17,7 +19,9 @@ import {
   EvaStatusPlate,
   EvaWaveform,
   EvaSegmented,
+  connectorsPreset,
   rangeFill,
+  type ConnectorsLevel,
   type HexFieldMode,
   type AlertFlashVariant,
   type EmergencyOptions,
@@ -148,6 +152,66 @@ class EmergencyDemo extends Component {
         RAISE EVACUATION
       </EvaEmergencyTrigger>
     </div>
+  </template>
+}
+
+const LEVELS = ['standby', 'contact', 'critical', 'berserk'] as const;
+
+class ConnectorsDemo extends Component {
+  @tracked seated: string[] = connectorsPreset('critical');
+  @tracked level: ConnectorsLevel | '' = 'critical';
+  @tracked sweep = 0;
+  autoplay = new ConnectorsAutoplay(this, connectorsPreset('contact'));
+
+  setLevel = (level: ConnectorsLevel) => {
+    this.level = level;
+    this.seated = connectorsPreset(level);
+  };
+  change = (ids: string[]) => {
+    this.level = '';
+    this.seated = ids;
+  };
+  replay = () => (this.sweep += 1);
+  toggleAutoplay = () => (this.autoplay.running = !this.autoplay.running);
+
+  <template>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="join">
+        {{#each LEVELS as |level|}}
+          <button
+            type="button"
+            class="btn btn-sm join-item"
+            data-level={{level}}
+            aria-pressed={{same level this.level}}
+            {{on "click" (fn this.setLevel level)}}
+          >{{level}}</button>
+        {{/each}}
+      </div>
+      <button type="button" class="btn btn-sm" {{on "click" this.replay}}>
+        REPLAY SWEEP
+      </button>
+    </div>
+    <EvaConnectors
+      @value={{this.seated}}
+      @onValueChange={{this.change}}
+      @sweepKey={{this.sweep}}
+      @sweepOnMount={{true}}
+    />
+    <div class="flex items-center justify-between gap-3">
+      <span class="text-xs">COUPLING · AUTOPLAY</span>
+      <button
+        type="button"
+        class="btn btn-sm"
+        aria-pressed={{if this.autoplay.running "true" "false"}}
+        {{on "click" this.toggleAutoplay}}
+      >AUTOPLAY</button>
+    </div>
+    <EvaConnectors
+      @variant="coupling"
+      @value={{this.autoplay.seated}}
+      @interactive={{false}}
+      @labels="codes"
+    />
   </template>
 }
 
@@ -377,6 +441,10 @@ class WaveformDemo extends Component {
 
   <Specimen @name="emergency" @title="Emergency">
     <EmergencyDemo />
+  </Specimen>
+
+  <Specimen @name="connectors" @title="Connectors">
+    <ConnectorsDemo />
   </Specimen>
 
   <Specimen @name="countdown" @title="Countdown">

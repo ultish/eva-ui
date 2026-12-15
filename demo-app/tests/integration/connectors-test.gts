@@ -17,6 +17,10 @@ const bar = (code: string) =>
   document.querySelector<HTMLButtonElement>(`.eu-cb-bar[aria-label^="${code} "]`)!;
 const pressed = () => document.querySelectorAll('.eu-cb-bar[aria-pressed="true"]').length;
 
+class Replay {
+  @tracked key = 0;
+}
+
 class Seated {
   @tracked ids: string[] = [];
 }
@@ -38,7 +42,7 @@ module('Integration | Component | connectors', function (hooks) {
     assert.strictEqual(pressed(), 62);
     assert.dom(wrap()).hasAttribute('role', 'group').hasAttribute('aria-label', 'Connector wall').hasAttribute('tabindex', '0');
     assert.dom(root()).hasAttribute('data-seated', '62/95').hasAttribute('data-phase', 'done').hasAttribute('data-variant', 'slab');
-    assert.dom(root()).hasStyle({ '--cb-sweep': `${CONNECTORS_SWEEP_MS}ms` } as never);
+    assert.strictEqual(root().style.getPropertyValue('--cb-sweep'), '2652ms');
     assert.strictEqual(CONNECTORS_SWEEP_MS, 2652);
     assert.dom(bar('R-0301')).hasAttribute('aria-label', 'R-0301 seated');
     assert.dom(bar('G22')).hasAttribute('aria-label', 'G22 severed');
@@ -60,11 +64,12 @@ module('Integration | Component | connectors', function (hooks) {
   test('each bar sits where the drawing puts it', async function (assert) {
     await render(<template><EvaConnectors /></template>);
     // column a falls (skew +), column b rises (skew -, bar starts R lower)
-    assert.dom(bar('R-0301')).hasStyle({ left: '-0.6px' } as never).hasAttribute('data-slope', 'fall');
+    assert.dom(bar('R-0301')).hasAttribute('data-slope', 'fall');
+    assert.strictEqual(bar('R-0301').style.left, '-0.6cqw');
     assert.strictEqual(bar('R-0301').style.top, '-3.4cqw');
-    assert.strictEqual(bar('R-0301').style.transform, 'skewY(17.76deg)');
+    assert.strictEqual(bar('R-0301').style.transform, 'skewY(17.77deg)');
     assert.strictEqual(bar('E13').style.top, '2.9cqw');
-    assert.strictEqual(bar('E13').style.transform, 'skewY(-17.76deg)');
+    assert.strictEqual(bar('E13').style.transform, 'skewY(-17.77deg)');
     assert.dom(bar('E13')).hasAttribute('data-slope', 'rise');
     assert.dom(bar('MTA-031')).hasAttribute('data-slope', 'flat');
     assert.strictEqual(bar('MTA-031').style.transform, 'skewY(0deg)');
@@ -118,9 +123,7 @@ module('Integration | Component | connectors', function (hooks) {
   });
 
   test('changing sweepKey replays the sweep', async function (assert) {
-    const state = new (class {
-      @tracked key = 0;
-    })();
+    const state = new Replay();
     await render(<template><EvaConnectors @sweepKey={{state.key}} /></template>);
     assert.dom(root()).hasAttribute('data-phase', 'done');
     state.key = 1;

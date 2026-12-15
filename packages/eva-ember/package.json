@@ -72,6 +72,7 @@
       "./components/area-chart.js": "./dist/_app_/components/area-chart.js",
       "./components/bar-chart.js": "./dist/_app_/components/bar-chart.js",
       "./components/chart-parts.js": "./dist/_app_/components/chart-parts.js",
+      "./components/connectors.js": "./dist/_app_/components/connectors.js",
       "./components/countdown-digits.js": "./dist/_app_/components/countdown-digits.js",
       "./components/countdown.js": "./dist/_app_/components/countdown.js",
       "./components/emergency-hex.js": "./dist/_app_/components/emergency-hex.js",
