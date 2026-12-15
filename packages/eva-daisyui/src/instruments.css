@@ -936,7 +936,7 @@
       height: 9px;
     }
 
-    :is(.eu-atf, .eu-wf, .eu-harmonics-frame, .eu-sync, .eu-sync-part) {
+    :is(.eu-atf, .eu-wf, .eu-harmonics-frame, .eu-sync, .eu-sync-svg) {
       /* inherited from the live page, which their text relies on (as the charts do) */
       font-size: 14px;
       font-weight: 460;
