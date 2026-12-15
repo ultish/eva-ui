@@ -62,7 +62,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Waveform (Harmonics) | eva-ember | med | ✅ O M Mo, compared with the live page |
 | Emergency (full-viewport) | eva-ember | med | ✅ O M Mo, `EvaEmergency` / `EvaEmergencyTrigger`, compared open with the live page at 1440px and 390px touch (`node scripts/emergency.mjs`); no sound cue |
 | Scope, Phase Plot, Offset Strips, Sync Block (+ sync model) | eva-ember | med | ✅ O M Mo, compared with the live pages |
-| Connectors | eva-ember | med-high | ⬜ |
+| Connectors | eva-ember | med-high | ✅ O M Mo, `EvaConnectors` (slab + coupling), `connectorsPreset`, `ConnectorsAutoplay`, compared with the live page at 1440px and 390px touch (`pnpm screenshots connectors`); no sound cue |
 | System Map | eva-ember-topo | med-high | ⬜ |
 | Topo Map | eva-ember-topo | high | ⬜ |
 | Logic Flow | eva-ember-flow | high | ⬜ |

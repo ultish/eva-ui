@@ -80,6 +80,21 @@ export type {
   ChartTone,
 } from './chart.ts';
 export {
+  default as EvaConnectors,
+  type ConnectorsLabels,
+  type ConnectorsVariant,
+} from './components/connectors.gts';
+export {
+  CONNECTORS_ORDER,
+  CONNECTORS_SWEEP_MS,
+  CONNECTORS_TOTAL,
+  connectorsAutoplayFrame,
+  connectorsPreset,
+  type ConnectorsAutoplayOptions,
+  type ConnectorsLevel,
+} from './connectors-wall.ts';
+export { default as ConnectorsAutoplay } from './connectors-autoplay.ts';
+export {
   SyncModel,
   syncPreset,
   SYNC_STEP,
