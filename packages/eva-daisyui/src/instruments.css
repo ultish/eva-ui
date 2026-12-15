@@ -1,5 +1,6 @@
 /* Instrument components of eva-ember: Alert Flash, Emergency Hex, Countdown,
- * Meter, Level Bars, Stat Tile, Status Plate, Hex Field, Waveform.
+ * Meter, Level Bars, Stat Tile, Status Plate, Sync Block and its parts, Hex
+ * Field, Waveform.
  * Structure and animation from reference/evangelion-react/styles. Colours are
  * read from local variables (--af-*, --hex-*, --cd-*) that default to Eva
  * tokens (vars.css). Modern and Mono differences live in modern.css. */
@@ -676,8 +677,15 @@
     }
 
     /* ---------- Stat Tile and Status Plate ---------- */
-    .eu-sync-part {
+    :is(.eu-sync, .eu-sync-part) {
       --sy-frame: var(--eu-accent);
+      --sy-frame-soft: var(--eu-sync-frame-soft);
+      --sy-grid: var(--eu-sync-grid);
+      --sy-bg: var(--eu-sync-bg);
+      --sy-ref: var(--eu-sync-ref);
+      --sy-lock: var(--eu-sync-lock);
+      --sy-band: var(--eu-sync-band);
+      --sy-band-edge: var(--eu-sync-band-edge);
       --sy-ink: var(--eu-ink);
       --sy-muted: var(--eu-sync-muted);
       --sy-drift: var(--eu-sync-drift);
@@ -712,6 +720,105 @@
       .eu-sync-ro-v b { font-size: 32px; }
       .eu-sync-ro-k { white-space: normal; line-height: 1.25; }
       .eu-sync-ro-k i { margin-left: 0; display: inline-block; }
+    }
+
+    /* ---------- Sync Block, Phase Plot, Scope, Offset Strips ---------- */
+    .eu-sync { width: 100%; display: flex; flex-direction: column; background: var(--sy-bg); border: 2px solid var(--sy-frame); color: var(--sy-ink); font-family: var(--sy-label); }
+    .eu-sync-head { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-bottom: 2px solid var(--sy-frame); }
+    .eu-sync-title { display: inline-flex; align-items: baseline; gap: 8px; padding: 3px 10px 2px; border: 2px solid var(--sy-frame); border-radius: 6px; color: var(--sy-frame); font: 700 18px/1 var(--sy-label); letter-spacing: 0.06em; }
+    .eu-sync-title-jp { font: 800 15px/1 var(--sy-jp); letter-spacing: 0.04em; }
+    .eu-sync-source { display: flex; flex-direction: column; gap: 3px; min-width: 0; color: var(--sy-frame); font: 700 13px/1.05 var(--sy-label); letter-spacing: 0.06em; }
+    .eu-sync-meta { color: var(--sy-muted); font: 400 11px/1 var(--sy-mono); letter-spacing: 0.04em; }
+    .eu-sync-head .eu-sync-plate { margin-left: auto; }
+    .eu-sync-readouts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 2px solid var(--sy-frame); }
+    .eu-sync-readouts > .eu-sync-ro + .eu-sync-ro { border-left: 1px solid var(--sy-frame-soft); }
+
+    .eu-sync-scroll { overflow-x: auto; padding: 12px 12px 6px; }
+    .eu-sync-plots { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 640px; }
+    .eu-sync-plots[data-plot][data-scope] { grid-template-columns: minmax(0, 470fr) minmax(0, 480fr); column-gap: 5%; }
+    .eu-sync-plots-wide { grid-column: 1 / -1; }
+    .eu-sync-svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .eu-sync-svg text { fill: var(--sy-muted); }
+    .eu-sync-svg .eu-sync-cap { fill: var(--sy-frame) !important; font: 700 12px var(--sy-label); letter-spacing: 0.1em; }
+    .eu-sync-cap-jp { font: 800 10px var(--sy-jp); letter-spacing: 0.04em; }
+    .eu-sync-svg .eu-sync-lbl { fill: var(--sy-ink) !important; font: 700 12px var(--sy-label); letter-spacing: 0.06em; }
+    .eu-sync-num { font: 400 11px var(--sy-mono); }
+    .eu-sync-num[data-zero] { fill: var(--sy-ink) !important; }
+    .eu-sync-unit { font: 700 10px var(--sy-label); letter-spacing: 0.1em; }
+
+    .eu-sync-axis { stroke: var(--sy-frame); stroke-width: 2; }
+    .eu-sync-tick { stroke: var(--sy-frame); stroke-width: 1.2; }
+    .eu-sync-tick[data-zero] { stroke: var(--sy-ink); stroke-width: 2; }
+    .eu-sync-band { fill: var(--sy-band); }
+    .eu-sync-limit { stroke: var(--sy-band-edge); stroke-width: 1.5; }
+
+    .eu-sync-scope-bg { fill: none; }
+    .eu-sync-scope-frame { fill: none; stroke: var(--sy-frame); stroke-width: 1.5; }
+    .eu-sync-grid { stroke: var(--sy-grid); stroke-width: 1; }
+    .eu-sync-grid[data-zero] { stroke: var(--sy-frame-soft); stroke-width: 1.2; }
+
+    .eu-sync-ref { fill: none; stroke: var(--sy-ref); stroke-width: 3; stroke-linejoin: round; }
+    :is(.eu-sync-trace, .eu-sync-fan, .eu-sync-hist) { fill: none; stroke: var(--sy-lock); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
+    .eu-sync-end { fill: var(--sy-lock); }
+    .eu-sync-trace[data-state="drift"],
+    .eu-sync-fan-row[data-state="drift"] .eu-sync-fan { stroke: var(--sy-drift); stroke-width: 1.5; }
+    .eu-sync-fan-row[data-state="drift"] .eu-sync-end { fill: var(--sy-drift); }
+    .eu-sync-trace[data-state="out"],
+    .eu-sync-fan-row[data-state="out"] .eu-sync-fan { stroke: var(--sy-out); stroke-width: 1.8; }
+    .eu-sync-fan-row[data-state="out"] .eu-sync-end { fill: var(--sy-out); }
+    .eu-sync-svg .eu-sync-fan-row[data-state="out"] .eu-sync-lbl { fill: var(--sy-out) !important; }
+
+    .eu-sync-strip { fill: none; stroke: var(--sy-frame-soft); stroke-width: 1; }
+    .eu-sync-zero { stroke: var(--sy-grid); stroke-width: 1; }
+    .eu-sync-edge { stroke: var(--sy-band-edge); stroke-width: 1; opacity: 0.5; }
+    .eu-sync-now { stroke: var(--sy-frame); stroke-width: 2; }
+    .eu-sync-hist { stroke-width: 1.6; }
+    .eu-sync-hist[data-out] { stroke: var(--sy-out); stroke-width: 2; }
+    .eu-sync-svg .eu-sync-val { fill: var(--sy-ink) !important; font: 400 15px var(--sy-mono); font-variant-numeric: tabular-nums; }
+    .eu-sync-svg .eu-sync-row[data-state="drift"] .eu-sync-val { fill: var(--sy-drift) !important; }
+    .eu-sync-svg .eu-sync-row[data-state="out"] :is(.eu-sync-val, .eu-sync-lbl) { fill: var(--sy-out) !important; }
+    .eu-sync-row[data-state="out"] .eu-sync-strip { stroke: var(--sy-out); }
+
+    .eu-sync-tag rect { fill: none; stroke: var(--sy-frame-soft); stroke-width: 1.5; }
+    .eu-sync-tag text { font: 700 12px var(--sy-label); letter-spacing: 0.08em; }
+    .eu-sync-tag-jp { font: 800 11px var(--sy-jp); letter-spacing: 0.02em; }
+    .eu-sync-row[data-state="lock"] .eu-sync-tag text { fill: var(--sy-mint); }
+    .eu-sync-row[data-state="drift"] .eu-sync-tag rect { stroke: var(--sy-drift); }
+    .eu-sync-row[data-state="drift"] .eu-sync-tag text { fill: var(--sy-drift); }
+    .eu-sync-row[data-state="out"] .eu-sync-tag rect { fill: var(--sy-out); stroke: var(--sy-out); }
+    .eu-sync-row[data-state="out"] .eu-sync-tag text { fill: var(--sy-out-ink); }
+
+    .eu-sync-alarm { display: none; }
+    .eu-sync-scope[data-state="out"] .eu-sync-alarm { display: inline; }
+    .eu-sync-alarm rect { fill: var(--sy-out); stroke: var(--sy-out); stroke-width: 2; }
+    .eu-sync-svg .eu-sync-alarm text { fill: var(--sy-out-ink) !important; font: 700 22px var(--sy-label); letter-spacing: 0.08em; }
+    .eu-sync-svg .eu-sync-alarm .eu-sync-alarm-jp { font: 800 16px var(--sy-jp); letter-spacing: 0.12em; }
+
+    /* stepped blink: on / off, never a fade */
+    .eu-sync-scope[data-state="out"] .eu-sync-alarm,
+    .eu-sync-row[data-state="out"] .eu-sync-tag { animation: eu-sync-blink calc(var(--eu-beat, 500ms) * 2) steps(1, end) infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .eu-sync-scope[data-state="out"] .eu-sync-alarm,
+      .eu-sync-row[data-state="out"] .eu-sync-tag { animation: none; }
+    }
+
+    @media (max-width: 720px) {
+      .eu-sync-head { flex-wrap: wrap; }
+      .eu-sync-head .eu-sync-plate { margin-left: 0; }
+      .eu-sync-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .eu-sync-readouts > .eu-sync-ro:nth-child(3) { border-left: 0; }
+      .eu-sync-readouts > .eu-sync-ro:nth-child(n + 3) { border-top: 1px solid var(--sy-frame-soft); }
+    }
+
+    /* phones: the plot, the scope and the strips stack at the column width; the
+       plot and scope shrink, so their type is drawn larger */
+    @media (max-width: 600px) {
+      .eu-sync-plots { min-width: 0; }
+      .eu-sync-plots[data-plot][data-scope] { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+      .eu-sync-scroll { overflow-x: visible; }
+      :is(.eu-sync-phase, .eu-sync-scope) :is(.eu-sync-cap, .eu-sync-unit, .eu-sync-lbl) { font-size: 15px !important; }
+      :is(.eu-sync-phase, .eu-sync-scope) .eu-sync-num { font-size: 14px !important; }
+      :is(.eu-sync-phase, .eu-sync-scope) .eu-sync-cap-jp { font-size: 13px !important; }
     }
 
     /* ---------- Hex Field ---------- */
@@ -1033,7 +1140,7 @@
       height: 9px;
     }
 
-    :is(.eu-atf, .eu-wf, .eu-harmonics-frame) {
+    :is(.eu-atf, .eu-wf, .eu-harmonics-frame, .eu-sync, .eu-sync-svg) {
       /* inherited from the live page, which their text relies on (as the charts do) */
       font-size: 14px;
       font-weight: 460;
@@ -1049,6 +1156,16 @@
   }
 }
 
+@keyframes eu-sync-blink {
+  0%,
+  62% {
+    opacity: 1;
+  }
+  63%,
+  100% {
+    opacity: 0.22;
+  }
+}
 @keyframes eu-af-scroll {
   to {
     transform: translateX(calc(-100% / 6));

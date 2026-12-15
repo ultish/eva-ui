@@ -61,7 +61,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Hex Field (A.T. field) | eva-ember | med | ✅ O M Mo, compared with the live page |
 | Waveform (Harmonics) | eva-ember | med | ✅ O M Mo, compared with the live page |
 | Emergency (full-viewport) | eva-ember | med | ✅ O M Mo, `EvaEmergency` / `EvaEmergencyTrigger`, compared open with the live page at 1440px and 390px touch (`node scripts/emergency.mjs`); no sound cue |
-| Scope, Phase Plot, Offset Strips, Sync Block | eva-ember | med | ⬜ |
+| Scope, Phase Plot, Offset Strips, Sync Block (+ sync model) | eva-ember | med | ✅ O M Mo, compared with the live pages |
 | Connectors | eva-ember | med-high | ✅ O M Mo, `EvaConnectors` (slab + coupling), `connectorsPreset`, `ConnectorsAutoplay`, compared with the live page at 1440px and 390px touch (`pnpm screenshots connectors`); no sound cue |
 | System Map | eva-ember-topo | med-high | ⬜ |
 | Topo Map | eva-ember-topo | high | ⬜ |
@@ -130,3 +130,12 @@ Button, toggle group, badge, checkbox, radio, switch, slider, progress, input, t
 - **Select.** 16px more end padding for daisyUI's chevron, drawn as two triangles rather than `▾`. The open list has no kanji column.
 
 Phase 2 widgets (2026-12-14): toast, segmented control, toggle group, input group, popover and alert dialog, compared in all three themes with `pnpm screenshots`. Left as they are: the live docs page's inherited body type (14px, weight 460) is not copied; the popover has no `aria-labelledby` (floating-ember's `Popover` takes no attributes for its panel); Tab on an open popover stays trapped on the panel, where live closes it and moves to the next control (floating-ember 0.2.0 always activates a focus trap, `@modal` only adds a scrim; Escape and outside click close it on both).
+
+Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm screenshots <name>`, all three themes at 1440 and at 390px with touch:
+
+- Every computed style matches live (colours, strokes, type sizes, weights, line-heights, letter-spacing, animation and reduced-motion) except the lines below.
+- Font family lists differ by name only (live's fallback faces; `mincho` against `Shippori Mincho B1`; variable `Geist` against `Geist Sans`).
+- Widths: the demo column is wider than the live card at 390px (342px against 302px in Original, 324px in Modern and Mono) and about 14px wider at 1440 in Modern and Mono. Drawing heights follow from the width, with the same aspect ratio. Sync Block's stacked height and its Modern/Mono header wrap at 390px follow from that width.
+- The model is `SyncModel` (a class with a tracked `reading`) in place of React's `useSyncModel`; a part given `@model` shares its clock, otherwise it runs its own. The clock runs on `requestAnimationFrame` only while an observed drawing is on screen and the tab is visible; reduced motion and `@paused` draw still frames and a scenario change jumps to its end.
+- The live "PLATES ON/OFF" switch is not documented; the demo's switch hides the header plate and the scope's alarm plate.
+

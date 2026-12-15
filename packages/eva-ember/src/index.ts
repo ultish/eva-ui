@@ -94,3 +94,23 @@ export {
   type ConnectorsLevel,
 } from './connectors-wall.ts';
 export { default as ConnectorsAutoplay } from './connectors-autoplay.ts';
+  SyncModel,
+  syncPreset,
+  SYNC_STEP,
+  type ResolvedSyncChannel,
+  type SyncAlert,
+  type SyncChannel,
+  type SyncFrame,
+  type SyncModelOptions,
+  type SyncReading,
+  type SyncScenario,
+  type SyncSourceArgs,
+  type SyncState,
+} from './sync-model.ts';
+export { default as EvaPhasePlot } from './components/phase-plot.gts';
+export { default as EvaScope } from './components/scope.gts';
+export {
+  default as EvaOffsetStrips,
+  type OffsetStripTags,
+} from './components/offset-strips.gts';
+export { default as EvaSyncBlock } from './components/sync-block.gts';
