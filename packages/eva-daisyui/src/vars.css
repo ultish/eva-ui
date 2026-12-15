@@ -86,6 +86,14 @@
   /* stat tile and status plate, as in evangelion-sync.css */
   --eu-sync-muted: rgba(244, 232, 220, 0.58);
   --eu-sync-out-ink: #3a0603;
+  /* scope, phase plot, offset strips and sync block */
+  --eu-sync-frame-soft: rgba(240, 135, 36, 0.34);
+  --eu-sync-grid: rgba(240, 135, 36, 0.2);
+  --eu-sync-bg: #060405;
+  --eu-sync-ref: #f4e8dc;
+  --eu-sync-lock: #f3d76a;
+  --eu-sync-band: rgba(94, 227, 155, 0.1);
+  --eu-sync-band-edge: rgba(94, 227, 155, 0.55);
   /* unlit cell of a level bar */
   --eu-life-off: #160a0a;
 
