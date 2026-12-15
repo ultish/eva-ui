@@ -204,6 +204,29 @@ module('Integration | Component | connectors', function (hooks) {
     assert.dom(target).hasAria('pressed', 'false');
   });
 
+  test('bars, wiring and plate stay attached to each other at every width', async function (assert) {
+    for (const width of [380, 720, 1100, 1700]) {
+      await render(
+        <template>
+          <div style="width: {{width}}px"><EvaConnectors /></div>
+        </template>,
+      );
+      const wall = document.querySelector<HTMLElement>('.eu-cb-wall')!;
+      const unit = wall.offsetWidth / 1060;
+      const near = (a: number, b: number) => Math.abs(a - b) <= 1;
+      // E13 sits at x = 124, top 29 wall units; the wiring svg covers the wall
+      assert.true(near(bar('E13').offsetLeft, 124 * unit), `left at ${width}px`);
+      assert.true(near(bar('E13').offsetTop, 29 * unit), `top at ${width}px`);
+      // #ember-testing is scaled, so compare rects with rects
+      const svg = document.querySelector('.eu-cb-wiring')!.getBoundingClientRect();
+      const box = wall.getBoundingClientRect();
+      assert.true(near(svg.width, box.width), `wiring width at ${width}px`);
+      assert.true(near(svg.height, box.height), `wiring height at ${width}px`);
+      const plate = document.querySelector<HTMLElement>('.eu-cb-plate')!;
+      assert.true(near(plate.offsetWidth, 106 * unit), `plate width at ${width}px`);
+    }
+  });
+
   test('a touch pointer never starts a drag', async function (assert) {
     await render(<template><div style="width: 300px"><EvaConnectors /></div></template>);
     const w = wrap();

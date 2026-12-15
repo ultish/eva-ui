@@ -176,11 +176,11 @@ class ConnectorsDemo extends Component {
 
   <template>
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="join">
+      <div class="flex flex-wrap gap-2">
         {{#each LEVELS as |level|}}
           <button
             type="button"
-            class="btn btn-sm join-item"
+            class="btn btn-sm"
             data-level={{level}}
             aria-pressed={{same level this.level}}
             {{on "click" (fn this.setLevel level)}}

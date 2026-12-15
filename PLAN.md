@@ -88,7 +88,7 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 - [x] Waveform (Harmonics)
 - [x] Emergency (full-viewport takeover)
 - [ ] Scope, Phase Plot, Offset Strips, Sync Block (+ sync model)
-- [ ] Connectors
+- [x] Connectors
 
 ## Phase 5: heavy components
 
