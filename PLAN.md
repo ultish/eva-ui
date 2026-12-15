@@ -87,7 +87,7 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 - [x] Hex Field (A.T. field; canvas skin from tokens, observe theme change)
 - [x] Waveform (Harmonics)
 - [ ] Emergency (full-viewport takeover)
-- [ ] Scope, Phase Plot, Offset Strips, Sync Block (+ sync model)
+- [x] Scope, Phase Plot, Offset Strips, Sync Block (+ sync model: `SyncModel`, `syncPreset`)
 - [ ] Connectors
 
 ## Phase 5: heavy components
