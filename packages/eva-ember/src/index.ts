@@ -94,6 +94,7 @@ export {
   type ConnectorsLevel,
 } from './connectors-wall.ts';
 export { default as ConnectorsAutoplay } from './connectors-autoplay.ts';
+export {
   SyncModel,
   syncPreset,
   SYNC_STEP,
