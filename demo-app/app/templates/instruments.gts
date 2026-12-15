@@ -1,13 +1,15 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { fn } from '@ember/helper';
+import { fn, hash } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { pageTitle } from 'ember-page-title';
 import {
   EvaAlertFlash,
   EvaCountdown,
   EvaCountdownDigits,
+  EvaEmergency,
   EvaEmergencyHex,
+  EvaEmergencyTrigger,
   EvaHexField,
   EvaLevelBars,
   EvaMeter,
@@ -18,6 +20,7 @@ import {
   rangeFill,
   type HexFieldMode,
   type AlertFlashVariant,
+  type EmergencyOptions,
   type StatusTone,
 } from 'eva-ember';
 import {
@@ -86,6 +89,65 @@ class AlertFlashDemo extends Component {
       @duration={{3000}}
       @onDone={{this.done}}
     />
+  </template>
+}
+
+const WITH_MESSAGE: EmergencyOptions = {
+  code: 'K4-ALM-0712 · SECTOR 9',
+  message:
+    'Containment pressure lost in the lower cage. KESTREL-04 restraint bolts are holding on reserve power.',
+};
+const EVACUATION: EmergencyOptions = {
+  label: 'EVACUATE',
+  code: 'K4-EVC-0031',
+  message: 'Lower cage venting. Clear decks 7 through 9.',
+  from: 'left',
+  pulse: 'blink',
+};
+
+class EmergencyDemo extends Component {
+  @tracked open = false;
+  @tracked options: EmergencyOptions = {};
+
+  raise = (options: EmergencyOptions) => {
+    this.options = options;
+    this.open = true;
+  };
+  change = (open: boolean) => (this.open = open);
+
+  <template>
+    <p class="text-center">
+      ALARM STATE:
+      <strong class={{if this.open "text-error" "text-success"}}>
+        {{if this.open "RAISED" "CLEAR"}}
+      </strong>
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <button
+        type="button"
+        class="btn btn-emergency"
+        data-raise="default"
+        {{on "click" (fn this.raise (hash))}}
+      >RAISE EMERGENCY</button>
+      <button
+        type="button"
+        class="btn"
+        {{on "click" (fn this.raise WITH_MESSAGE)}}
+      >RAISE WITH MESSAGE</button>
+      <EvaEmergency
+        @open={{this.open}}
+        @onOpenChange={{this.change}}
+        @label={{this.options.label}}
+        @message={{this.options.message}}
+        @code={{this.options.code}}
+      />
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <EvaEmergencyTrigger class="btn btn-emergency" />
+      <EvaEmergencyTrigger class="btn" @emergency={{EVACUATION}}>
+        RAISE EVACUATION
+      </EvaEmergencyTrigger>
+    </div>
   </template>
 }
 
@@ -311,6 +373,10 @@ class WaveformDemo extends Component {
         @ignite={{true}}
       />
     </div>
+  </Specimen>
+
+  <Specimen @name="emergency" @title="Emergency">
+    <EmergencyDemo />
   </Specimen>
 
   <Specimen @name="countdown" @title="Countdown">

@@ -97,7 +97,7 @@ try {
   await page.emulateMediaFeatures([
     { name: 'prefers-reduced-motion', value: 'reduce' },
   ]);
-  page.setDefaultTimeout(20_000);
+  page.setDefaultTimeout(90_000);
 
   for (const [theme, eva] of Object.entries(EVA)) {
     run.step(`${theme} progress`);

@@ -19,6 +19,8 @@ import { EvaAlertFlash, EvaCountdown, EvaCountdownDigits, EvaEmergencyHex } from
 
 - `EvaAlertFlash`: `@variant` (`emergency`, `danger`, `alert`), `@open`, `@word`, `@jp`, `@tag`, `@speed`, `@align` (`marquee`, `center`), `@rate` (at most 3 per second), `@duration`, `@onDone`, `@contained`. Full screen unless `@contained`; `onDone` also fires on Escape.
 - `EvaEmergencyHex`: `@word`, `@size`, `@tone` (`red`, `amber`, `grey`), `@lit`, `@ignite`, `@grain`, `@decorative`.
+- `EvaEmergency`: full-viewport alarm takeover, a modal you control with `@open` and `@onOpenChange` (false on Escape and ACKNOWLEDGE). `@label`, `@message`, `@code`, `@dismissible`, `@onAcknowledge`, `@from` (`scatter`, `right`, `left`, `center`), `@igniteMs`, `@pulse` (`strobe`, `steady`, `breathe`, `blink`), `@seed`. No sound.
+- `EvaEmergencyTrigger`: a button that owns that state; pass the options above as `@emergency`.
 - `EvaCountdown`: the chassis with its tempo lamps and power switches. `@seconds`, `@tempo` and `@power` set the starting state.
 - `EvaCountdownDigits`: the 7-segment numerals alone. Wrap them in `<div class="eu-countdown-chassis" data-power="internal">` for the frame and colour.
 
