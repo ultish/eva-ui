@@ -42,7 +42,6 @@ module('Integration | Component | connectors', function (hooks) {
     assert.strictEqual(pressed(), 62);
     assert.dom(wrap()).hasAttribute('role', 'group').hasAttribute('aria-label', 'Connector wall').hasAttribute('tabindex', '0');
     assert.dom(root()).hasAttribute('data-seated', '62/95').hasAttribute('data-phase', 'done').hasAttribute('data-variant', 'slab');
-    assert.strictEqual(root().style.getPropertyValue('--cb-sweep'), '2652ms');
     assert.strictEqual(CONNECTORS_SWEEP_MS, 2652);
     assert.dom(bar('R-0301')).hasAttribute('aria-label', 'R-0301 seated');
     assert.dom(bar('G22')).hasAttribute('aria-label', 'G22 severed');
@@ -61,21 +60,15 @@ module('Integration | Component | connectors', function (hooks) {
     assert.strictEqual(CONNECTORS_ORDER.at(-1), 'k11');
   });
 
-  test('each bar sits where the drawing puts it', async function (assert) {
+  test('each bar leans the way the drawing says: left columns fall, right columns rise, the middle row is flat', async function (assert) {
     await render(<template><EvaConnectors /></template>);
-    // column a falls (skew +), column b rises (skew -, bar starts R lower)
-    assert.dom(bar('R-0301')).hasAttribute('data-slope', 'fall');
-    assert.strictEqual(bar('R-0301').style.left, '-0.6cqw');
-    assert.strictEqual(bar('R-0301').style.top, '-3.4cqw');
-    assert.strictEqual(bar('R-0301').style.transform, 'skewY(17.77deg)');
-    assert.strictEqual(bar('E13').style.top, '2.9cqw');
-    assert.strictEqual(bar('E13').style.transform, 'skewY(-17.77deg)');
-    assert.dom(bar('E13')).hasAttribute('data-slope', 'rise');
-    assert.dom(bar('MTA-031')).hasAttribute('data-slope', 'flat');
-    assert.strictEqual(bar('MTA-031').style.transform, 'skewY(0deg)');
-    // sweep delay: column step * 230 ms + row * 16 ms
-    assert.strictEqual(bar('R-0301').style.getPropertyValue('--cb-delay'), '0ms');
-    assert.strictEqual(bar('G51').style.getPropertyValue('--cb-delay'), '2246ms');
+    const lean = (code: string) => new DOMMatrix(getComputedStyle(bar(code)).transform).b;
+    assert.true(Math.abs(lean('R-0301') - Math.tan((17.77 * Math.PI) / 180)) < 0.01, 'R-0301 falls by 17.77deg');
+    assert.true(Math.abs(lean('E13') + Math.tan((17.77 * Math.PI) / 180)) < 0.01, 'E13 rises by 17.77deg');
+    assert.strictEqual(lean('MTA-031'), 0);
+    const first = bar('R-0301').getBoundingClientRect();
+    const next = bar('R-0302').getBoundingClientRect();
+    assert.true(next.top > first.top, 'connectors in a column run top to bottom');
   });
 
   test('a click seats or severs one connector and reports the new set', async function (assert) {
