@@ -54,7 +54,7 @@ class MapDemo extends Component {
   }
 
   <template>
-    <div class="eu-sysmap-demo">
+    <div class="eu-sysmap-demo max-w-[716px]">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <EvaSegmented
           @label="Layout"

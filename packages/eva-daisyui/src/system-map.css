@@ -27,6 +27,11 @@
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: thin;
+    /* inherited from the live page, which this drawing's text relies on */
+    font-size: 14px;
+    font-weight: 460;
+    line-height: 20px;
+    letter-spacing: -0.09008px;
   }
 
   .eu-sysmap-svg {
