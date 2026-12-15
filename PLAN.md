@@ -86,7 +86,7 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 - [x] Bar Chart, Line Chart
 - [x] Hex Field (A.T. field; canvas skin from tokens, observe theme change)
 - [x] Waveform (Harmonics)
-- [ ] Emergency (full-viewport takeover)
+- [x] Emergency (full-viewport takeover)
 - [x] Scope, Phase Plot, Offset Strips, Sync Block (+ sync model: `SyncModel`, `syncPreset`)
 - [ ] Connectors
 

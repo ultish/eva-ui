@@ -470,6 +470,19 @@
 }
 
 [data-theme^="eva-"] {
+  --eu-emg-ground: #000;
+  --eu-emg-gutter: #5e0905;
+  --eu-emg-haze: rgba(120, 16, 10, 0.6);
+  --eu-emg-bloom: rgba(255, 64, 44, 0.7);
+  --eu-emg-bloom-far: rgba(255, 52, 34, 0.32);
+  --eu-emg-scan: rgba(0, 0, 0, 0.08);
+  --eu-emg-vignette: rgba(0, 0, 0, 0.45);
+  --eu-emg-vignette-fui: rgba(0, 0, 0, 0.5);
+  --eu-emg-shade: rgba(0, 0, 0, 0.78);
+  --eu-emg-title: #ff6a55;
+  --eu-emg-code: #ffb3a6;
+  --eu-emg-msg: #ffe3dc;
+
   /* Hex Field frame, bands and callouts: the hardcodes of evangelion-hex-field.css */
   --eu-atf-rim: #e06a26;
   --eu-atf-ground: #040807;

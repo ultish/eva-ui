@@ -60,7 +60,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Bar Chart, Line Chart | eva-ember | med | ✅ |
 | Hex Field (A.T. field) | eva-ember | med | ✅ O M Mo, compared with the live page |
 | Waveform (Harmonics) | eva-ember | med | ✅ O M Mo, compared with the live page |
-| Emergency (full-viewport) | eva-ember | med | ⬜ |
+| Emergency (full-viewport) | eva-ember | med | ✅ O M Mo, `EvaEmergency` / `EvaEmergencyTrigger`, compared open with the live page at 1440px and 390px touch (`node scripts/emergency.mjs`); no sound cue |
 | Scope, Phase Plot, Offset Strips, Sync Block (+ sync model) | eva-ember | med | ✅ O M Mo, compared with the live pages |
 | Connectors | eva-ember | med-high | ⬜ |
 | System Map | eva-ember-topo | med-high | ⬜ |
@@ -83,9 +83,9 @@ That is **21 components** with no daisyUI equivalent (plus the optional post lay
 
 | Theme | Gallery seen in browser | Compared against live Eva page | Not yet exercised |
 |---|---|---|---|
-| Original | ✅ | form controls and their focus rings, toast, segmented control, input group, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, countdown | instrument focus states |
-| Modern | ✅ | form controls and their focus rings, toast, segmented control, input group, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, countdown | instrument focus states |
-| Mono | ✅ | form controls and their focus rings, toast, segmented control, input group, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, countdown | instrument focus states |
+| Original | ✅ | form controls and their focus rings, toast, segmented control, input group, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, emergency takeover, countdown | instrument focus states |
+| Modern | ✅ | form controls and their focus rings, toast, segmented control, input group, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, emergency takeover, countdown | instrument focus states |
+| Mono | ✅ | form controls and their focus rings, toast, segmented control, input group, accordion, alert, alert dialog, badge, card, collapsible, dialog, popover, select list, table, tabs, tooltip, alert flash, emergency hex, emergency takeover, countdown | instrument focus states |
 
 Choices list, floating-ember tooltip and popover comparison (live pages with `?post=0`):
 
@@ -100,7 +100,8 @@ Instruments comparison (Alert Flash, Emergency Hex, Countdown):
 - Computed styles and box sizes were compared at 390px with touch, 800px and 1400px in all three themes, with the demo given the live shell's text styles and card widths. What still differs:
   - Modern and Mono: from the same static face, running text is up to 3px wider per label and up to 2% wider in the flash words, and the hex word's box is 1 to 4px shorter at the same width.
   - Font family lists differ by name only (the live site adds its own fallback faces and renames Shippori Mincho).
-  - Demo shell, not the components: at 390px the 200px hex tile shrinks to its row (163px, live 144 to 154px). In Modern and Mono the page scrolls sideways (442px) because of the header's theme switcher, on every demo page.
+  - Emergency takeover: computed styles, tile layout and ignition delays match, apart from ACKNOWLEDGE, which is the gallery's button (a transparent noise layer and daisyUI's own transitions), and, in Modern and Mono, dock text boxes a few px wider (the bundled Geist). `useEvaEmergency` (a React hook) and the sound cues are not ported.
+  - Demo shell, not the components: at 390px the 200px hex tile shrinks to its row (163px, live 144 to 154px). The header's theme switcher now scrolls in place, so Modern and Mono pages are 390px wide.
   - The live tempo lamps include a hidden `input`; ours are buttons with `role="radio"`.
 
 Gauges and readouts (Meter, Level Bars, Stat Tile, Status Plate), `pnpm screenshots <name>`:

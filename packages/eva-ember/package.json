@@ -75,6 +75,8 @@
       "./components/countdown-digits.js": "./dist/_app_/components/countdown-digits.js",
       "./components/countdown.js": "./dist/_app_/components/countdown.js",
       "./components/emergency-hex.js": "./dist/_app_/components/emergency-hex.js",
+      "./components/emergency-trigger.js": "./dist/_app_/components/emergency-trigger.js",
+      "./components/emergency.js": "./dist/_app_/components/emergency.js",
       "./components/field.js": "./dist/_app_/components/field.js",
       "./components/hex-field.js": "./dist/_app_/components/hex-field.js",
       "./components/input-group.js": "./dist/_app_/components/input-group.js",
