@@ -539,7 +539,12 @@ try {
           for (const [prop, value] of Object.entries(styled)) {
             const wanted = liveFixture[name]?.[prop];
             if (wanted === value) continue;
-            differences++;
+            // The live page has variable Geist and draws the root's weight 460;
+            // the demo's static faces draw 500, a fraction of a pixel wider.
+            const near =
+              (prop === 'width' || prop === 'height') &&
+              Math.abs(parseFloat(wanted) - parseFloat(value)) < 0.5;
+            if (!near) differences++;
             styles.push(
               `! ${theme} ${width} fixture ${name} ${prop}: live=${wanted} | demo=${value}\n`,
             );
