@@ -3,7 +3,7 @@ import { cached, tracked } from '@glimmer/tracking';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { htmlSafe } from '@ember/template';
-import { registerDestructor } from '@ember/destroyable';
+import { isDestroying, registerDestructor } from '@ember/destroyable';
 import Modifier from 'ember-modifier';
 import { modifier } from 'ember-modifier';
 import {
@@ -318,6 +318,13 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     if (this.tooltip === 'hover' && this.hovered === id) this.hovered = null;
     this.engine?.markDirty();
   };
+  /** Removing or moving a focused button blurs it in the middle of a render,
+      where tracked state cannot be written, so wait for the render to end. */
+  blurred = (id: string) => {
+    queueMicrotask(() => {
+      if (!isDestroying(this)) this.leave(id);
+    });
+  };
   toggle = (id: string, e: Event) => {
     e.stopPropagation();
     if (this.tooltip !== false) this.select(this.pinnedId === id ? null : id);
@@ -421,7 +428,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
           </svg>
 
           {{#if this.showMarkers}}
-            {{#each this.markers as |m|}}
+            {{#each this.markers key="id" as |m|}}
               <button
                 type="button"
                 class="eu-tm-hotspot"
@@ -434,7 +441,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
                 {{on "pointerenter" (fn this.enter m.id)}}
                 {{on "pointerleave" (fn this.leave m.id)}}
                 {{on "focus" (fn this.enter m.id)}}
-                {{on "blur" (fn this.leave m.id)}}
+                {{on "blur" (fn this.blurred m.id)}}
                 {{on "click" (fn this.toggle m.id)}}
               >{{#if (this.isActive m.id)}}<span class="eu-tm-brackets" aria-hidden="true"></span>{{/if}}</button>
             {{/each}}

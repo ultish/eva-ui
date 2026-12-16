@@ -592,6 +592,9 @@
   
   /* ===========================================================================
      MODERN THEME (:is([data-theme="eva-modern"], [data-theme="eva-mono"])) — Architectural Dark Zinc CAD Instrument
+     Eva scopes these as .eu-shell[data-fui] .eu-tm-*, one class more than ours
+     would be, so they beat the per-tone rules above. The .eu-tm in each selector
+     (a doubled class on the dialog) restores that specificity.
      =========================================================================== */
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm {
     --tm-bg: #121215;
@@ -608,19 +611,19 @@
     box-shadow: none;
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-head,
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-foot {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-head,
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-foot {
     background: rgba(24, 24, 28, 0.92);
     border-color: var(--tm-border-soft);
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-jp {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-jp {
     font-size: 16px;
     color: var(--tm-muted);
     transform: none;
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-title {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-title {
     /* Eva names --font-geist-sans, which the live page never defines, so the
        shorthand is invalid there and the title inherits the root type. */
     font: inherit;
@@ -628,84 +631,84 @@
     color: var(--tm-ink);
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-sub {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-sub {
     font-family: inherit;
     font-size: 10px;
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-views,
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-floating-views,
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-fs-btn {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-views,
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-floating-views,
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-fs-btn {
     background: rgba(18, 18, 22, 0.9);
     border-color: var(--tm-border);
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-fs-dialog {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-fs-dialog.eu-tm-fs-dialog {
     border-width: 1px;
     border-color: rgba(255, 255, 255, 0.14);
     background: #121215;
   }
   
   @media (hover: hover) and (pointer: fine) {
-    :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-fs-btn:hover {
+    :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-fs-btn:hover {
       background: rgba(255, 255, 255, 0.08);
       color: var(--tm-ink);
       border-color: rgba(255, 255, 255, 0.28);
     }
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-view-btn {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-view-btn {
     font-family: inherit;
     font-weight: 500;
     font-size: 10.5px;
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-view-btn[aria-pressed="true"] {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-view-btn[aria-pressed="true"] {
     background: rgba(213, 180, 101, 0.16);
     color: var(--tm-accent);
     box-shadow: inset 0 0 0 1px rgba(213, 180, 101, 0.55);
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-badge {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-badge {
     border-width: 1px;
     font-family: inherit;
     font-weight: 500;
     font-size: 10.5px;
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-callout,
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-readouts,
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-layer-legend {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-callout,
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-readouts,
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-layer-legend {
     background: rgba(18, 18, 22, 0.88);
     border-width: 1px;
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-callout-name {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-callout-name {
     font: inherit;
     letter-spacing: 0.05em;
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-callout-meta {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-callout-meta {
     color: var(--tm-accent);
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-callout-tag {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-callout-tag {
     color: #121215;
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-ruler {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-ruler {
     border-right-color: var(--tm-border);
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-ruler-bar {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-ruler-bar {
     background: rgba(244, 244, 245, 0.45);
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-readout-v {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-readout-v {
     color: var(--tm-accent);
   }
   
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-readout-bar > i {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm .eu-tm-readout-bar > i {
     background: var(--tm-accent);
   }
   
@@ -725,27 +728,27 @@
     --tm-red: #ffffff;
   }
   
-  [data-theme="eva-mono"] .eu-tm-view-btn[aria-pressed="true"] {
+  [data-theme="eva-mono"] .eu-tm .eu-tm-view-btn[aria-pressed="true"] {
     background: #f4f4f5;
     color: #121212;
     box-shadow: none;
   }
   
-  [data-theme="eva-mono"] .eu-tm-callout-tag {
+  [data-theme="eva-mono"] .eu-tm .eu-tm-callout-tag {
     background: #ffffff;
     color: #121212;
   }
   
-  [data-theme="eva-mono"] .eu-tm-callout-meta,
-  [data-theme="eva-mono"] .eu-tm-readout-v {
+  [data-theme="eva-mono"] .eu-tm .eu-tm-callout-meta,
+  [data-theme="eva-mono"] .eu-tm .eu-tm-readout-v {
     color: #f4f4f5;
   }
   
-  [data-theme="eva-mono"] .eu-tm-readout-bar > i {
+  [data-theme="eva-mono"] .eu-tm .eu-tm-readout-bar > i {
     background: #e5e5e5;
   }
   
-  [data-theme="eva-mono"] .eu-tm-badge {
+  [data-theme="eva-mono"] .eu-tm .eu-tm-badge {
     border-color: rgba(255, 255, 255, 0.32);
     background: rgba(255, 255, 255, 0.08);
     color: #f4f4f5;
