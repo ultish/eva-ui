@@ -801,7 +801,7 @@ export default class EvaFlow extends Component<Signature> {
 
   // ------------------------------------------------------------ clicks, keys
 
-  /** Bound in the capture phase, so a cell that stops its click still selects its node. */
+  /** As in React Flow, a cell that flips stops its click, so that click does not select the node. */
   nodeClick = (id: string, e: MouseEvent) => {
     if (!this.interactive || this.dragged) return;
     this.select(id, multiKey(e));
@@ -952,7 +952,7 @@ export default class EvaFlow extends Component<Signature> {
                     {{on "focusin" this.nodeFocus}}
                     {{this.node n.id}}
                     {{on "pointerdown" (fn this.nodeDown n.id)}}
-                    {{on "click" (fn this.nodeClick n.id) capture=true}}
+                    {{on "click" (fn this.nodeClick n.id)}}
                     {{on "keydown" (fn this.nodeKey n.id)}}
                   >
                     {{#if n.stack}}
