@@ -9,7 +9,7 @@
   [data-theme^="eva-"] {
     .choices {
       --choices-bg-color: var(--color-base-200);
-      --choices-bg-color-dropdown: var(--color-base-200);
+      --choices-bg-color-dropdown: var(--eva-float-bg);
       --choices-bg-color-disabled: var(--color-base-300);
       --choices-text-color: var(--eu-ink);
       --choices-keyline-color: var(--eu-border-soft);

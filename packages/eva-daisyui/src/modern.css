@@ -4,6 +4,8 @@
  * Loaded after components.css; equal-specificity rules here win. */
 @layer utilities.eva {
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]) {
+    --eva-float-bg: var(--fx-overlay);
+
     /* ---------- Button: 40px blocks ---------- */
     .btn { min-height: 40px; --btn-p: 24px; padding-block: 0; border-width: 1px; }
     .btn:not(

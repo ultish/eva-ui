@@ -125,6 +125,12 @@ async function openSlashMenu(block: Element) {
   await waitUntil(() => find('.milkdown-slash-menu[data-show="true"]'), {
     timeout: 4000,
   });
+  // The menu highlights the item under a moving pointer.
+  const item = find('.milkdown-slash-menu li[data-index="1"]')!;
+  await triggerEvent(item, 'pointermove', { clientX: 1, clientY: 1 });
+  await waitUntil(() => find('.milkdown-slash-menu li[data-index].hover'), {
+    timeout: 4000,
+  });
 }
 
 const GRID = '[data-component="data-grid"]';
@@ -256,6 +262,16 @@ module('Acceptance | editor and data grid', function (hooks) {
         want.frame,
         'menu frame',
       );
+      // The highlighted tab and item stand out from the menu: the nested surface
+      // in Original, Eva's 10% accent tint where that equals the menu fill.
+      for (const part of ['.tab-group li.selected', 'li[data-index].hover']) {
+        const fill = style(`.milkdown-slash-menu ${part}`).backgroundColor;
+        if (name === 'eva-original') {
+          assert.strictEqual(fill, 'rgb(18, 9, 10)', part);
+        } else {
+          assert.true(want.tint.test(fill), `${part}: ${fill}`);
+        }
+      }
       assert.strictEqual(
         style('.milkdown-block-handle').backgroundColor,
         rgb(want.overlay),
