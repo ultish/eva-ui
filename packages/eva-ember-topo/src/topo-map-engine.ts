@@ -69,6 +69,7 @@ export interface EngineHost {
   tipId: () => string | null;
   pinnedId: () => string | null;
   hasTopRight: () => boolean;
+  interactive: () => boolean;
   hasRuler: () => boolean;
   /** a click on empty map clears the pin */
   onBackgroundClick: () => void;
@@ -262,7 +263,7 @@ export class TopoEngine {
     });
 
     const onWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey) return;
+      if (!host.interactive() || (!e.ctrlKey && !e.metaKey)) return;
       e.preventDefault();
       const c = this.cam;
       const stepScale = Math.max(0.45, c.goalDist / 6.0);
@@ -310,9 +311,19 @@ export class TopoEngine {
   /** Apply new props. Cheap when nothing that needs a rebuild changed. */
   update(next: EngineScene, view: TopoViewPreset) {
     if (this.failed || this.destroyed) return;
+    const prev = this.cfg;
     this.applyScene(next, false);
-    if (view !== this.view || next.yaw !== this.cfg.yaw || next.pitch !== this.cfg.pitch) this.view = view;
-    this.snapCamera(false);
+    // Only a framing change re-applies the preset; new data keeps the user's orbit, pan and zoom.
+    const reframe =
+      view !== this.view ||
+      next.yaw !== prev.yaw ||
+      next.pitch !== prev.pitch ||
+      next.halfW !== prev.halfW ||
+      next.halfD !== prev.halfD;
+    if (reframe) {
+      this.view = view;
+      this.snapCamera(false);
+    }
     this.markDirty();
   }
 
@@ -572,7 +583,6 @@ export class TopoEngine {
     this.renderer.setSize(this.w, this.h, false);
     this.camera.aspect = this.w / this.h;
     this.camera.updateProjectionMatrix();
-    this.snapCamera(false);
     this.markDirty();
   }
 

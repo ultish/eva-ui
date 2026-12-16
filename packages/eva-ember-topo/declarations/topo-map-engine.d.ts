@@ -36,6 +36,7 @@ export interface EngineHost {
     tipId: () => string | null;
     pinnedId: () => string | null;
     hasTopRight: () => boolean;
+    interactive: () => boolean;
     hasRuler: () => boolean;
     /** a click on empty map clears the pin */
     onBackgroundClick: () => void;

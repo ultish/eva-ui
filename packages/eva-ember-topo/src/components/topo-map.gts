@@ -119,6 +119,10 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
   get header() {
     return this.args.header ?? false;
   }
+  /** True when the floating buttons sit over the top-right corner. */
+  get hasTopRight() {
+    return this.header === false && this.controls;
+  }
   get showMarkers() {
     return this.args.showMarkers ?? true;
   }
@@ -137,7 +141,14 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
   }
 
   @cached get surface() {
-    return resolveSyncSurface(this.args.surface, this.args.elevationRange);
+    const { surface, elevationRange } = this.args;
+    // A flat datum has no terrain to measure, so its range comes from the marker altitudes.
+    if (surface === 'flat' && !elevationRange) {
+      const maxAlt = this.markers.reduce((max, m) => Math.max(max, m.altitude ?? 0), 0);
+      const top = maxAlt > 0 ? Math.max(100, Math.ceil((maxAlt * 1.4) / 50) * 50) : 500;
+      return resolveSyncSurface(surface, [0, top]);
+    }
+    return resolveSyncSurface(surface, elevationRange);
   }
   get elevSpan() {
     const [min, max] = this.surface.range;
@@ -246,7 +257,8 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
       markerButtons: () => this.buttons,
       tipId: () => this.displayedId,
       pinnedId: () => this.pinnedId,
-      hasTopRight: () => this.header === false && this.controls,
+      hasTopRight: () => this.hasTopRight,
+      interactive: () => this.interactive,
       hasRuler: () => Boolean(this.args.elevationRuler),
       onBackgroundClick: () => this.select(null),
     };
@@ -311,6 +323,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     if (this.tooltip !== false) this.select(this.pinnedId === id ? null : id);
   };
 
+  isSet = (n: number | undefined) => n !== undefined;
   isPinned = (id: string) => id === this.pinnedId;
   isActive = (id: string) => id === this.displayedId;
   isHover = (id: string) => id === this.displayedId && id !== this.pinnedId;
@@ -402,7 +415,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
           {{/if}}
         {{/if}}
 
-        <div class="eu-tm-hud" data-has-top-right={{if this.controls (if this.header "" "true")}}>
+        <div class="eu-tm-hud" data-has-top-right={{if this.hasTopRight ""}}>
           <svg class="eu-tm-leader-svg" aria-hidden="true">
             <path class="eu-tm-leader-path" data-tone={{this.displayedTone}} style="opacity: 0"></path>
           </svg>
@@ -459,7 +472,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
                 <div class="eu-tm-readout-row" data-tone={{r.tone}}>
                   <span class="eu-tm-readout-k">{{r.label}}</span>
                   <span class="eu-tm-readout-v">{{r.value}}</span>
-                  {{#if r.progress}}
+                  {{#if (this.isSet r.progress)}}
                     <span class="eu-tm-readout-bar" aria-hidden="true"><i style={{this.pct r.progress}}></i></span>
                   {{/if}}
                 </div>

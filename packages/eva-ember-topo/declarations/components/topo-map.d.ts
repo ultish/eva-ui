@@ -83,6 +83,8 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
         subtitle?: string;
         badge?: string;
     });
+    /** True when the floating buttons sit over the top-right corner. */
+    get hasTopRight(): boolean;
     get showMarkers(): boolean;
     get tooltip(): false | "click" | "hover";
     get unit(): string;
@@ -153,6 +155,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     enter: (id: string) => void;
     leave: (id: string) => void;
     toggle: (id: string, e: Event) => void;
+    isSet: (n: number | undefined) => n is number;
     isPinned: (id: string) => boolean;
     isActive: (id: string) => boolean;
     isHover: (id: string) => boolean;
