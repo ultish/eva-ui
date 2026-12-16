@@ -704,9 +704,9 @@ module('Integration | Component | flow', function (hooks) {
     key('keyup', ' ', 'Space');
     await settled();
     assert.dom('.react-flow__pane').doesNotHaveClass('draggable');
-    const button = document.querySelector('#ember-testing button')!;
-    assert.false(key('keydown', ' ', 'Space', button).defaultPrevented, 'a button keeps its Space');
-    key('keyup', ' ', 'Space', button);
+    const other = document.querySelector('#ember-testing button')!;
+    assert.false(key('keydown', ' ', 'Space', other).defaultPrevented, 'a button keeps its Space');
+    key('keyup', ' ', 'Space', other);
     key('keydown', 'Shift', 'ShiftLeft');
     await settled();
     assert.dom('.react-flow__pane').hasClass('selection');
