@@ -93,6 +93,23 @@
   --eu-cb-scroll: #7a3a12;
   --eu-cb-focus: #fff;
 
+  /* Logic Flow */
+  --eu-flow-mint: #93eeb1;
+  --eu-flow-mint-ink: #8eeab0;
+  --eu-flow-mint-line: #86e3a8;
+  --eu-flow-mint-glow: rgba(110, 255, 170, 0.6);
+  --eu-flow-mint-inset: rgba(110, 255, 170, 0.17);
+  --eu-flow-red: #e23a2b;
+  --eu-flow-red-ink: #e0473a;
+  --eu-flow-red-line: #c9352a;
+  --eu-flow-red-glow: rgba(255, 60, 40, 0.5);
+  --eu-flow-red-inset: rgba(255, 60, 40, 0.18);
+  --eu-flow-ground: #010302;
+  --eu-flow-tint: rgba(40, 90, 60, 0.07);
+  --eu-flow-vignette: rgba(0, 0, 0, 0.3);
+  --eu-flow-select: rgba(110, 255, 170, 0.06);
+  --eu-flow-strike: #ffffff;
+
   /* gauge tones, as in evangelion-meter.css */
   --mtr-amber: var(--eu-accent);
   --mtr-mint: var(--eu-mint);
@@ -272,6 +289,9 @@
   --eu-cb-scroll: var(--fx-line-2);
   --eu-cb-focus: #fff;
 
+  /* Logic Flow: Modern and Mono read --fx-* in modern.css; the strike is the one shared token */
+  --eu-flow-strike: var(--fx-white);
+
   /* gauge tones, as in evangelion-meter.css */
   --mtr-amber: color-mix(in srgb, var(--fx-yellow) 50%, var(--fx-red));
   --mtr-mint: var(--fx-yellow);
@@ -435,6 +455,9 @@
   --eu-cb-ground: transparent;
   --eu-cb-scroll: var(--fx-line-2);
   --eu-cb-focus: #fff;
+
+  /* Logic Flow: Modern and Mono read --fx-* in modern.css; the strike is the one shared token */
+  --eu-flow-strike: var(--fx-white);
 
   /* gauge tones, as in evangelion-meter.css */
   --mtr-amber: #c8c8c8;

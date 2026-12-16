@@ -15,6 +15,7 @@
 @import "./components.css";
 @import "./instruments.css";
 @import "./connectors.css";
+@import "./flow.css";
 @import "./charts.css";
 @import "./modern.css";
 /* Ember addon skins */

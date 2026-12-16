@@ -67,6 +67,8 @@
     "version": 2,
     "type": "addon",
     "main": "addon-main.cjs",
-    "app-js": {}
+    "app-js": {
+      "./components/eva-flow.js": "./dist/_app_/components/eva-flow.js"
+    }
   }
 }

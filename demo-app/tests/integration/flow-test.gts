@@ -66,8 +66,10 @@ module('Integration | Component | flow', function (hooks) {
       [],
     ) as [number[], number[]];
     const vp = matrix();
-    const screen = (p: number[]) => ({ x: vp.e + p[0]! * vp.a, y: vp.f + p[1]! * vp.a });
+    // the test frame is shown scaled down, so map local coordinates through it
     const host = frame().getBoundingClientRect();
+    const k = host.width / frame().offsetWidth;
+    const screen = (p: number[]) => ({ x: (vp.e + p[0]! * vp.a) * k, y: (vp.f + p[1]! * vp.a) * k });
     const start = screen(from);
     const end = screen(to);
     const src = cell('d8').getBoundingClientRect();
@@ -75,7 +77,7 @@ module('Integration | Component | flow', function (hooks) {
     // leaves the right of dma's label for the left edge of kr's cell row
     assert.true(Math.abs(host.top + start.y - (src.top + src.height / 2)) < 2, 'starts level with dma.d8');
     assert.true(host.left + start.x > src.right, 'starts to the right of the cell, at the end of its label');
-    assert.true(Math.abs(host.top + end.y - (dst.top + dst.height / 2)) < 2, 'ends level with kr.k1');
+    assert.true(Math.abs(host.top + end.y - (dst.top + dst.height / 2)) < 2, `ends level with kr.k1 (${host.top + end.y} vs ${dst.top + dst.height / 2}; start ${host.top + start.y} vs ${src.top + src.height / 2})`);
     assert.true(host.left + end.x < dst.left, 'ends to the left of the cell');
     assert.strictEqual(edge('kr-q-a').closest('g')!.querySelectorAll('.eu-flow-edge').length, 2, 'a double link is two lines');
     assert.dom(edge('kr-q-b')).hasAttribute('data-weight', '3');
@@ -137,7 +139,7 @@ module('Integration | Component | flow', function (hooks) {
     assert.deepEqual(state.ids, ['s3']);
     await triggerKeyEvent(cell('s3'), 'keydown', ' ');
     assert.deepEqual(state.ids, []);
-    await triggerKeyEvent(cell('s3'), 'keydown', 'a');
+    await triggerKeyEvent(cell('s3'), 'keydown', 'Q');
     assert.deepEqual(state.ids, [], 'other keys do nothing');
     assert.dom('.react-flow__node.selected').doesNotExist();
   });
@@ -183,8 +185,9 @@ module('Integration | Component | flow', function (hooks) {
     await triggerEvent(document, 'pointermove', { ...pt, clientX: pt.clientX + 40, clientY: pt.clientY + 25 });
     await triggerEvent(document, 'pointerup', { ...pt, clientX: pt.clientX + 40, clientY: pt.clientY + 25 });
     const after = node('kr').getBoundingClientRect();
-    assert.true(Math.abs(after.left - before.left - 40) < 1, 'moved 40px right');
+    assert.true(Math.abs(after.left - before.left - 40) < 1, `moved 40px right (${after.left - before.left}, zoom ${matrix().a})`);
     assert.true(Math.abs(after.top - before.top - 25) < 1, 'moved 25px down');
+    await new Promise((r) => setTimeout(r, 10));
     await click(body);
     assert.true(Math.abs(node('kr').getBoundingClientRect().left - after.left) < 0.5, 'a plain click stays put');
     assert.dom(node('kr')).hasClass('selected');

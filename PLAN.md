@@ -94,7 +94,7 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 
 - [ ] System Map (`eva-ember-topo`)
 - [ ] Topo Map (`eva-ember-topo`, three.js, canvas skin from tokens)
-- [ ] Logic Flow (`eva-ember-flow`, port on `@xyflow/system`)
+- [x] Logic Flow (`eva-ember-flow`, port on `@xyflow/system`)
 
 ## Phase 6: finish
 

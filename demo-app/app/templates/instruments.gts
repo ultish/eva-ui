@@ -32,6 +32,12 @@ import {
   BarChartDemo,
   LineChartDemo,
 } from '../components/chart-demos.gts';
+import {
+  EVA_FLOW_SAMPLE,
+  EVA_FLOW_SAMPLE_FIT,
+  EvaFlow,
+  EvaFlowIntrusion,
+} from 'eva-ember-flow';
 import Specimen from '../components/specimen.gts';
 import SyncDemos from '../components/sync-demos.gts';
 
@@ -213,6 +219,50 @@ class ConnectorsDemo extends Component {
       @interactive={{false}}
       @labels="codes"
     />
+  </template>
+}
+
+class FlowDemo extends Component {
+  run = new EvaFlowIntrusion(EVA_FLOW_SAMPLE, { protect: ['main'], origin: 'sync' });
+  @tracked manual: string[] = [];
+
+  get breached() {
+    return [...new Set([...this.manual, ...this.run.breached])];
+  }
+  change = (next: string[]) => {
+    const fallen = new Set(this.run.breached);
+    this.manual = next.filter((id) => !fallen.has(id));
+  };
+  start = () => {
+    this.manual = [];
+    this.run.start();
+  };
+  purge = () => {
+    this.manual = [];
+    this.run.purge();
+  };
+
+  <template>
+    <div class="eu-flow-demo">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-sm" data-flow="intrusion" {{on "click" this.start}}>
+          INTRUSION
+        </button>
+        <button type="button" class="btn btn-sm" data-flow="purge" {{on "click" this.purge}}>
+          PURGE
+        </button>
+        <span class="eu-flow-demo-meta" data-flow="meta" data-hot={{if this.breached.length ""}}>
+          {{this.breached.length}} BREACHED
+        </span>
+      </div>
+      <EvaFlow
+        @graph={{EVA_FLOW_SAMPLE}}
+        @fitViewOptions={{EVA_FLOW_SAMPLE_FIT}}
+        @breached={{this.breached}}
+        @onBreachedChange={{this.change}}
+        aria-label="Program logic"
+      />
+    </div>
   </template>
 }
 
@@ -446,6 +496,10 @@ class WaveformDemo extends Component {
 
   <Specimen @name="connectors" @title="Connectors">
     <ConnectorsDemo />
+  </Specimen>
+
+  <Specimen @name="flow" @title="Logic Flow">
+    <FlowDemo />
   </Specimen>
 
   <Specimen @name="countdown" @title="Countdown">
