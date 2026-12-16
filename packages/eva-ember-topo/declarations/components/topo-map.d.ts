@@ -154,6 +154,9 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     noMenu: (e: Event) => void;
     enter: (id: string) => void;
     leave: (id: string) => void;
+    /** Removing or moving a focused button blurs it in the middle of a render,
+        where tracked state cannot be written, so wait for the render to end. */
+    blurred: (id: string) => void;
     toggle: (id: string, e: Event) => void;
     isSet: (n: number | undefined) => n is number;
     isPinned: (id: string) => boolean;

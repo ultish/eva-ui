@@ -168,6 +168,11 @@ const PARTS = {
   'topo-map': same(
     '.eu-tm', '.eu-tm-head', '.eu-tm-title', '.eu-tm-sub', '.eu-tm-view-btn',
     '.eu-tm-view-btn[aria-pressed="true"]',
+    '.eu-tm-callout', '.eu-tm-callout-name', '.eu-tm-callout-tag',
+    '.eu-tm-callout-meta', '.eu-tm-callout-detail', '.eu-tm-ruler',
+    '.eu-tm-ruler-bar', '.eu-tm-ruler-val', '.eu-tm-readouts',
+    '.eu-tm-readout-k', '.eu-tm-readout-v', '.eu-tm-readout-bar',
+    '.eu-tm-readout-bar > i', '.eu-tm-telemetry', '.eu-tm-foot',
   ),
   'stat-tile': same(
     '.eu-sync-ro', '.eu-sync-ro-k', '.eu-sync-ro-k i', '.eu-sync-ro-v b',
