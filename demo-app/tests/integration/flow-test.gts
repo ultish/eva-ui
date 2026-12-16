@@ -1,0 +1,308 @@
+import { click, render, settled, triggerEvent, triggerKeyEvent, waitUntil } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
+import {
+  EVA_FLOW_SAMPLE,
+  EVA_FLOW_SAMPLE_FIT,
+  EvaFlow,
+  EvaFlowIntrusion,
+  evaFlowLinkTravel,
+  evaFlowRng,
+  planEvaFlowIntrusion,
+} from 'eva-ember-flow';
+import { module, test } from 'qunit';
+import { setupRenderingTest } from 'demo-app/tests/helpers';
+
+const frame = () => document.querySelector<HTMLElement>('.eu-flow')!;
+const viewport = () => document.querySelector<HTMLElement>('.react-flow__viewport')!;
+const cell = (id: string) =>
+  document.querySelector<HTMLElement>(`[data-cell-id="${id}"]`)!;
+const row = (id: string) => cell(id).closest<HTMLElement>('.eu-flow-row')!;
+const edge = (id: string) =>
+  document.querySelector<SVGPathElement>(`[data-id="${id}"] .eu-flow-edge`)!;
+const node = (id: string) =>
+  document.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"]`)!;
+const matrix = () => new DOMMatrix(getComputedStyle(viewport()).transform);
+const ready = () =>
+  waitUntil(() => document.querySelector('.react-flow__viewport')?.getAttribute('data-ready') === 'true', {
+    timeout: 3000,
+  });
+
+class Breached {
+  @tracked ids: string[] = [];
+}
+
+module('Integration | Component | flow', function (hooks) {
+  setupRenderingTest(hooks);
+
+  hooks.beforeEach(() => {
+    document.documentElement.dataset['theme'] = 'eva-original';
+  });
+  hooks.afterEach(() => {
+    delete document.documentElement.dataset['theme'];
+  });
+
+  test('the sample graph draws its six nodes, 90 cells and seven links', async function (assert) {
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    await render(<template><EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} /></template>);
+    await ready();
+    assert.dom('.react-flow__node').exists({ count: 6 });
+    assert.dom('.eu-flow-stack').exists({ count: 4 });
+    assert.dom('.eu-flow-listing').exists({ count: 2 });
+    assert.dom('.eu-flow-cell').exists({ count: 90 });
+    assert.dom('.react-flow__edge').exists({ count: 7 });
+    assert.dom('.eu-flow-name').exists({ count: 3 });
+    assert.dom('.eu-flow-banner-word span').exists({ count: 4 });
+    assert.dom(frame()).hasStyle({ height: '560px' });
+    assert.dom('.eu-flow-listing[data-state="breach"]').exists({ count: 1 });
+  });
+
+  test('every link starts and ends on the cells it names', async function (assert) {
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    await render(<template><EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} /></template>);
+    await ready();
+    const path = edge('dma-kr');
+    const [from, to] = path.getAttribute('d')!.match(/-?[\d.]+/g)!.map(Number).reduce<number[][]>(
+      (acc, n, i) => (i % 2 ? (acc[acc.length - 1]!.push(n), acc) : [...acc, [n]]),
+      [],
+    ) as [number[], number[]];
+    const vp = matrix();
+    const screen = (p: number[]) => ({ x: vp.e + p[0]! * vp.a, y: vp.f + p[1]! * vp.a });
+    const host = frame().getBoundingClientRect();
+    const start = screen(from);
+    const end = screen(to);
+    const src = cell('d8').getBoundingClientRect();
+    const dst = cell('k1').getBoundingClientRect();
+    // leaves the right of dma's label for the left edge of kr's cell row
+    assert.true(Math.abs(host.top + start.y - (src.top + src.height / 2)) < 2, 'starts level with dma.d8');
+    assert.true(host.left + start.x > src.right, 'starts to the right of the cell, at the end of its label');
+    assert.true(Math.abs(host.top + end.y - (dst.top + dst.height / 2)) < 2, 'ends level with kr.k1');
+    assert.true(host.left + end.x < dst.left, 'ends to the left of the cell');
+    assert.strictEqual(edge('kr-q-a').closest('g')!.querySelectorAll('.eu-flow-edge').length, 2, 'a double link is two lines');
+    assert.dom(edge('kr-q-b')).hasAttribute('data-weight', '3');
+  });
+
+  test('clicking a cell flips it, reports the new list, and a link reddens only when both ends are down', async function (assert) {
+    const state = new Breached();
+    const change = (ids: string[]) => (state.ids = ids);
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    await render(
+      <template>
+        <EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} @breached={{state.ids}} @onBreachedChange={{change}} />
+      </template>,
+    );
+    await ready();
+    assert.dom(frame()).doesNotHaveAttribute('data-intrusion');
+    assert.dom(cell('d8')).hasAttribute('role', 'switch').hasAttribute('aria-checked', 'false').hasAttribute('tabindex', '0');
+    assert.dom(cell('d8')).hasAttribute('aria-label', 'close: ok');
+    await click(cell('d8'));
+    assert.deepEqual(state.ids, ['d8']);
+    assert.dom(row('d8')).hasAttribute('data-state', 'breach');
+    assert.dom(cell('d8')).hasAttribute('aria-checked', 'true').hasAttribute('aria-label', 'close: breach');
+    assert.dom(frame()).hasAttribute('data-intrusion');
+    assert.dom(edge('dma-kr')).hasAttribute('data-state', 'ok');
+    assert.dom('.react-flow__edge[data-id="dma-kr"] .eu-flow-packet').exists({ count: 1 }, 'a packet races from the end that fell');
+    assert.dom('.react-flow__edge[data-id="dma-kr"] .eu-flow-packet').hasAttribute('data-dir', 'fwd');
+    await click(cell('k1'));
+    assert.deepEqual(state.ids, ['d8', 'k1']);
+    assert.dom(edge('dma-kr')).hasAttribute('data-state', 'breach');
+    assert.dom('.react-flow__edge[data-id="dma-kr"] .eu-flow-packet').doesNotExist();
+    assert.dom(edge('main-dma-a')).hasAttribute('data-state', 'ok');
+    await click(cell('d8'));
+    assert.deepEqual(state.ids, ['k1']);
+    assert.dom(row('d8')).hasAttribute('data-state', 'ok');
+  });
+
+  test('edgeBreach either reddens a link as soon as one end falls', async function (assert) {
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    const d8only = ['d8'];
+    await render(
+      <template>
+        <EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} @edgeBreach="either" @breached={{d8only}} />
+      </template>,
+    );
+    await ready();
+    assert.dom(edge('dma-kr')).hasAttribute('data-state', 'breach');
+    assert.dom(edge('sync-kr')).hasAttribute('data-state', 'ok');
+  });
+
+  test('a cell takes Enter and Space from the keyboard, and Enter does not select its node', async function (assert) {
+    const state = new Breached();
+    const change = (ids: string[]) => (state.ids = ids);
+    await render(
+      <template><EvaFlow @graph={{EVA_FLOW_SAMPLE}} @breached={{state.ids}} @onBreachedChange={{change}} /></template>,
+    );
+    await ready();
+    cell('s3').focus();
+    await triggerKeyEvent(cell('s3'), 'keydown', 'Enter');
+    assert.deepEqual(state.ids, ['s3']);
+    await triggerKeyEvent(cell('s3'), 'keydown', ' ');
+    assert.deepEqual(state.ids, []);
+    await triggerKeyEvent(cell('s3'), 'keydown', 'a');
+    assert.deepEqual(state.ids, [], 'other keys do nothing');
+    assert.dom('.react-flow__node.selected').doesNotExist();
+  });
+
+  test('without @onBreachedChange the cells are not switches', async function (assert) {
+    await render(<template><EvaFlow @graph={{EVA_FLOW_SAMPLE}} /></template>);
+    await ready();
+    assert.dom('.eu-flow-cell[role="switch"]').doesNotExist();
+    await click(cell('d8'));
+    assert.dom(row('d8')).hasAttribute('data-state', 'ok');
+  });
+
+  test('the zoom controls zoom in and out by the same step, and fit view returns to the fitted frame', async function (assert) {
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    await render(<template><EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} /></template>);
+    await ready();
+    const fitted = matrix();
+    assert.dom('.eu-flow-controls .react-flow__controls-button').exists({ count: 3 });
+    assert.dom('.react-flow__controls-zoomin').hasAttribute('aria-label', 'zoom in');
+    await click('.react-flow__controls-zoomin');
+    await waitUntil(() => matrix().a > fitted.a * 1.1);
+    const zoomed = matrix().a;
+    assert.true(zoomed > fitted.a * 1.1, 'zoom in enlarges');
+    await click('.react-flow__controls-zoomout');
+    await waitUntil(() => matrix().a < zoomed * 0.95);
+    assert.true(Math.abs(matrix().a - fitted.a) < 0.02, 'zoom out undoes it');
+    await click('.react-flow__controls-zoomin');
+    await click('.react-flow__controls-zoomin');
+    await click('.react-flow__controls-fitview');
+    await waitUntil(() => Math.abs(matrix().a - fitted.a) < 0.001);
+    assert.true(Math.abs(matrix().e - fitted.e) < 1 && Math.abs(matrix().f - fitted.f) < 1, 'fit view restores the pan');
+  });
+
+  test('a node drags by its own body, and a click without movement does not move it', async function (assert) {
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    await render(<template><EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} /></template>);
+    await ready();
+    const before = node('kr').getBoundingClientRect();
+    const body = node('kr').querySelector<HTMLElement>('.eu-flow-column')!;
+    const at = body.getBoundingClientRect();
+    const pt = { clientX: at.left + 5, clientY: at.top + 20, pointerId: 1, button: 0, isPrimary: true };
+    await triggerEvent(body, 'pointerdown', pt);
+    await triggerEvent(document, 'pointermove', { ...pt, clientX: pt.clientX + 40, clientY: pt.clientY + 25 });
+    await triggerEvent(document, 'pointerup', { ...pt, clientX: pt.clientX + 40, clientY: pt.clientY + 25 });
+    const after = node('kr').getBoundingClientRect();
+    assert.true(Math.abs(after.left - before.left - 40) < 1, 'moved 40px right');
+    assert.true(Math.abs(after.top - before.top - 25) < 1, 'moved 25px down');
+    await click(body);
+    assert.true(Math.abs(node('kr').getBoundingClientRect().left - after.left) < 0.5, 'a plain click stays put');
+    assert.dom(node('kr')).hasClass('selected');
+    assert.dom(node('dma')).doesNotHaveClass('selected');
+  });
+
+  test('a link follows its node when the node is dragged', async function (assert) {
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    await render(<template><EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} /></template>);
+    await ready();
+    const d0 = edge('dma-kr').getAttribute('d');
+    const body = node('kr').querySelector<HTMLElement>('.eu-flow-column')!;
+    const at = body.getBoundingClientRect();
+    const pt = { clientX: at.left + 5, clientY: at.top + 20, pointerId: 1, button: 0, isPrimary: true };
+    await triggerEvent(body, 'pointerdown', pt);
+    await triggerEvent(document, 'pointermove', { ...pt, clientY: pt.clientY + 60 });
+    await triggerEvent(document, 'pointerup', { ...pt, clientY: pt.clientY + 60 });
+    assert.notStrictEqual(edge('dma-kr').getAttribute('d'), d0);
+  });
+
+  test('arrow keys nudge a selected node and Escape clears the selection', async function (assert) {
+    await render(<template><EvaFlow @graph={{EVA_FLOW_SAMPLE}} /></template>);
+    await ready();
+    node('kr').focus();
+    await triggerKeyEvent(node('kr'), 'keydown', 'Enter');
+    assert.dom(node('kr')).hasClass('selected');
+    const x = node('kr').getBoundingClientRect().left;
+    await triggerKeyEvent(node('kr'), 'keydown', 'ArrowRight');
+    assert.true(node('kr').getBoundingClientRect().left > x, 'ArrowRight moves it right');
+    await triggerKeyEvent(node('kr'), 'keydown', 'Escape');
+    assert.dom(node('kr')).doesNotHaveClass('selected');
+  });
+
+  test('interactive={{false}} is a still picture: no controls, no drag, no switches', async function (assert) {
+    const noop = () => {};
+    await render(
+      <template><EvaFlow @graph={{EVA_FLOW_SAMPLE}} @interactive={{false}} @onBreachedChange={{noop}} /></template>,
+    );
+    await ready();
+    assert.dom('.eu-flow-controls').doesNotExist();
+    assert.dom('.eu-flow-cell[role="switch"]').doesNotExist();
+    const before = node('kr').getBoundingClientRect();
+    const body = node('kr').querySelector<HTMLElement>('.eu-flow-column')!;
+    const at = body.getBoundingClientRect();
+    const pt = { clientX: at.left + 5, clientY: at.top + 20, pointerId: 1, button: 0, isPrimary: true };
+    await triggerEvent(body, 'pointerdown', pt);
+    await triggerEvent(document, 'pointermove', { ...pt, clientX: pt.clientX + 40 });
+    await triggerEvent(document, 'pointerup', { ...pt, clientX: pt.clientX + 40 });
+    assert.strictEqual(node('kr').getBoundingClientRect().left, before.left);
+  });
+
+  test('on a phone the first view frames the leftmost stack, and a pan away holds the rest', async function (assert) {
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    await render(
+      <template>
+        <div style="width: 340px"><EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} /></div>
+      </template>,
+    );
+    await ready();
+    const wide = matrix().a;
+    const original = window.matchMedia;
+    window.matchMedia = ((q: string) =>
+      q === '(max-width: 600px)'
+        ? ({ matches: true, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList)
+        : original.call(window, q)) as typeof window.matchMedia;
+    try {
+      await render(
+        <template>
+          <div style="width: 340px"><EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} /></div>
+        </template>,
+      );
+      await ready();
+      const narrow = matrix().a;
+      assert.true(narrow > wide * 1.5, `one stack is framed larger (${narrow.toFixed(2)} vs ${wide.toFixed(2)})`);
+      const host = frame().getBoundingClientRect();
+      const sync = node('sync').getBoundingClientRect();
+      assert.true(sync.left >= host.left - 1 && sync.right <= host.right + 1, 'the leftmost stack (sync) fits the frame');
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
+  test('the intrusion plan is deterministic, honours protect, and ends near the extent', function (assert) {
+    const a = planEvaFlowIntrusion(EVA_FLOW_SAMPLE, { protect: ['main'], origin: 'kr' });
+    const b = planEvaFlowIntrusion(EVA_FLOW_SAMPLE, { protect: ['main'], origin: 'kr' });
+    assert.deepEqual(a, b);
+    const flipped = a.steps.flat();
+    assert.strictEqual(new Set(flipped).size, flipped.length, 'every cell falls once');
+    assert.false(flipped.some((id) => id.startsWith('m')), 'the protected main stack holds');
+    // 67 stack cells outside main + 3 ports; 0.9 of the 70 reachable
+    assert.strictEqual(flipped.length, 63);
+    assert.true(flipped.slice(0, 3).some((id) => id.startsWith('k')), 'it starts in the origin node');
+    assert.deepEqual(a.delays.reduce((s, d) => s + d, 0), a.times.at(-1));
+    assert.strictEqual(planEvaFlowIntrusion(EVA_FLOW_SAMPLE, { seed: 9 }).steps.flat().length > 0, true);
+  });
+
+  test('a packet takes 150 to 250 ms per link and the same time both ways of asking', function (assert) {
+    const t = evaFlowLinkTravel('d8', 'k1');
+    assert.true(t >= 150 && t <= 250);
+    assert.strictEqual(t, evaFlowLinkTravel('d8', 'k1'));
+    assert.strictEqual(evaFlowRng(4)(), evaFlowRng(4)());
+    assert.notStrictEqual(evaFlowRng(4)(), evaFlowRng(5)());
+  });
+
+  test('the intrusion runs against the clock, purge clears it, complete jumps to the end', async function (assert) {
+    const run = new EvaFlowIntrusion(EVA_FLOW_SAMPLE, { protect: ['main'], interval: 4 });
+    assert.strictEqual(run.step, 0);
+    assert.deepEqual(run.breached, []);
+    run.start();
+    await waitUntil(() => run.step > 0, { timeout: 2000 });
+    assert.true(run.breached.length > 0, 'cells have fallen');
+    assert.true(run.running || run.done);
+    run.complete();
+    assert.true(run.done);
+    assert.strictEqual(run.breached.length, 63);
+    run.purge();
+    assert.deepEqual(run.breached, []);
+    assert.false(run.running);
+    await settled();
+  });
+});
