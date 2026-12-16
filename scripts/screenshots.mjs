@@ -10,6 +10,7 @@ import puppeteer from 'puppeteer-core';
 import { CHARTS, compareCards, readCards } from './chart-cards.mjs';
 import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
+import { readTopoFixture } from './topo-fixture.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const LIVE = 'https://www.ff.bio/ui/evangelion';
@@ -168,11 +169,6 @@ const PARTS = {
   'topo-map': same(
     '.eu-tm', '.eu-tm-head', '.eu-tm-title', '.eu-tm-sub', '.eu-tm-view-btn',
     '.eu-tm-view-btn[aria-pressed="true"]',
-    '.eu-tm-callout', '.eu-tm-callout-name', '.eu-tm-callout-tag',
-    '.eu-tm-callout-meta', '.eu-tm-callout-detail', '.eu-tm-ruler',
-    '.eu-tm-ruler-bar', '.eu-tm-ruler-val', '.eu-tm-readouts',
-    '.eu-tm-readout-k', '.eu-tm-readout-v', '.eu-tm-readout-bar',
-    '.eu-tm-readout-bar > i', '.eu-tm-telemetry', '.eu-tm-foot',
   ),
   'stat-tile': same(
     '.eu-sync-ro', '.eu-sync-ro-k', '.eu-sync-ro-k i', '.eu-sync-ro-v b',
@@ -507,6 +503,8 @@ try {
       await noteOverflow(page, theme, 'demo', width);
       await checkFonts(page, theme, scope);
       const demoStyles = await measure(page, 'demo', scope);
+      const demoFixture =
+        component === 'topo-map' && (await readTopoFixture(page, scope));
       const demoCards =
         CHARTS.includes(component) &&
         (await readCards(page, scope, component, width));
@@ -532,6 +530,26 @@ try {
             typeof value === 'string' ? { media: value } : (value ?? {}),
           );
           styles.push(report(`${theme} ${width} ${name}`, ...pair));
+        }
+      }
+      if (demoFixture && live) {
+        const liveFixture = await readTopoFixture(livePage, 'main.eu-main');
+        let differences = 0;
+        for (const [name, styled] of Object.entries(demoFixture)) {
+          for (const [prop, value] of Object.entries(styled)) {
+            const wanted = liveFixture[name]?.[prop];
+            if (wanted === value) continue;
+            differences++;
+            styles.push(
+              `! ${theme} ${width} fixture ${name} ${prop}: live=${wanted} | demo=${value}\n`,
+            );
+          }
+        }
+        console.log(
+          `body parts ${theme} ${width}: ${Object.keys(demoFixture).length} elements, ${differences} differences`,
+        );
+        if (differences) {
+          failures.add(`${theme} ${width}: body parts differ (styles.txt)`);
         }
       }
       if (demoCards && live) {
