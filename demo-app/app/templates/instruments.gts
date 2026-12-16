@@ -37,6 +37,7 @@ import {
   EVA_FLOW_SAMPLE_FIT,
   EvaFlow,
   EvaFlowIntrusion,
+  type EvaFlowInstance,
 } from 'eva-ember-flow';
 import Specimen from '../components/specimen.gts';
 import SyncDemos from '../components/sync-demos.gts';
@@ -226,6 +227,7 @@ class ConnectorsDemo extends Component {
 class FlowDemo extends Component {
   run = new EvaFlowIntrusion(EVA_FLOW_SAMPLE, { protect: ['main'], origin: 'sync' });
   @tracked manual: string[] = [];
+  flow?: EvaFlowInstance;
 
   get breached() {
     return [...new Set([...this.manual, ...this.run.breached])];
@@ -242,18 +244,23 @@ class FlowDemo extends Component {
     this.manual = [];
     this.run.purge();
   };
+  ready = (flow: EvaFlowInstance) => (this.flow = flow);
+  fit = () => this.flow?.fitView(EVA_FLOW_SAMPLE_FIT);
 
   <template>
     <div class="eu-flow-demo">
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" class="btn btn-sm" data-flow="intrusion" {{on "click" this.start}}>
-          INTRUSION
+        <button type="button" class="btn btn-sm btn-emergency" data-flow="intrusion" {{on "click" this.start}}>
+          INTRUDE
         </button>
-        <button type="button" class="btn btn-sm" data-flow="purge" {{on "click" this.purge}}>
+        <button type="button" class="btn btn-sm btn-nominal" data-flow="purge" {{on "click" this.purge}}>
           PURGE
         </button>
+        <button type="button" class="btn btn-sm btn-primary" data-flow="fit" {{on "click" this.fit}}>
+          FIT
+        </button>
         <span class="eu-flow-demo-meta" data-flow="meta" data-hot={{if this.breached.length ""}}>
-          {{this.breached.length}} BREACHED
+          {{if this.breached.length this.breached.length "LOGIC NOMINAL"}}{{if this.breached.length " BREACHED"}}
         </span>
       </div>
       <EvaFlow
@@ -261,6 +268,8 @@ class FlowDemo extends Component {
         @fitViewOptions={{EVA_FLOW_SAMPLE_FIT}}
         @breached={{this.breached}}
         @onBreachedChange={{this.change}}
+        @onInit={{this.ready}}
+        @height={{600}}
         aria-label="Program logic"
       />
     </div>

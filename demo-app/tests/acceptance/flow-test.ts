@@ -11,11 +11,30 @@ module('Acceptance | flow', function (hooks) {
     await visit('/instruments');
     await waitUntil(() => document.querySelector(`${section} .react-flow__viewport[data-ready="true"]`), { timeout: 3000 });
     assert.dom(`${section} .react-flow__node`).exists({ count: 6 });
-    assert.dom(`${section} [data-flow="meta"]`).hasText('0 BREACHED');
+    assert.dom(`${section} [data-flow="meta"]`).hasText('LOGIC NOMINAL');
     await click(`${section} [data-cell-id="k1"]`);
     assert.dom(`${section} [data-flow="meta"]`).hasText('1 BREACHED');
     assert.dom(`${section} [data-cell-id="k1"]`).hasAttribute('aria-checked', 'true');
     await click(`${section} [data-flow="purge"]`);
-    assert.dom(`${section} [data-flow="meta"]`).hasText('0 BREACHED');
+    assert.dom(`${section} [data-flow="meta"]`).hasText('LOGIC NOMINAL');
+  });
+
+  test('FIT returns the camera after a zoom', async function (assert) {
+    await visit('/instruments');
+    await waitUntil(() => document.querySelector(`${section} .react-flow__viewport[data-ready="true"]`), { timeout: 3000 });
+    const viewport = () => document.querySelector<HTMLElement>(`${section} .react-flow__viewport`)!.style.transform;
+    const fitted = viewport();
+    await click(`${section} .react-flow__controls-zoomin`);
+    await waitUntil(() => viewport() !== fitted, { timeout: 3000 });
+    await click(`${section} [data-flow="fit"]`);
+    await waitUntil(() => viewport() === fitted, { timeout: 3000 });
+    assert.strictEqual(viewport(), fitted);
+  });
+
+  test('the chrome matches the live page', async function (assert) {
+    await visit('/instruments');
+    assert.dom(`${section} [data-flow="intrusion"]`).hasText('INTRUDE');
+    assert.dom(`${section} [data-flow="purge"]`).hasText('PURGE');
+    assert.dom(`${section} [data-flow="fit"]`).hasText('FIT');
   });
 });
