@@ -306,7 +306,6 @@ class FlowDemo extends Component {
         @onBreachedChange={{this.change}}
         @onInit={{this.ready}}
         @height={{600}}
-        aria-label="Program logic"
       />
     </div>
   </template>

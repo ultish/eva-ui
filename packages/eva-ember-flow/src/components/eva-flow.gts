@@ -159,6 +159,12 @@ export default class EvaFlow extends Component<Signature> {
   /** What a screen reader hears after an arrow-key move. */
   @tracked private announcement = '';
 
+  /** React Flow's held keys: Space pans, Shift selects. */
+  @tracked private spaceHeld = false;
+  @tracked private shiftHeld = false;
+  /** Space again as plain state, for the modifier that must not rebuild on it. */
+  private panKey = false;
+
   private uid = guidFor(this);
   helpId = `${this.uid}-node-help`;
 
@@ -499,12 +505,12 @@ export default class EvaFlow extends Component<Signature> {
       onPanZoom: (_e, vp) => this.setView(vp),
     });
     this.panZoom = pz;
-    pz.update({
+    const update = () => pz.update({
       noWheelClassName: 'nowheel',
       noPanClassName: 'nopan',
       preventScrolling: false,
       panOnScroll: false,
-      panOnDrag: interactive,
+      panOnDrag: interactive || this.panKey,
       panOnScrollMode: PanOnScrollMode.Free,
       panOnScrollSpeed: 0.5,
       userSelectionActive: false,
@@ -517,6 +523,11 @@ export default class EvaFlow extends Component<Signature> {
       connectionInProgress: false,
       paneDragThreshold: 1,
     });
+    update();
+    this.updatePanZoom = update;
+    document.addEventListener('keydown', this.keyHeld);
+    document.addEventListener('keyup', this.keyReleased);
+    window.addEventListener('blur', this.keysLost);
     const frame = this.root;
     document.addEventListener('keydown', this.deleteKey);
     let live = true;
@@ -541,6 +552,9 @@ export default class EvaFlow extends Component<Signature> {
     return () => {
       live = false;
       document.removeEventListener('keydown', this.deleteKey);
+      document.removeEventListener('keydown', this.keyHeld);
+      document.removeEventListener('keyup', this.keyReleased);
+      window.removeEventListener('blur', this.keysLost);
       pz.destroy();
       this.panZoom = undefined;
       themes.disconnect();
@@ -624,6 +638,33 @@ export default class EvaFlow extends Component<Signature> {
     if (!this.interactive || !this.selected.size || typing(e.target)) return;
     this.removed = new Set([...this.removed, ...this.selected]);
     this.clearSelection();
+  };
+
+  private updatePanZoom: () => void = () => {};
+
+  private holdSpace(held: boolean) {
+    if (held === this.panKey) return;
+    this.panKey = this.spaceHeld = held;
+    this.updatePanZoom();
+  }
+
+  keyHeld = (e: KeyboardEvent) => {
+    if (typing(e.target)) return;
+    if (e.key === 'Shift') this.shiftHeld = true;
+    if (e.code !== 'Space') return;
+    // the page does not scroll; buttons and the like still take their Space
+    if (!(e.target instanceof Element && e.target.closest('button, a, summary'))) e.preventDefault();
+    this.holdSpace(true);
+  };
+
+  keyReleased = (e: KeyboardEvent) => {
+    if (e.key === 'Shift') this.shiftHeld = false;
+    if (e.code === 'Space') this.holdSpace(false);
+  };
+
+  keysLost = () => {
+    this.shiftHeld = false;
+    this.holdSpace(false);
   };
 
   // ------------------------------------------------------------------ pointer
@@ -819,6 +860,10 @@ export default class EvaFlow extends Component<Signature> {
   zoomOut = () => this.flow.zoomOut();
   fitView = () => this.fit();
 
+  get pans() {
+    return this.interactive || this.spaceHeld;
+  }
+
   isSelected = (id: string) => this.selected.has(id);
 
   <template>
@@ -832,7 +877,9 @@ export default class EvaFlow extends Component<Signature> {
         <div class="react-flow__renderer" {{this.pane this.interactive this.narrow}}>
           {{! template-lint-disable no-invalid-interactive }}
           <div
-            class="react-flow__pane {{if this.interactive "draggable"}}"
+            class="react-flow__pane
+              {{if this.pans "draggable"}}
+              {{if this.shiftHeld "selection"}}"
             {{on "click" this.paneClick}}
             {{on "pointerdown" this.boxDown capture=true}}
           >
@@ -937,7 +984,7 @@ export default class EvaFlow extends Component<Signature> {
                                   <span class="eu-flow-row-gutter" aria-hidden="true"></span>
                                   <span
                                     class="eu-flow-cell"
-                                    data-bloom
+                                    data-bloom="true"
                                     data-cell-id={{r.cell.id}}
                                     role={{if this.toggleable "switch"}}
                                     tabindex={{if this.toggleable "0"}}
