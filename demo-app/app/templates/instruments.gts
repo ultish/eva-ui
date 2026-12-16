@@ -37,6 +37,7 @@ import {
   EVA_FLOW_SAMPLE_FIT,
   EvaFlow,
   EvaFlowIntrusion,
+  type EvaFlowGraph,
   type EvaFlowInstance,
 } from 'eva-ember-flow';
 import Specimen from '../components/specimen.gts';
@@ -223,6 +224,41 @@ class ConnectorsDemo extends Component {
     />
   </template>
 }
+
+/** The live page's second example: its ids, positions and labels. */
+const TWO_STACKS: EvaFlowGraph = {
+  nodes: [
+    {
+      id: 'a',
+      type: 'stack',
+      position: { x: 0, y: 0 },
+      name: 'IOQsys',
+      tags: [
+        { at: 0, label: 'A-1' },
+        { at: 6, label: 'B-1' },
+      ],
+      cells: ['ldwrd', '', 'rdblk', 'close', '', '', 'stbyte', 'header', '', 'xchg'].map(
+        (label, i) => ({ id: `a${i}`, label: label || undefined }),
+      ),
+    },
+    {
+      id: 'b',
+      type: 'stack',
+      position: { x: 250, y: 30 },
+      name: 'RXsys',
+      tags: [{ at: 0, label: 'A-2' }],
+      cells: ['popq', 'popl', '', 'flags', 'rts', '', 'close'].map((label, i) => ({
+        id: `b${i}`,
+        label: label || undefined,
+      })),
+    },
+  ],
+  links: [
+    { id: 'a-b', from: 'a.a3', to: 'b.b0', weight: 2 },
+    { id: 'a-b2', from: 'a.a7', to: 'b.b4', double: true },
+  ],
+};
+const TWO_STACKS_BREACHED = ['a3', 'b0', 'b1'];
 
 class FlowDemo extends Component {
   run = new EvaFlowIntrusion(EVA_FLOW_SAMPLE, { protect: ['main'], origin: 'kr' });
@@ -510,6 +546,19 @@ class WaveformDemo extends Component {
 
   <Specimen @name="flow" @title="Logic Flow">
     <FlowDemo />
+    <h3 class="text-sm">Two stacks, one line taken</h3>
+    <p class="text-sm text-base-content/60">
+      Breached cell ids turn the lines that touch them red, and interactive off
+      keeps the graph still.
+    </p>
+    <div class="mx-auto max-w-[560px]" data-flow="still">
+      <EvaFlow
+        @graph={{TWO_STACKS}}
+        @defaultBreached={{TWO_STACKS_BREACHED}}
+        @interactive={{false}}
+        @height={{300}}
+      />
+    </div>
   </Specimen>
 
   <Specimen @name="countdown" @title="Countdown">

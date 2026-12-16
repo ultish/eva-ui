@@ -12,6 +12,8 @@
 
 /* ---------------------------------------------------------------- Original */
 [data-theme="eva-original"] {
+  /* Logic Flow: Eva's white strike; Modern and Mono set their own from --fx-white */
+  --eu-flow-strike: #ffffff;
   --eu-bg: #060405;
   --eu-surface: #0b0607;
   --eu-surface-2: #12090a;
@@ -544,7 +546,6 @@
   --eu-flow-tint: rgba(40, 90, 60, 0.07);
   --eu-flow-vignette: rgba(0, 0, 0, 0.3);
   --eu-flow-select: rgba(110, 255, 170, 0.06);
-  --eu-flow-strike: #ffffff;
 
   --eu-emg-ground: #000;
   --eu-emg-gutter: #5e0905;

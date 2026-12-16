@@ -38,6 +38,8 @@
     .react-flow__node.draggable { cursor: grab; }
     .react-flow__edges { pointer-events: none; overflow: visible; }
     .react-flow__edge { pointer-events: visibleStroke; }
+    .react-flow__edge.selectable { cursor: pointer; }
+    .react-flow__edge.inactive { pointer-events: none; }
     .react-flow__edge-path { fill: none; stroke: var(--xy-edge-stroke, var(--eu-flow-mint-line)); stroke-width: 1; }
     .react-flow__edge-interaction { fill: none; stroke-opacity: 0; stroke-width: 12; pointer-events: stroke; }
     .react-flow__handle { position: absolute; pointer-events: none; min-width: 5px; min-height: 5px; width: 6px; height: 6px; background: var(--xy-handle-background-color, transparent); border: 1px solid var(--xy-handle-border-color, transparent); border-radius: 100%; }
@@ -48,7 +50,7 @@
     .react-flow__panel.bottom { bottom: 0; }
     .react-flow__panel.right { right: 0; }
     .react-flow__controls { display: flex; flex-direction: column; }
-    .react-flow__controls-button { display: flex; justify-content: center; align-items: center; box-sizing: border-box; height: 26px; width: 26px; padding: 4px; border: 0; cursor: pointer; user-select: none; }
+    .react-flow__controls-button { display: flex; justify-content: center; align-items: center; box-sizing: border-box; height: 26px; width: 26px; padding: 4px; border: 0; cursor: default; user-select: none; }
     .react-flow__controls-button svg { width: 100%; max-width: 12px; max-height: 12px; fill: currentColor; }
     .react-flow__attribution { margin: 0; }
     .react-flow__attribution a { text-decoration: none; color: inherit; }

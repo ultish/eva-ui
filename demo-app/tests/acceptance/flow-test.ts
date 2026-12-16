@@ -10,7 +10,7 @@ module('Acceptance | flow', function (hooks) {
   test('the demo shows the graph, a cell click flips it, and purge clears it', async function (assert) {
     await visit('/instruments');
     await waitUntil(() => document.querySelector(`${section} .react-flow__viewport[data-ready="true"]`), { timeout: 3000 });
-    assert.dom(`${section} .react-flow__node`).exists({ count: 6 });
+    assert.dom(`${section} .eu-flow-demo .react-flow__node`).exists({ count: 6 });
     assert.dom(`${section} [data-flow="meta"]`).hasText('LOGIC NOMINAL');
     assert.dom(`${section} [data-flow="purge"]`).isDisabled();
     await click(`${section} [data-cell-id="k1"]`);
@@ -45,7 +45,7 @@ module('Acceptance | flow', function (hooks) {
     await visit('/instruments');
     await waitUntil(() => document.querySelector(`${section} .react-flow__viewport[data-ready="true"]`), { timeout: 3000 });
     const fallen = () =>
-      Array.from(document.querySelectorAll(`${section} .eu-flow-stack .eu-flow-row[data-state="breach"] [data-cell-id]`), (c) =>
+      Array.from(document.querySelectorAll(`${section} .eu-flow-demo .eu-flow-stack .eu-flow-row[data-state="breach"] [data-cell-id]`), (c) =>
         c.closest('.react-flow__node')!.getAttribute('data-id'),
       );
     await click(`${section} [data-flow="intrusion"]`);
@@ -71,6 +71,7 @@ module('Acceptance | flow', function (hooks) {
     assert.dom(`${second} [role="switch"]`).doesNotExist();
     assert.dom(`${second} .react-flow__pane`).doesNotHaveClass('draggable');
     await click(`${section} [data-flow="intrusion"]`);
+    await waitUntil(() => document.querySelector(`${section} .eu-flow-demo .eu-flow-row[data-state="breach"]`), { timeout: 3000 });
     assert.dom(`${second} .eu-flow-row[data-state="breach"]`).exists({ count: 3 });
     await click(`${section} [data-flow="purge"]`);
     assert.dom(`${second} .eu-flow-row[data-state="breach"]`).exists({ count: 3 });

@@ -5,6 +5,7 @@ import { registerDestructor } from '@ember/destroyable';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
 import { htmlSafe } from '@ember/template';
+import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import {
   XYPanZoom,
@@ -86,6 +87,14 @@ const typing = (target: EventTarget | null) =>
 
 type Rect = { x: number; y: number; width: number; height: number };
 
+const MIN_ZOOM = 0.2;
+const MAX_ZOOM = 4;
+/** React Flow's screen-reader node description. */
+const NODE_HELP =
+  'Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel.';
+const SR_ONLY = htmlSafe(
+  'position: absolute; width: 1px; height: 1px; margin: -1px; border: 0; padding: 0; overflow: hidden; clip-path: inset(100%);',
+);
 const DEFAULT_FIT: EvaFlowFitOptions = { padding: 0.06 };
 const NARROW_QUERY = '(max-width: 600px)';
 const NO_EXTENT: [[number, number], [number, number]] = [
@@ -107,6 +116,7 @@ type HandleSet = { source: HandleBounds[]; target: HandleBounds[] };
 type Packet = { dir: 'fwd' | 'rev'; style: ReturnType<typeof htmlSafe> };
 interface EdgeView {
   id: string;
+  label: string;
   d: string;
   d2: string | undefined;
   path: string;
@@ -146,6 +156,11 @@ export default class EvaFlow extends Component<Signature> {
   @tracked private inner: readonly string[] = this.args.defaultBreached ?? [];
   @tracked private narrow = false;
   @tracked private ready = false;
+  /** What a screen reader hears after an arrow-key move. */
+  @tracked private announcement = '';
+
+  private uid = guidFor(this);
+  helpId = `${this.uid}-node-help`;
 
   /** The viewport as plain state, so modifiers that read it do not subscribe to it. */
   private vp: Viewport = { x: 0, y: 0, zoom: 1 };
@@ -221,7 +236,8 @@ export default class EvaFlow extends Component<Signature> {
     const p = this.pos(id);
     // elevateNodesOnSelect
     const z = `; z-index: ${this.selected.has(id) ? 1000 : 0}`;
-    return htmlSafe(`transform: translate(${p.x}px, ${p.y}px)${z}`);
+    const still = this.interactive ? '' : '; pointer-events: none';
+    return htmlSafe(`transform: translate(${p.x}px, ${p.y}px)${z}${still}`);
   };
 
   cellBreached = (cell: { id: string; state?: string }) =>
@@ -357,7 +373,7 @@ export default class EvaFlow extends Component<Signature> {
         d = `M ${a.x + nx} ${a.y + ny} L ${b.x + nx} ${b.y + ny}`;
         d2 = `M ${a.x - nx} ${a.y - ny} L ${b.x - nx} ${b.y - ny}`;
       }
-      out.push({ id: l.id, d, d2, breach, weight, packets, path });
+      out.push({ id: l.id, label: `Edge from ${s} to ${t}`, d, d2, breach, weight, packets, path });
     }
     return out;
   }
@@ -412,8 +428,8 @@ export default class EvaFlow extends Component<Signature> {
       bounds,
       root.clientWidth,
       root.clientHeight,
-      0.2,
-      4,
+      MIN_ZOOM,
+      MAX_ZOOM,
       options.padding ?? DEFAULT_FIT.padding,
     );
     this.setView(vp);
@@ -427,6 +443,46 @@ export default class EvaFlow extends Component<Signature> {
     getViewport: () => this.vp,
   };
 
+  get atMaxZoom() {
+    return this.viewport.zoom >= MAX_ZOOM;
+  }
+  get atMinZoom() {
+    return this.viewport.zoom <= MIN_ZOOM;
+  }
+
+  // ------------------------------------------------------------- keyboard view
+
+  /**
+   * The frame hides its overflow, so the browser scrolls it to show a focused
+   * element and the graph slides out from under the camera. React Flow undoes it.
+   */
+  unscroll = (e: Event) => (e.currentTarget as HTMLElement).scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+  /**
+   * React Flow's autoPanOnNodeFocus: keyboard focus on something wholly outside
+   * the view pans to centre it, at the same zoom. It also covers the cells, which
+   * are tab stops of their own when they can be flipped.
+   */
+  nodeFocus = (e: FocusEvent) => {
+    const target = e.target as HTMLElement;
+    const flow = e.currentTarget as HTMLElement;
+    const frame = flow.closest<HTMLElement>('.react-flow')!;
+    if (!target.matches(':focus-visible')) return;
+    // the browser has already scrolled: undo that before measuring
+    frame.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    const view = frame.getBoundingClientRect();
+    const box = target.getBoundingClientRect();
+    if (box.right > view.left && box.left < view.right && box.bottom > view.top && box.top < view.bottom) return;
+    const k = frame.offsetWidth ? view.width / frame.offsetWidth : 1;
+    const vp = {
+      x: this.vp.x + (view.x + view.width / 2 - box.x - box.width / 2) / k,
+      y: this.vp.y + (view.y + view.height / 2 - box.y - box.height / 2) / k,
+      zoom: this.vp.zoom,
+    };
+    this.setView(vp);
+    void this.panZoom?.setViewport(vp);
+  };
+
   // --------------------------------------------------------------- modifiers
 
   /** The zoom pane: d3 pan/zoom from @xyflow/system, rebuilt when interactivity or the phone breakpoint changes. */
@@ -435,8 +491,8 @@ export default class EvaFlow extends Component<Signature> {
     this.root = el.closest<HTMLElement>('.eu-flow') ?? el;
     const pz = XYPanZoom({
       domNode: el,
-      minZoom: 0.2,
-      maxZoom: 4,
+      minZoom: MIN_ZOOM,
+      maxZoom: MAX_ZOOM,
       translateExtent: NO_EXTENT,
       viewport: this.vp,
       onDraggingChange: (d) => el.classList.toggle('dragging', d),
@@ -555,6 +611,11 @@ export default class EvaFlow extends Component<Signature> {
       next[id] = { x: p.x + dx, y: p.y + dy };
     }
     this.positions = next;
+    const moved = this.args.graph.nodes.find((n) => this.selected.has(n.id));
+    if (moved) {
+      const p = next[moved.id]!;
+      this.announcement = `Moved selected node ${e.key.slice(5).toLowerCase()}. New position, x: ${~~p.x}, y: ${~~p.y}`;
+    }
   }
 
   /** React Flow's deleteKeyCode: Backspace anywhere on the page, except where one types. */
@@ -767,7 +828,7 @@ export default class EvaFlow extends Component<Signature> {
       data-intrusion={{if this.anyHot ""}}
       ...attributes
     >
-      <div class="react-flow dark">
+      <div class="react-flow" role="application" {{on "scroll" this.unscroll}}>
         <div class="react-flow__renderer" {{this.pane this.interactive this.narrow}}>
           {{! template-lint-disable no-invalid-interactive }}
           <div
@@ -784,9 +845,10 @@ export default class EvaFlow extends Component<Signature> {
                 {{#each this.edges key="id" as |e|}}
                   {{! template-lint-disable no-invalid-interactive }}
                   <g
-                    class="react-flow__edge"
+                    class="react-flow__edge react-flow__edge-evaLink nopan {{if this.interactive "selectable" "inactive"}}"
                     data-id={{e.id}}
-                    role="group"
+                    role="img"
+                    aria-label={{e.label}}
                     aria-roledescription="edge"
                     {{on "click" this.edgeClick}}
                   >
@@ -836,9 +898,11 @@ export default class EvaFlow extends Component<Signature> {
                       {{if (this.isSelected n.id) "selected"}}"
                     data-id={{n.id}}
                     style={{this.nodeStyle n.id}}
-                    tabindex={{if this.interactive "0"}}
+                    tabindex="0"
                     role="group"
                     aria-roledescription="node"
+                    aria-describedby={{this.helpId}}
+                    {{on "focusin" this.nodeFocus}}
                     {{this.node n.id}}
                     {{on "pointerdown" (fn this.nodeDown n.id)}}
                     {{on "click" (fn this.nodeClick n.id) capture=true}}
@@ -981,13 +1045,14 @@ export default class EvaFlow extends Component<Signature> {
         {{#if this.showControls}}
           <div
             class="react-flow__panel react-flow__controls eu-flow-controls vertical top right"
-            aria-label="Zoom controls"
+            aria-label="Control Panel"
           >
             <button
               type="button"
               class="react-flow__controls-button react-flow__controls-zoomin"
               title="Zoom In"
               aria-label="Zoom In"
+              disabled={{this.atMaxZoom}}
               {{on "click" this.zoomIn}}
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path
@@ -999,6 +1064,7 @@ export default class EvaFlow extends Component<Signature> {
               class="react-flow__controls-button react-flow__controls-zoomout"
               title="Zoom Out"
               aria-label="Zoom Out"
+              disabled={{this.atMinZoom}}
               {{on "click" this.zoomOut}}
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 5"><path d="M0 0h32v4.2H0z" /></svg>
@@ -1024,6 +1090,8 @@ export default class EvaFlow extends Component<Signature> {
             aria-label="React Flow attribution"
           >React Flow</a>
         </div>
+        <div id={{this.helpId}} style="display: none">{{NODE_HELP}}</div>
+        <div id="{{this.uid}}-live" aria-live="assertive" aria-atomic="true" style={{SR_ONLY}}>{{this.announcement}}</div>
       </div>
     </div>
   </template>

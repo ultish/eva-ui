@@ -657,7 +657,7 @@ module('Integration | Component | flow', function (hooks) {
       const probe = getComputedStyle(document.documentElement);
       return [probe.getPropertyValue('--eu-flow-strike').trim(), probe.getPropertyValue('--fx-white').trim()];
     };
-    assert.strictEqual(strike()[0], '#ffffff', 'eva-original');
+    assert.ok(/^#(fff|ffffff)$/.test(strike()[0]!), 'eva-original'); // the build minifies it
     for (const theme of ['eva-modern', 'eva-mono']) {
       document.documentElement.dataset['theme'] = theme;
       const [value, white] = strike();

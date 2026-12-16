@@ -129,6 +129,10 @@ const PARTS = {
     '.eu-flow-tag', '.eu-flow-edge', '.eu-flow-listing-box', '.eu-flow-listing-title',
     '.eu-flow-line', '.eu-flow-controls button', '.eu-flow-banner-word', '.eu-flow-banner-sub',
     ),
+    // the second example: a still picture with one line taken
+    ...['', ' .react-flow__node', ' .react-flow__pane', ' .react-flow__edge', ' .eu-flow-name', ' .eu-flow-cell', ' .eu-flow-row[data-state="breach"] .eu-flow-cell', ' .eu-flow-edge[data-state="breach"]'].map(
+      (s) => [`still${s}`, `.eu-example-stage .eu-flow${s}`, `[data-flow="still"] .eu-flow${s}`],
+    ),
   ],
   meter: same(
     '.eu-mtr-box', '.eu-field-label', '.eu-mtr-val', '.eu-prog-track',
