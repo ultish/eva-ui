@@ -936,7 +936,7 @@ export default class EvaFlow extends Component<Signature> {
                             <div class="eu-flow-listing-box" style={{l.boxStyle}}>
                               <div class="eu-flow-lines" style={{l.linesStyle}}>
                                 <div class="eu-flow-lines-roll">
-                                  {{#each l.lines as |line|}}
+                                  {{#each l.lines key="@index" as |line|}}
                                     <div class="eu-flow-line" style={{line.style}}>{{line.text}}</div>
                                   {{/each}}
                                 </div>

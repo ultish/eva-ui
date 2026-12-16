@@ -447,6 +447,8 @@ module('Integration | Component | flow', function (hooks) {
     const pinned = document.querySelector<HTMLElement>('.eu-flow-listing[data-state="breach"]')!;
     const lines = () => Array.from(document.querySelectorAll<HTMLElement>('.eu-flow-line'));
     const before = lines();
+    const parts = Array.from(frame().querySelectorAll('.eu-flow-stack *, .eu-flow-listing *'));
+    const deleted = node('kr');
     // the longest listing (76 lines at 10 ms each) has fallen after this
     const fall = () => new Promise((done) => setTimeout(done, 1000));
     await fall();
@@ -463,6 +465,10 @@ module('Integration | Component | flow', function (hooks) {
       assert.true(
         now.length === before.length && now.every((l, i) => l === before[i]),
         `${label}: the listing lines are the same elements`,
+      );
+      assert.true(
+        parts.every((el) => el.isConnected || (deleted.contains(el) && !deleted.isConnected)),
+        `${label}: no element of a remaining stack or listing is recreated`,
       );
       assert.true(fallen().every((a, i) => a === animations[i]), `${label}: their fall was not restarted`);
       assert.strictEqual(
