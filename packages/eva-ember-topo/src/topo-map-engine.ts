@@ -78,10 +78,10 @@ type Disposable = THREE.BufferGeometry | THREE.Material;
 
 const token = (style: CSSStyleDeclaration, name: string) => style.getPropertyValue(name).trim();
 
-/** The Topo Map skin, from the --tm-* tokens the active theme sets. */
+/** The Topo Map skin, from the --tms-* tokens the active theme sets. */
 export function readTopoSkin(element: Element): TopoSkin {
   const s = getComputedStyle(element);
-  const t = (name: string) => token(s, `--tm-${name}`);
+  const t = (name: string) => token(s, `--tms-${name}`);
   const nums = (name: string) => t(name).split(/\s+/).map(Number);
   const hex = t('bg');
   return {
@@ -443,7 +443,7 @@ export class TopoEngine {
 
   // ---- theme -----------------------------------------------------------
 
-  /** Re-read the --tm-* tokens after a theme change. */
+  /** Re-read the --tms-* tokens after a theme change. */
   restyle() {
     if (this.failed || this.destroyed) return;
     this.skin = readTopoSkin(this.host.stage);

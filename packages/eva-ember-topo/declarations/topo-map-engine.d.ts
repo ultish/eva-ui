@@ -40,7 +40,7 @@ export interface EngineHost {
     /** a click on empty map clears the pin */
     onBackgroundClick: () => void;
 }
-/** The Topo Map skin, from the --tm-* tokens the active theme sets. */
+/** The Topo Map skin, from the --tms-* tokens the active theme sets. */
 export declare function readTopoSkin(element: Element): TopoSkin;
 /** One WebGL scene: terrain, spikes, markers, orbit camera. `destroy()` frees the GL context. */
 export declare class TopoEngine {
@@ -119,7 +119,7 @@ export declare class TopoEngine {
     refreshMarkers(): void;
     private rebuildTerrain;
     private rebuildOverlay;
-    /** Re-read the --tm-* tokens after a theme change. */
+    /** Re-read the --tms-* tokens after a theme change. */
     restyle(): void;
     private applyTheme;
     private aspect;

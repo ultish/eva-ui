@@ -1,5 +1,5 @@
 /* Topo Map of eva-ember-topo, from reference/evangelion-react/styles/evangelion-topo-map.css.
- * Canvas colours come from the --tm-* skin tokens in vars.css. */
+ * Canvas colours come from the --tms-* skin tokens in vars.css. */
 @layer utilities.eva {
   
   .eu-tm {

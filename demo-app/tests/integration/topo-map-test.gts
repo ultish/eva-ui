@@ -9,7 +9,8 @@ const MARKERS: EvaTopoMarker[] = [
 ];
 const SURFACE = { type: 'custom' as const, seed: 3, range: [0, 2000] as [number, number] };
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+const nativeRaf = window.requestAnimationFrame.bind(window);
+const frame = () => new Promise((r) => nativeRaf(() => r(null)));
 const canvasOf = () => find('.eu-tm-canvas') as HTMLCanvasElement;
 
 module('Integration | Component | topo map', function (hooks) {
@@ -27,9 +28,7 @@ module('Integration | Component | topo map', function (hooks) {
       </template>,
     );
     const pressed = () =>
-      findAll('.eu-tm-views .eu-tm-view-btn, .eu-tm-floating-views .eu-tm-view-btn[aria-pressed]')
-        .filter((b) => b.getAttribute('aria-pressed') === 'true')
-        .map((b) => b.textContent!.trim());
+      findAll('.eu-tm-view-btn[aria-pressed="true"]').map((b) => b.textContent!.trim());
     assert.deepEqual(pressed(), ['3D']);
     const top = findAll('.eu-tm-view-btn').find((b) => b.textContent!.trim() === 'TOP')!;
     await click(top);
