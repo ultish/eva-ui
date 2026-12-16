@@ -5,6 +5,7 @@ import {
   EVA_FLOW_SAMPLE_FIT,
   EvaFlow,
   EvaFlowIntrusion,
+  type EvaFlowGraph,
   evaFlowLinkTravel,
   evaFlowRng,
   planEvaFlowIntrusion,
@@ -534,5 +535,134 @@ module('Integration | Component | flow', function (hooks) {
     assert.deepEqual(run.breached, []);
     assert.false(run.running);
     await settled();
+  });
+
+  const flowEl = () => document.querySelector<HTMLElement>('.react-flow')!;
+  const centre = (r: DOMRect) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
+  const inView = (el: Element) => {
+    const a = el.getBoundingClientRect();
+    const f = flowEl().getBoundingClientRect();
+    return a.right > f.left && a.left < f.right && a.bottom > f.top && a.top < f.bottom;
+  };
+  const zoomTo = async (selector: string) => {
+    const button = () => document.querySelector<HTMLButtonElement>(selector)!;
+    for (let i = 0; i < 30 && !button().disabled; i++) await click(button());
+  };
+  const narrowFlow = async () => {
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    const change = () => {};
+    await render(
+      <template>
+        <div style="width: 360px">
+          <EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} @onBreachedChange={{change}} @phoneFit={{false}} />
+        </div>
+      </template>,
+    );
+    await ready();
+  };
+
+  test('zoom in and out disable at the zoom limits, and the panel is the Control Panel', async function (assert) {
+    await narrowFlow();
+    assert.dom('.eu-flow-controls').hasAttribute('aria-label', 'Control Panel');
+    assert.dom('.react-flow__controls-zoomin').isNotDisabled();
+    assert.dom('.react-flow__controls-zoomout').isNotDisabled();
+    await zoomTo('.react-flow__controls-zoomin');
+    assert.strictEqual(matrix().a, 4);
+    assert.dom('.react-flow__controls-zoomin').isDisabled();
+    assert.dom('.react-flow__controls-zoomout').isNotDisabled();
+    await zoomTo('.react-flow__controls-zoomout');
+    assert.strictEqual(matrix().a, 0.2);
+    assert.dom('.react-flow__controls-zoomout').isDisabled();
+    assert.dom('.react-flow__controls-zoomin').isNotDisabled();
+  });
+
+  test('focusing a node outside the view pans to centre it at the same zoom, and the frame never scrolls', async function (assert) {
+    await narrowFlow();
+    await zoomTo('.react-flow__controls-zoomin');
+    assert.false(inView(node('trace')), 'precondition: the node is out of view');
+    node('trace').focus();
+    await settled();
+    await waitUntil(() => inView(node('trace')), { timeout: 2000 });
+    const at = centre(node('trace').getBoundingClientRect());
+    const want = centre(flowEl().getBoundingClientRect());
+    assert.true(Math.abs(at.x - want.x) < 2 && Math.abs(at.y - want.y) < 2, `centred: ${at.x},${at.y} vs ${want.x},${want.y}`);
+    assert.strictEqual(matrix().a, 4);
+    assert.deepEqual([flowEl().scrollLeft, flowEl().scrollTop], [0, 0]);
+  });
+
+  test('focusing a cell outside the view brings it into view without scrolling the frame', async function (assert) {
+    await narrowFlow();
+    await zoomTo('.react-flow__controls-zoomin');
+    for (const id of ['s26', 'd0']) {
+      cell(id).focus();
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      assert.true(inView(cell(id)), `${id} is in view`);
+      assert.true(inView(cell(id).closest('.react-flow__node')!), `${id}'s node is in view`);
+      assert.deepEqual([flowEl().scrollLeft, flowEl().scrollTop], [0, 0], `${id}: no scroll`);
+    }
+    flowEl().scrollTop = 40;
+    flowEl().scrollLeft = 40;
+    await waitUntil(() => flowEl().scrollTop === 0 && flowEl().scrollLeft === 0, { timeout: 1000 });
+    assert.deepEqual([flowEl().scrollLeft, flowEl().scrollTop], [0, 0]);
+  });
+
+  test('the frame, nodes and links are described to assistive technology as React Flow does', async function (assert) {
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    await render(<template><EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} /></template>);
+    await ready();
+    assert.dom('.react-flow').hasAttribute('role', 'application');
+    const describedBy = node('dma').getAttribute('aria-describedby')!;
+    assert.dom(`#${describedBy}`).hasText(
+      'Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel.',
+    );
+    assert.dom(`#${describedBy}`).isNotVisible();
+    assert.dom('.react-flow__edge[data-id="dma-kr"]').hasAttribute('role', 'img').hasAttribute('aria-label', 'Edge from dma to kr');
+    assert.dom('.react-flow__edge[data-id="dma-kr"]').hasClass('selectable').hasClass('react-flow__edge-evaLink');
+    await triggerKeyEvent(node('dma'), 'keydown', 'Enter');
+    await triggerKeyEvent(node('dma'), 'keydown', 'ArrowRight');
+    assert.dom('.react-flow [aria-live="assertive"]').hasText('Moved selected node right. New position, x: 241, y: -34');
+  });
+
+  test('a still picture keeps its nodes focusable but never selects or moves them, and two flows keep apart', async function (assert) {
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    const still: EvaFlowGraph = {
+      nodes: [{ id: 'a', type: 'stack', position: { x: 0, y: 0 }, cells: [{ id: 'a0' }] }],
+      links: [],
+    };
+    await render(
+      <template>
+        <EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} />
+        <EvaFlow @graph={{still}} @interactive={{false}} @height={{300}} />
+      </template>,
+    );
+    await waitUntil(() => document.querySelectorAll('[data-ready="true"]').length === 2, { timeout: 3000 });
+    const a = node('a');
+    assert.dom(a).hasAttribute('tabindex', '0');
+    const before = a.style.transform;
+    await triggerKeyEvent(a, 'keydown', 'Enter');
+    await triggerKeyEvent(a, 'keydown', 'ArrowRight');
+    assert.dom(a).doesNotHaveClass('selected').doesNotHaveClass('nopan');
+    assert.strictEqual(a.style.transform, before);
+    await click(node('dma'));
+    await triggerKeyEvent(document.body, 'keydown', 'Backspace');
+    assert.dom('.react-flow__node[data-id="dma"]').doesNotExist();
+    assert.dom('.react-flow__node[data-id="a"]').exists();
+    const ids = Array.from(document.querySelectorAll('.eu-flow [id]'), (e) => e.id);
+    assert.strictEqual(new Set(ids).size, ids.length, `ids are unique: ${ids.join(' ')}`);
+    assert.true(ids.length >= 4);
+  });
+
+  test('the strike is white in Original and the theme white in Modern and Mono', function (assert) {
+    const strike = () => {
+      const probe = getComputedStyle(document.documentElement);
+      return [probe.getPropertyValue('--eu-flow-strike').trim(), probe.getPropertyValue('--fx-white').trim()];
+    };
+    assert.strictEqual(strike()[0], '#ffffff', 'eva-original');
+    for (const theme of ['eva-modern', 'eva-mono']) {
+      document.documentElement.dataset['theme'] = theme;
+      const [value, white] = strike();
+      assert.ok(white, `${theme} has a white`);
+      assert.strictEqual(value, white, theme);
+    }
   });
 });

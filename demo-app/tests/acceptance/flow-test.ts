@@ -53,4 +53,26 @@ module('Acceptance | flow', function (hooks) {
     assert.deepEqual([...new Set(fallen())], ['kr']);
     await click(`${section} [data-flow="purge"]`);
   });
+
+  test('the second example is a still picture with one line taken, and leaves the first alone', async function (assert) {
+    await visit('/instruments');
+    await waitUntil(() => document.querySelectorAll(`${section} .react-flow__viewport[data-ready="true"]`).length === 2, { timeout: 3000 });
+    const second = `${section} [data-flow="still"]`;
+    assert.dom(`${section}`).includesText('Two stacks, one line taken');
+    assert.dom(`${second} .eu-flow`).hasStyle({ height: '300px' });
+    assert.dom(`${second} .eu-flow-name`).exists({ count: 2 });
+    assert.dom(`${second} .eu-flow-name`).hasText('IOQsys');
+    assert.dom(`${second} .eu-flow-row`).exists({ count: 17 });
+    assert.dom(`${second} .eu-flow-row[data-state="breach"]`).exists({ count: 3 });
+    assert.dom(`${second} [data-id="a-b"] .eu-flow-edge`).hasAttribute('data-state', 'breach').hasAttribute('data-weight', '2');
+    assert.dom(`${second} [data-id="a-b2"] .eu-flow-edge`).exists({ count: 2 });
+    assert.dom(`${second} [data-id="a-b2"] .eu-flow-edge`).hasAttribute('data-state', 'ok');
+    assert.dom(`${second} .eu-flow-controls`).doesNotExist();
+    assert.dom(`${second} [role="switch"]`).doesNotExist();
+    assert.dom(`${second} .react-flow__pane`).doesNotHaveClass('draggable');
+    await click(`${section} [data-flow="intrusion"]`);
+    assert.dom(`${second} .eu-flow-row[data-state="breach"]`).exists({ count: 3 });
+    await click(`${section} [data-flow="purge"]`);
+    assert.dom(`${second} .eu-flow-row[data-state="breach"]`).exists({ count: 3 });
+  });
 });
