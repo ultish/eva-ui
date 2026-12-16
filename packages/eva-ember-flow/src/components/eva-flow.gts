@@ -220,7 +220,7 @@ export default class EvaFlow extends Component<Signature> {
   nodeStyle = (id: string) => {
     const p = this.pos(id);
     // elevateNodesOnSelect
-    const z = this.selected.has(id) ? '; z-index: 1000' : '';
+    const z = `; z-index: ${this.selected.has(id) ? 1000 : 0}`;
     return htmlSafe(`transform: translate(${p.x}px, ${p.y}px)${z}`);
   };
 
