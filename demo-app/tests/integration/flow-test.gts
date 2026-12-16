@@ -665,4 +665,54 @@ module('Integration | Component | flow', function (hooks) {
       assert.strictEqual(value, white, theme);
     }
   });
+
+  const key = (type: string, k: string, code: string, on: Element = document.body) => {
+    const e = new KeyboardEvent(type, { key: k, code, bubbles: true, cancelable: true });
+    on.dispatchEvent(e);
+    return e;
+  };
+  const dragPane = async () => {
+    const pane = document.querySelector<HTMLElement>('.react-flow__pane')!;
+    const r = pane.getBoundingClientRect();
+    const at = (type: string, on: EventTarget, dx: number) =>
+      on.dispatchEvent(
+        new MouseEvent(type, { bubbles: true, cancelable: true, view: window, button: 0, clientX: r.x + 20 + dx, clientY: r.y + 20 + dx }),
+      );
+    at('mousedown', pane, 0);
+    at('mousemove', window, 40);
+    at('mouseup', window, 40);
+    await settled();
+  };
+
+  test('holding Space pans even a still picture, Shift marks the pane, and buttons keep their Space', async function (assert) {
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    await render(
+      <template>
+        <button type="button">other</button>
+        <EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} @interactive={{false}} />
+      </template>,
+    );
+    await ready();
+    const before = viewport().style.transform;
+    await dragPane();
+    assert.strictEqual(viewport().style.transform, before, 'a still picture does not drag');
+    assert.true(key('keydown', ' ', 'Space').defaultPrevented, 'Space does not scroll the page');
+    await settled();
+    assert.dom('.react-flow__pane').hasClass('draggable');
+    await dragPane();
+    assert.notStrictEqual(viewport().style.transform, before, 'Space-drag pans');
+    key('keyup', ' ', 'Space');
+    await settled();
+    assert.dom('.react-flow__pane').doesNotHaveClass('draggable');
+    const button = document.querySelector('#ember-testing button')!;
+    assert.false(key('keydown', ' ', 'Space', button).defaultPrevented, 'a button keeps its Space');
+    key('keyup', ' ', 'Space', button);
+    key('keydown', 'Shift', 'ShiftLeft');
+    await settled();
+    assert.dom('.react-flow__pane').hasClass('selection');
+    assert.strictEqual(getComputedStyle(document.querySelector('.react-flow__pane')!).cursor, 'pointer');
+    key('keyup', 'Shift', 'ShiftLeft');
+    await settled();
+    assert.dom('.react-flow__pane').doesNotHaveClass('selection');
+  });
 });
