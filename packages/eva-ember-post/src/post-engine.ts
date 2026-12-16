@@ -11,7 +11,7 @@ import * as shaders from './shaders.ts';
  * On a box, `data-bloom="::before"` or `"::after"` uses that pseudo-element.
  * The value `text` adds the element's text; `box text` asks for both.
  */
-const BLOOM_SOURCES = '[data-bloom], .eu-life-seg[data-lit="true"], .eu-prog-fill';
+const BLOOM_SOURCES = '[data-bloom], .eu-life-seg[data-lit="true"], .eu-prog-fill, progress.progress';
 const SVG_SHAPES = "path, rect, circle, ellipse, line, polyline, polygon";
 const SVG_HIDDEN = "defs, clipPath, mask, pattern, marker, symbol, [data-bloom-skip]";
 const SVG_SKIP = `${SVG_HIDDEN}, text`;
@@ -854,6 +854,21 @@ async function build(
     }
   };
 
+  // A native <progress> has no element for its fill. The Modern and Mono fill
+  // sits at the top of the track, 2px short of its height (eva-daisyui's
+  // modern.css: 3 of 5px, small 2 of 4, large 8 of 10).
+  const drawProgress = (el: HTMLProgressElement, r: DOMRect) => {
+    // position is -1 while indeterminate, whose fill the page cannot read
+    if (el.position <= 0) return;
+    const cs = getComputedStyle(el);
+    const opacity = parseFloat(cs.opacity) || 0;
+    if (opacity <= 0.01 || !paintable(cs.color)) return;
+    rctx.setTransform(S, 0, 0, S, 0, margin * S);
+    rctx.globalAlpha = opacity;
+    rctx.fillStyle = cs.color;
+    rctx.fillRect(r.left, r.top, r.width * el.position, Math.max(1, r.height - 2));
+  };
+
   // ---- Cached bloom element lists & MutationObserver ----------------------
   let cover: HTMLElement | null = null;
   let cachedCanvases: HTMLCanvasElement[] = [];
@@ -972,6 +987,8 @@ async function build(
       "data-lit",
       "data-theme",
       "data-fui",
+      "value",
+      "max",
       "hidden",
       "inert",
     ],
@@ -1189,6 +1206,8 @@ async function build(
           const el = item.el;
           if (el instanceof SVGSVGElement) {
             drawSvg(el);
+          } else if (el instanceof HTMLProgressElement) {
+            drawProgress(el, item.r);
           } else if (el instanceof HTMLElement) {
             const t = tokensOf(el);
             const pseudo = t.has("::before") ? "::before" : t.has("::after") ? "::after" : "";

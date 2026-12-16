@@ -209,8 +209,16 @@ try {
 
       const bars = await open(`theme=${theme}`, undefined, { route: 'feedback', motion });
       equal(`${at} progress layer draws`, await appears(bars.page, READY), true);
-      for (const [name, n, value] of [['default', 1, 0.6], ['success', 2, 0.3], ['error', 3, 0.85], ['small', 4, 0.45], ['large', 5, 0.62]]) {
-        // light on the filled part, and none well past its end
+      // grey fills (the small bar; Mono's mint) are below the bloom threshold
+      const values = theme === 'eva-mono' ? [['default', 1, 0.6], ['error', 3, 0.85]] : [['default', 1, 0.6], ['success', 2, 0.3], ['error', 3, 0.85], ['large', 5, 0.62]];
+      for (const [name, n, value] of values) {
+        // one bar at a time, or a neighbour's halo would light the part past the value
+        await bars.page.$$eval(
+          '[data-component="progress"] progress',
+          (all, keep, percent) => all.forEach((bar, i) => bar.setAttribute('value', i === keep ? percent : 0)),
+          n - 1,
+          value * 100,
+        );
         const [fill, rest] = await lit(bars.page, `[data-component="progress"] progress:nth-of-type(${n})`, [
           [0.05, 0, value - 0.05, 1],
           [value + 0.08, 0, 1, 1],

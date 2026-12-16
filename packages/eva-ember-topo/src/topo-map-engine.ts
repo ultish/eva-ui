@@ -181,7 +181,9 @@ export class TopoEngine {
     this.host = host;
     const { canvas, stage } = host;
     try {
-      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+      // preserveDrawingBuffer: a post layer (data-bloom) reads the canvas in a
+      // later frame, and a still map is not redrawn for it.
+      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     } catch {
       this.failed = true;
       return;
