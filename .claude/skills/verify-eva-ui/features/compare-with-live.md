@@ -23,7 +23,7 @@ DIR="${YAGURA_EVIDENCE:-$(mktemp -d)}"
 pnpm screenshots button --out "$DIR"
 ```
 
-- Ends with `screenshots: ok` and exit status 0. It exits 1 if a part's selector matches nothing on either side, a demo font never loads, or the demo requests another host.
+- Ends with `screenshots: ok` and exit status 0. It exits 1 if a part's selector matches nothing on either side, a demo font never loads, the demo requests another host, or (`topo-map` only) a body part differs.
 - `$DIR/button/styles.txt` has one `## <theme> <width> <part>` section per theme, width (1440, 390) and part. `!` marks a line where live and demo differ.
 - `## <theme> 390 media` must say `pointer:coarse=true max-width:600px=true` for both sides, or the touch pass tested nothing.
 
@@ -61,7 +61,7 @@ It ends with `canvases: ok` and exit status 0. It checks, in all three themes, t
 
 In Modern and Mono the Waveform card's title is about 4px wider with bundled Geist, so at exactly live's width the demo's readout wraps under the title while live has under 3px to spare; `canvases.mjs` gives the demo card those 4px.
 
-`button`, `area-chart`, `bar-chart`, `line-chart`, `hex-field` and `waveform` have their parts built in. For any other component, name one pair of selectors:
+These have their parts built in: `button`, `area-chart`, `bar-chart`, `line-chart`, `hex-field`, `waveform`, `connectors`, `meter`, `level-bars`, `phase-plot`, `scope`, `offset-strips`, `sync-block`, `system-map`, `topo-map`, `stat-tile` and `status-plate` (`PARTS` in `scripts/screenshots.mjs`). For any other component, name one pair of selectors:
 
 ```sh
 pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge'
