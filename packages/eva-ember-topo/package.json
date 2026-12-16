@@ -6,7 +6,8 @@
     "ember-addon",
     "evangelion",
     "daisyui",
-    "system-map"
+    "system-map",
+    "topo-map"
   ],
   "license": "MIT",
   "imports": {
@@ -39,7 +40,8 @@
     "@embroider/addon-shim": "^1.11.0",
     "@glimmer/component": "^2.2.1",
     "decorator-transforms": "^2.4.0",
-    "ember-modifier": "^4.3.0"
+    "ember-modifier": "^4.3.0",
+    "three": "^0.180.0"
   },
   "peerDependencies": {
     "ember-source": ">= 6.0.0"
@@ -54,6 +56,7 @@
     "@glint/ember-tsc": "^1.14.3",
     "@glint/template": "^1.11.1",
     "@rollup/plugin-babel": "^7.1.0",
+    "@types/three": "^0.187.0",
     "babel-plugin-ember-template-compilation": "^4.0.1",
     "ember-source": "~7.4.0",
     "rollup": "^4.70.2",
@@ -67,7 +70,8 @@
     "type": "addon",
     "main": "addon-main.cjs",
     "app-js": {
-      "./components/system-map.js": "./dist/_app_/components/system-map.js"
+      "./components/system-map.js": "./dist/_app_/components/system-map.js",
+        "./components/topo-map.js": "./dist/_app_/components/topo-map.js"
     }
   }
 }
