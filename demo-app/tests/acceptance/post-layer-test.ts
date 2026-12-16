@@ -1,6 +1,5 @@
 import {
   click,
-  settled,
   triggerKeyEvent,
   visit,
   waitFor,
@@ -59,7 +58,6 @@ module('Acceptance | post layer', function (hooks) {
       assert.ok(layer());
 
       await triggerKeyEvent(document.body, 'keydown', 'P');
-      await settled();
       assert.strictEqual(layer(), null);
     });
 
