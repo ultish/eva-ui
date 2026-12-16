@@ -1,0 +1,176 @@
+import Component from '@glimmer/component';
+import Modifier from 'ember-modifier';
+import { type EvaTopoHeader, type EvaTopoMarker, type EvaTopoReadout, type EvaTopoSpike, type NormalizedSpike, type TopoSurface, type TopoTone, type TopoViewPreset } from '../topo-map-core.ts';
+import { TopoEngine, type EngineHost, type EngineScene } from '../topo-map-engine.ts';
+export interface EvaTopoMapSignature {
+    Element: HTMLDivElement;
+    Args: {
+        surface: TopoSurface;
+        elevationRange?: [number, number];
+        unit?: string;
+        resolution?: number;
+        contourLevels?: number;
+        step?: number;
+        relief?: number;
+        waterLevel?: number;
+        spikes?: EvaTopoSpike[];
+        markers?: EvaTopoMarker[];
+        showMarkers?: boolean;
+        tooltip?: 'hover' | 'click' | false;
+        selectedMarkerId?: string | null;
+        defaultSelectedMarkerId?: string | null;
+        onSelectMarker?: (id: string | null) => void;
+        frame?: boolean;
+        view?: TopoViewPreset;
+        defaultView?: TopoViewPreset;
+        onViewChange?: (view: TopoViewPreset) => void;
+        yaw?: number;
+        pitch?: number;
+        autoRotate?: boolean | number;
+        interactive?: boolean;
+        header?: false | (Omit<EvaTopoHeader, 'title' | 'jp' | 'subtitle' | 'badge'> & {
+            title?: string;
+            jp?: string;
+            subtitle?: string;
+            badge?: string;
+        });
+        controls?: boolean;
+        elevationRuler?: boolean;
+        readouts?: EvaTopoReadout[];
+        telemetry?: boolean;
+        footer?: string;
+        height?: number | string;
+        ariaLabel?: string;
+    };
+}
+interface Live {
+    scene: EngineScene;
+    view: TopoViewPreset;
+    pinned: string | null;
+}
+/** Creates the engine once, then hands it each new scene; destroys it with the element. */
+declare class TopoStage extends Modifier<{
+    Element: HTMLElement;
+    Args: {
+        Named: {
+            host: (el: HTMLElement) => EngineHost;
+            live: Live;
+            ready: (e: TopoEngine) => void;
+        };
+    };
+}> {
+    engine: TopoEngine | null;
+    last: Live | null;
+    modify(element: HTMLElement, _: [], { host, live, ready }: {
+        host: (el: HTMLElement) => EngineHost;
+        live: Live;
+        ready: (e: TopoEngine) => void;
+    }): void;
+}
+export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
+    private internalView;
+    private internalSelected;
+    private hovered;
+    private webglFailed;
+    private engine;
+    private buttons;
+    get activeView(): TopoViewPreset;
+    get interactive(): boolean;
+    get controls(): boolean;
+    get header(): false | (Omit<EvaTopoHeader, "title" | "jp" | "subtitle" | "badge"> & {
+        title?: string;
+        jp?: string;
+        subtitle?: string;
+        badge?: string;
+    });
+    /** True when the floating buttons sit over the top-right corner. */
+    get hasTopRight(): boolean;
+    get showMarkers(): boolean;
+    get tooltip(): false | "click" | "hover";
+    get unit(): string;
+    get height(): import("@ember/template").TrustedHTML;
+    get views(): {
+        id: TopoViewPreset;
+        label: string;
+    }[];
+    get surface(): import("../topo-map-core.ts").ResolvedSurface;
+    get elevSpan(): number;
+    get elevMax(): number;
+    get markers(): {
+        px: number;
+        pz: number;
+        id: string;
+        label: string;
+        detail?: string;
+        x?: number;
+        z?: number;
+        lat?: number;
+        lng?: number;
+        altitude?: number;
+        tone?: TopoTone;
+        shape?: import("../topo-map-core.ts").TopoMarkerShape;
+        locked?: boolean;
+    }[];
+    get pinnedId(): string | null;
+    get displayedId(): string | null;
+    get displayed(): {
+        px: number;
+        pz: number;
+        id: string;
+        label: string;
+        detail?: string;
+        x?: number;
+        z?: number;
+        lat?: number;
+        lng?: number;
+        altitude?: number;
+        tone?: TopoTone;
+        shape?: import("../topo-map-core.ts").TopoMarkerShape;
+        locked?: boolean;
+    } | null;
+    get displayedPinned(): boolean;
+    get metaLine(): string;
+    get rulerTicks(): string[];
+    get spikes(): NormalizedSpike[];
+    get scene(): EngineScene;
+    get live(): Live;
+    makeHost: (stage: HTMLElement) => EngineHost;
+    ready: (engine: TopoEngine) => void;
+    stageMod: typeof TopoStage;
+    hotspot: import("ember-modifier").FunctionBasedModifier<{
+        Args: {
+            Positional: [string];
+            Named: import("ember-modifier/-private/signature").EmptyObject;
+        };
+        Element: HTMLElement;
+    }>;
+    pickView: (view: TopoViewPreset) => void;
+    select: (id: string | null) => void;
+    zoomIn: () => void | undefined;
+    zoomOut: () => void | undefined;
+    onPointerDown: (e: PointerEvent) => void;
+    onPointerMove: (e: PointerEvent) => void;
+    onPointerUp: (e: PointerEvent) => void;
+    noMenu: (e: Event) => void;
+    enter: (id: string) => void;
+    leave: (id: string) => void;
+    /** Removing or moving a focused button blurs it in the middle of a render,
+        where tracked state cannot be written, so wait for the render to end. */
+    blurred: (id: string) => void;
+    toggle: (id: string, e: Event) => void;
+    isSet: (n: number | undefined) => n is number;
+    isPinned: (id: string) => boolean;
+    isActive: (id: string) => boolean;
+    isHover: (id: string) => boolean;
+    isView: (id: string) => boolean;
+    pct: (n: number) => import("@ember/template").TrustedHTML;
+    label: (m: {
+        label: string;
+        px: number;
+        pz: number;
+    }) => string;
+    tone: (t?: string) => string;
+    get displayedTone(): TopoTone;
+}
+export {};
+//# sourceMappingURL=topo-map.d.ts.map

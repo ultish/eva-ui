@@ -64,7 +64,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Scope, Phase Plot, Offset Strips, Sync Block (+ sync model) | eva-ember | med | ✅ O M Mo, compared with the live pages |
 | System Map | eva-ember-topo | med-high | ✅ O M Mo, compared with the live page (`pnpm screenshots system-map`); no sound cue |
 | Connectors | eva-ember | med-high | ✅ O M Mo, `EvaConnectors` (slab + coupling), `connectorsPreset`, `ConnectorsAutoplay`, compared with the live page at 1440px and 390px touch (`pnpm screenshots connectors`); no sound cue |
-| Topo Map | eva-ember-topo | high | ⬜ |
+| Topo Map | eva-ember-topo | high | 🟡 O M Mo: terrain contours, spikes, markers, callout, views, orbit/pan/zoom, theme re-read, releases GL on leave. `pnpm screenshots topo-map` waits for the first painted frame (`data-painted` on the canvas); the one reduced-motion difference it sometimes shows is a CSS transition caught in flight on the live page, and it comes and goes between runs. Not yet (owners: zones, stacked layers, matrix/flat examples -> U39; geo, tiles, heightmap, region selector, layer toggles, coords form -> U42; fullscreen dialog and the PLAN tick -> U43); computed type compared with the live page in all three themes at 1440 and 390 (`pnpm screenshots topo-map`; only box widths and text differ, from page layout and example copy). Modern and Mono inherit the root type because the live page never defines `--font-geist-*`, so Eva's shorthand is invalid there. Body parts (callout, PINNED tag, readouts, ruler, telemetry, foot), which the live examples mostly do not render, are compared by putting the same markup in every tone into the map on both sides (`scripts/topo-fixture.mjs`). One known difference: the callout name is 0.44px wider in Modern and Mono, because the root weight 460 is drawn from variable Geist on the live page and from the static 500 face here (`fonts.css`, affects every component) |
 | Logic Flow | eva-ember-flow | high | ⬜ |
 | Post layer (bloom, grain, vignette) | eva-ember-post | high | ✅ |
 
@@ -95,6 +95,7 @@ Choices list, floating-ember tooltip and popover comparison (live pages with `?p
 
 Instruments comparison (Alert Flash, Emergency Hex, Countdown):
 
+- Eva's shell gives every `button`, `label` and button-like role `touch-action: manipulation` and no tap highlight. Topo Map's buttons have both; most other ports set neither (only parts of `charts.css` and `instruments.css` do). `pnpm screenshots` now reports `touchAction`.
 - Modern and Mono set type in the bundled `Geist Sans` (static `@fontsource/geist-sans`, 400 to 800). Before, the stack asked for `Geist`, which no bundled face declares, so every component fell back to a system sans. The fix applies to all components.
 - The live page uses the variable `Geist` face. In the alert card the word is 1.071 of the card width against 1.054 live (Original: 0.700 against 0.701).
 - Computed styles and box sizes were compared at 390px with touch, 800px and 1400px in all three themes, with the demo given the live shell's text styles and card widths. What still differs:
