@@ -626,6 +626,134 @@
     .eu-wf-readout { border-radius: max(0px, calc(var(--fx-radius-card, 0px) - 6px)); }
     .eu-wf-legend i { border-radius: 2px; }
     .eu-harmonics-frame { border: 1px solid transparent; background: var(--fx-card); }
+
+    /* ---------- Connectors: the same wall, drawn as hardware ----------
+       Every slab becomes a slim outlined capsule with a round node at its
+       middle: seated links grey, severed links red with a yellow core. Geometry,
+       positions and the sweep are Original's; only paint, line weight and
+       radius change. */
+    .eu-cb-wrap {
+      scrollbar-color: var(--fx-line-2) transparent;
+    }
+    .eu-cb-trace {
+      stroke-width: 1px;
+      opacity: 0.45;
+    }
+    .eu-cb-trace[data-tone="red"] {
+      stroke-width: 1px;
+      opacity: 0.8;
+    }
+    .eu-cb-node {
+      fill: var(--fx-yellow);
+      opacity: 0.7;
+    }
+    .eu-cb-tx {
+      font: 600 0.72cqw/1 var(--eva-wide), sans-serif;
+      letter-spacing: 0.03em;
+    }
+    .eu-cb-tx:is([data-kind="note"], [data-kind="vert"]) {
+      font-size: 0.6cqw;
+      opacity: 0.75;
+    }
+    .eu-cb-tx[data-kind="cap"] {
+      font-size: 0.72cqw;
+      letter-spacing: 0.03em;
+    }
+    .eu-cb-tx[data-kind="num"] {
+      font-size: 1.15cqw;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: var(--fx-white);
+    }
+    /* the slab itself goes clear; its middle band is drawn as a capsule */
+    .eu-cb-bar {
+      background: transparent;
+      box-shadow: none;
+    }
+    .eu-cb-bar::before,
+    .eu-cb-bar::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+    .eu-cb-bar::before {
+      inset: 34% 0.1cqw;
+      border: 1px solid var(--cb-edge);
+      border-radius: 999px;
+      background: var(--cb-fill);
+    }
+    .eu-cb-bar::after {
+      inset: 45% 24%;
+      border-radius: 999px;
+      background: var(--cb-core);
+    }
+    /* the tab becomes the round node at the link's joint */
+    .eu-cb-tab {
+      left: calc(50% - 0.55cqw);
+      top: calc(50% - 0.55cqw);
+      z-index: 1;
+      width: 1.1cqw;
+      height: 1.1cqw;
+      border: 1px solid var(--cb-edge);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--cb-edge) 0 24%, var(--fx-ink) 30%);
+      box-shadow: none;
+    }
+    /* coupling: the capsule splits into a plug end and a socket end; the round
+       node rides on the plug's tip, so it meets the socket at the joint */
+    .eu-cb[data-variant="coupling"] .eu-cb-bar::before,
+    .eu-cb[data-variant="coupling"] .eu-cb-bar::after {
+      content: none;
+    }
+    .eu-cb-half {
+      top: 34%;
+      bottom: 34%;
+      border: 1px solid var(--cb-edge);
+      box-shadow: none;
+    }
+    .eu-cb-half[data-side="plug"] {
+      border-right: 0;
+      border-radius: 999px 0 0 999px;
+    }
+    .eu-cb-half[data-side="socket"] {
+      border-left: 0;
+      border-radius: 0 999px 999px 0;
+    }
+    .eu-cb-half[data-side="plug"]::after {
+      top: 30%;
+      height: 40%;
+      width: 0.6cqw;
+      background: var(--cb-edge);
+    }
+    .eu-cb-half .eu-cb-tab {
+      left: calc(100% - 0.55cqw);
+    }
+    .eu-cb-latch {
+      top: 10%;
+      height: 80%;
+      width: 1px;
+    }
+    .eu-cb-bar:focus-visible {
+      outline: 1px solid var(--fx-yellow);
+      outline-offset: 1px;
+    }
+    /* the border line is the one pale plate: an outline with hatched ends */
+    .eu-cb-plate {
+      height: 1.5cqw;
+      margin-top: 0.55cqw;
+      border: 1px solid var(--fx-white);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .eu-cb-plate span {
+      font: 600 0.72cqw/1 var(--eva-wide), sans-serif;
+      letter-spacing: 0.03em;
+      color: var(--fx-white);
+    }
+    .eu-cb-hz {
+      flex-basis: 0.9cqw;
+      background: repeating-linear-gradient(-45deg, var(--fx-grey-mid) 0 1px, transparent 1px 0.25cqw);
+    }
   }
 
   /* Mono sync: escalation reads as brightness and weight; the reference a

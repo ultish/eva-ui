@@ -111,6 +111,14 @@ const PARTS = {
     '.eu-wf-readout', '.eu-wf-readout-lbl', '.eu-wf-readout-val',
     '.eu-wf-plot', '.eu-wf-legend', '.eu-wf-legend i',
   ),
+  connectors: same(
+    '.eu-cb-wrap', '.eu-cb-track', '.eu-cb', '.eu-cb-wall', '.eu-cb-trace',
+    '.eu-cb-trace[data-tone="red"]', '.eu-cb-node', '.eu-cb-tx[data-kind="code"]',
+    '.eu-cb-tx[data-kind="num"]', '.eu-cb-tx[data-kind="note"]',
+    '.eu-cb-tx[data-kind="cap"]', '.eu-cb-tx[data-kind="vert"]',
+    '.eu-cb-bar[data-engaged="true"]', '.eu-cb-bar[data-engaged="false"]',
+    '.eu-cb-tab', '.eu-cb-plate', '.eu-cb-plate span', '.eu-cb-hz',
+  ),
   meter: same(
     '.eu-mtr-box', '.eu-field-label', '.eu-mtr-val', '.eu-prog-track',
     '.eu-mtr-fill', '.eu-mtr-mark', '.eu-mtr-tick',

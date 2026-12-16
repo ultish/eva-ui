@@ -76,6 +76,23 @@
   --eu-cd-external-beam-from: #ff7a14;
   --eu-cd-external-beam-to: #38f078;
 
+  /* Connectors */
+  --eu-cb-on: #55f0b1;
+  --eu-cb-off: #c8150c;
+  --eu-cb-on-edge: transparent;
+  --eu-cb-off-edge: transparent;
+  --eu-cb-on-core: transparent;
+  --eu-cb-off-core: transparent;
+  --eu-cb-tab: #e8902f;
+  --eu-cb-tab-shade: #000;
+  --eu-cb-trace: #c96f22;
+  --eu-cb-trace-red: #d4180d;
+  --eu-cb-text: #fb8d4a;
+  --eu-cb-plate: #c8150c;
+  --eu-cb-ground: #000;
+  --eu-cb-scroll: #7a3a12;
+  --eu-cb-focus: #fff;
+
   /* gauge tones, as in evangelion-meter.css */
   --mtr-amber: var(--eu-accent);
   --mtr-mint: var(--eu-mint);
@@ -238,6 +255,23 @@
   --eu-flash-field-alert: var(--fx-yellow);
   --eu-flash-ink: var(--fx-ink);
 
+  /* Connectors */
+  --eu-cb-on: color-mix(in srgb, var(--fx-grey-mid) 62%, var(--fx-ink));
+  --eu-cb-off: var(--fx-red-fill);
+  --eu-cb-on-edge: var(--fx-grey);
+  --eu-cb-off-edge: var(--fx-red);
+  --eu-cb-on-core: transparent;
+  --eu-cb-off-core: var(--fx-yellow);
+  --eu-cb-tab: var(--fx-grey);
+  --eu-cb-tab-shade: transparent;
+  --eu-cb-trace: var(--fx-yellow-mid);
+  --eu-cb-trace-red: var(--fx-red);
+  --eu-cb-text: var(--fx-yellow-mid);
+  --eu-cb-plate: var(--fx-ink);
+  --eu-cb-ground: transparent;
+  --eu-cb-scroll: var(--fx-line-2);
+  --eu-cb-focus: #fff;
+
   /* gauge tones, as in evangelion-meter.css */
   --mtr-amber: color-mix(in srgb, var(--fx-yellow) 50%, var(--fx-red));
   --mtr-mint: var(--fx-yellow);
@@ -384,6 +418,23 @@
   --eu-flash-field: #e5e5e5;
   --eu-flash-field-alert: #d4d4d4;
   --eu-flash-ink: var(--fx-ink);
+
+  /* Connectors */
+  --eu-cb-on: color-mix(in srgb, var(--fx-grey-mid) 62%, var(--fx-ink));
+  --eu-cb-off: var(--fx-red-fill);
+  --eu-cb-on-edge: var(--fx-grey);
+  --eu-cb-off-edge: var(--fx-red);
+  --eu-cb-on-core: transparent;
+  --eu-cb-off-core: var(--fx-yellow);
+  --eu-cb-tab: var(--fx-grey);
+  --eu-cb-tab-shade: transparent;
+  --eu-cb-trace: var(--fx-yellow-mid);
+  --eu-cb-trace-red: var(--fx-red);
+  --eu-cb-text: var(--fx-yellow-mid);
+  --eu-cb-plate: var(--fx-ink);
+  --eu-cb-ground: transparent;
+  --eu-cb-scroll: var(--fx-line-2);
+  --eu-cb-focus: #fff;
 
   /* gauge tones, as in evangelion-meter.css */
   --mtr-amber: #c8c8c8;

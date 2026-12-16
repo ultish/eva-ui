@@ -90,3 +90,5 @@ node scripts/emergency.mjs --out "$DIR"
 - Live pages are loaded with `?post=0` (no bloom, grain or vignette).
 - Sizes differ when the two pages use different label text; compare height, padding and type before width.
 - Some live entries are under `/blocks/`, and some demo components (`menu`) have no live page.
+
+For `connectors`, `pnpm screenshots connectors --out "$DIR"` ends with `screenshots: ok`. The wall is sized in `cqw`, so every size differs in proportion to the column width (live 716px, demo 976px at 1440; 302/324px against 342px at 390). The only `!` lines are those widths and heights, the sizes and `boxShadow`/`lineHeight`/`letterSpacing` that scale with them, and `fontFamily` fallback names and `fontWeight` 460 against 400 on the section's inherited body text. Any `!` on a colour, `opacity`, `border*`, `backgroundColor` or `focus` line is a defect.
