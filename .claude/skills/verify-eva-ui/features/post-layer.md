@@ -5,6 +5,7 @@
 ## Sub-features
 
 - `effects` bloom, grain and vignette change the pixels of `/instruments` in Modern and Mono; Mono has no halation (`data-halation="off"`).
+- `sources` the Topo Map (canvas and header badge) and the native `<progress>` fill on `/feedback` glow in Modern and Mono, with and without reduced motion.
 - `takeover` the layer lifts into a full-viewport Emergency and comes back.
 - `switch` the header switch, the `P` key and `?post=0` turn it off; it comes back.
 - `no-webgpu` without `navigator.gpu`, or without an adapter, the gallery renders with no layer and no console errors.
@@ -21,6 +22,7 @@ Preconditions: Chrome with WebGPU (headless Chrome on macOS has it). No server n
 node scripts/post.mjs --out "${YAGURA_EVIDENCE:-$(mktemp -d)}"
 ```
 
+The `glows` lines measure the share of pixels the bloom pass lights inside the part (`progress` lines: filled part / past the value).
 Expect only `ok` lines, the output directory, then `post: ok`, and exit status 0. It writes `<theme>-{on,off}.png`.
 On a machine whose Chrome has no WebGPU adapter it fails at `WebGPU adapter`: report the effects as unverified there.
 

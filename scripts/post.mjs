@@ -30,16 +30,16 @@ const run = deadline('post', Number(values.deadline));
 const SWITCH = '[data-post-switch]';
 const READY = '.eu-post[data-ready]';
 
-async function open(query, before) {
+async function open(query, before, { route = 'instruments', motion = 'reduce' } = {}) {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 900 });
   // the grain stands still under reduced motion, so two shots are comparable
-  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: motion }]);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   if (before) await page.evaluateOnNewDocument(before);
-  await page.goto(`${demo.url}/instruments?${query}`, { waitUntil: 'load' });
+  await page.goto(`${demo.url}/${route}?${query}`, { waitUntil: 'load' });
   await page.waitForSelector('nav[aria-label="Component groups"]');
   await page.evaluate(() => document.fonts.ready);
   return { page, errors };
@@ -79,6 +79,45 @@ const compare = (page, a, b) =>
     a,
     b,
   );
+
+/**
+ * The share of pixels the bloom pass itself lights inside each box (fractions of
+ * `selector`'s box): the light layer shown unblended over an emptied page.
+ */
+async function lit(page, selector, boxes) {
+  const el = await page.waitForSelector(selector);
+  await el.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+  await sleep(1500);
+  const rect = await el.evaluate((node) => node.getBoundingClientRect().toJSON());
+  const style = await page.addStyleTag({
+    content: `header, nav, main { opacity: 0 }
+      .eu-post-vignette, .eu-post-grain { display: none }
+      .eu-post-light { mix-blend-mode: normal !important }`,
+  });
+  const shot = await page.screenshot({ encoding: 'base64' });
+  await style.evaluate((node) => node.remove());
+  return page.evaluate(
+    async (data, r, all) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
+      context.drawImage(image, 0, 0);
+      return all.map(([x0, y0, x1, y1]) => {
+        const w = Math.max(1, Math.round((x1 - x0) * r.width));
+        const h = Math.max(1, Math.round((y1 - y0) * r.height));
+        const d = context.getImageData(Math.round(r.x + x0 * r.width), Math.round(r.y + y0 * r.height), w, h).data;
+        let n = 0;
+        // above the page's own near-black
+        for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 45) n++;
+        return Math.round((1000 * n) / (w * h)) / 1000;
+      });
+    },
+    shot,
+    rect,
+    boxes,
+  );
+}
 
 try {
   demo = await startDemo();
@@ -152,6 +191,35 @@ try {
     equal(`${theme} comes back after it`, await appears(page, '.eu-post > .eu-post-light'), true);
     equal(`${theme} errors`, errors.join('; '), '');
     await page.close();
+  }
+
+  for (const theme of ['eva-modern', 'eva-mono']) {
+    for (const motion of ['reduce', 'no-preference']) {
+      run.step(`${theme} ${motion}: sources`);
+      const at = `${theme} ${motion}`;
+      const map = await open(`theme=${theme}`, undefined, { motion });
+      equal(`${at} map layer draws`, await appears(map.page, READY), true);
+      await map.page.waitForSelector('.eu-tm-canvas[data-painted]');
+      const [ground] = await lit(map.page, '.eu-tm-canvas', [[0.2, 0.2, 0.8, 0.8]]);
+      equal(`${at} topo map glows (${ground})`, ground > 0.02, true);
+      const [badge] = await lit(map.page, '.eu-tm-badge', [[0, 0, 1, 1]]);
+      equal(`${at} topo badge glows (${badge})`, badge > 0.5, true);
+      equal(`${at} map errors`, map.errors.join('; '), '');
+      await map.page.close();
+
+      const bars = await open(`theme=${theme}`, undefined, { route: 'feedback', motion });
+      equal(`${at} progress layer draws`, await appears(bars.page, READY), true);
+      for (const [name, n, value] of [['default', 1, 0.6], ['success', 2, 0.3], ['error', 3, 0.85], ['small', 4, 0.45], ['large', 5, 0.62]]) {
+        // light on the filled part, and none well past its end
+        const [fill, rest] = await lit(bars.page, `[data-component="progress"] progress:nth-of-type(${n})`, [
+          [0.05, 0, value - 0.05, 1],
+          [value + 0.08, 0, 1, 1],
+        ]);
+        equal(`${at} progress ${name} glows to its value (${fill} / ${rest})`, fill > 0.5 && rest < 0.1, true);
+      }
+      equal(`${at} progress errors`, bars.errors.join('; '), '');
+      await bars.page.close();
+    }
   }
 
   run.step('off and without WebGPU');
