@@ -167,9 +167,7 @@ const PARTS = {
   ),
   'topo-map': same(
     '.eu-tm', '.eu-tm-head', '.eu-tm-title', '.eu-tm-sub', '.eu-tm-view-btn',
-    '.eu-tm-view-btn[aria-pressed="true"]', '.eu-tm-callout', '.eu-tm-callout-name',
-    '.eu-tm-callout-meta', '.eu-tm-readouts', '.eu-tm-readout-k', '.eu-tm-telemetry',
-    '.eu-tm-foot',
+    '.eu-tm-view-btn[aria-pressed="true"]',
   ),
   'stat-tile': same(
     '.eu-sync-ro', '.eu-sync-ro-k', '.eu-sync-ro-k i', '.eu-sync-ro-v b',
