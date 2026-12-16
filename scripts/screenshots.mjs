@@ -119,12 +119,17 @@ const PARTS = {
     '.eu-cb-bar[data-engaged="true"]', '.eu-cb-bar[data-engaged="false"]',
     '.eu-cb-tab', '.eu-cb-plate', '.eu-cb-plate span', '.eu-cb-hz',
   ),
-  flow: same(
+  flow: [
+    ...[['intrude', 'emergency', 'intrusion'], ['purge', 'nominal', 'purge'], ['fit', 'secondary', 'fit']].map(
+      ([name, variant, demo]) => [name, `.eu-flow-demo .eu-btn[data-variant="${variant}"]`, `[data-flow="${demo}"]`],
+    ),
+    ...same(
     '.eu-flow', '.eu-flow-name', '.eu-flow-label', '.eu-flow-section', '.eu-flow-cell',
     '.eu-flow-column', '.eu-flow-gutter',
     '.eu-flow-tag', '.eu-flow-edge', '.eu-flow-listing-box', '.eu-flow-listing-title',
     '.eu-flow-line', '.eu-flow-controls button', '.eu-flow-banner-word', '.eu-flow-banner-sub',
-  ),
+    ),
+  ],
   meter: same(
     '.eu-mtr-box', '.eu-field-label', '.eu-mtr-val', '.eu-prog-track',
     '.eu-mtr-fill', '.eu-mtr-mark', '.eu-mtr-tick',

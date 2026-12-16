@@ -533,7 +533,8 @@
   --eu-flow-mint-ink: #8eeab0;
   --eu-flow-mint-line: #86e3a8;
   --eu-flow-mint-glow: rgba(110, 255, 170, 0.6);
-  --eu-flow-mint-inset: rgba(110, 255, 170, 0.17);
+  --eu-flow-mint-inset: rgba(110, 255, 170, 0.18);
+  --eu-flow-mint-inset-box: rgba(110, 255, 170, 0.15);
   --eu-flow-red: #e23a2b;
   --eu-flow-red-ink: #e0473a;
   --eu-flow-red-line: #c9352a;

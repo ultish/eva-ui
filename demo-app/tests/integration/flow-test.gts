@@ -174,7 +174,7 @@ module('Integration | Component | flow', function (hooks) {
     await ready();
     const fitted = matrix();
     assert.dom('.eu-flow-controls .react-flow__controls-button').exists({ count: 3 });
-    assert.dom('.react-flow__controls-zoomin').hasAttribute('aria-label', 'zoom in');
+    assert.dom('.react-flow__controls-zoomin').hasAttribute('aria-label', 'Zoom In');
     await click('.react-flow__controls-zoomin');
     await waitUntil(() => matrix().a > fitted.a * 1.1);
     const zoomed = matrix().a;
@@ -235,6 +235,103 @@ module('Integration | Component | flow', function (hooks) {
     assert.true(node('kr').getBoundingClientRect().left > x, 'ArrowRight moves it right');
     await triggerKeyEvent(node('kr'), 'keydown', 'Escape');
     assert.dom(node('kr')).doesNotHaveClass('selected');
+  });
+
+  const multi = { metaKey: true, ctrlKey: true };
+  const selected = () =>
+    Array.from(document.querySelectorAll<HTMLElement>('.react-flow__node.selected'), (n) => n.dataset['id']!).sort();
+  const body = (id: string) => node(id).querySelector<HTMLElement>('.eu-flow-column')!;
+  const pointer = async (from: Element, dx: number, dy: number, extra: object = {}, at?: { x: number; y: number }) => {
+    const box = from.getBoundingClientRect();
+    const x = at?.x ?? box.left + 4;
+    const y = at?.y ?? box.top + box.height / 2;
+    const pt = { pointerId: 1, button: 0, isPrimary: true, ...extra };
+    await triggerEvent(from, 'pointerdown', { ...pt, clientX: x, clientY: y });
+    await triggerEvent(document, 'pointermove', { ...pt, clientX: x + dx, clientY: y + dy });
+    await triggerEvent(document, 'pointerup', { ...pt, clientX: x + dx, clientY: y + dy });
+    await new Promise((r) => setTimeout(r, 10));
+  };
+  const draw = async (graph = EVA_FLOW_SAMPLE) => {
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    await render(<template><EvaFlow @graph={{graph}} @fitViewOptions={{fit}} /><input data-test-field /></template>);
+    await ready();
+  };
+
+  test('the multi-select key adds and removes nodes; a plain click replaces the selection', async function (assert) {
+    await draw();
+    await click(body('kr'));
+    await click(body('dma'), multi);
+    assert.deepEqual(selected(), ['dma', 'kr']);
+    await click(body('kr'));
+    assert.deepEqual(selected(), ['dma', 'kr'], 'a plain click on one of them keeps both');
+    await click(body('kr'), multi);
+    assert.deepEqual(selected(), ['dma']);
+    await click(body('sync'));
+    assert.deepEqual(selected(), ['sync']);
+  });
+
+  test('a selected node is raised above the others, and an edge or pane click drops the selection', async function (assert) {
+    await draw();
+    await click(body('kr'));
+    assert.strictEqual(getComputedStyle(node('kr')).zIndex, '1000');
+    assert.notStrictEqual(getComputedStyle(node('dma')).zIndex, '1000');
+    await click('.react-flow__edge[data-id="kr-q-a"]');
+    assert.deepEqual(selected(), []);
+    assert.dom('.react-flow__edge.selected').doesNotExist();
+    await click(body('kr'));
+    await click('.react-flow__pane');
+    assert.deepEqual(selected(), []);
+  });
+
+  test('dragging selects the node, and dragging a selected node takes the whole selection', async function (assert) {
+    await draw();
+    await pointer(body('kr'), 30, 20);
+    assert.deepEqual(selected(), ['kr']);
+    await click(body('dma'), multi);
+    const before = [node('kr').getBoundingClientRect().left, node('dma').getBoundingClientRect().left];
+    await pointer(body('dma'), 30, 0);
+    assert.true(Math.abs(node('kr').getBoundingClientRect().left - before[0]! - 30) < 1, 'kr came along');
+    assert.true(Math.abs(node('dma').getBoundingClientRect().left - before[1]! - 30) < 1);
+    const x = node('kr').getBoundingClientRect().left;
+    await triggerKeyEvent(node('dma'), 'keydown', 'ArrowRight');
+    assert.true(node('kr').getBoundingClientRect().left > x, 'a keyboard nudge moves both');
+  });
+
+  test('Shift-drag draws a box that selects the nodes inside it, then drags them as one', async function (assert) {
+    await draw();
+    const k = node('kr').getBoundingClientRect();
+    const pane = document.querySelector('.react-flow__pane')!;
+    const pt = { pointerId: 1, button: 0, shiftKey: true, isPrimary: true };
+    await triggerEvent(pane, 'pointerdown', { ...pt, clientX: k.left - 3, clientY: k.top - 3 });
+    await triggerEvent(document, 'pointermove', { ...pt, clientX: k.right + 3, clientY: k.bottom + 3 });
+    assert.dom('.react-flow__selection').exists();
+    await triggerEvent(document, 'pointerup', { ...pt, clientX: k.right + 3, clientY: k.bottom + 3 });
+    assert.dom('.react-flow__selection').doesNotExist();
+    assert.deepEqual(selected(), ['kr']);
+    assert.dom('.react-flow__nodesselection-rect').isFocused();
+    await new Promise((r) => setTimeout(r, 10));
+    const x = node('kr').getBoundingClientRect().left;
+    await pointer(document.querySelector('.react-flow__nodesselection-rect')!, 25, 0);
+    assert.true(Math.abs(node('kr').getBoundingClientRect().left - x - 25) < 1, 'the outline drags its nodes');
+  });
+
+  test('Backspace removes the selected nodes and their links, but not while typing', async function (assert) {
+    await draw();
+    await click(body('kr'));
+    await triggerKeyEvent('[data-test-field]', 'keydown', 'Backspace');
+    assert.dom('.react-flow__node').exists({ count: 6 });
+    await triggerKeyEvent(document.body, 'keydown', 'Backspace');
+    assert.dom('.react-flow__node').exists({ count: 5 });
+    assert.dom('.react-flow__node[data-id="kr"]').doesNotExist();
+    assert.dom('.react-flow__edge').exists({ count: 3 }, 'the four links of kr went too');
+  });
+
+  test('a finger on a node drags it, not the page, but only when interactive', async function (assert) {
+    await draw();
+    assert.strictEqual(getComputedStyle(node('kr')).touchAction, 'none');
+    await render(<template><EvaFlow @graph={{EVA_FLOW_SAMPLE}} @interactive={{false}} /></template>);
+    await ready();
+    assert.notStrictEqual(getComputedStyle(node('kr')).touchAction, 'none');
   });
 
   test('interactive={{false}} is a still picture: no controls, no drag, no switches', async function (assert) {

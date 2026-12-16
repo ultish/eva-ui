@@ -253,10 +253,10 @@ class FlowDemo extends Component {
         <button type="button" class="btn btn-sm btn-emergency" data-flow="intrusion" {{on "click" this.start}}>
           INTRUDE
         </button>
-        <button type="button" class="btn btn-sm btn-nominal" data-flow="purge" {{on "click" this.purge}}>
+        <button type="button" class="btn btn-sm btn-nominal" data-flow="purge" disabled={{if this.breached.length false true}} {{on "click" this.purge}}>
           PURGE
         </button>
-        <button type="button" class="btn btn-sm btn-primary" data-flow="fit" {{on "click" this.fit}}>
+        <button type="button" class="btn btn-sm btn-secondary" data-flow="fit" {{on "click" this.fit}}>
           FIT
         </button>
         <span class="eu-flow-demo-meta" data-flow="meta" data-hot={{if this.breached.length ""}}>

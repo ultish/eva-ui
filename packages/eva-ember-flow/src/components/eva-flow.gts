@@ -8,6 +8,7 @@ import { htmlSafe } from '@ember/template';
 import { modifier } from 'ember-modifier';
 import {
   XYPanZoom,
+  calcAutoPan,
   getHandleBounds,
   getHandlePosition,
   getInternalNodesBounds,
@@ -74,6 +75,17 @@ export interface EvaFlowInstance {
   getViewport(): Viewport;
 }
 
+const isMac = () => navigator.userAgent.includes('Mac');
+/** React Flow's multiSelectionKeyCode: Meta on a Mac, Control elsewhere. */
+const multiKey = (e: MouseEvent | KeyboardEvent) => (isMac() ? e.metaKey : e.ctrlKey);
+
+/** Where keys are text, not commands (React Flow's isInputDOMNode). */
+const typing = (target: EventTarget | null) =>
+  target instanceof Element &&
+  !!target.closest('input, select, textarea, [contenteditable]:not([contenteditable="false"]), .nokey');
+
+type Rect = { x: number; y: number; width: number; height: number };
+
 const DEFAULT_FIT: EvaFlowFitOptions = { padding: 0.06 };
 const NARROW_QUERY = '(max-width: 600px)';
 const NO_EXTENT: [[number, number], [number, number]] = [
@@ -100,7 +112,6 @@ interface EdgeView {
   path: string;
   breach: boolean;
   weight: 1 | 2 | 3;
-  selected: boolean;
   packets: Packet[];
 }
 
@@ -125,8 +136,13 @@ export default class EvaFlow extends Component<Signature> {
   @tracked private viewport: Viewport = { x: 0, y: 0, zoom: 1 };
   @tracked private positions: Record<string, { x: number; y: number }> = {};
   @tracked private handles: Record<string, HandleSet> = {};
-  @tracked private selectedNode: string | undefined;
-  @tracked private selectedEdge: string | undefined;
+  @tracked private selected: ReadonlySet<string> = new Set();
+  /** Nodes removed with Backspace; their links go with them. */
+  @tracked private removed: ReadonlySet<string> = new Set();
+  /** The Shift-drag box, in frame pixels, while it is being drawn. */
+  @tracked private box: Rect | undefined;
+  /** A box selection leaves a draggable outline round the selected nodes. */
+  @tracked private grouped = false;
   @tracked private inner: readonly string[] = this.args.defaultBreached ?? [];
   @tracked private narrow = false;
   @tracked private ready = false;
@@ -192,7 +208,8 @@ export default class EvaFlow extends Component<Signature> {
       queueMicrotask(() => {
         this.positions = next;
         this.handles = {};
-        this.selectedNode = this.selectedEdge = undefined;
+        this.selected = this.removed = new Set();
+        this.grouped = false;
         this.measureAll();
       });
       return this.args.graph.nodes.find((n) => n.id === id)?.position ?? { x: 0, y: 0 };
@@ -202,7 +219,9 @@ export default class EvaFlow extends Component<Signature> {
 
   nodeStyle = (id: string) => {
     const p = this.pos(id);
-    return htmlSafe(`transform: translate(${p.x}px, ${p.y}px)`);
+    // elevateNodesOnSelect
+    const z = this.selected.has(id) ? '; z-index: 1000' : '';
+    return htmlSafe(`transform: translate(${p.x}px, ${p.y}px)${z}`);
   };
 
   cellBreached = (cell: { id: string; state?: string }) =>
@@ -288,7 +307,7 @@ export default class EvaFlow extends Component<Signature> {
   get nodes() {
     const stacks = new Map(this.stacks.map((s) => [s.spec.id, s]));
     const listings = new Map(this.listings.map((l) => [l.spec.id, l]));
-    return this.args.graph.nodes.map((spec) => ({
+    return this.args.graph.nodes.filter((n) => !this.removed.has(n.id)).map((spec) => ({
       spec,
       id: spec.id,
       stack: stacks.get(spec.id),
@@ -312,6 +331,7 @@ export default class EvaFlow extends Component<Signature> {
     for (const l of this.args.graph.links) {
       const [s, sc] = splitRef(l.from);
       const [t, tc] = splitRef(l.to);
+      if (this.removed.has(s) || this.removed.has(t)) continue;
       const a = this.endpoint(s, 'source', `${sc}:${(l.fromSide ?? 'right') === 'right' ? 'r' : 'l'}`);
       const b = this.endpoint(t, 'target', `${tc}:${(l.toSide ?? 'left') === 'left' ? 'l' : 'r'}`);
       if (!a || !b) continue;
@@ -337,7 +357,7 @@ export default class EvaFlow extends Component<Signature> {
         d = `M ${a.x + nx} ${a.y + ny} L ${b.x + nx} ${b.y + ny}`;
         d2 = `M ${a.x - nx} ${a.y - ny} L ${b.x - nx} ${b.y - ny}`;
       }
-      out.push({ id: l.id, d, d2, breach, weight, selected: this.selectedEdge === l.id, packets, path });
+      out.push({ id: l.id, d, d2, breach, weight, packets, path });
     }
     return out;
   }
@@ -379,7 +399,7 @@ export default class EvaFlow extends Component<Signature> {
     const pool = options.nodes?.length ? new Set(options.nodes.map((n) => n.id)) : null;
     const lookup = new Map<string, InternalNodeBase>();
     for (const [id, el] of this.elements) {
-      if (pool && !pool.has(id)) continue;
+      if ((pool && !pool.has(id)) || this.removed.has(id)) continue;
       lookup.set(id, {
         id,
         internals: { positionAbsolute: this.pos(id) },
@@ -442,6 +462,7 @@ export default class EvaFlow extends Component<Signature> {
       paneDragThreshold: 1,
     });
     const frame = this.root;
+    document.addEventListener('keydown', this.deleteKey);
     let live = true;
     // children have installed by the next microtask: measure, fit, show
     queueMicrotask(() => {
@@ -463,6 +484,7 @@ export default class EvaFlow extends Component<Signature> {
     sizes.observe(frame);
     return () => {
       live = false;
+      document.removeEventListener('keydown', this.deleteKey);
       pz.destroy();
       this.panZoom = undefined;
       themes.disconnect();
@@ -504,78 +526,239 @@ export default class EvaFlow extends Component<Signature> {
     this.toggle(id);
   };
 
-  /** Node drag: the pointer moves the node by its distance over the zoom. */
-  nodeDown = (id: string, e: PointerEvent) => {
-    if (!this.interactive || e.button !== 0) return;
-    const start = { x: e.clientX, y: e.clientY };
-    const origin = { ...this.pos(id) };
-    const scale = renderedScale(e.currentTarget as HTMLElement, undefined, this.vp.zoom);
-    let moved = false;
-    const move = (ev: PointerEvent) => {
-      const dx = ev.clientX - start.x;
-      const dy = ev.clientY - start.y;
-      if (!moved && Math.hypot(dx, dy) < 1) return;
-      moved = true;
-      const z = scale;
-      this.positions = { ...this.positions, [id]: { x: origin.x + dx / z, y: origin.y + dy / z } };
+  // ---------------------------------------------------------------- selection
+
+  /** React Flow's node click: replace the selection, or toggle with the multi key. */
+  private select(id: string, multi: boolean) {
+    if (!this.selected.has(id)) {
+      this.selected = new Set(multi ? [...this.selected, id] : [id]);
+    } else if (multi) {
+      this.selected = new Set([...this.selected].filter((x) => x !== id));
+    }
+    this.grouped = false;
+  }
+
+  private clearSelection() {
+    if (this.selected.size) this.selected = new Set();
+    this.grouped = false;
+  }
+
+  private moveSelected(e: KeyboardEvent) {
+    const step = e.shiftKey ? 20 : 5;
+    const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+    const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+    if (!dx && !dy) return;
+    e.preventDefault();
+    const next = { ...this.positions };
+    for (const id of this.selected) {
+      const p = this.pos(id);
+      next[id] = { x: p.x + dx, y: p.y + dy };
+    }
+    this.positions = next;
+  }
+
+  /** React Flow's deleteKeyCode: Backspace anywhere on the page, except where one types. */
+  deleteKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Backspace' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    if (!this.interactive || !this.selected.size || typing(e.target)) return;
+    this.removed = new Set([...this.removed, ...this.selected]);
+    this.clearSelection();
+  };
+
+  // ------------------------------------------------------------------ pointer
+
+  /**
+   * Follows one pointer until it lifts. `move` gets its position in frame
+   * pixels; near the frame's edge the view pans under it (React Flow's autoPan).
+   */
+  private track(
+    e: PointerEvent,
+    move: (at: { x: number; y: number }) => void,
+    end: (moved: boolean) => void = () => {},
+  ) {
+    const root = this.root!;
+    const client = { x: e.clientX, y: e.clientY };
+    const local = () => {
+      const box = root.getBoundingClientRect();
+      const k = root.offsetWidth ? box.width / root.offsetWidth : 1;
+      return { x: (client.x - box.left) / k, y: (client.y - box.top) / k };
     };
-    const up = () => {
-      document.removeEventListener('pointermove', move);
+    let moved = false;
+    let frame = 0;
+    const pan = () => {
+      const [dx = 0, dy = 0] = calcAutoPan(local(), { width: root.offsetWidth, height: root.offsetHeight });
+      if (dx || dy) {
+        const vp = { x: this.vp.x + dx, y: this.vp.y + dy, zoom: this.vp.zoom };
+        this.setView(vp);
+        void this.panZoom?.setViewport(vp);
+        move(local());
+      }
+      frame = requestAnimationFrame(pan);
+    };
+    const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      if (!moved && Math.hypot(ev.clientX - client.x, ev.clientY - client.y) < 1) return;
+      client.x = ev.clientX;
+      client.y = ev.clientY;
+      if (!moved) frame = requestAnimationFrame(pan);
+      moved = true;
+      move(local());
+    };
+    const up = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      cancelAnimationFrame(frame);
+      document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerup', up);
       document.removeEventListener('pointercancel', up);
       if (moved) {
         this.dragged = true;
         setTimeout(() => (this.dragged = false), 0);
       }
+      end(moved);
     };
-    document.addEventListener('pointermove', move);
+    document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', up);
     document.addEventListener('pointercancel', up);
+    return local();
+  }
+
+  private toFlow(at: { x: number; y: number }) {
+    const { x, y, zoom } = this.vp;
+    return { x: (at.x - x) / zoom, y: (at.y - y) / zoom };
+  }
+
+  /** Drags `id` or, when it is part of the selection, everything selected. */
+  private drag(e: PointerEvent, id: string | undefined) {
+    let origins: [string, { x: number; y: number }][] | undefined;
+    let from = { x: 0, y: 0 };
+    const at = this.track(e, (to) => {
+      if (!origins) {
+        if (id && !this.selected.has(id)) this.select(id, multiKey(e));
+        origins = [...this.selected].map((n) => [n, { ...this.pos(n) }]);
+      }
+      const now = this.toFlow(to);
+      const next = { ...this.positions };
+      for (const [n, p] of origins) next[n] = { x: p.x + now.x - from.x, y: p.y + now.y - from.y };
+      this.positions = next;
+    });
+    from = this.toFlow(at);
+  }
+
+  nodeDown = (id: string, e: PointerEvent) => {
+    if (!this.interactive || e.button !== 0) return;
+    this.drag(e, id);
   };
 
-  nodeClick = (id: string, e: MouseEvent) => {
-    if (!this.interactive) return;
+  groupDown = (e: PointerEvent) => {
+    if (e.button !== 0) return;
     e.stopPropagation();
-    if (this.dragged) return;
-    this.selectedNode = id;
-    this.selectedEdge = undefined;
+    this.drag(e, undefined);
+  };
+
+  /** Shift-drag anywhere on the pane draws a box; nodes wholly inside it are selected. */
+  boxDown = (e: PointerEvent) => {
+    if (!this.interactive || !e.shiftKey || e.button !== 0) return;
+    // no drag of the node underneath, and no mouse events for d3 to pan with
+    e.stopPropagation();
+    e.preventDefault();
+    this.clearSelection();
+    // the box is anchored to the graph, so it holds when the view auto-pans
+    let a = { x: 0, y: 0 };
+    const at = this.track(
+      e,
+      (to) => {
+        const b = this.toFlow(to);
+        const start = { x: a.x * this.vp.zoom + this.vp.x, y: a.y * this.vp.zoom + this.vp.y };
+        this.box = {
+          x: Math.min(start.x, to.x),
+          y: Math.min(start.y, to.y),
+          width: Math.abs(to.x - start.x),
+          height: Math.abs(to.y - start.y),
+        };
+        const inside = new Set<string>();
+        for (const [id, el] of this.elements) {
+          const p = this.pos(id);
+          if (
+            !this.removed.has(id) &&
+            p.x >= Math.min(a.x, b.x) &&
+            p.y >= Math.min(a.y, b.y) &&
+            p.x + el.offsetWidth <= Math.max(a.x, b.x) &&
+            p.y + el.offsetHeight <= Math.max(a.y, b.y)
+          )
+            inside.add(id);
+        }
+        this.selected = inside;
+      },
+      () => {
+        this.box = undefined;
+        this.grouped = this.selected.size > 0;
+      },
+    );
+    a = this.toFlow(at);
+  };
+
+  // ------------------------------------------------------------ clicks, keys
+
+  /** Bound in the capture phase, so a cell that stops its click still selects its node. */
+  nodeClick = (id: string, e: MouseEvent) => {
+    if (!this.interactive || this.dragged) return;
+    this.select(id, multiKey(e));
   };
 
   nodeKey = (id: string, e: KeyboardEvent) => {
-    if (!this.interactive) return;
-    if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
+    if (!this.interactive || typing(e.target)) return;
+    if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      this.selectedNode = id;
-      this.selectedEdge = undefined;
+      this.select(id, multiKey(e));
     } else if (e.key === 'Escape') {
-      this.selectedNode = undefined;
-    } else if (this.selectedNode === id && e.key.startsWith('Arrow')) {
-      e.preventDefault();
-      const step = e.shiftKey ? 20 : 5;
-      const p = this.pos(id);
-      const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
-      const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
-      this.positions = { ...this.positions, [id]: { x: p.x + dx, y: p.y + dy } };
+      this.selected = new Set([...this.selected].filter((x) => x !== id));
+      this.grouped = false;
+      (e.currentTarget as HTMLElement).blur();
+    } else if (this.selected.has(id)) {
+      this.moveSelected(e);
     }
   };
 
-  edgeClick = (id: string, e: MouseEvent) => {
-    if (!this.interactive) return;
-    e.stopPropagation();
-    this.selectedEdge = id;
-    this.selectedNode = undefined;
+  groupKey = (e: KeyboardEvent) => this.moveSelected(e);
+
+  /** Edges are controlled in the reference and never show as selected; a click still deselects. */
+  edgeClick = (e: MouseEvent) => {
+    if (this.interactive && !multiKey(e)) this.clearSelection();
   };
 
-  paneClick = () => {
+  paneClick = (e: MouseEvent) => {
     if (this.dragged) return;
-    this.selectedNode = this.selectedEdge = undefined;
+    const target = e.target as Element;
+    if (target.closest('.react-flow__node, .react-flow__edge, .react-flow__nodesselection')) return;
+    this.clearSelection();
   };
+
+  get group() {
+    if (!this.grouped || !this.selected.size) return undefined;
+    const rects = [...this.selected].flatMap((id) => {
+      const el = this.elements.get(id);
+      return el ? [{ ...this.pos(id), w: el.offsetWidth, h: el.offsetHeight }] : [];
+    });
+    if (!rects.length) return undefined;
+    const x = Math.min(...rects.map((r) => r.x));
+    const y = Math.min(...rects.map((r) => r.y));
+    const width = Math.max(...rects.map((r) => r.x + r.w)) - x;
+    const height = Math.max(...rects.map((r) => r.y + r.h)) - y;
+    return htmlSafe(`width: ${width}px; height: ${height}px; transform: translate(${x}px, ${y}px)`);
+  }
+
+  get boxStyle() {
+    const b = this.box;
+    return b && htmlSafe(`width: ${b.width}px; height: ${b.height}px; transform: translate(${b.x}px, ${b.y}px)`);
+  }
+
+  focus = modifier((el: HTMLElement) => el.focus({ preventScroll: true }));
 
   zoomIn = () => this.flow.zoomIn();
   zoomOut = () => this.flow.zoomOut();
   fitView = () => this.fit();
 
-  isSelected = (id: string) => this.selectedNode === id;
+  isSelected = (id: string) => this.selected.has(id);
 
   <template>
     <div
@@ -590,6 +773,7 @@ export default class EvaFlow extends Component<Signature> {
           <div
             class="react-flow__pane {{if this.interactive "draggable"}}"
             {{on "click" this.paneClick}}
+            {{on "pointerdown" this.boxDown capture=true}}
           >
             <div
               class="react-flow__viewport xyflow__viewport react-flow__container"
@@ -600,11 +784,11 @@ export default class EvaFlow extends Component<Signature> {
                 {{#each this.edges key="id" as |e|}}
                   {{! template-lint-disable no-invalid-interactive }}
                   <g
-                    class="react-flow__edge {{if e.selected "selected"}}"
+                    class="react-flow__edge"
                     data-id={{e.id}}
                     role="group"
                     aria-roledescription="edge"
-                    {{on "click" (fn this.edgeClick e.id)}}
+                    {{on "click" this.edgeClick}}
                   >
                     <path
                       class="react-flow__edge-path eu-flow-edge"
@@ -612,7 +796,6 @@ export default class EvaFlow extends Component<Signature> {
                       fill="none"
                       data-state={{if e.breach "breach" "ok"}}
                       data-weight={{e.weight}}
-                      data-selected={{if e.selected ""}}
                     ></path>
                     <path
                       class="react-flow__edge-interaction"
@@ -628,7 +811,6 @@ export default class EvaFlow extends Component<Signature> {
                         fill="none"
                         data-state={{if e.breach "breach" "ok"}}
                         data-weight={{e.weight}}
-                        data-selected={{if e.selected ""}}
                       ></path>
                     {{/if}}
                     {{#each e.packets key="dir" as |p|}}
@@ -659,7 +841,7 @@ export default class EvaFlow extends Component<Signature> {
                     aria-roledescription="node"
                     {{this.node n.id}}
                     {{on "pointerdown" (fn this.nodeDown n.id)}}
-                    {{on "click" (fn this.nodeClick n.id)}}
+                    {{on "click" (fn this.nodeClick n.id) capture=true}}
                     {{on "keydown" (fn this.nodeKey n.id)}}
                   >
                     {{#if n.stack}}
@@ -777,7 +959,23 @@ export default class EvaFlow extends Component<Signature> {
                   </div>
                 {{/each}}
               </div>
+              {{#if this.group}}
+                <div class="react-flow__nodesselection nopan">
+                  {{! template-lint-disable no-invalid-interactive no-pointer-down-event-binding }}
+                  <div
+                    class="react-flow__nodesselection-rect"
+                    style={{this.group}}
+                    tabindex="-1"
+                    {{this.focus}}
+                    {{on "pointerdown" this.groupDown}}
+                    {{on "keydown" this.groupKey}}
+                  ></div>
+                </div>
+              {{/if}}
             </div>
+            {{#if this.box}}
+              <div class="react-flow__selection" style={{this.boxStyle}}></div>
+            {{/if}}
           </div>
         </div>
         {{#if this.showControls}}
@@ -788,8 +986,8 @@ export default class EvaFlow extends Component<Signature> {
             <button
               type="button"
               class="react-flow__controls-button react-flow__controls-zoomin"
-              title="zoom in"
-              aria-label="zoom in"
+              title="Zoom In"
+              aria-label="Zoom In"
               {{on "click" this.zoomIn}}
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path
@@ -799,8 +997,8 @@ export default class EvaFlow extends Component<Signature> {
             <button
               type="button"
               class="react-flow__controls-button react-flow__controls-zoomout"
-              title="zoom out"
-              aria-label="zoom out"
+              title="Zoom Out"
+              aria-label="Zoom Out"
               {{on "click" this.zoomOut}}
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 5"><path d="M0 0h32v4.2H0z" /></svg>
@@ -808,8 +1006,8 @@ export default class EvaFlow extends Component<Signature> {
             <button
               type="button"
               class="react-flow__controls-button react-flow__controls-fitview"
-              title="fit view"
-              aria-label="fit view"
+              title="Fit View"
+              aria-label="Fit View"
               {{on "click" this.fitView}}
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 30"><path
