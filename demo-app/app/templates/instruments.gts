@@ -260,7 +260,7 @@ class FlowDemo extends Component {
           FIT
         </button>
         <span class="eu-flow-demo-meta" data-flow="meta" data-hot={{if this.breached.length ""}}>
-          {{if this.breached.length this.breached.length "LOGIC NOMINAL"}}{{if this.breached.length " BREACHED"}}
+          {{if this.breached.length "INTRUSION " "LOGIC NOMINAL"}}{{if this.breached.length this.breached.length}}{{if this.breached.length " CELLS"}}
         </span>
       </div>
       <EvaFlow

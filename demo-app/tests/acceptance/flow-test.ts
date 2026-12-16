@@ -13,7 +13,7 @@ module('Acceptance | flow', function (hooks) {
     assert.dom(`${section} .react-flow__node`).exists({ count: 6 });
     assert.dom(`${section} [data-flow="meta"]`).hasText('LOGIC NOMINAL');
     await click(`${section} [data-cell-id="k1"]`);
-    assert.dom(`${section} [data-flow="meta"]`).hasText('1 BREACHED');
+    assert.dom(`${section} [data-flow="meta"]`).hasText('INTRUSION 1 CELLS');
     assert.dom(`${section} [data-cell-id="k1"]`).hasAttribute('aria-checked', 'true');
     await click(`${section} [data-flow="purge"]`);
     assert.dom(`${section} [data-flow="meta"]`).hasText('LOGIC NOMINAL');
