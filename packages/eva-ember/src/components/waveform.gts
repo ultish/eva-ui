@@ -250,7 +250,7 @@ export default class EvaWaveform extends Component<Signature> {
         style={{this.plotStyle}}
         {{WaveModifier this.settings @colors}}
       >
-        <canvas class="eu-wf-canvas" role="img" aria-label={{this.name}}></canvas>
+        <canvas class="eu-wf-canvas" data-bloom role="img" aria-label={{this.name}}></canvas>
       </div>
       {{#if this.legend.length}}
         <div class="eu-wf-legend">

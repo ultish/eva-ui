@@ -144,6 +144,12 @@ try {
     equal(`${theme} P key turns it off`, await count(page, '.eu-post'), 0);
     await page.keyboard.press('p');
     equal(`${theme} P key turns it on`, await appears(page, READY), true);
+    // a full-viewport takeover (data-bloom-cover) takes the layer in with it
+    await page.click('[data-component="emergency"] [data-raise="default"]');
+    equal(`${theme} lifts into the takeover`, await appears(page, '.eu-emg > .eu-post-light'), true);
+    await sleep(1500);
+    await page.click('[data-component="emergency"] .eu-emg-ack');
+    equal(`${theme} comes back after it`, await appears(page, '.eu-post > .eu-post-light'), true);
     equal(`${theme} errors`, errors.join('; '), '');
     await page.close();
   }

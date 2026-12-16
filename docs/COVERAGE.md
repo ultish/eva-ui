@@ -66,9 +66,9 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Connectors | eva-ember | med-high | ✅ O M Mo, `EvaConnectors` (slab + coupling), `connectorsPreset`, `ConnectorsAutoplay`, compared with the live page at 1440px and 390px touch (`pnpm screenshots connectors`); no sound cue |
 | Topo Map | eva-ember-topo | high | ⬜ |
 | Logic Flow | eva-ember-flow | high | ⬜ |
-| Post layer (bloom, grain, vignette) | eva-ember-post | high | ⬜ |
+| Post layer (bloom, grain, vignette) | eva-ember-post | high | ✅ |
 
-That is **21 components** with no daisyUI equivalent (plus the optional post layer), **11 more** that need new classes or markup on top of daisyUI (segmented control, toast, toggle group, card variants, popover, accordion columns, hazard bar, kanji caption, select list and alert/dialog hazard all done), and the rest map directly.
+That is **21 components** with no daisyUI equivalent (plus the optional post layer, done), **11 more** that need new classes or markup on top of daisyUI (segmented control, toast, toggle group, card variants, popover, accordion columns, hazard bar, kanji caption, select list and alert/dialog hazard all done), and the rest map directly.
 
 ## C. Your addons in the demo
 

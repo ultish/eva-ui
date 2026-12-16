@@ -5,6 +5,7 @@
 ## Sub-features
 
 - `effects` bloom, grain and vignette change the pixels of `/instruments` in Modern and Mono; Mono has no halation (`data-halation="off"`).
+- `takeover` the layer lifts into a full-viewport Emergency and comes back.
 - `switch` the header switch, the `P` key and `?post=0` turn it off; it comes back.
 - `no-webgpu` without `navigator.gpu`, or without an adapter, the gallery renders with no layer and no console errors.
 

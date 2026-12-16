@@ -262,7 +262,7 @@ async function capture(page, selector, file) {
 }
 
 async function shootDemo(page, url, theme, file) {
-  await openDemo(page, `${url}?theme=${theme}`);
+  await openDemo(page, `${url}?theme=${theme}&post=0`);
   await page.waitForSelector(`html[data-theme="${theme}"]`);
   await capture(page, `[data-component="${component}"]`, file);
 }
