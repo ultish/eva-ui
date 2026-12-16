@@ -434,6 +434,77 @@ module('Integration | Component | flow', function (hooks) {
     assert.true(off.length > 0 && off.every((r) => r.style.animationName === 'none'), 'reduced motion sets animation to none');
   });
 
+  test('breach, selection, drag and delete changes replay no animation but their own', async function (assert) {
+    const state = new Breached();
+    const change = (ids: string[]) => (state.ids = ids);
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    await render(
+      <template>
+        <EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} @breached={{state.ids}} @onBreachedChange={{change}} />
+      </template>,
+    );
+    await ready();
+    const pinned = document.querySelector<HTMLElement>('.eu-flow-listing[data-state="breach"]')!;
+    const lines = () => Array.from(document.querySelectorAll<HTMLElement>('.eu-flow-line'));
+    const before = lines();
+    // the longest listing (76 lines at 10 ms each) has fallen after this
+    const fall = () => new Promise((done) => setTimeout(done, 1000));
+    await fall();
+    const fallen = () =>
+      Array.from(pinned.querySelectorAll('.eu-flow-line')).flatMap((l) => l.getAnimations());
+    const animations = fallen();
+    assert.true(animations.length > 0, 'the pinned listing has fallen');
+
+    let started: AnimationEvent[] = [];
+    const log = (e: AnimationEvent) => started.push(e);
+    frame().addEventListener('animationstart', log);
+    const same = (label: string) => {
+      const now = lines();
+      assert.true(
+        now.length === before.length && now.every((l, i) => l === before[i]),
+        `${label}: the listing lines are the same elements`,
+      );
+      assert.true(fallen().every((a, i) => a === animations[i]), `${label}: their fall was not restarted`);
+      assert.strictEqual(
+        started.filter((e) => pinned.contains(e.target as Node)).length,
+        0,
+        `${label}: nothing replays in the pinned listing`,
+      );
+    };
+
+    await click(cell('d8'));
+    await fall();
+    same('cell click');
+    assert.deepEqual(
+      started.map((e) => e.animationName).sort(),
+      ['eu-flow-frame-hit', 'eu-flow-packet', 'eu-flow-strike'],
+      'only the fallen cell, its column and its link move',
+    );
+
+    started = [];
+    const run = new EvaFlowIntrusion(EVA_FLOW_SAMPLE, { protect: ['main'], origin: 'sync' });
+    run.complete();
+    state.ids = [...new Set(['d8', ...run.breached])];
+    await settled();
+    await fall();
+    same('intrusion');
+    assert.false(started.some((e) => e.target === cell('d8')), 'a cell already down does not strike again');
+
+    started = [];
+    await click(body('kr'));
+    await pointer(body('kr'), 30, 20);
+    await triggerKeyEvent(document.body, 'keydown', 'Backspace');
+    await fall();
+    assert.dom('.react-flow__node[data-id="kr"]').doesNotExist();
+    same('select, drag and delete');
+    assert.deepEqual(
+      started.map((e) => e.animationName),
+      [],
+      'selecting, dragging and deleting animate nothing',
+    );
+    frame().removeEventListener('animationstart', log);
+  });
+
   test('a packet takes 150 to 250 ms per link and the same time both ways of asking', function (assert) {
     const t = evaFlowLinkTravel('d8', 'k1');
     assert.true(t >= 150 && t <= 250);
