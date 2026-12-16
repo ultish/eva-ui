@@ -696,7 +696,7 @@ export class TopoEngine {
         } else m.mesh.position.y = m.terrainY + spY + m.altOff;
       }
       this.renderer.render(this.scene, this.camera);
-      this.canvas.dataset['painted'] = '';
+      this.renderer.domElement.dataset['painted'] = '';
       this.hud(c, cur);
     }
 
