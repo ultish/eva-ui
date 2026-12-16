@@ -19,8 +19,8 @@ export default class Application extends Component {
           class="text-2xl font-bold uppercase tracking-widest text-primary"
         >Eva · daisyUI</h1>
         <div class="flex flex-wrap items-center gap-4">
-          <PostSwitch @theme={{this.theme.current}} />
           <ThemeSwitcher />
+          <PostSwitch @theme={{this.theme.current}} />
         </div>
       </header>
 
