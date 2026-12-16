@@ -19,6 +19,7 @@ class State {
   @tracked markers: EvaTopoMarker[] = MARKERS;
   @tracked yaw = 22;
   @tracked width = 'width: 700px';
+  @tracked show = true;
 }
 
 const telemetry = () => find('.eu-tm-telemetry span')!.textContent!.trim();
@@ -253,4 +254,86 @@ module('Integration | Component | topo map', function (hooks) {
     );
     assert.strictEqual(ticks()[0], '+200M');
   });
+
+  const TONES = ['amber', 'red', 'blue', 'yellow', 'mint'] as const;
+  const toneReadouts = TONES.map((tone) => ({ label: tone, value: '1', progress: 0.5, tone }));
+  const toneMarkers: EvaTopoMarker[] = TONES.map((tone) => ({ id: tone, label: tone, tone }));
+  // eva-original: amber and blue are Eva's accent and blue, mint its mint, red its alert.
+  const ORIGINAL = {
+    amber: 'rgb(240, 135, 36)',
+    red: 'rgb(227, 28, 24)',
+    blue: 'rgb(76, 150, 255)',
+    yellow: 'rgb(245, 200, 46)',
+    mint: 'rgb(94, 227, 155)',
+  };
+  const MODERN = {
+    amber: 'rgb(213, 180, 101)',
+    red: 'rgb(232, 65, 37)',
+    blue: 'rgb(110, 126, 224)',
+    yellow: 'rgb(232, 196, 74)',
+    mint: 'rgb(152, 166, 240)',
+  };
+  const all = (colour: string) => Object.fromEntries(TONES.map((t) => [t, colour])) as typeof ORIGINAL;
+
+  for (const { theme, value, bar, tag, ink } of [
+    { theme: 'eva-original', value: ORIGINAL, bar: ORIGINAL, tag: ORIGINAL, ink: 'rgb(6, 4, 5)' },
+    // Modern and Mono override every tone, as the live page does.
+    { theme: 'eva-modern', value: all('rgb(213, 180, 101)'), bar: all('rgb(213, 180, 101)'), tag: MODERN, ink: 'rgb(18, 18, 21)' },
+    { theme: 'eva-mono', value: all('rgb(244, 244, 245)'), bar: all('rgb(229, 229, 229)'), tag: all('rgb(255, 255, 255)'), ink: 'rgb(18, 18, 18)' },
+  ]) {
+    test(`${theme}: toned readouts and PINNED tags have the live page's colours`, async function (assert) {
+      document.documentElement.dataset.theme = theme;
+      await render(
+        <template>
+          <EvaTopoMap @surface={{SURFACE}} @markers={{toneMarkers}} @readouts={{toneReadouts}} @height={{300}} />
+        </template>,
+      );
+      for (const [i, tone] of TONES.entries()) {
+        const row = findAll('.eu-tm-readout-row')[i]!;
+        assert.strictEqual(getComputedStyle(row.querySelector('.eu-tm-readout-v')!).color, value[tone], `${tone} value`);
+        assert.strictEqual(getComputedStyle(row.querySelector('.eu-tm-readout-bar > i')!).backgroundColor, bar[tone], `${tone} bar`);
+        await click(findAll('.eu-tm-hotspot')[i]!);
+        const pinned = getComputedStyle(find('.eu-tm-callout-tag')!);
+        assert.strictEqual(pinned.backgroundColor, tag[tone], `${tone} tag`);
+        assert.strictEqual(pinned.color, ink, `${tone} tag ink`);
+      }
+    });
+  }
+
+  test('new marker data keeps the focused hotspot and its focus', async function (assert) {
+    const state = new State();
+    await render(<template><EvaTopoMap @surface={{SURFACE}} @markers={{state.markers}} @height={{300}} /></template>);
+    const button = find('.eu-tm-hotspot') as HTMLButtonElement;
+    button.focus();
+    await settled();
+    state.markers = MARKERS.map((m) => ({ ...m, detail: 'updated' }));
+    await settled();
+    assert.strictEqual(find('.eu-tm-hotspot'), button, 'same button');
+    assert.strictEqual(document.activeElement, button, 'still focused');
+    assert.dom('.eu-tm-callout-detail').hasText('updated');
+  });
+
+  for (const [how, change] of [
+    ['filtered out', (s: State) => (s.markers = MARKERS.slice(1))],
+    ['hidden by @showMarkers', (s: State) => (s.show = false)],
+  ] as const) {
+    test(`a focused hotspot can be ${how}`, async function (assert) {
+      const state = new State();
+      await render(
+        <template>
+          <EvaTopoMap @surface={{SURFACE}} @markers={{state.markers}} @showMarkers={{state.show}} @height={{300}} />
+        </template>,
+      );
+      (find('.eu-tm-hotspot') as HTMLButtonElement).focus();
+      await settled();
+      assert.dom('.eu-tm-callout-name').hasText('ALPHA');
+      change(state);
+      await settled();
+      assert.dom('.eu-tm-callout-name').doesNotExist('nothing is left displayed');
+      state.markers = [...MARKERS];
+      state.show = true;
+      await settled();
+      assert.dom('.eu-tm-callout-name').doesNotExist('the returning marker is not still hovered');
+    });
+  }
 });
