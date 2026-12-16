@@ -336,4 +336,21 @@ module('Integration | Component | topo map', function (hooks) {
       assert.dom('.eu-tm-callout-name').doesNotExist('the returning marker is not still hovered');
     });
   }
+
+  test('its buttons take a tap without double-tap zoom or a tap flash', async function (assert) {
+    const check = (selector: string) => {
+      const found = findAll(selector);
+      assert.ok(found.length, `${selector} is on the page`);
+      for (const el of found) {
+        const style = getComputedStyle(el);
+        assert.strictEqual(style.touchAction, 'manipulation', `${selector} touch-action`);
+        assert.strictEqual(style.getPropertyValue('-webkit-tap-highlight-color'), 'rgba(0, 0, 0, 0)', `${selector} tap highlight`);
+      }
+    };
+    await render(<template><EvaTopoMap @surface={{SURFACE}} @markers={{MARKERS}} @header={{hdr}} @height={{300}} /></template>);
+    check('.eu-tm-views .eu-tm-view-btn');
+    check('.eu-tm-hotspot');
+    await render(<template><EvaTopoMap @surface={{SURFACE}} @height={{300}} /></template>);
+    check('.eu-tm-floating-views .eu-tm-view-btn');
+  });
 });
