@@ -40,4 +40,17 @@ module('Acceptance | flow', function (hooks) {
     assert.dom(`${section} [data-flow="purge"]`).hasText('PURGE');
     assert.dom(`${section} [data-flow="fit"]`).hasText('FIT');
   });
+
+  test('INTRUDE breaks into KRsys first, as on the live page', async function (assert) {
+    await visit('/instruments');
+    await waitUntil(() => document.querySelector(`${section} .react-flow__viewport[data-ready="true"]`), { timeout: 3000 });
+    const fallen = () =>
+      Array.from(document.querySelectorAll(`${section} .eu-flow-stack .eu-flow-row[data-state="breach"] [data-cell-id]`), (c) =>
+        c.closest('.react-flow__node')!.getAttribute('data-id'),
+      );
+    await click(`${section} [data-flow="intrusion"]`);
+    await waitUntil(() => fallen().length > 0, { timeout: 3000 });
+    assert.deepEqual([...new Set(fallen())], ['kr']);
+    await click(`${section} [data-flow="purge"]`);
+  });
 });
