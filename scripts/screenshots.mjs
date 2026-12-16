@@ -240,6 +240,13 @@ async function findDemoPage(page, demo) {
 async function capture(page, selector, file) {
   await page.evaluate(() => document.fonts.ready);
   const element = await page.waitForSelector(selector);
+  // Topo Map builds its terrain after mount; the canvas says when a frame is drawn.
+  if (await element.$('.eu-tm-canvas')) {
+    // The live page has no such flag: give it a fixed moment instead.
+    await element
+      .waitForSelector('.eu-tm-canvas[data-painted]', { timeout: 4_000 })
+      .catch(() => new Promise((r) => setTimeout(r, 2_500)));
+  }
   // Entry animations (charts draw in over a few seconds) finish before the shot;
   // endless blinks are left running.
   await element.evaluate((el) =>
