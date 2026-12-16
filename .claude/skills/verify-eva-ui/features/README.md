@@ -7,6 +7,7 @@ Read `../SKILL.md` first, then the page for what you changed.
 | [eva-ui.md](eva-ui.md) | the whole repo from a fresh checkout |
 | [compare-with-live.md](compare-with-live.md) | one component against its live Eva page |
 | [popups-and-keyboard.md](popups-and-keyboard.md) | modal, dropdown, tooltip, select, popover, alert dialog, toast, segmented control, toggle group, input clear, keyboard use |
+| [post-layer.md](post-layer.md) | the WebGPU bloom, grain and vignette, its switch, and the page without WebGPU |
 
 Rules for every page:
 
