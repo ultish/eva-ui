@@ -15,7 +15,7 @@
     "test": "tests"
   },
   "scripts": {
-    "build": "pnpm --filter eva-ember --filter eva-ember-flow build && vite build",
+    "build": "pnpm --filter eva-ember --filter eva-ember-flow --filter eva-ember-topo build && vite build",
     "format": "prettier . --cache --write",
     "lint": "concurrently \"pnpm:lint:*(!fix)\" --names \"lint:\" --prefixColors auto",
     "lint:css": "stylelint \"**/*.css\"",
@@ -26,9 +26,9 @@
     "lint:hbs:fix": "ember-template-lint . --fix",
     "lint:js": "eslint . --cache",
     "lint:js:fix": "eslint . --fix",
-    "lint:types": "pnpm --filter eva-ember --filter eva-ember-flow build && ember-tsc --noEmit",
-    "start": "pnpm --filter eva-ember --filter eva-ember-flow build && vite",
-    "test": "pnpm --filter eva-ember --filter eva-ember-flow build && vite build --mode development && testem ci --port 0 && node ../scripts/progress.mjs"
+    "lint:types": "pnpm --filter eva-ember --filter eva-ember-flow --filter eva-ember-topo build && ember-tsc --noEmit",
+    "start": "pnpm --filter eva-ember --filter eva-ember-flow --filter eva-ember-topo build && vite",
+    "test": "pnpm --filter eva-ember --filter eva-ember-flow --filter eva-ember-topo build && vite build --mode development && testem ci --port 0 && node ../scripts/progress.mjs"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
@@ -86,6 +86,7 @@
     "eva-daisyui": "workspace:*",
     "eva-ember": "workspace:*",
     "eva-ember-flow": "workspace:*",
+    "eva-ember-topo": "workspace:*",
     "globals": "^16.5.0",
     "prettier": "^3.9.10",
     "prettier-plugin-ember-template-tag": "^2.1.8",

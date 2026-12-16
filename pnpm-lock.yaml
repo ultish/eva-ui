@@ -222,6 +222,9 @@ importers:
       eva-ember-flow:
         specifier: workspace:*
         version: link:../packages/eva-ember-flow
+      eva-ember-topo:
+        specifier: workspace:*
+        version: link:../packages/eva-ember-topo
       globals:
         specifier: ^16.5.0
         version: 16.5.0
@@ -362,6 +365,61 @@ importers:
       '@xyflow/system':
         specifier: 1.0.2
         version: 1.0.2
+      decorator-transforms:
+        specifier: ^2.4.0
+        version: 2.4.0(@babel/core@7.29.17(supports-color@10.2.2))
+      ember-modifier:
+        specifier: ^4.3.0
+        version: 4.3.0(@babel/core@7.29.17(supports-color@10.2.2))
+    devDependencies:
+      '@babel/core':
+        specifier: ^7.29.13
+        version: 7.29.17(supports-color@10.2.2)
+      '@babel/plugin-transform-typescript':
+        specifier: ^7.29.9
+        version: 7.29.18(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
+      '@babel/runtime':
+        specifier: ^7.29.13
+        version: 7.29.17
+      '@ember/library-tsconfig':
+        specifier: ^3.0.0
+        version: 3.0.0
+      '@embroider/addon-dev':
+        specifier: ^8.6.0
+        version: 8.6.0(@glint/template@1.11.2)(rollup@4.70.2)(supports-color@10.2.2)
+      '@embroider/macros':
+        specifier: ^1.21.4
+        version: 1.21.4(@babel/core@7.29.17(supports-color@10.2.2))(@glint/template@1.11.2)(supports-color@10.2.2)
+      '@glint/ember-tsc':
+        specifier: ^1.14.3
+        version: 1.14.6(ember-source@7.4.2(@glimmer/component@2.2.1)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@glint/template':
+        specifier: ^1.11.1
+        version: 1.11.2
+      '@rollup/plugin-babel':
+        specifier: ^7.1.0
+        version: 7.2.1(@babel/core@7.29.17(supports-color@10.2.2))(rollup@4.70.2)(supports-color@10.2.2)
+      babel-plugin-ember-template-compilation:
+        specifier: ^4.0.1
+        version: 4.0.2
+      ember-source:
+        specifier: ~7.4.0
+        version: 7.4.2(@glimmer/component@2.2.1)(supports-color@10.2.2)
+      rollup:
+        specifier: ^4.70.2
+        version: 4.70.2
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+
+  packages/eva-ember-topo:
+    dependencies:
+      '@embroider/addon-shim':
+        specifier: ^1.11.0
+        version: 1.11.0
+      '@glimmer/component':
+        specifier: ^2.2.1
+        version: 2.2.1
       decorator-transforms:
         specifier: ^2.4.0
         version: 2.4.0(@babel/core@7.29.17(supports-color@10.2.2))
