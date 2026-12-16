@@ -1,3 +1,4 @@
+import { tracked } from '@glimmer/tracking';
 import { click, find, findAll, render, settled, triggerEvent, waitUntil } from '@ember/test-helpers';
 import { EvaTopoMap, type EvaTopoMarker } from 'eva-ember-topo';
 import { module, test } from 'qunit';
@@ -13,6 +14,37 @@ const SURFACE = { type: 'custom' as const, seed: 3, range: [0, 2000] as [number,
 const nativeRaf = window.requestAnimationFrame.bind(window);
 const frame = () => new Promise((r) => nativeRaf(() => r(null)));
 const canvasOf = () => find('.eu-tm-canvas') as HTMLCanvasElement;
+
+class State {
+  @tracked markers: EvaTopoMarker[] = MARKERS;
+  @tracked yaw = 22;
+  @tracked width = 'width: 700px';
+}
+
+const telemetry = () => find('.eu-tm-telemetry span')!.textContent!.trim();
+/** Frames until the easing camera stops moving. */
+async function settledCamera() {
+  let last = '';
+  let same = 0;
+  while (same < 15) {
+    await frame();
+    same = telemetry() === last ? same + 1 : 0;
+    last = telemetry();
+  }
+  return last;
+}
+/** Orbit with a real pointer gesture; synthetic pointers cannot be captured. */
+async function orbit(dx: number, dy: number) {
+  const stage = find('.eu-tm-stage') as HTMLElement;
+  stage.setPointerCapture = () => {};
+  stage.hasPointerCapture = () => false;
+  await triggerEvent(stage, 'pointerdown', { button: 0, pointerId: 1, clientX: 200, clientY: 100 });
+  await triggerEvent(stage, 'pointermove', { pointerId: 1, clientX: 200 + dx, clientY: 100 + dy });
+  await triggerEvent(stage, 'pointerup', { button: 0, pointerId: 1 });
+}
+const viewButton = (name: string) =>
+  findAll('.eu-tm-view-btn').find((b) => b.textContent!.trim() === name)!;
+const ticks = () => findAll('.eu-tm-ruler-val').map((t) => t.textContent!.trim());
 
 module('Integration | Component | topo map', function (hooks) {
   setupRenderingTest(hooks);
@@ -138,4 +170,87 @@ module('Integration | Component | topo map', function (hooks) {
       }
     });
   }
+
+  test('only a headerless map with controls keeps the ruler clear of the top-right buttons', async function (assert) {
+    await render(
+      <template>
+        <EvaTopoMap @surface={{SURFACE}} @header={{hdr}} @elevationRuler={{true}} @height={{460}} />
+      </template>,
+    );
+    assert.dom('.eu-tm-hud').doesNotHaveAttribute('data-has-top-right');
+    assert.notStrictEqual(getComputedStyle(find('.eu-tm-ruler')!).top, '56px');
+    await render(<template><EvaTopoMap @surface={{SURFACE}} @elevationRuler={{true}} @height={{460}} /></template>);
+    assert.dom('.eu-tm-hud').hasAttribute('data-has-top-right');
+    assert.strictEqual(getComputedStyle(find('.eu-tm-ruler')!).top, '56px');
+    await render(<template><EvaTopoMap @surface={{SURFACE}} @controls={{false}} /></template>);
+    assert.dom('.eu-tm-hud').doesNotHaveAttribute('data-has-top-right');
+  });
+
+  test('the orbited camera survives a resize and new data, and follows view and yaw', async function (assert) {
+    const state = new State();
+    await render(
+      <template>
+        <div style={{state.width}}>
+          <EvaTopoMap @surface={{SURFACE}} @markers={{state.markers}} @yaw={{state.yaw}} @telemetry={{true}} @height={{300}} />
+        </div>
+      </template>,
+    );
+    assert.strictEqual(await settledCamera(), 'AZM 022° · ELV 38°');
+    await orbit(-100, 100);
+    const moved = await settledCamera();
+    assert.notStrictEqual(moved, 'AZM 022° · ELV 38°', 'the drag orbited');
+
+    state.width = 'width: 360px';
+    await settled();
+    assert.strictEqual(await settledCamera(), moved, 'resize keeps the orbit');
+
+    state.markers = [...MARKERS];
+    await settled();
+    assert.strictEqual(await settledCamera(), moved, 'new markers keep the orbit');
+
+    state.yaw = 90;
+    await settled();
+    assert.strictEqual(await settledCamera(), 'AZM 090° · ELV 38°', 'a new yaw re-frames');
+
+    await click(viewButton('TOP'));
+    assert.true((await settledCamera()).startsWith('AZM 000°'), 'a view change re-frames');
+  });
+
+  test('ctrl+scroll is taken only by an interactive map', async function (assert) {
+    const taken = () => {
+      const e = new WheelEvent('wheel', { ctrlKey: true, deltaY: 100, bubbles: true, cancelable: true });
+      find('.eu-tm-stage')!.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    await render(<template><EvaTopoMap @surface={{SURFACE}} @height={{240}} /></template>);
+    assert.true(taken(), 'interactive: zooms instead of the page');
+    await render(<template><EvaTopoMap @surface={{SURFACE}} @interactive={{false}} @height={{240}} /></template>);
+    assert.false(taken(), 'not interactive: the page keeps the scroll');
+  });
+
+  test('a readout at zero progress keeps its bar', async function (assert) {
+    const readouts = [
+      { label: 'ALT', value: '0M', progress: 0 },
+      { label: 'ID', value: 'X' },
+    ];
+    await render(<template><EvaTopoMap @surface={{SURFACE}} @readouts={{readouts}} @height={{240}} /></template>);
+    const rows = findAll('.eu-tm-readout-row');
+    assert.dom('.eu-tm-readout-bar', rows[0]).exists();
+    assert.dom('.eu-tm-readout-bar', rows[1]).doesNotExist();
+  });
+
+  test('a flat map scales its ruler to the marker altitudes', async function (assert) {
+    const high = [{ id: 'h', label: 'HIGH', altitude: 1000 }];
+    const range: [number, number] = [0, 200];
+    await render(<template><EvaTopoMap @surface="flat" @markers={{high}} @elevationRuler={{true}} /></template>);
+    assert.strictEqual(ticks()[0], '+1,400M');
+    await render(<template><EvaTopoMap @surface="flat" @elevationRuler={{true}} /></template>);
+    assert.strictEqual(ticks()[0], '+500M');
+    await render(
+      <template>
+        <EvaTopoMap @surface="flat" @markers={{high}} @elevationRange={{range}} @elevationRuler={{true}} />
+      </template>,
+    );
+    assert.strictEqual(ticks()[0], '+200M');
+  });
 });
