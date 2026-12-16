@@ -88,6 +88,7 @@ node scripts/emergency.mjs --out "$DIR"
 - A `note: <theme> <demo|live> page is laid out <n>px wide, not 390px: it overflows` line means that side's `-390` shots and `390` styles are of an `<n>px` layout, zoomed out, even though `390 media` still says `max-width:600px=true`. Do not take them as true 390px. It does not fail the run.
 - For `dialog`, `alert-dialog`, `popover` and `tooltip`, look at the `-open` shots. The script fails if the mouse does not reach the trigger, but it does not check that the component opened.
 - Live pages are loaded with `?post=0` (no bloom, grain or vignette).
+- `bar-chart` took about 215s of the default 240s deadline, and both it and `hex-field` have run past it. If a run ends with `deadline of 240s passed during step: …`, run it again with `--deadline 600`.
 - Sizes differ when the two pages use different label text; compare height, padding and type before width.
 - Some live entries are under `/blocks/`, and some demo components (`menu`) have no live page.
 
