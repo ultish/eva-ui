@@ -271,6 +271,34 @@ module('Integration | Component | flow', function (hooks) {
     assert.deepEqual(selected(), ['sync']);
   });
 
+  test('a click on a flipping cell leaves the selection alone, and a drag from it selects the node', async function (assert) {
+    const state = new Breached();
+    const change = (ids: string[]) => (state.ids = ids);
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    await render(
+      <template>
+        <EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} @breached={{state.ids}} @onBreachedChange={{change}} />
+      </template>,
+    );
+    await ready();
+    await click(cell('k1'));
+    assert.deepEqual(state.ids, ['k1']);
+    assert.deepEqual(selected(), [], 'the cell takes the click, so React Flow never sees it on the node');
+    await click(body('dma'));
+    await click(cell('k1'));
+    assert.deepEqual(state.ids, []);
+    assert.deepEqual(selected(), ['dma']);
+    await pointer(cell('k1'), 30, 0);
+    assert.deepEqual(selected(), ['kr']);
+    assert.deepEqual(state.ids, [], 'a drag flips nothing');
+  });
+
+  test('a click on a cell that does not flip selects its node', async function (assert) {
+    await draw();
+    await click(cell('k1'));
+    assert.deepEqual(selected(), ['kr']);
+  });
+
   test('a selected node is raised above the others, and an edge or pane click drops the selection', async function (assert) {
     await draw();
     await click(body('kr'));
