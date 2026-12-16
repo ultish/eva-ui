@@ -23,6 +23,11 @@
     color: var(--tm-ink);
     box-shadow: none;
     overflow: hidden;
+    /* The live docs page sets this on its body and .eu-tm inherits it. */
+    font-size: 14px;
+    font-weight: 460;
+    line-height: 20px;
+    letter-spacing: -0.09008px;
   }
   
   
@@ -616,13 +621,15 @@
   }
   
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-title {
-    font: 600 13px/1.2 var(--eva-telop), sans-serif;
+    /* Eva names --font-geist-sans, which the live page never defines, so the
+       shorthand is invalid there and the title inherits the root type. */
+    font: inherit;
     letter-spacing: 0.06em;
     color: var(--tm-ink);
   }
   
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-sub {
-    font-family: var(--eva-mono), monospace;
+    font-family: inherit;
     font-size: 10px;
   }
   
@@ -648,7 +655,7 @@
   }
   
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-view-btn {
-    font-family: var(--eva-mono), monospace;
+    font-family: inherit;
     font-weight: 500;
     font-size: 10.5px;
   }
@@ -661,7 +668,7 @@
   
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-badge {
     border-width: 1px;
-    font-family: var(--eva-mono), monospace;
+    font-family: inherit;
     font-weight: 500;
     font-size: 10.5px;
   }
@@ -674,7 +681,7 @@
   }
   
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .eu-tm-callout-name {
-    font: 600 11.5px/1.1 sans-serif;
+    font: inherit;
     letter-spacing: 0.05em;
   }
   

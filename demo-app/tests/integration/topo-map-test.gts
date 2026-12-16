@@ -7,6 +7,7 @@ const MARKERS: EvaTopoMarker[] = [
   { id: 'a', label: 'ALPHA', detail: 'first site', x: -0.3, z: 0.2, tone: 'red', altitude: 100 },
   { id: 'b', label: 'BRAVO', x: 0.4, z: -0.2, tone: 'mint' },
 ];
+const hdr = { title: 'TOPOLOGY', subtitle: 'SECTOR 07' };
 const SURFACE = { type: 'custom' as const, seed: 3, range: [0, 2000] as [number, number] };
 
 const nativeRaf = window.requestAnimationFrame.bind(window);
@@ -111,4 +112,30 @@ module('Integration | Component | topo map', function (hooks) {
       window.requestAnimationFrame = raf;
     }
   });
+
+  for (const [theme, title] of [
+    ['eva-original', { size: '15px', line: '16.5px' }],
+    ['eva-modern', { size: '14px', line: '20px' }],
+    ['eva-mono', { size: '14px', line: '20px' }],
+  ] as const) {
+    test(`${theme}: header type matches the live page`, async function (assert) {
+      document.documentElement.dataset.theme = theme;
+      await render(
+        <template>
+          <EvaTopoMap @surface={{SURFACE}} @header={{hdr}} @height={{200}} />
+        </template>,
+      );
+      const root = getComputedStyle(find('.eu-tm')!);
+      assert.strictEqual(root.fontSize, '14px');
+      assert.strictEqual(root.lineHeight, '20px');
+      const t = getComputedStyle(find('.eu-tm-title')!);
+      assert.strictEqual(t.fontSize, title.size);
+      assert.strictEqual(t.lineHeight, title.line);
+      const family = (el: Element) => getComputedStyle(el).fontFamily;
+      if (theme !== 'eva-original') {
+        assert.strictEqual(family(find('.eu-tm-sub')!), family(find('.eu-tm')!), 'sub inherits the sans family');
+        assert.strictEqual(family(find('.eu-tm-view-btn')!), family(find('.eu-tm')!), 'buttons inherit the sans family');
+      }
+    });
+  }
 });
