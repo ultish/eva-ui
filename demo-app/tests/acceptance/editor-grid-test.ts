@@ -22,7 +22,8 @@ const EXPECTED: Record<
     cells: Rgb;
     accent: Rgb;
     ink: Rgb;
-    surface: Rgb;
+    /** Fill of the floating menus: the live Eva popover's colour. */
+    overlay: Rgb;
     frame: string;
     tint: RegExp;
     body: RegExp;
@@ -36,7 +37,7 @@ const EXPECTED: Record<
     cells: [6, 4, 5],
     accent: [240, 135, 36],
     ink: [244, 232, 220],
-    surface: [11, 6, 7],
+    overlay: [11, 6, 7],
     frame: '2px rgb(240, 135, 36)',
     tint: /^color\(srgb 0\.94\d* 0\.529\d* 0\.141\d* \/ 0\.1\)$/,
     body: /^"?Barlow Condensed/,
@@ -49,7 +50,7 @@ const EXPECTED: Record<
     cells: [24, 24, 27],
     accent: [213, 180, 101],
     ink: [250, 250, 250],
-    surface: [15, 15, 18],
+    overlay: [24, 24, 27],
     frame: '1px rgba(255, 255, 255, 0.1)',
     tint: /^color\(srgb 0\.835\d* 0\.705\d* 0\.396\d* \/ 0\.1\)$/,
     body: /^"?Geist Sans"?,/,
@@ -62,7 +63,7 @@ const EXPECTED: Record<
     cells: [23, 23, 23],
     accent: [233, 233, 233],
     ink: [255, 255, 255],
-    surface: [14, 14, 14],
+    overlay: [23, 23, 23],
     frame: '1px rgba(255, 255, 255, 0.1)',
     tint: /^color\(srgb 0\.913\d* 0\.913\d* 0\.913\d* \/ 0\.1\)$/,
     body: /^"?Geist Sans"?,/,
@@ -103,6 +104,25 @@ async function hoverLink() {
     clientY: box.top + box.height / 2,
   });
   await waitUntil(() => find('.milkdown-link-preview[data-show="true"]'), {
+    timeout: 4000,
+  });
+}
+
+/** Hovers a block and presses the + of its handle, which opens the slash menu. */
+async function openSlashMenu(block: Element) {
+  block.scrollIntoView({ block: 'center' });
+  const box = block.getBoundingClientRect();
+  await triggerEvent(block, 'pointermove', {
+    clientX: box.left + 10,
+    clientY: box.top + box.height / 2,
+  });
+  await waitUntil(() => find('.milkdown-block-handle[data-show="true"]'), {
+    timeout: 4000,
+  });
+  const add = find('.milkdown-block-handle .operation-item')!;
+  await triggerEvent(add, 'pointerdown');
+  await triggerEvent(add, 'pointerup');
+  await waitUntil(() => find('.milkdown-slash-menu[data-show="true"]'), {
     timeout: 4000,
   });
 }
@@ -223,13 +243,33 @@ module('Acceptance | editor and data grid', function (hooks) {
       assertInkIcons(assert, '.milkdown-link-edit .confirm', want.ink);
     });
 
+    test(`the slash menu is a floating surface in ${name}`, async function (assert) {
+      await visit(`/forms?theme=${name}`);
+      const paragraph = '[data-milkdown-ember-editor] .ProseMirror > p';
+      await waitUntil(() => find(paragraph), { timeout: 4000 });
+      await openSlashMenu(find(paragraph)!);
+
+      const menu = style('.milkdown-slash-menu[data-show="true"]');
+      assert.strictEqual(menu.backgroundColor, rgb(want.overlay), 'menu fill');
+      assert.strictEqual(
+        `${menu.borderTopWidth} ${menu.borderTopColor}`,
+        want.frame,
+        'menu frame',
+      );
+      assert.strictEqual(
+        style('.milkdown-block-handle').backgroundColor,
+        rgb(want.overlay),
+        'block handle fill',
+      );
+    });
+
     test(`the table menu and cell selection are themed in ${name}`, async function (assert) {
       await visit(`/forms?theme=${name}`);
       const table = '[data-milkdown-ember-editor] .milkdown-table-block';
       await waitUntil(() => find(`${table} .button-group svg`));
 
       const menu = style(`${table} .button-group`);
-      assert.strictEqual(menu.backgroundColor, rgb(want.surface), 'menu fill');
+      assert.strictEqual(menu.backgroundColor, rgb(want.overlay), 'menu fill');
       assert.strictEqual(
         `${menu.borderTopWidth} ${menu.borderTopColor}`,
         want.frame,
@@ -239,7 +279,7 @@ module('Acceptance | editor and data grid', function (hooks) {
       for (const handle of findAll(`${table} .cell-handle`)) {
         assert.strictEqual(
           getComputedStyle(handle).backgroundColor,
-          rgb(want.surface),
+          rgb(want.overlay),
           'handle fill',
         );
       }
