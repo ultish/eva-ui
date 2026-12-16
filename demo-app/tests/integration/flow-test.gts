@@ -305,6 +305,13 @@ module('Integration | Component | flow', function (hooks) {
     await triggerEvent(pane, 'pointerdown', { ...pt, clientX: k.left - 3, clientY: k.top - 3 });
     await triggerEvent(document, 'pointermove', { ...pt, clientX: k.right + 3, clientY: k.bottom + 3 });
     assert.dom('.react-flow__selection').exists();
+    for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) {
+      document.documentElement.dataset['theme'] = theme;
+      const look = getComputedStyle(document.querySelector('.react-flow__selection')!);
+      assert.strictEqual(look.borderTopStyle, 'dashed', `${theme} draws a dashed box`);
+      assert.strictEqual(look.backgroundColor === 'rgba(0, 0, 0, 0)', theme !== 'eva-original', `${theme} box fill`);
+    }
+    document.documentElement.dataset['theme'] = 'eva-original';
     await triggerEvent(document, 'pointerup', { ...pt, clientX: k.right + 3, clientY: k.bottom + 3 });
     assert.dom('.react-flow__selection').doesNotExist();
     assert.deepEqual(selected(), ['kr']);

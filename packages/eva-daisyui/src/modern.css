@@ -1226,6 +1226,10 @@
     color: var(--fx-red);
   }
 
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .react-flow {
+    --xy-selection-background-color: transparent;
+    --xy-selection-border: 1px dashed var(--fx-grey-mid);
+  }
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-edge {
     stroke: var(--fx-grey-mid);
     stroke-width: 0.8;
