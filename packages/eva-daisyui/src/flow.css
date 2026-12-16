@@ -441,15 +441,9 @@
     .eu-flow-row[data-state="breach"] .eu-flow-cell {
       animation: eu-flow-strike 50ms steps(1, end);
     }
-    @keyframes eu-flow-strike {
-      0%, 100% { background: var(--eu-flow-strike); box-shadow: 0 0 10px var(--eu-flow-strike); }
-    }
     .eu-flow-stack:not([data-hot="none"]) .eu-flow-column,
     .eu-flow-listing[data-state="breach"] .eu-flow-listing-box {
       animation: eu-flow-frame-hit 100ms steps(1, end);
-    }
-    @keyframes eu-flow-frame-hit {
-      0%, 100% { border-color: var(--eu-flow-strike); box-shadow: 0 0 14px var(--eu-flow-strike); }
     }
 
     .eu-flow .eu-flow-packet {
@@ -464,14 +458,6 @@
     }
     .eu-flow .eu-flow-packet[data-weight="3"] { stroke-width: 5; }
     .eu-flow .eu-flow-packet[data-dir="rev"] { animation-name: eu-flow-packet-rev; }
-    @keyframes eu-flow-packet {
-      from { opacity: 1; stroke-dashoffset: 0.14; }
-      to { opacity: 1; stroke-dashoffset: -1; }
-    }
-    @keyframes eu-flow-packet-rev {
-      from { opacity: 1; stroke-dashoffset: -1; }
-      to { opacity: 1; stroke-dashoffset: 0.14; }
-    }
 
     .eu-flow-lines {
       position: relative;
@@ -492,21 +478,11 @@
     .eu-flow-listing[data-state="breach"] .eu-flow-lines::after {
       animation: eu-flow-scan calc(var(--eu-flow-count) * var(--eu-flow-scan)) linear;
     }
-    @keyframes eu-flow-scan {
-      from { opacity: 1; transform: translateY(0); }
-      to { opacity: 1; transform: translateY(calc(var(--eu-flow-count) * var(--eu-flow-line))); }
-    }
     .eu-flow-listing[data-state="breach"] .eu-flow-lines-roll {
       animation: eu-flow-roll calc(var(--eu-flow-count) * var(--eu-flow-scan)) steps(12, end) both;
     }
-    @keyframes eu-flow-roll {
-      to { transform: translateY(calc(-12 * var(--eu-flow-line))); }
-    }
     .eu-flow-listing[data-state="breach"] .eu-flow-line {
       animation: eu-flow-line-fall 1ms steps(1, end) calc(var(--l) * var(--eu-flow-scan)) both;
-    }
-    @keyframes eu-flow-line-fall {
-      from { color: var(--eu-flow-mint-ink); text-shadow: 0 0 2px var(--eu-flow-mint-glow); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -519,5 +495,37 @@
       }
     }
 
+  }
+
+  /* keyframes sit at the layer top level: nested in a rule they are invalid */
+  @keyframes eu-flow-strike {
+    0%, 100% { background: var(--eu-flow-strike); box-shadow: 0 0 10px var(--eu-flow-strike); }
+  }
+
+  @keyframes eu-flow-frame-hit {
+    0%, 100% { border-color: var(--eu-flow-strike); box-shadow: 0 0 14px var(--eu-flow-strike); }
+  }
+
+  @keyframes eu-flow-packet {
+    from { opacity: 1; stroke-dashoffset: 0.14; }
+    to { opacity: 1; stroke-dashoffset: -1; }
+  }
+
+  @keyframes eu-flow-scan {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 1; transform: translateY(calc(var(--eu-flow-count) * var(--eu-flow-line))); }
+  }
+
+  @keyframes eu-flow-roll {
+    to { transform: translateY(calc(-12 * var(--eu-flow-line))); }
+  }
+
+  @keyframes eu-flow-line-fall {
+    from { color: var(--eu-flow-mint-ink); text-shadow: 0 0 2px var(--eu-flow-mint-glow); }
+  }
+
+  @keyframes eu-flow-packet-rev {
+    from { opacity: 1; stroke-dashoffset: -1; }
+    to { opacity: 1; stroke-dashoffset: 0.14; }
   }
 }

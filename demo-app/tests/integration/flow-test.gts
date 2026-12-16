@@ -27,6 +27,22 @@ const ready = () =>
     timeout: 3000,
   });
 
+const sheetRules = (list: CSSRuleList, out: CSSRule[] = []): CSSRule[] => {
+  for (const r of Array.from(list)) {
+    out.push(r);
+    const inner = (r as CSSGroupingRule).cssRules;
+    if (inner) sheetRules(inner, out);
+  }
+  return out;
+};
+const allRules = () => document.styleSheets.length
+  ? Array.from(document.styleSheets).flatMap((sh) => {
+      try { return sheetRules(sh.cssRules); } catch { return []; }
+    })
+  : [];
+const keyframes = (name: string) =>
+  allRules().find((r): r is CSSKeyframesRule => r instanceof CSSKeyframesRule && r.name === name);
+
 class Breached {
   @tracked ids: string[] = [];
 }
@@ -282,6 +298,36 @@ module('Integration | Component | flow', function (hooks) {
     assert.true(flipped.slice(0, 3).some((id) => id.startsWith('k')), 'it starts in the origin node');
     assert.deepEqual(a.delays.reduce((s, d) => s + d, 0), a.times.at(-1));
     assert.strictEqual(planEvaFlowIntrusion(EVA_FLOW_SAMPLE, { seed: 9 }).steps.flat().length > 0, true);
+  });
+
+  test('the packet and strike motion is wired to real keyframes, and reduced motion switches it off', async function (assert) {
+    const state = new Breached();
+    const change = (ids: string[]) => (state.ids = ids);
+    const fit = EVA_FLOW_SAMPLE_FIT;
+    await render(
+      <template>
+        <EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{fit}} @breached={{state.ids}} @onBreachedChange={{change}} />
+      </template>,
+    );
+    await ready();
+    await click(cell('d8'));
+    const packet = document.querySelector<SVGElement>('.eu-flow-packet')!;
+    assert.strictEqual(getComputedStyle(packet).animationName, 'eu-flow-packet');
+    const kf = keyframes('eu-flow-packet')!;
+    assert.ok(kf, 'the eu-flow-packet @keyframes exists in a loaded stylesheet');
+    assert.strictEqual(kf.cssRules.length, 2);
+    assert.strictEqual(getComputedStyle(cell('d8')).animationName, 'eu-flow-strike');
+    for (const name of ['eu-flow-strike', 'eu-flow-frame-hit', 'eu-flow-packet-rev', 'eu-flow-scan', 'eu-flow-roll', 'eu-flow-line-fall']) {
+      assert.ok(keyframes(name), `${name} keyframes exist`);
+    }
+    const reduced = allRules().filter(
+      (r): r is CSSMediaRule => r instanceof CSSMediaRule && r.conditionText.includes('prefers-reduced-motion') && r.cssText.includes('eu-flow-packet'),
+    );
+    assert.true(reduced.length > 0, 'a reduced-motion media rule covers the packet');
+    const off = sheetRules(reduced[0]!.cssRules).filter(
+      (r): r is CSSStyleRule => r instanceof CSSStyleRule && r.selectorText.includes('eu-flow-packet'),
+    );
+    assert.true(off.length > 0 && off.every((r) => r.style.animationName === 'none'), 'reduced motion sets animation to none');
   });
 
   test('a packet takes 150 to 250 ms per link and the same time both ways of asking', function (assert) {
