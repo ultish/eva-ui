@@ -157,6 +157,14 @@ const PARTS = {
     '.eu-sync-readouts', '.eu-sync-readouts > .eu-sync-ro + .eu-sync-ro',
     '.eu-sync-scroll', '.eu-sync-plots',
   ),
+  'system-map': same(
+    '.eu-sysmap', '.eu-sysmap-svg',
+    '.eu-sm-bar', '.eu-sm-bar[data-state="severed"] polygon',
+    '.eu-sm-slab-shape', '.eu-sm-slab-label', '.eu-sm-slab-value',
+    '.eu-sm-core-shape', '.eu-sm-core-label', '.eu-sm-verdict rect',
+    '.eu-sm-verdict text', '.eu-sm-file text', '.eu-sm-file text[data-strong]',
+    '.eu-sm-title-jp', '.eu-sm-result rect', '.eu-sm-result text',
+  ),
   'stat-tile': same(
     '.eu-sync-ro', '.eu-sync-ro-k', '.eu-sync-ro-k i', '.eu-sync-ro-v b',
     '.eu-sync-ro-v small', '.eu-sync-ro-sub',

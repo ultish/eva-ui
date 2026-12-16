@@ -34,6 +34,7 @@ import {
 } from '../components/chart-demos.gts';
 import Specimen from '../components/specimen.gts';
 import SyncDemos from '../components/sync-demos.gts';
+import SystemMapDemo from '../components/system-map-demo.gts';
 
 const VARIANTS = ['emergency', 'danger', 'alert'] as const;
 const ALIGNS = ['center', 'marquee'] as const;
@@ -553,6 +554,8 @@ class WaveformDemo extends Component {
   <LineChartDemo />
 
   <SyncDemos />
+
+  <SystemMapDemo />
 
   <Specimen @name="hex-field" @title="Hex Field">
     <HexFieldDemo />
