@@ -10,6 +10,7 @@ import puppeteer from 'puppeteer-core';
 import { CHARTS, compareCards, readCards } from './chart-cards.mjs';
 import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
+import { readTopoFixture } from './topo-fixture.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const LIVE = 'https://www.ff.bio/ui/evangelion';
@@ -165,6 +166,10 @@ const PARTS = {
     '.eu-sm-verdict text', '.eu-sm-file text', '.eu-sm-file text[data-strong]',
     '.eu-sm-title-jp', '.eu-sm-result rect', '.eu-sm-result text',
   ),
+  'topo-map': same(
+    '.eu-tm', '.eu-tm-head', '.eu-tm-title', '.eu-tm-sub', '.eu-tm-view-btn',
+    '.eu-tm-view-btn[aria-pressed="true"]', '.eu-tm-stage', '.eu-tm-hotspot',
+  ),
   'stat-tile': same(
     '.eu-sync-ro', '.eu-sync-ro-k', '.eu-sync-ro-k i', '.eu-sync-ro-v b',
     '.eu-sync-ro-v small', '.eu-sync-ro-sub',
@@ -181,7 +186,7 @@ const PROPS = [
   'width', 'height', 'padding', 'borderTopWidth', 'borderTopStyle',
   'borderTopColor', 'borderRadius', 'backgroundColor', 'color', 'fontFamily',
   'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform',
-  'opacity', 'boxShadow',
+  'opacity', 'boxShadow', 'touchAction',
 ];
 
 const { values, positionals } = parseArgs({
@@ -236,6 +241,13 @@ async function findDemoPage(page, demo) {
 async function capture(page, selector, file) {
   await page.evaluate(() => document.fonts.ready);
   const element = await page.waitForSelector(selector);
+  // Topo Map builds its terrain after mount; the canvas says when a frame is drawn.
+  if (await element.$('.eu-tm-canvas')) {
+    // The live page has no such flag: give it a fixed moment instead.
+    await element
+      .waitForSelector('.eu-tm-canvas[data-painted]', { timeout: 4_000 })
+      .catch(() => new Promise((r) => setTimeout(r, 2_500)));
+  }
   // Entry animations (charts draw in over a few seconds) finish before the shot;
   // endless blinks are left running.
   await element.evaluate((el) =>
@@ -491,6 +503,8 @@ try {
       await noteOverflow(page, theme, 'demo', width);
       await checkFonts(page, theme, scope);
       const demoStyles = await measure(page, 'demo', scope);
+      const demoFixture =
+        component === 'topo-map' && (await readTopoFixture(page, scope));
       const demoCards =
         CHARTS.includes(component) &&
         (await readCards(page, scope, component, width));
@@ -516,6 +530,31 @@ try {
             typeof value === 'string' ? { media: value } : (value ?? {}),
           );
           styles.push(report(`${theme} ${width} ${name}`, ...pair));
+        }
+      }
+      if (demoFixture && live) {
+        const liveFixture = await readTopoFixture(livePage, 'main.eu-main');
+        let differences = 0;
+        for (const [name, styled] of Object.entries(demoFixture)) {
+          for (const [prop, value] of Object.entries(styled)) {
+            const wanted = liveFixture[name]?.[prop];
+            if (wanted === value) continue;
+            // The live page has variable Geist and draws the root's weight 460;
+            // the demo's static faces draw 500, a fraction of a pixel wider.
+            const near =
+              (prop === 'width' || prop === 'height') &&
+              Math.abs(parseFloat(wanted) - parseFloat(value)) < 0.5;
+            if (!near) differences++;
+            styles.push(
+              `! ${theme} ${width} fixture ${name} ${prop}: live=${wanted} | demo=${value}\n`,
+            );
+          }
+        }
+        console.log(
+          `body parts ${theme} ${width}: ${Object.keys(demoFixture).length} elements, ${differences} differences`,
+        );
+        if (differences) {
+          failures.add(`${theme} ${width}: body parts differ (styles.txt)`);
         }
       }
       if (demoCards && live) {

@@ -22,3 +22,16 @@ export {
   type SystemMapStatus,
   type SystemMapVerdict,
 } from './system-map-model.ts';
+export {
+  default as EvaTopoMap,
+  type EvaTopoMapSignature,
+} from './components/topo-map.gts';
+export {
+  generateCustomElevation,
+  type EvaTopoMarker,
+  type EvaTopoReadout,
+  type EvaTopoSpike,
+  type TopoSurface,
+  type TopoTone,
+  type TopoViewPreset,
+} from './topo-map-core.ts';
