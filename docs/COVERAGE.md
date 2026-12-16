@@ -64,7 +64,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 | Scope, Phase Plot, Offset Strips, Sync Block (+ sync model) | eva-ember | med | ✅ O M Mo, compared with the live pages |
 | System Map | eva-ember-topo | med-high | ✅ O M Mo, compared with the live page (`pnpm screenshots system-map`); no sound cue |
 | Connectors | eva-ember | med-high | ✅ O M Mo, `EvaConnectors` (slab + coupling), `connectorsPreset`, `ConnectorsAutoplay`, compared with the live page at 1440px and 390px touch (`pnpm screenshots connectors`); no sound cue |
-| Topo Map | eva-ember-topo | high | ⬜ |
+| Topo Map | eva-ember-topo | high | 🟡 O M Mo: terrain contours, spikes, markers, callout, views, orbit/pan/zoom, theme re-read, releases GL on leave. Not yet: zones, layers, geo/tiles/heightmap, fullscreen; not yet compared pixel-for-pixel with the live page |
 | Logic Flow | eva-ember-flow | high | ⬜ |
 | Post layer (bloom, grain, vignette) | eva-ember-post | high | ⬜ |
 
