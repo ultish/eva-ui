@@ -42,7 +42,6 @@ const READOUTS = [
         @elevationRuler={{true}}
         @header={{hash title="TOPOLOGY" jp="地形図" subtitle="GEOFRONT SECTOR 07" badge="LIVE" badgeTone="red"}}
         @footer="CONTOUR INTERVAL 150M · DATUM MSL"
-        @height={{460}}
       />
     </div>
     <div class="w-full flex flex-col gap-2">

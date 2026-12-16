@@ -168,7 +168,7 @@ const PARTS = {
   ),
   'topo-map': same(
     '.eu-tm', '.eu-tm-head', '.eu-tm-title', '.eu-tm-sub', '.eu-tm-view-btn',
-    '.eu-tm-view-btn[aria-pressed="true"]',
+    '.eu-tm-view-btn[aria-pressed="true"]', '.eu-tm-stage', '.eu-tm-hotspot',
   ),
   'stat-tile': same(
     '.eu-sync-ro', '.eu-sync-ro-k', '.eu-sync-ro-k i', '.eu-sync-ro-v b',
@@ -186,7 +186,7 @@ const PROPS = [
   'width', 'height', 'padding', 'borderTopWidth', 'borderTopStyle',
   'borderTopColor', 'borderRadius', 'backgroundColor', 'color', 'fontFamily',
   'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform',
-  'opacity', 'boxShadow',
+  'opacity', 'boxShadow', 'touchAction',
 ];
 
 const { values, positionals } = parseArgs({
