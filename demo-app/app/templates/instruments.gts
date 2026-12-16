@@ -225,7 +225,7 @@ class ConnectorsDemo extends Component {
 }
 
 class FlowDemo extends Component {
-  run = new EvaFlowIntrusion(EVA_FLOW_SAMPLE, { protect: ['main'], origin: 'sync' });
+  run = new EvaFlowIntrusion(EVA_FLOW_SAMPLE, { protect: ['main'], origin: 'kr' });
   @tracked manual: string[] = [];
   flow?: EvaFlowInstance;
 
