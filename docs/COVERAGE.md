@@ -140,3 +140,5 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 - The model is `SyncModel` (a class with a tracked `reading`) in place of React's `useSyncModel`; a part given `@model` shares its clock, otherwise it runs its own. The clock runs on `requestAnimationFrame` only while an observed drawing is on screen and the tab is visible; reduced motion and `@paused` draw still frames and a scenario change jumps to its end.
 - The live "PLATES ON/OFF" switch is not documented; the demo's switch hides the header plate and the scope's alarm plate.
 
+
+Button and dialog motion (`node scripts/motion.mjs`): both dialogs animate for 140ms like live, and demo buttons drop their transition under reduced motion. Without reduced motion the demo's buttons still ease colour and press to 0.97, which live's button does not. Not compared: the reference also drops the transition under reduced motion on the accordion chevron, switch thumb, progress fill, popover and tooltip.
