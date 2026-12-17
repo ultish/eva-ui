@@ -25,3 +25,6 @@ dist-demo/
 
 # side by side screenshots (docs/SCREENSHOTS.md)
 /screenshots/
+
+# vite build for scripts/check-styles.mjs
+demo-app/.style-check/

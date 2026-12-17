@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Compares one component on the demo with the live Eva site in all three themes,
-// at desktop width and at 390px with touch: screenshots, computed styles,
-// keyboard focus, reduced motion and fonts. See docs/SCREENSHOTS.md.
+// Manual comparison of one demo component with the live Eva site. The agent
+// loop uses `pnpm check:styles` (local reference CSS, no request to ff.bio).
+// This script needs Chrome and network access to www.ff.bio. See docs/SCREENSHOTS.md.
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
