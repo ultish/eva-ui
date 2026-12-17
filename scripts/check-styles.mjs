@@ -35,7 +35,7 @@ const PROPS = [
   'borderRadius', 'backgroundColor', 'color', 'fontFamily', 'fontSize',
   'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform', 'opacity',
   'boxShadow', 'minHeight', 'touchAction', 'transitionProperty',
-  'transitionDuration',
+  'transitionDuration', 'cursor', 'whiteSpace', 'rowGap', 'columnGap', 'userSelect',
 ];
 const REDUCED = ['animationName', 'animationDuration', 'transitionDuration'];
 const GAP_PROPS = new Set([
@@ -43,9 +43,10 @@ const GAP_PROPS = new Set([
   'fontSize', 'fontWeight', 'fontFamily', 'letterSpacing', 'textTransform',
   'opacity', 'boxShadow', 'paddingTop', 'paddingRight', 'paddingBottom',
   'paddingLeft', 'minHeight', 'lineHeight', 'focus', 'transitionProperty', 'transitionDuration',
+  'cursor', 'whiteSpace', 'rowGap', 'columnGap', 'userSelect',
 ]);
 // Per-part extras and the press reading are gaps too.
-const EXTRA = new Set(['width', 'height', 'cursor', 'display', 'rowGap', 'touchAction', 'transform', 'backgroundImage', 'boxHeight', 'webkitTapHighlightColor', 'press', 'pressReduced']);
+const EXTRA = new Set(['width', 'height', 'minWidth', 'display', 'touchAction', 'transform', 'backgroundImage', 'boxHeight', 'webkitTapHighlightColor', 'press', 'pressReduced']);
 /* source(none) plus an explicit @source: daisyUI only emits a component when
  * its class appears in a scanned file. parts.mjs is that file. Scanning the
  * Ember app as well would compile every gallery utility for no gain. */
@@ -172,7 +173,7 @@ function documents(cssName) {
     selected.map((c) => [
       c.name,
       Object.fromEntries(
-        c.parts.map(({ part, pseudo, props, shadow, focus }) => [part, { pseudo, props, shadow, focus }]),
+        c.parts.map(({ part, pseudo, props, shadow, focus, referenceFrom }) => [part, { pseudo, props, shadow, focus, referenceFrom }]),
       ),
     ]),
   );
@@ -228,15 +229,19 @@ function stylesOf(props) {
     const view = frames[side].contentWindow;
     for (const el of doc(side).querySelectorAll('[data-part]')) {
       const component = el.closest('[data-component]').dataset.component;
-      const { pseudo, props: extra = [] } = SPEC.meta[component][el.dataset.part];
+      const { pseudo, props: extra = [], referenceFrom } = SPEC.meta[component][el.dataset.part];
       const style = view.getComputedStyle(el, pseudo?.[side]);
+      const inner = side === 'reference' && referenceFrom;
+      const styleFor = (prop) => inner && inner.props.includes(prop)
+        ? view.getComputedStyle(el.querySelector(inner.selector))
+        : style;
       out[component] ??= {};
       out[component][el.dataset.part] ??= {};
       out[component][el.dataset.part][side] = Object.fromEntries(
         [...props, ...extra].map((prop) => [
           prop,
           // the border box: the reference pages have no box-sizing reset
-          prop === 'boxHeight' ? el.offsetHeight + 'px' : style[prop],
+          prop === 'boxHeight' ? el.offsetHeight + 'px' : styleFor(prop)[prop],
         ]),
       );
     }
@@ -426,6 +431,13 @@ async function shadowStyles(client, props) {
       out[component.name][part.part] = Object.fromEntries(
         [...props, ...(part.props ?? [])].map((prop) => {
           const css = prop === 'borderRadius' ? 'border-top-left-radius' : prop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+          // the protocol lists only the longhands of white-space
+          if (prop === 'whiteSpace') {
+            const wrap = style['text-wrap-mode'];
+            const collapse = style['white-space-collapse'];
+            if (collapse === 'collapse') return [prop, wrap === 'wrap' ? 'normal' : 'nowrap'];
+            return [prop, wrap === 'wrap' ? 'pre-wrap' : 'pre'];
+          }
           return [prop, style[css] ?? ''];
         }),
       );

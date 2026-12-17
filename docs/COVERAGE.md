@@ -143,6 +143,8 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 
 ## F. Local style check: form controls and the button join (2026-12-17)
 
+The rows for `button` and `badge` are here because this check's added properties print them too.
+
 `pnpm check:styles join input select checkbox radio switch slider file-input fieldset` compares the reference CSS with the theme in all three themes at 1440 and 390 touch.
 
 **No counterpart in the reference styles.** Their readings are frozen or borrowed, not proof of parity:
@@ -151,7 +153,7 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 - **Fieldset hint** (`p.label`). Frozen only. The fieldset, legend and label are compared with `.eu-field` and `.eu-field-label`.
 - **Button join** (`.join > .join-item`). Eva has no joined button group. Each item is compared with `.eu-btn`. Eva's own joined control, `.eu-seg`, is compared with `.eva-seg` in the same oracle.
 
-**Fixed by this check:** the switch thumb now slides 120ms (none under reduced motion); checkbox, switch and select trigger ease colours over 120ms and scale to 0.97 while pressed; select options no longer transition; checkbox, radio, switch, row, label, clear button and segmented item take `touch-action: manipulation` and no tap highlight; text fields leave `touch-action` to the browser; the slider takes `ew-resize` and `touch-action: none`; select options take Eva's 1.1 line-height in Original; the file input takes the field's 1.4 line-height and 36px height; `.label` is 12px in Original; `.fieldset` has no block padding.
+**Fixed by this check:** the switch thumb now slides 120ms (none under reduced motion); checkbox, switch and select trigger ease colours over 120ms and scale to 0.97 while pressed; select options no longer transition; checkbox, radio, switch, row, label, clear button and segmented item take `touch-action: manipulation` and no tap highlight; text fields leave `touch-action` to the browser; the slider takes `ew-resize` and `touch-action: none`; select options take Eva's 1.1 line-height in Original; the file input takes the field's 1.4 line-height and 36px height; the select trigger and options take `cursor: pointer`; the open list has 2px between rows and is at least 230px wide; options have a 14px marker column, an 8px gap and do not wrap; the switch row gap is 12px; buttons (join items with them) and badges do not wrap; a disabled button shows `not-allowed`; the field legend shows the default cursor and a field label wraps; `.label` is 12px in Original; `.fieldset` has no block padding.
 
 **Gaps left, every line `--update` prints:**
 
@@ -164,10 +166,14 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 | checkbox, radio, switch rows; segments; input group | `lineHeight` `normal` / 24px | Wrappers with no text of their own. Every text child sets its own line-height, and the row heights match. |
 | fieldset frame | `lineHeight` `normal` / 24px | Neither side sets one: both inherit from the page. |
 | select content | `lineHeight` `normal` / 14px | Inherited from the trigger. Each option sets its own. |
+| button, join item, switch and thumbs, file input field, select trigger, content and options | `userSelect` `auto` / `none` | daisyUI stops a press or drag from selecting a control's text. Kept. |
+| badge, field legend and label, input fields, select trigger | `rowGap`, `columnGap` `normal` / 6px or 8px | daisyUI's gap for an icon or control beside the text. These hold one run of text or none, so nothing is spaced. A badge or label given an icon will space it; Eva's would not. |
+| input fields, select trigger | `whiteSpace` `normal` / `nowrap` | A single-line field and a closed select never wrap. |
+| file input field | `whiteSpace` `normal` / `pre`, `cursor` `text` / `pointer` | The field is a button that opens the file picker, not a place to type. |
 | select trigger | `paddingRight` 28px / 12px | Room for daisyUI's chevron (§E). |
 | select trigger, option, content | `minHeight` | daisyUI's 24px floor; the trigger's rendered height matches. |
 | select option | `transitionProperty` (`all` / `none`) | Both have a duration of 0s. |
-| select content | `padding` 4px / 0 | Eva pads the inner `.eu-select-list` by 4px; the picker has no inner list. |
+| select content | `minWidth` 230px / 0 | `anchor-size()` has no value while the list is closed. `node scripts/popups.mjs` opens it under a 120px trigger and reads 230px. |
 | select content | `fontSize`, `fontWeight`, `letterSpacing` | Inherited from the trigger; each option sets its own type. |
 | slider control, track, thumb | `color`, `borderTopColor` | The range has no text or border; `color` is what daisyUI draws with. |
 | slider control | `paddingTop`, `paddingBottom`, `boxHeight` 18px / 21px (17px Modern, Mono) | A native range cannot let the thumb overflow, so it is the thumb's 18px high. The hit area is 3px shorter in Original, 1px taller in Modern and Mono. |

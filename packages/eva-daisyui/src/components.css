@@ -78,6 +78,9 @@
     }
     .btn:not(:disabled, .btn-disabled):active { scale: 0.97; translate: none; }
     .btn:disabled, .btn-disabled { opacity: 0.36; }
+    /* daisyUI switches pointer events off, which would hide Eva's cursor */
+    .btn:disabled { pointer-events: auto; cursor: not-allowed; }
+    .btn, .badge { white-space: nowrap; }
     /* Eva dims a disabled button and keeps its colours; daisyUI would grey them out too */
     .btn:is(:disabled, .btn-disabled):not(.btn-ghost, .btn-link) {
       background-color: var(--btn-bg);
@@ -250,6 +253,7 @@
       font: var(--eva-label);
       font-size: 14px;
       letter-spacing: 0.06em;
+      cursor: pointer;
     }
     .fieldset-legend, .label {
       font: var(--eva-label);
@@ -257,8 +261,8 @@
       text-transform: uppercase;
       color: var(--eu-accent);
     }
-    .fieldset-legend { padding: 0; margin-block-end: 6px; font-size: 12px; }
-    .label:where(:not(p)) { font-size: 12px; }
+    .fieldset-legend { padding: 0; margin-block-end: 6px; font-size: 12px; cursor: default; }
+    .label:where(:not(p)) { font-size: 12px; white-space: normal; }
     .fieldset { padding-block: 0; }
     /* a <p class="label"> is daisyUI's hint line, not a field name: Eva's description type */
     p.label {
@@ -305,8 +309,16 @@
       border: 2px solid var(--eu-accent);
       background-color: var(--color-base-200);
       box-shadow: var(--eu-glow);
+      min-width: max(230px, anchor-size(width));
+      row-gap: 2px;
+      cursor: auto;
     }
+    /* only while open: a display on the closed picker would show it */
+    .select:open::picker(select) { display: flex; flex-direction: column; }
     .select option {
+      gap: 8px;
+      cursor: pointer;
+      white-space: nowrap;
       padding: 8px 10px;
       color: var(--eu-ink);
       font: var(--eva-label);
@@ -314,7 +326,7 @@
       letter-spacing: 0.05em;
       transition: none;
     }
-    .select option::checkmark { content: "▶"; font-size: 9px; }
+    .select option::checkmark { content: "▶"; width: 14px; font-size: 9px; }
     .select option:checked { background-color: var(--eu-surface-2); color: var(--eu-accent); }
     .select option:not(:disabled):is(:hover, :focus-visible) {
       outline: none;
@@ -365,6 +377,7 @@
       background-color: var(--color-base-200);
       cursor: pointer;
     }
+    .eva-row:has(> .toggle) { gap: 12px; }
     .eva-row-label { flex: 1; font: 700 14px / 1.1 var(--eva-telop); letter-spacing: 0.04em; }
     /* Japanese caption, in a row or on its own (inline-block so the squash applies
        to the text's own box) */

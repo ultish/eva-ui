@@ -9,6 +9,8 @@
 //   pseudo     { reference?, demo? }: read this pseudo-element of data-part.
 //   shadow     read the node with this id in the demo element's browser shadow tree.
 //   props      extra properties, for boxes whose size does not depend on text.
+//   referenceFrom  { selector, props }: the reference reads these properties from
+//              that descendant, where Eva splits one demo box over two elements.
 //   press      also read `scale` while the mouse holds the part down.
 
 const THEMES = [
@@ -160,12 +162,23 @@ const FORMS = [
       ),
       part(
         'content',
-        `<div class="eu-select-content" %></div>`,
+        `<div class="eu-select-content" %><div class="eu-select-list"></div></div>`,
         `<select class="select" tabindex="-1" %><option>Geofront</option></select>`,
-        { pseudo: { demo: '::picker(select)' } },
+        {
+          pseudo: { demo: '::picker(select)' },
+          props: ['minWidth'],
+          referenceFrom: { selector: '.eu-select-list', props: ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'rowGap'] },
+        },
       ),
       option('option', false),
       option('option-selected', true),
+      // Eva reserves a marker column before every option's text.
+      part(
+        'option-mark',
+        `<div class="eu-select-item" data-selected><span class="eu-select-ind" %>▶</span><span>Geofront</span></div>`,
+        `<select class="select" tabindex="-1"><option selected %>Geofront</option></select>`,
+        { pseudo: { demo: '::checkmark' }, props: ['width'] },
+      ),
     ],
   },
   {
@@ -189,7 +202,7 @@ const FORMS = [
     name: 'slider',
     parts: [
       part('control', `<div class="eu-slider-ctrl" %><div class="eu-slider-track"></div></div>`, `${slider(' %')}`, { props: ['cursor', 'boxHeight'] }),
-      part('track', `<div class="eu-slider-track" %></div>`, `${slider(' tabindex="-1" %')}`, { shadow: 'track', props: ['height', 'backgroundImage'] }),
+      part('track', `<div class="eu-slider-ctrl"><div class="eu-slider-track" %></div></div>`, `${slider(' tabindex="-1" %')}`, { shadow: 'track', props: ['height', 'backgroundImage'] }),
       part('thumb', `<div class="eu-slider-thumb" tabindex="0" %></div>`, `${slider(' %')}`, { shadow: 'thumb', props: BOX, focus: true }),
     ],
   },
