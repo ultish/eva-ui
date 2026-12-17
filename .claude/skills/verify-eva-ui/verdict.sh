@@ -41,9 +41,9 @@ rings=$(grep -A40 '^## eva-[a-z]* [0-9]* \.eu-tm-view-btn\[aria-pressed="true"\]
   { echo "verdict: the pressed view button was given no focus ring: $rings"; exit 1; }
 echo 'ok   the pressed view button has its focus ring measured'
 
-# a blinking part reads the same whatever phase the blink is in: this one would
-# be in its dim half for the whole run if it were read where it stands
-printf '\n@media (prefers-reduced-motion: no-preference) { @layer utilities.eva { .eu-lc-alarm span { animation-duration: 1000s !important; animation-delay: -750s !important; } } }\n' >>"$charts"
+# a blinking part reads the same whatever phase the blink is in: this one is
+# stopped in its dim half, so a read of it where it stands is wrong every time
+printf '\n@media (prefers-reduced-motion: no-preference) { @layer utilities.eva { .eu-lc-alarm span { animation-delay: -750ms !important; animation-play-state: paused !important; } } }\n' >>"$charts"
 pnpm screenshots line-chart --out "$out/blink" >"$tmp/blink.log" 2>&1 ||
   { cat "$tmp/blink.log"; echo 'verdict: line-chart failed with its alarm in the dim half'; exit 1; }
 ! grep -q 'alarm | opacity' "$tmp/blink.log" &&

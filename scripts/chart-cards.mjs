@@ -29,7 +29,8 @@ const still = (page, scope) =>
           return animation.finished.catch(() => {});
         }
         animation.pause();
-        animation.currentTime = 0;
+        // the start of the first run, the same rule as screenshots.mjs
+        animation.currentTime = animation.effect.getTiming().delay;
       }),
     ),
   );
