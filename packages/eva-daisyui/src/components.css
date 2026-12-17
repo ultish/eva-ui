@@ -438,6 +438,8 @@
       color: var(--eu-accent);
       overflow: hidden;
     }
+    /* Eva's Original control is 8px padding around a 5px track */
+    .range:where([data-theme="eva-original"] *) { height: 21px; }
     .range::-webkit-slider-runnable-track {
       height: 5px;
       border-radius: 0;

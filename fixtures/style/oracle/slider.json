@@ -1213,7 +1213,7 @@
           "borderTopColor": "rgb(240, 135, 36)",
           "borderTopStyle": "none",
           "borderTopWidth": "0",
-          "boxHeight": "18px",
+          "boxHeight": "21px",
           "boxShadow": "none",
           "color": "rgb(240, 135, 36)",
           "columnGap": "normal",
@@ -1241,7 +1241,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "18px",
+            "boxHeight": "21px",
             "cursor": "ew-resize",
             "transitionDuration": "0s"
           },
@@ -1511,7 +1511,7 @@
           "borderTopColor": "rgb(240, 135, 36)",
           "borderTopStyle": "none",
           "borderTopWidth": "0",
-          "boxHeight": "18px",
+          "boxHeight": "21px",
           "boxShadow": "none",
           "color": "rgb(240, 135, 36)",
           "columnGap": "normal",
@@ -1539,7 +1539,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "18px",
+            "boxHeight": "21px",
             "cursor": "ew-resize",
             "transitionDuration": "0s"
           },
