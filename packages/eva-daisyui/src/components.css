@@ -551,6 +551,8 @@
     /* Eva's dialog eases in and out over 140ms from 96%, and its backdrop does not fade */
     @media (prefers-reduced-motion: no-preference) {
       .modal { transition: overlay 140ms allow-discrete, visibility 140ms allow-discrete; }
+      /* visible at once on opening, or showModal cannot focus inside it */
+      .modal:is([open], .modal-open) { transition: overlay 140ms allow-discrete, visibility 0s; }
       .modal-box { transition: scale 140ms var(--eu-ease-out), opacity 140ms var(--eu-ease-out); }
     }
     dialog.modal:not([open]) > .modal-box { scale: 0.96; }
