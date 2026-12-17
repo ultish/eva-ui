@@ -1,22 +1,51 @@
-# Compare a component with its live page
+# Compare a component
 
-The demo's component should look and behave like `https://www.ff.bio/ui/evangelion/components/<name>` in the matching theme.
+The default check renders the local reference CSS beside the compiled theme. The live page is a manual eye check.
 
 ## Sub-features
 
-- `shots` screenshots of both, desktop and 390px touch.
-- `styles` computed styles, keyboard focus outline and reduced-motion behaviour, part by part.
-- `fonts` every font family the demo section uses has loaded.
-- `offline` the demo requests nothing from another host.
+- `styles-local` computed styles of the reference CSS and the compiled theme, including keyboard focus and reduced motion, for the components in `fixtures/style/parts.mjs`.
+- `shots` manual screenshots of the demo and the live page, desktop and 390px touch.
+- `styles` manual computed styles, keyboard focus outline and reduced-motion behaviour, part by part, against the live page.
+- `fonts` every font family the demo section uses has loaded (the manual screenshot run).
+- `offline` the demo requests nothing from another host (the manual screenshot run).
 
 ## How to get to it (user POV)
 
+- Local check: nothing to open. `pnpm check:styles` builds a throwaway page from `fixtures/style/parts.mjs`.
 - Demo: the component's section on its gallery page.
-- Live: the URL above with `?theme=original|modern|mono`.
+- Live: `https://www.ff.bio/ui/evangelion/components/<name>` with `?theme=original|modern|mono`.
 
-## Driving it with pnpm screenshots
+## Driving the local style check
 
-Preconditions: Chrome and network access to `www.ff.bio`.
+Preconditions: Chrome. No network.
+
+```sh
+pnpm check:styles
+pnpm check:styles button
+pnpm check:styles button --update
+```
+
+- Ends with `styles: ok` and exit status 0. It exits 1 when a computed value differs from `fixtures/style/oracle/<component>.json`.
+- It exits 1 with `no oracle` until you run `--update` for a new component.
+- One headless Chrome, two iframes (reference CSS, compiled demo CSS). Themes `eva-original`, `eva-modern`, `eva-mono`, viewports 1440 and 390 with touch. Focus comes from real Tab presses. Reduced motion is emulated, and the resting read is pinned to `prefers-reduced-motion: no-preference`.
+- `--update` rewrites the oracle and prints each gap in background colour and image, `color`, top border colour and width, radius, type (with `line-height`), padding, sizes (`min-height`, box height, and a part's `width`, `height` or `min-width`), `display`, opacity, shadow, focus, transform, `cursor`, `white-space`, row and column gap, `user-select`, touch action and tap highlight, press scale, transition and reduced motion. A gap is a difference to explain. The check itself fails only when a later run drifts from the committed oracle.
+- Covered now: `button`, `badge`, `join`, `input`, `select`, `checkbox`, `radio`, `switch`, `slider`, `file-input`, `fieldset`. Parts with no counterpart in the reference are frozen, not compared, and the gaps left are listed with reasons in `docs/COVERAGE.md` §F. Add a component by appending to `fixtures/style/parts.mjs` (the class names have to appear in that file, or daisyUI omits the component CSS), then `--update`.
+- Both sides use the demo's bundled `@fontsource` faces. The reference variables are bound in `fixtures/style/reference-fonts.css`. A computed family name is what is compared. The loaded-face check stays in `pnpm screenshots`.
+
+Button matches the reference on colour, padding, border, type, shadow and focus. Three differences are frozen in the oracle:
+
+- Resting transition: the reference `.eu-btn` animates `transform` for `0.1s`. The demo animates `scale` plus filter, background, colour and border.
+- Reduced motion: the reference computed `transitionDuration` is `0s` (`.eu-btn { transition: none }`). The demo keeps `0.1s, 0.12s, 0.12s, 0.12s, 0.12s`.
+- `userSelect`: the reference computes `auto`, the demo `none` (daisyUI's).
+
+Badge differs only in `rowGap` and `columnGap`: `normal` in the reference, `8px` in the demo (daisyUI's). `docs/COVERAGE.md` §F has the reason.
+
+The form parts also read pseudo-elements, the range's shadow-tree track and thumb (through DevTools), fixed box sizes, and `scale` while the mouse holds a pressable part (`press`, `pressReduced`).
+
+## Driving the manual live comparison
+
+Preconditions: Chrome and network access to `www.ff.bio`. This is for a person looking. Leave it out of `prove.sh` and out of an agent loop.
 
 ```sh
 DIR="${YAGURA_EVIDENCE:-$(mktemp -d)}"

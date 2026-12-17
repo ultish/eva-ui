@@ -1,5 +1,9 @@
 # Compare a demo component with the live Eva page
 
+The check in the agent loop is `pnpm check:styles`. It renders `reference/evangelion-react/styles` beside the compiled theme and compares computed styles. It does not load `www.ff.bio`. The procedure and the known gaps are in `.claude/skills/verify-eva-ui/features/compare-with-live.md`.
+
+This page is the manual screenshot tool, for a person looking at the live site.
+
 ## Take the screenshots
 
 You need Google Chrome on the machine and network access to `www.ff.bio`.
