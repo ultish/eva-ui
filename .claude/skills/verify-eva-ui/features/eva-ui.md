@@ -1,12 +1,12 @@
 # eva-ui as a whole
 
-A fresh checkout installs, passes its tests, types and token contract, renders the gallery in three themes, and its button matches what you can compare on the live Eva page.
+A fresh checkout installs, passes its tests, types and token contract, matches the committed style oracle, and its popups work from the mouse and the keyboard.
 
 ## Sub-features
 
 - `build-and-tests` install, demo tests, `pnpm lint:types`, contract check.
-- `button-compare` demo and live button at 1440px and at 390px with touch.
-- `popups-keyboard` popups open by mouse and keyboard.
+- `styles` `pnpm check:styles`: reference CSS against the compiled theme. See [compare-with-live.md](compare-with-live.md).
+- `popups-keyboard` popups open by mouse and keyboard, without gallery screenshots.
 - `phone` no demo page is wider than a 390px touch screen.
 
 ## How to get to it (user POV)
@@ -15,7 +15,7 @@ A fresh checkout installs, passes its tests, types and token contract, renders t
 
 ## Driving it with prove.sh
 
-Preconditions: Chrome, network access to `www.ff.bio`. No server needs to be running, and one that is running is left alone. The script holds its own extra dev server up while the browser scripts run, to prove that.
+Preconditions: Chrome. No access to `www.ff.bio`. No server needs to be running, and one that is running is left alone. The script holds its own extra dev server up while popups run, to prove that.
 
 ```sh
 sh .claude/skills/verify-eva-ui/prove.sh
@@ -26,13 +26,13 @@ Expect, in order, and exit status 0:
 - the demo tests report `# fail  0` and end `# ok`;
 - `progress: ok`, the last line of the demo tests: `scripts/progress.mjs` measures the track, fill and grey of the daisyUI progress bars from screenshot pixels in all three themes, one `ok` line each;
 - `contract: ok`;
-- `screenshots: ok`;
-- `popups: ok`, after the check lines described in [popups-and-keyboard.md](popups-and-keyboard.md);
+- `styles: ok`;
+- `popups: ok`, after the check lines described in [popups-and-keyboard.md](popups-and-keyboard.md). prove.sh passes `--no-shots`, so there are no gallery PNGs;
 - `phone: ok`, after one `ok` line for each page in each theme;
 - `ok   the dev server that was running is still up` (absent if a server you started earlier already held vite's lock);
 - `verify-eva-ui: ok`.
 
-It writes to `$YAGURA_EVIDENCE` (or a new temporary directory, printed at the end): `button/<theme>-{demo,live}[-390].png`, `button/styles.txt`, `button/index.html` and `popups/*.png`.
+The style oracle is `fixtures/style/oracle/*.json`, already in the repo. prove.sh writes the popups log to `$YAGURA_EVIDENCE` (or a new temporary directory, printed at the end).
 
 ## Gotchas
 

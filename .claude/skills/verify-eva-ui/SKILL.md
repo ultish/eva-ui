@@ -1,19 +1,19 @@
 ---
 name: verify-eva-ui
-description: Prove eva-ui's behaviour (the Ember + daisyUI demo of the Eva component library). Use to run install/tests/types/contract, to drive the demo in a real browser in all three themes (popups, keyboard, reduced motion, fonts), or to compare a component with its live page on ff.bio.
+description: Prove eva-ui's behaviour (the Ember + daisyUI demo of the Eva component library). Use to run install/tests/types/contract, to drive the demo in a real browser in all three themes (popups, keyboard, reduced motion, fonts), or to compare computed styles with the local Eva reference CSS. The live ff.bio comparison is a manual eye check.
 ---
 
 # Verify eva-ui
 
 eva-ui is a CSS theme (`packages/eva-daisyui`), an Ember addon (`packages/eva-ember`) and a gallery app (`demo-app`) with three themes: `eva-original`, `eva-modern`, `eva-mono`. Static only; no backend, data or login. Run every command from the repo root unless it says otherwise.
 
-Needs: Node 20.19+, pnpm, Google Chrome (or `CHROME_PATH=/path/to/chrome`), and, for the live comparison only, network access to `www.ff.bio`.
+Needs: Node 20.19+, pnpm, and Google Chrome (or `CHROME_PATH=/path/to/chrome`). The manual live comparison also needs network access to `www.ff.bio`. `pnpm check:styles` and `prove.sh` do not.
 
 The one-command proof of the whole repo is `sh .claude/skills/verify-eva-ui/prove.sh`. Feature pages are in `features/`; start at `features/README.md`.
 
 ## Launch
 
-The browser scripts (`pnpm screenshots`, `node scripts/popups.mjs`) start their own dev server on a free port and stop it. Launch nothing for them.
+The browser scripts (`pnpm screenshots`, `node scripts/popups.mjs`) start their own dev server on a free port and stop it. `pnpm check:styles` starts neither a dev server nor a request to ff.bio. Launch nothing for them.
 
 To drive by hand, or for `scripts/controls.mjs`, start your own server:
 
@@ -43,7 +43,7 @@ lsof -a -d cwd -Fn -p "$(lsof -t -iTCP:"$PORT" -sTCP:LISTEN)" | sed -n 's/^n//p'
 
 - **Pages:** `/actions`, `/forms`, `/feedback`, `/data`, `/navigation`, `/instruments` (the list is `demo-app/app/pages.ts`). Each component is a `[data-component="<name>"]` section, where `<name>` is its name in the live URL.
 - **Theme:** add `?theme=eva-original|eva-modern|eva-mono`, or set `document.documentElement.dataset.theme` in the console. Ready when `html[data-theme]` matches and `nav[aria-label="Component groups"]` exists.
-- **Scripted checks:** `pnpm screenshots <component>` (demo against live: features/compare-with-live.md) and `node scripts/popups.mjs` (popups and keyboard: features/popups-and-keyboard.md). Extend these instead of writing a one-off probe.
+- **Scripted checks:** `pnpm check:styles` (reference CSS against the compiled theme: features/compare-with-live.md) and `node scripts/popups.mjs` (popups and keyboard: features/popups-and-keyboard.md). Extend these instead of writing a one-off probe. `pnpm screenshots` is the manual live comparison; leave it out of an agent loop.
 - **Keyboard focus:** drive with real Tab presses, never `element.focus()`, which may not match `:focus-visible`. The `focus:` lines of `styles.txt` hold the outline after Tab, live beside demo.
 - **Reduced motion:** emulate it (`page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])`, or DevTools > Rendering). The `reducedMotion:` lines of `styles.txt` hold each part's animation and transition under it.
 - **Fonts load:** a computed `font-family` proves nothing, because a misspelt bundled family falls back silently, and `document.fonts.check()` returns true for unknown families. A family loads only if `[...document.fonts]` has a face of that name with `status === 'loaded'`. `pnpm screenshots` checks this and fails.
@@ -51,19 +51,21 @@ lsof -a -d cwd -Fn -p "$(lsof -t -iTCP:"$PORT" -sTCP:LISTEN)" | sed -n 's/^n//p'
 
 ## Evidence
 
-Write proof outside the checkout: `--out "$DIR"` on both scripts, with `DIR="${YAGURA_EVIDENCE:-$(mktemp -d)}"`.
+Write screenshot proof outside the checkout: `--out "$DIR"` on `pnpm screenshots` and `node scripts/popups.mjs`, with `DIR="${YAGURA_EVIDENCE:-$(mktemp -d)}"`. `pnpm check:styles` compares against the committed oracle and writes nothing unless you pass `--update`.
 
-A full `prove.sh` run took 125s measured on a warm machine (installed store, fast network), can take much longer otherwise, and `yagura evidence run` stops a command at 300s by default. Under yagura, commit, then run it with a longer limit:
+`prove.sh` no longer loads ff.bio. The slow step is `scripts/popups.mjs`. `yagura evidence run` stops a command at 300s by default, which can be tight. Under yagura, commit, then run it with a longer limit:
 
 ```sh
 yagura evidence run --page eva-ui --timeout 900 -- sh .claude/skills/verify-eva-ui/prove.sh
 ```
 
-Look at the screenshots. A passing script shows the selectors, fonts and requests are right, not that the component looks like the live one. Every `!` line in `styles.txt` is a difference to explain or fix.
+`pnpm check:styles` exits 1 when a computed value drifts from `fixtures/style/oracle`. `--update` rewrites that file and prints where the reference and the demo still differ.
+
+`pnpm screenshots` is the manual live comparison. A passing run shows the selectors, fonts and requests are right. Every `!` line in `styles.txt` is a difference to explain or fix. Look at the screenshots.
 
 ## When a script hangs
 
-`screenshots.mjs` and `popups.mjs` print `step: …` before each step and both give up after 240s (`--deadline <seconds>` changes either), exiting 1 with `deadline of <n>s passed during step: <step>` and stopping their own browser and server. Report that line; the live steps depend on the network and `www.ff.bio`.
+`check-styles.mjs` (default 90s), `screenshots.mjs` and `popups.mjs` (default 240s) print `step: …` before each step. `--deadline <seconds>` changes it. Past the deadline the script exits 1 with `deadline of <n>s passed during step: <step>` and stops its own browser and server. Report that line. The live screenshot steps depend on the network and `www.ff.bio`.
 
 ## Cleanup
 
@@ -77,11 +79,12 @@ kill "$SERVER"; rm -f "$LOG"
 
 | command | does |
 |---|---|
-| `sh .claude/skills/verify-eva-ui/prove.sh` | install, tests, types, contract, button comparison, popups; prints `verify-eva-ui: ok` |
-| `pnpm screenshots <component> [--out <dir>]` | demo and live screenshots, computed styles, focus, reduced motion, fonts |
-| `node scripts/popups.mjs [--out <dir>]` | opens popups by mouse and keyboard and drives the Phase 2 widgets by keyboard, in all themes |
+| `sh .claude/skills/verify-eva-ui/prove.sh` | install, tests, types, contract, local style check, popups, phone width; prints `verify-eva-ui: ok` |
+| `pnpm check:styles [component ...] [--update]` | reference CSS against the compiled theme. No network. See features/compare-with-live.md |
+| `pnpm screenshots <component> [--out <dir>]` | manual: demo and live screenshots, computed styles, focus, reduced motion, fonts |
+| `node scripts/popups.mjs [--out <dir>] [--no-shots]` | opens popups by mouse and keyboard and drives the Phase 2 widgets by keyboard, in all themes. `--no-shots` skips the PNGs |
 | `node scripts/phone.mjs` | every demo page is at most 390px wide with touch, in all themes |
-| `node scripts/motion.mjs` | dialog animation length and button reduced motion, demo against live |
+| `node scripts/motion.mjs` | manual: dialog animation length and button reduced motion, demo against live |
 | `node scripts/controls.mjs "http://127.0.0.1:$PORT" [--shots <dir>]` | computed styles of the form controls, demo beside live (needs your own server, as in Launch) |
 
 See `docs/SCREENSHOTS.md` for the screenshot files and `docs/THEME-GUIDE.md` for what each theme should look like.

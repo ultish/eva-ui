@@ -1,0 +1,15 @@
+/* The reference stylesheets read next/font variables (--eva-telop, --eva-geist).
+ * Bind them to the same @fontsource families the demo bundles, so both sides
+ * of the style check resolve the same faces. evangelion-themes.css then points
+ * --eva-telop at --eva-geist for Modern and Mono. */
+.eva-root {
+  --eva-mincho: "Shippori Mincho B1", serif;
+  --eva-telop: "Barlow Condensed", sans-serif;
+  --eva-display: "League Gothic", sans-serif;
+  --eva-serif: "Newsreader", Georgia, serif;
+  --eva-mono: "Share Tech Mono", ui-monospace, monospace;
+  --eva-wide: "Archivo", sans-serif;
+  --eva-type: "Courier Prime", ui-monospace, monospace;
+  --eva-geist: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+  --eva-geist-mono: "Geist Mono", ui-monospace, monospace;
+}
