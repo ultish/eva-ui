@@ -109,7 +109,7 @@ One ease-out (`--eu-ease-out`) for anything entering or pressed; blinks/strobes 
 ### Modern (from `eva-modern-mono.md` §7, condensed)
 1. Depth is **tone**, not lines: page → card → nested = `#09090b → #18181b → #27272a`. Cards: no border, no shadow, no radius.
 2. Controls use `1px` hairlines (`--eu-border`). No coloured frames, no glow, no text-shadow.
-3. Floating surfaces (popover, tooltip, select, dialog, toast): `base-200`, 1px `--eu-border-soft`, shadow `0 16px 48px rgb(0 0 0/.75)`. **The only shadow in the theme.**
+3. Floating surfaces (popover, tooltip, select, dialog, toast): `--fx-overlay`, 1px `--eu-border-soft`, shadow `0 16px 48px rgb(0 0 0/.75)`. **The only shadow in the theme.**
 4. Buttons: 40px, `padding 0 24px`, `12/600/.1em` caps. secondary = grey slab, primary = `#d5b465` block, nominal = hairline outline, emergency = 20% red tint + red text, monolith = hairline in the wide face.
 5. Badges are **bare coloured text** (10/600/.1em caps). State = colour only.
 6. Selected = **type colour**, never a slab: yellow type + inset hairline (nav, accordion), white type on 4.5% white tint (seg, tab), yellow-tinted outline (toggle). Exception: switch-on is a solid yellow slab.
@@ -203,7 +203,7 @@ Ported as `eva-ember` unless noted. Difficulty from `analysis/eva-custom-compone
 1. Each addon exposes **its own local vars** (`--choices-*`, `--gdg-*`, `--floating-*`, `--milkdown-*`) with defaults mapped from **daisyUI role vars only** (so it works in any daisyUI theme).
 2. Eva integration CSS (in `eva-daisyui/integrations/<addon>.css`) maps the addon's local vars to `--eva-*` and adds *structural* Eva rules (hairline vs frame) behind `[data-theme^="eva-"]`.
 3. Ship addon CSS in `layer(components)` or lower so utilities win (matches your choices-ember README), and Eva integration in `utilities.eva`.
-4. Floating surfaces (floating-ember tooltips/popovers, Choices dropdowns, Milkdown menus) follow the **floating-surface spec**: Original = 2px accent frame + glow; Modern/Mono = `base-200`, 1px `--eu-border-soft`, `0 16px 48px rgb(0 0 0/.75)`.
+4. Floating surfaces (floating-ember tooltips/popovers, Choices dropdowns, Milkdown menus) follow the **floating-surface spec**: Original = 2px accent frame + glow; Modern/Mono = `--fx-overlay`, 1px `--eu-border-soft`, `0 16px 48px rgb(0 0 0/.75)`. The fill is `--eva-float-bg`: `base-200` in Original, and `modern.css` sets it to `--fx-overlay`. A highlighted item inside a surface never uses `base-300` in Modern/Mono (same colour as the fill): it takes the 10% accent tint.
 5. Data grids (glide-data-grid): canvas, so colours come from `getComputedStyle` of a root carrying `--eva-*`; re-read on `data-theme` change. Header = §5 *Table* header; selection = accent; grid lines = `--eu-border-soft`.
 6. Editors (milkdown): body = `--eva-body-font` (telop in Original, Geist otherwise), code = mono, headings = telop caps, code = `--eva-mono`, selection = primary.
 
@@ -223,6 +223,6 @@ Tasks live in `../PLAN.md` (the single task list). This guide holds rules only.
 | D2 | No colour that Eva doesn't define. Eva's own variables are the design system; daisyUI keys reference them. `success` = `--eu-mint` (grey in Modern/Mono). |
 | D3 | Do not ship Original's extra palettes; Eva never uses them. |
 | D4 | Match Eva: hover only on buttons. Modern/Mono add no hover to standard widgets. |
-| D5 | Match Eva: bloom, grain and vignette belong to the separate optional post layer (`eva-ember-post`); halation is off in Mono. |
+| D5 | Match Eva: bloom, grain and vignette belong to the separate optional post layer (`eva-ember-post`), drawn over Modern and Mono only; halation is off in Mono (grey bloom, no colour fringe, `data-halation="off"`, CSS glow tokens transparent). |
 | D6 | Match Eva: the page font is telop in Original, Geist in Modern/Mono. Mono (Share Tech Mono / Geist Mono) is applied per component. |
 | D7 | daisyUI components Eva lacks are split in two. **Styled from this guide's rules** (§5): the ones a plain app screen needs and that map onto an Eva part (kbd, stat, navbar, menu, link, divider, file-input, join, fieldset). **Themed by colour only**: all the rest (loading, skeleton, steps, timeline, breadcrumbs, avatar, indicator, status, rating, swap, filter, list, stack, drawer, dock, hero, and the others in `COVERAGE.md` §A). They already take Eva's colours and square corners; we write no rules for them, so we invent no Eva look that does not exist. Style one only when an app needs it, using §4 and only Eva tokens, and move it to §5. |

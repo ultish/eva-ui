@@ -153,7 +153,7 @@ export default class EvaHexField extends Component<Signature> {
       {{/if}}
 
       <div class="eu-atf-stage" {{LatticeModifier this.settings}}>
-        <canvas class="eu-atf-canvas" role="img" aria-label={{this.name}}></canvas>
+        <canvas class="eu-atf-canvas" data-bloom role="img" aria-label={{this.name}}></canvas>
 
         {{#if this.callouts}}
           <div class="eu-atf-spread" aria-hidden="true">

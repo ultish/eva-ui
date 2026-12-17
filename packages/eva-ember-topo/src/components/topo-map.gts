@@ -380,7 +380,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
               {{/if}}
             {{/if}}
             {{#if this.header.badge}}
-              <span class="eu-tm-badge" data-tone={{if this.header.badgeTone this.header.badgeTone "red"}}>{{this.header.badge}}</span>
+              <span class="eu-tm-badge" data-bloom="box text" data-tone={{if this.header.badgeTone this.header.badgeTone "red"}}>{{this.header.badge}}</span>
             {{/if}}
           </div>
         </div>
@@ -400,7 +400,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
         {{#if this.webglFailed}}
           <div class="eu-tm-fallback">WEBGL UNAVAILABLE</div>
         {{else}}
-          <canvas class="eu-tm-canvas" aria-hidden="true"></canvas>
+          <canvas class="eu-tm-canvas" data-bloom aria-hidden="true"></canvas>
         {{/if}}
 
         {{#if this.header}}{{else}}

@@ -101,7 +101,7 @@ try {
 
   for (const [theme, eva] of Object.entries(EVA)) {
     run.step(`${theme} progress`);
-    await page.goto(`${demo.url}/feedback?theme=${theme}`);
+    await page.goto(`${demo.url}/feedback?theme=${theme}&post=0`);
     await page.waitForSelector(`html[data-theme="${theme}"]`);
     for (const [size, selector] of Object.entries(BARS)) {
       const bar = await measure(page, selector);

@@ -91,6 +91,7 @@ export default class EvaEmergencyHex extends Component<Signature> {
       data-tone={{if @tone @tone "red"}}
       data-lit={{if @lit ""}}
       data-ignite={{if @ignite ""}}
+      data-bloom="text"
       width={{this.size}}
       height={{this.height}}
       viewBox="0 0 200 173.2"

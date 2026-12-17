@@ -407,6 +407,15 @@ try {
       '"▶"',
     );
     await shot(`${theme}-select`);
+    // Eva's list: 2px between rows, and at least 230px however narrow the
+    // trigger is. The rows lose the 4px padding and the border on each side.
+    const rows = await page.$eval('select.select', (el) => {
+      el.style.width = '120px';
+      const [first, second] = [...el.options].map((o) => o.getBoundingClientRect());
+      const border = parseFloat(getComputedStyle(el, '::picker(select)').borderTopWidth);
+      return `gap ${Math.round(second.top - first.bottom)}, list ${Math.round(first.width + 8 + 2 * border)}`;
+    });
+    equal(`${theme} select rows`, rows, 'gap 2, list 230');
 
     run.step(`${theme} select keyboard`);
     await open('forms', theme);

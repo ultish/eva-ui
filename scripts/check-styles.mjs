@@ -35,15 +35,18 @@ const PROPS = [
   'borderRadius', 'backgroundColor', 'color', 'fontFamily', 'fontSize',
   'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform', 'opacity',
   'boxShadow', 'minHeight', 'touchAction', 'transitionProperty',
-  'transitionDuration',
+  'transitionDuration', 'cursor', 'whiteSpace', 'rowGap', 'columnGap', 'userSelect',
 ];
 const REDUCED = ['animationName', 'animationDuration', 'transitionDuration'];
 const GAP_PROPS = new Set([
   'backgroundColor', 'color', 'borderTopColor', 'borderTopWidth', 'borderRadius',
   'fontSize', 'fontWeight', 'fontFamily', 'letterSpacing', 'textTransform',
   'opacity', 'boxShadow', 'paddingTop', 'paddingRight', 'paddingBottom',
-  'paddingLeft', 'minHeight', 'focus', 'transitionProperty', 'transitionDuration',
+  'paddingLeft', 'minHeight', 'lineHeight', 'focus', 'transitionProperty', 'transitionDuration',
+  'cursor', 'whiteSpace', 'rowGap', 'columnGap', 'userSelect',
 ]);
+// Per-part extras and the press reading are gaps too.
+const EXTRA = new Set(['width', 'height', 'minWidth', 'display', 'touchAction', 'transform', 'backgroundImage', 'boxHeight', 'webkitTapHighlightColor', 'press', 'pressReduced']);
 /* source(none) plus an explicit @source: daisyUI only emits a component when
  * its class appears in a scanned file. parts.mjs is that file. Scanning the
  * Ember app as well would compile every gallery utility for no gain. */
@@ -57,7 +60,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     update: { type: 'boolean', default: false },
-    deadline: { type: 'string', default: '90' },
+    deadline: { type: 'string', default: '180' },
   },
 });
 const names = positionals.length ? positionals : COMPONENTS.map((c) => c.name);
@@ -166,12 +169,20 @@ function flatten(oracle, actual, trail, out) {
 }
 
 function documents(cssName) {
-  const spec = JSON.stringify({ themes: THEMES });
+  const meta = Object.fromEntries(
+    selected.map((c) => [
+      c.name,
+      Object.fromEntries(
+        c.parts.map(({ part, pseudo, props, shadow, focus, referenceFrom }) => [part, { pseudo, props, shadow, focus, referenceFrom }]),
+      ),
+    ]),
+  );
+  const spec = JSON.stringify({ themes: THEMES, meta });
   const group = (side) =>
     selected
       .map(
         (component) =>
-          `<div data-component="${component.name}">${component.parts.map((part) => part[side]).join('')}</div>`,
+          `<div data-component="${component.name}">${component.parts.map((part) => part[side] ?? '').join('')}</div>`,
       )
       .join('');
   const shell = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`;
@@ -218,11 +229,20 @@ function stylesOf(props) {
     const view = frames[side].contentWindow;
     for (const el of doc(side).querySelectorAll('[data-part]')) {
       const component = el.closest('[data-component]').dataset.component;
-      const style = view.getComputedStyle(el);
+      const { pseudo, props: extra = [], referenceFrom } = SPEC.meta[component][el.dataset.part];
+      const style = view.getComputedStyle(el, pseudo?.[side]);
+      const inner = side === 'reference' && referenceFrom;
+      const styleFor = (prop) => inner && inner.props.includes(prop)
+        ? view.getComputedStyle(el.querySelector(inner.selector))
+        : style;
       out[component] ??= {};
       out[component][el.dataset.part] ??= {};
       out[component][el.dataset.part][side] = Object.fromEntries(
-        props.map((prop) => [prop, style[prop]]),
+        [...props, ...extra].map((prop) => [
+          prop,
+          // the border box: the reference pages have no box-sizing reset
+          prop === 'boxHeight' ? el.offsetHeight + 'px' : styleFor(prop)[prop],
+        ]),
       );
     }
   }
@@ -233,10 +253,13 @@ function focused() {
   if (!frame || !frame.contentDocument) return null;
   const el = frame.contentDocument.activeElement;
   if (!el || !el.dataset || !el.dataset.part) return null;
+  // only parts that ask for a ring count towards the Tab loop's target
+  const component = el.closest('[data-component]').dataset.component;
+  if (!SPEC.meta[component][el.dataset.part].focus) return null;
   const style = frame.contentWindow.getComputedStyle(el);
   return {
     side: frame.id,
-    component: el.closest('[data-component]').dataset.component,
+    component,
     part: el.dataset.part,
     outline: style.outlineStyle + ' ' + style.outlineWidth + ' ' + style.outlineColor + ' +' + style.outlineOffset,
   };
@@ -262,7 +285,19 @@ async function settle() {
     new Promise((resolve) => setTimeout(resolve, 1000)),
   ]);
 }
-window.__styleCheck = { applyTheme, stylesOf, focused, media, settle, ready: true };
+function centre(side, component, part) {
+  const el = doc(side).querySelector('[data-component="' + component + '"] [data-part="' + part + '"]');
+  frames[side].scrollIntoView();
+  el.scrollIntoView({ block: 'center' });
+  const rect = el.getBoundingClientRect();
+  const frame = frames[side].getBoundingClientRect();
+  return { x: frame.left + rect.left + rect.width / 2, y: frame.top + rect.top + rect.height / 2 };
+}
+function scaleOf(side, component, part) {
+  const el = doc(side).querySelector('[data-component="' + component + '"] [data-part="' + part + '"]');
+  return el.matches(':active') ? frames[side].contentWindow.getComputedStyle(el).scale : 'not active';
+}
+window.__styleCheck = { centre, scaleOf, applyTheme, stylesOf, focused, media, settle, ready: true };
 } catch (error) {
   window.__bootError = String(error && error.stack || error);
   console.error(window.__bootError);
@@ -366,36 +401,109 @@ function startServer(cssName) {
   });
 }
 
+/** Computed styles of nodes inside a browser shadow tree (a range's track and
+ *  thumb), which getComputedStyle cannot reach. */
+async function shadowStyles(client, props) {
+  const { root } = await client.send('DOM.getDocument', { depth: -1, pierce: true });
+  const attrs = (node) => {
+    const out = {};
+    for (let i = 0; i < (node.attributes?.length ?? 0); i += 2) out[node.attributes[i]] = node.attributes[i + 1];
+    return out;
+  };
+  const find = (node, test) => {
+    if (test(attrs(node))) return node;
+    for (const child of [...(node.children ?? []), ...(node.shadowRoots ?? []), node.contentDocument].filter(Boolean)) {
+      const hit = find(child, test);
+      if (hit) return hit;
+    }
+  };
+  const demo = find(root, (a) => a.id === 'demo')?.contentDocument;
+  const out = {};
+  for (const component of selected) {
+    for (const part of component.parts.filter((p) => p.shadow)) {
+      const group = find(demo, (a) => a['data-component'] === component.name);
+      const host = find(group, (a) => a['data-part'] === part.part);
+      const node = find(host, (a) => a.id === part.shadow);
+      if (!node) throw new Error(`no ${part.shadow} in ${component.name} ${part.part}`);
+      const { computedStyle } = await client.send('CSS.getComputedStyleForNode', { nodeId: node.nodeId });
+      const style = Object.fromEntries(computedStyle.map(({ name, value }) => [name, value]));
+      out[component.name] ??= {};
+      out[component.name][part.part] = Object.fromEntries(
+        [...props, ...(part.props ?? [])].map((prop) => {
+          const css = prop === 'borderRadius' ? 'border-top-left-radius' : prop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+          // the protocol lists only the longhands of white-space
+          if (prop === 'whiteSpace') {
+            const wrap = style['text-wrap-mode'];
+            const collapse = style['white-space-collapse'];
+            if (collapse === 'collapse') return [prop, wrap === 'wrap' ? 'normal' : 'nowrap'];
+            return [prop, wrap === 'wrap' ? 'pre-wrap' : 'pre'];
+          }
+          return [prop, style[css] ?? ''];
+        }),
+      );
+    }
+  }
+  return out;
+}
+
+async function readStyles(page, client, props) {
+  const out = await page.evaluate((list) => window.__styleCheck.stylesOf(list), props);
+  for (const [component, parts] of Object.entries(await shadowStyles(client, props))) {
+    for (const [part, style] of Object.entries(parts)) out[component][part].demo = style;
+  }
+  return out;
+}
+
+/** `scale` of each pressable part while the mouse holds it down. */
+async function pressed(page) {
+  const out = {};
+  for (const component of selected) {
+    for (const part of component.parts.filter((p) => p.press)) {
+      for (const side of ['reference', 'demo']) {
+        const args = [side, component.name, part.part];
+        const at = await page.evaluate((a) => window.__styleCheck.centre(...a), args);
+        await page.mouse.move(at.x, at.y);
+        await page.mouse.down();
+        await page.evaluate(() => window.__styleCheck.settle());
+        out[component.name] ??= {};
+        out[component.name][part.part] ??= {};
+        out[component.name][part.part][side] = await page.evaluate((a) => window.__styleCheck.scaleOf(...a), args);
+        await page.mouse.move(0, 0);
+        await page.mouse.up();
+        await page.keyboard.press('Escape');
+      }
+    }
+  }
+  return out;
+}
+
 function normSide(raw) {
   return Object.fromEntries(
     Object.entries(raw).map(([prop, value]) => [prop, normalize(prop, value)]),
   );
 }
 
-function readingFrom(raw, focus, reduced) {
+function readingFrom(raw, focus, reduced, press, stillPress) {
   const reading = {};
   for (const component of selected) {
     reading[component.name] = {};
     for (const part of component.parts) {
       const got = raw[component.name]?.[part.part];
-      if (!got?.reference || !got?.demo) {
+      if (!got?.demo || (part.reference && !got.reference)) {
         throw new Error(`missing ${component.name} ${part.part}`);
       }
-      const entry = {
-        demo: normSide(got.demo),
-        reference: normSide(got.reference),
-      };
+      const sides = part.reference ? ['demo', 'reference'] : ['demo'];
+      const bySide = (read) => Object.fromEntries(sides.map((side) => [side, read(side)]));
+      const entry = bySide((side) => normSide(got[side]));
       if (part.focus) {
-        entry.focus = {
-          demo: normalize('outline', focus[component.name]?.[part.part]?.demo ?? 'missing'),
-          reference: normalize('outline', focus[component.name]?.[part.part]?.reference ?? 'missing'),
-        };
+        entry.focus = bySide((side) => normalize('outline', focus[component.name]?.[part.part]?.[side] ?? 'missing'));
+      }
+      if (part.press) {
+        entry.press = bySide((side) => press[component.name][part.part][side]);
+        entry.pressReduced = bySide((side) => stillPress[component.name][part.part][side]);
       }
       const motion = reduced[component.name]?.[part.part];
-      entry.reduced = {
-        demo: normSide(motion?.demo ?? {}),
-        reference: normSide(motion?.reference ?? {}),
-      };
+      entry.reduced = bySide((side) => normSide(motion?.[side] ?? {}));
       reading[component.name][part.part] = entry;
     }
   }
@@ -440,6 +548,10 @@ try {
   const bootError = await page.evaluate(() => window.__bootError);
   if (bootError) throw new Error(bootError);
 
+  const client = await page.createCDPSession();
+  await client.send('DOM.enable');
+  await client.send('CSS.enable');
+
   const taken = {};
   for (const theme of THEMES) {
     taken[theme.id] = {};
@@ -456,19 +568,15 @@ try {
       if (media !== expect) {
         throw new Error(`${theme.id} ${viewport.name} media is "${media}", expected "${expect}"`);
       }
-      const raw = await page.evaluate(
-        (props) => window.__styleCheck.stylesOf(props),
-        PROPS,
-      );
+      const raw = await readStyles(page, client, PROPS);
       await page.evaluate(() => {
         const active = document.activeElement;
         if (active && active !== document.body) active.blur();
       });
       const focus = {};
-      const want = selected.reduce(
-        (count, component) => count + component.parts.filter((part) => part.focus).length,
-        0,
-      ) * 2;
+      const want = selected
+        .flatMap((component) => component.parts.filter((part) => part.focus))
+        .reduce((count, part) => count + (part.reference ? 2 : 1), 0);
       const seen = () => {
         let count = 0;
         for (const parts of Object.values(focus)) {
@@ -476,7 +584,7 @@ try {
         }
         return count;
       };
-      for (let i = 0; i < 40 && seen() < want; i++) {
+      for (let i = 0; i < 200 && seen() < want; i++) {
         await page.keyboard.press('Tab');
         const hit = await page.evaluate(() => window.__styleCheck.focused());
         if (!hit) continue;
@@ -484,14 +592,13 @@ try {
         focus[hit.component][hit.part] ??= {};
         focus[hit.component][hit.part][hit.side] ??= hit.outline;
       }
+      const press = await pressed(page);
       await motion('reduce');
       await page.evaluate(() => window.__styleCheck.settle());
-      const reduced = await page.evaluate(
-        (props) => window.__styleCheck.stylesOf(props),
-        REDUCED,
-      );
+      const reduced = await readStyles(page, client, REDUCED);
+      const stillPress = await pressed(page);
       await motion('no-preference');
-      taken[theme.id][viewport.name] = readingFrom(raw, focus, reduced);
+      taken[theme.id][viewport.name] = readingFrom(raw, focus, reduced, press, stillPress);
     }
   }
 
@@ -514,12 +621,16 @@ try {
       for (const [theme, widths] of Object.entries(body)) {
         for (const [width, parts] of Object.entries(widths)) {
           for (const [part, entry] of Object.entries(parts)) {
+            if (!entry.reference) continue;
             const pairs = Object.keys(entry.reference).map((prop) => [
               prop,
               entry.reference[prop],
               entry.demo[prop],
             ]);
             if (entry.focus) pairs.push(['focus', entry.focus.reference, entry.focus.demo]);
+            for (const key of ['press', 'pressReduced']) {
+              if (entry[key]) pairs.push([key, entry[key].reference, entry[key].demo]);
+            }
             for (const prop of Object.keys(entry.reduced.reference)) {
               pairs.push([
                 `reduced.${prop}`,
@@ -530,7 +641,7 @@ try {
             for (const [prop, reference, demo] of pairs) {
               if (reference === demo) continue;
               gaps++;
-              if (GAP_PROPS.has(prop) || prop.startsWith('reduced.')) {
+              if (GAP_PROPS.has(prop) || EXTRA.has(prop) || prop.startsWith('reduced.')) {
                 console.log(
                   `gap ${component.name} ${theme} ${width} ${part} ${prop}\n  reference ${reference}\n  demo      ${demo}`,
                 );
