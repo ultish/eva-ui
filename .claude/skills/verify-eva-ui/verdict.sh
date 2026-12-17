@@ -19,7 +19,7 @@ pnpm screenshots button --out "$out/clean" >"$tmp/clean.log" 2>&1 ||
   { cat "$tmp/clean.log"; echo 'verdict: the unchanged button did not pass'; exit 1; }
 echo 'ok   button passes without the live site'
 
-printf '\n@layer utilities.eva { .btn { letter-spacing: 7px; } }\n' >>"$css"
+printf '\n@layer utilities.eva { .btn { letter-spacing: 7px !important; } }\n' >>"$css"
 code=0
 pnpm screenshots button --out "$out/broken" >"$tmp/broken.log" 2>&1 || code=$?
 cat "$tmp/broken.log"
