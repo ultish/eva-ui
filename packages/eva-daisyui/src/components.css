@@ -296,9 +296,13 @@
     :is(.checkbox, .select, .toggle):not(:disabled):active { scale: 0.97; }
 
     /* no 300ms tap delay and no grey tap flash on phones: Eva's shell list of
-       pressables, then the parts we draw with other elements. :where() keeps a
-       component's own touch-action (a drag surface's none) ahead of this. */
+       pressables, the native controls with those roles, what we draw as Eva's
+       buttons with other elements (select and accordion triggers, nav links),
+       then our own parts. :where() keeps a component's own touch-action (a drag
+       surface's none) ahead of this. */
     :where(button, [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="checkbox"], label),
+    :where(input:is([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="file"]), summary),
+    :where(.choices, .collapse-title, .menu a, .navbar a, .breadcrumbs a, a.link, a.tab, a.btn),
     :is(.checkbox, .radio, .toggle, .eva-row, .label:not(p), .fieldset-legend, .eva-field-label) {
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
