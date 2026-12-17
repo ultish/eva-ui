@@ -1,16 +1,28 @@
 // Checks the two canvas instruments (Hex Field, Waveform) beyond what
 // screenshots.mjs measures: heights at the live component's own width, the
 // Original glow without ?post=0, reduced motion, and theme switches without a
-// reload. With --out <dir>, also fails on any unexpected `!` line in the
-// styles.txt that `pnpm screenshots` wrote there. See compare-with-live.md.
-import { existsSync, readFileSync } from "node:fs";
+// reload. The live values are read from baselines/canvases/, which --refresh
+// fetches again. See compare-with-live.md.
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import puppeteer from "puppeteer-core";
+import { readJson, writeJson } from "./baseline.mjs";
 import { deadline } from "./deadline.mjs";
 import { startDemo } from "./demo-server.mjs";
 
-const { values } = parseArgs({ options: { out: { type: "string" } } });
+const { values } = parseArgs({
+  options: { refresh: { type: "boolean", default: false } },
+});
+const BASELINE = fileURLToPath(new URL("../baselines/canvases", import.meta.url));
+const LIVE_FILE = path.join(BASELINE, "live.json");
+const saved = values.refresh ? {} : await readJson(LIVE_FILE);
+if (!saved) {
+  console.error("canvases: there are no saved live values: run again with --refresh (needs www.ff.bio)");
+  process.exit(1);
+}
+if (values.refresh) await mkdir(BASELINE, { recursive: true });
 const run = deadline("canvases", 280);
 const demo = await startDemo();
 const browser = await puppeteer.launch(
@@ -36,22 +48,26 @@ try {
       run.step(`${theme} ${name} at 390px`);
       const demoSel = `[data-component="${name}"] ${sel}`;
       // 390px touch: at the live component's width, the heights must match
-      await live.setViewport(phone);
-      await live.bringToFront();
-      await live.goto(
-        `https://www.ff.bio/ui/evangelion/components/${name}?theme=${theme}`,
-        { waitUntil: "networkidle2" },
-      );
-      await wait(1500);
-      const l = await live.$eval(`main.eu-main ${sel}`, (e) => ({
-        w: e.getBoundingClientRect().width,
-        h: e.getBoundingClientRect().height,
-        glow: getComputedStyle(e).boxShadow,
-      }));
+      if (values.refresh) {
+        await live.setViewport(phone);
+        await live.bringToFront();
+        await live.goto(
+          `https://www.ff.bio/ui/evangelion/components/${name}?theme=${theme}`,
+          { waitUntil: "networkidle2" },
+        );
+        await wait(1500);
+        saved[`${theme} ${name}`] = await live.$eval(`main.eu-main ${sel}`, (e) => ({
+          w: e.getBoundingClientRect().width,
+          h: e.getBoundingClientRect().height,
+          glow: getComputedStyle(e).boxShadow,
+        }));
+      }
+      const l = saved[`${theme} ${name}`];
       await page.bringToFront();
       await page.setViewport(phone);
       await page.goto(`${demo.url}/instruments?theme=eva-${theme}`, {
         waitUntil: "networkidle2",
+        timeout: 120_000,
       });
       await page.waitForSelector(demoSel);
       await wait(800);
@@ -93,6 +109,7 @@ try {
     ]);
     await page.goto(`${demo.url}/instruments?theme=eva-original`, {
       waitUntil: "networkidle2",
+      timeout: 120_000,
     });
     for (const name of Object.keys(PARTS)) {
       const c = `[data-component="${name}"] canvas`;
@@ -138,42 +155,6 @@ try {
   await browser.close();
   demo.stop();
 }
-// The only differences `pnpm screenshots` may report besides font fallback
-// names and widths: "<theme> <width> <part> <property>".
-const EXPECTED = new Set([
-  // live pages are loaded with ?post=0, which drops the glow (checked above)
-  "eva-original 1440 .eu-atf boxShadow",
-  "eva-original 390 .eu-atf boxShadow",
-  // the demo column is wider at 390px (equal at the live width, checked above)
-  ...["eva-original", "eva-modern", "eva-mono"].flatMap((theme) => [
-    `${theme} 390 .eu-atf height`,
-    `${theme} 390 .eu-atf-stage height`,
-  ]),
-  "eva-original 390 .eu-wf[data-chrome] height",
-]);
-if (values.out) {
-  for (const name of Object.keys(PARTS)) {
-    const file = path.join(values.out, name, "styles.txt");
-    if (!existsSync(file)) {
-      check(false, `${file} exists`);
-      continue;
-    }
-    let section = "";
-    const unexpected = [];
-    for (const line of readFileSync(file, "utf8").split("\n")) {
-      if (line.startsWith("## ")) section = line.slice(3);
-      const property = /^! (\w+):/.exec(line)?.[1];
-      if (!property || property === "fontFamily" || property === "width")
-        continue;
-      if (!EXPECTED.has(`${section} ${property}`))
-        unexpected.push(`${section}: ${line}`);
-    }
-    check(
-      !unexpected.length,
-      `${name} styles.txt: ${unexpected.length} unexpected differences`,
-    );
-    for (const line of unexpected) console.log(`    ${line}`);
-  }
-}
+if (values.refresh) await writeJson(LIVE_FILE, saved);
 console.log(failed ? `canvases: ${failed} failed` : "canvases: ok");
 process.exit(failed ? 1 : 0);

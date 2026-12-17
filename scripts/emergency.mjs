@@ -2,16 +2,23 @@
 // Compares the open Emergency takeover, demo beside the live Eva page, in all
 // three themes at 1440px and at 390px with touch: every part's computed style,
 // the tile layout, reduced motion, and dismissal by keyboard and pointer.
-// Exits 1 on any difference. See the verify-eva-ui compare-with-live page.
-import { mkdir, writeFile } from 'node:fs/promises';
+// The live side is read from baselines/emergency/, which --refresh fetches
+// again. Exits 1 on any difference not expected below. See the verify-eva-ui compare-with-live page.
+import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
+import { fileURLToPath } from 'node:url';
+import { readJson, writeJson } from './baseline.mjs';
 import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
 
 const { values } = parseArgs({
-  options: { out: { type: 'string', default: 'screenshots' }, deadline: { type: 'string', default: '280' } },
+  options: {
+    out: { type: 'string', default: 'screenshots' },
+    refresh: { type: 'boolean', default: false },
+    deadline: { type: 'string', default: '280' },
+  },
 });
 const LIVE = 'https://www.ff.bio/ui/evangelion/components/emergency';
 const THEMES = { 'eva-original': 'original', 'eva-modern': 'modern', 'eva-mono': 'mono' };
@@ -52,7 +59,7 @@ const check = (ok, message) => {
 
 async function load(page, side, demoUrl, theme) {
   if (side === 'demo') {
-    await page.goto(`${demoUrl}/instruments?theme=${theme}`, { waitUntil: 'load' });
+    await page.goto(`${demoUrl}/instruments?theme=${theme}`, { waitUntil: 'load', timeout: 120_000 });
     await page.waitForSelector('[data-component="emergency"]', { timeout: 60_000 });
   } else {
     await page.goto(`${LIVE}?theme=${THEMES[theme]}&post=0`, { waitUntil: 'networkidle2', timeout: 60_000 });
@@ -178,10 +185,18 @@ function compare(heading, live, demo) {
   lines.push(...differences);
 }
 
+const baseline = fileURLToPath(new URL('../baselines/emergency', import.meta.url));
+const liveFile = path.join(baseline, 'live.json');
+const saved = values.refresh ? {} : await readJson(liveFile);
+if (!saved) {
+  console.error('emergency: there are no saved live values: run again with --refresh (needs www.ff.bio)');
+  process.exit(1);
+}
 const run = deadline('emergency', Number(values.deadline));
 run.step('start the demo server');
 const demo = await startDemo();
 await mkdir(out, { recursive: true });
+if (values.refresh) await mkdir(baseline, { recursive: true });
 
 /** One theme at one width, in a browser of its own so the six run at once. */
 async function pass(theme, viewport) {
@@ -189,7 +204,8 @@ async function pass(theme, viewport) {
     process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
   );
   try {
-    const pages = { demo: await browser.newPage(), live: await browser.newPage() };
+    const pages = { demo: await browser.newPage() };
+    if (values.refresh) pages.live = await browser.newPage();
       const touch = !!viewport.hasTouch;
       const at = `${theme} ${viewport.width}`;
       const seen = {};
@@ -205,7 +221,12 @@ async function pass(theme, viewport) {
           for (const [phase, time] of Object.entries(PHASES)) {
             result[label][phase] = await read(page, time);
             if (label === 'RAISE WITH MESSAGE') {
-              await page.screenshot({ path: path.join(out, `${theme}-${viewport.width}-${side}-${phase}.png`) });
+              const name = `${theme}-${viewport.width}-${side}-${phase}`;
+              await page.screenshot(
+                side === 'live'
+                  ? { path: path.join(baseline, `${name}.webp`), quality: 60 }
+                  : { path: path.join(out, `${name}.png`) },
+              );
             }
           }
           await page.keyboard.press('Tab');
@@ -222,6 +243,8 @@ async function pass(theme, viewport) {
         result.reduced = await read(page, PHASES.dark);
         await page.emulateMediaFeatures([]);
       }
+      if (values.refresh) saved[at] = seen.live;
+      else seen.live = saved[at];
       for (const label of TRIGGERS) {
         const [live, ours] = [seen.live[label], seen.demo[label]];
         compare(`${at} ${label} layout`, live.layout, ours.layout);
@@ -254,6 +277,10 @@ try {
       VIEWPORTS.map((viewport) => pass(theme, viewport)),
     ),
   );
+  if (values.refresh) await writeJson(liveFile, saved);
+  for (const file of await readdir(baseline)) {
+    if (file.endsWith('.webp')) await copyFile(path.join(baseline, file), path.join(out, file));
+  }
 } catch (error) {
   failures.push(error.message);
   lines.push(`FAIL ${error.stack}`);

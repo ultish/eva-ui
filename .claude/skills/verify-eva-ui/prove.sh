@@ -28,8 +28,8 @@ done
 
 pnpm screenshots button --out "$out"
 for theme in eva-original eva-modern eva-mono; do
-  for shot in demo live demo-390 live-390; do
-    test -s "$out/button/$theme-$shot.png" || { echo "missing $theme-$shot.png"; exit 1; }
+  for shot in demo.png live.webp demo-390.png live-390.webp; do
+    test -s "$out/button/$theme-$shot" || { echo "missing $theme-$shot"; exit 1; }
   done
 done
 count() {
@@ -38,9 +38,9 @@ count() {
 }
 # 3 themes x 2 widths x 6 button parts
 count '^## eva-[a-z]* [0-9]* \(primary\|secondary\|nominal\|emergency\|monolith\|disabled\)$' 36
-count '^[ !] height: live=.*px | demo=.*px$' 36
-count '^[ !] focus: live=.*| demo=' 36
-count '^[ !] reducedMotion: live=.*| demo=' 36
+count '^[ !~] height: live=.*px | demo=.*px$' 36
+count '^[ !~] focus: live=.*| demo=' 36
+count '^[ !~] reducedMotion: live=.*| demo=' 36
 count 'demo=pointer:coarse=true max-width:600px=true$' 3
 
 node scripts/popups.mjs --out "$out/popups" | tee "$out/popups.txt"

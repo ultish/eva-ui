@@ -7,7 +7,7 @@ description: Prove eva-ui's behaviour (the Ember + daisyUI demo of the Eva compo
 
 eva-ui is a CSS theme (`packages/eva-daisyui`), an Ember addon (`packages/eva-ember`) and a gallery app (`demo-app`) with three themes: `eva-original`, `eva-modern`, `eva-mono`. Static only; no backend, data or login. Run every command from the repo root unless it says otherwise.
 
-Needs: Node 20.19+, pnpm, Google Chrome (or `CHROME_PATH=/path/to/chrome`), and, for the live comparison only, network access to `www.ff.bio`.
+Needs: Node 20.19+, pnpm, Google Chrome (or `CHROME_PATH=/path/to/chrome`), and, only for `--refresh` and `scripts/controls.mjs`, network access to `www.ff.bio`.
 
 The one-command proof of the whole repo is `sh .claude/skills/verify-eva-ui/prove.sh`. Feature pages are in `features/`; start at `features/README.md`.
 
@@ -59,11 +59,11 @@ A full `prove.sh` run took 125s measured on a warm machine (installed store, fas
 yagura evidence run --page eva-ui --timeout 900 -- sh .claude/skills/verify-eva-ui/prove.sh
 ```
 
-Look at the screenshots. A passing script shows the selectors, fonts and requests are right, not that the component looks like the live one. Every `!` line in `styles.txt` is a difference to explain or fix.
+Look at the screenshots. A passing script shows the selectors, fonts and requests are right, not that the component looks like the live one. The script fails on a difference that `baselines/<name>/expected.json` does not list.
 
 ## When a script hangs
 
-`screenshots.mjs` and `popups.mjs` print `step: …` before each step and both give up after 240s (`--deadline <seconds>` changes either), exiting 1 with `deadline of <n>s passed during step: <step>` and stopping their own browser and server. Report that line; the live steps depend on the network and `www.ff.bio`.
+`screenshots.mjs` and `popups.mjs` print `step: …` before each step and both give up after 240s (`--deadline <seconds>` changes either), exiting 1 with `deadline of <n>s passed during step: <step>` and stopping their own browser and server. Report that line; only `--refresh` depends on the network and `www.ff.bio`.
 
 ## Cleanup
 

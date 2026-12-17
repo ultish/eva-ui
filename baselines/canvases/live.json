@@ -1,0 +1,32 @@
+{
+ "original hex-field": {
+  "w": 302,
+  "h": 342,
+  "glow": "rgba(240, 135, 36, 0.42) 0px 0px 12px 0px"
+ },
+ "original waveform": {
+  "w": 302,
+  "h": 357.875,
+  "glow": "none"
+ },
+ "modern hex-field": {
+  "w": 324,
+  "h": 340,
+  "glow": "none"
+ },
+ "modern waveform": {
+  "w": 324,
+  "h": 325,
+  "glow": "none"
+ },
+ "mono hex-field": {
+  "w": 324,
+  "h": 340,
+  "glow": "none"
+ },
+ "mono waveform": {
+  "w": 324,
+  "h": 327,
+  "glow": "none"
+ }
+}

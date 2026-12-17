@@ -1,14 +1,18 @@
 #!/usr/bin/env node
 // Compares one component on the demo with the live Eva site in all three themes,
 // at desktop width and at 390px with touch: screenshots, computed styles,
-// keyboard focus, reduced motion and fonts. See docs/SCREENSHOTS.md.
-import { mkdir, writeFile } from 'node:fs/promises';
+// keyboard focus, reduced motion and fonts. The live side is read from
+// baselines/<component>/, which --refresh fetches again. Exits 1 on any
+// difference that baselines/<component>/expected.json does not list.
+// See docs/SCREENSHOTS.md.
+import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
 import { CHARTS, compareCards, readCards } from './chart-cards.mjs';
 import { deadline } from './deadline.mjs';
+import { acceptLines, judge, readJson, writeJson } from './baseline.mjs';
 import { startDemo } from './demo-server.mjs';
 import { readTopoFixture } from './topo-fixture.mjs';
 
@@ -195,6 +199,11 @@ const { values, positionals } = parseArgs({
     out: { type: 'string', default: path.join(ROOT, 'screenshots') },
     live: { type: 'string' },
     demo: { type: 'string' },
+    // fetch the live page's values and shots again and save them
+    refresh: { type: 'boolean', default: false },
+    // record what now differs in expected.json, to be given a reason by hand
+    accept: { type: 'boolean', default: false },
+    baselines: { type: 'string', default: path.join(ROOT, 'baselines') },
     // seconds for the whole run; a chart, which compares every card, takes longest
     deadline: { type: 'string', default: '240' },
   },
@@ -207,29 +216,33 @@ if (
   !(Number(values.deadline) > 0)
 ) {
   console.error(
-    'usage: pnpm screenshots <component> [--out <dir>] [--live <selector> --demo <selector>] [--deadline <seconds>]',
+    'usage: pnpm screenshots <component> [--out <dir>] [--live <selector> --demo <selector>] [--refresh] [--accept] [--deadline <seconds>]',
   );
   process.exit(2);
 }
 
 async function openDemo(page, url) {
-  await page.goto(url, { waitUntil: 'load' });
-  await page.waitForSelector(NAV, { timeout: 60_000 });
+  // a first load waits for vite to compile the app
+  await page.goto(url, { waitUntil: 'load', timeout: 120_000 });
+  await page.waitForSelector(NAV, { timeout: 120_000 });
 }
 
-/** The path of the demo page that has a section for this component. */
-async function findDemoPage(page, demo) {
-  await openDemo(page, demo);
-  const paths = await page.$$eval(NAV, (links) =>
-    links.map((link) => new URL(link.href).pathname),
-  );
+/**
+ * The path of the demo page that has a section for this component, read from
+ * the templates, which are named after their routes, and what they import.
+ */
+async function findDemoPage() {
+  const templates = path.join(ROOT, 'demo-app/app/templates');
   const found = new Set();
-  for (const pathname of paths) {
-    await openDemo(page, demo + pathname);
-    const names = await page.$$eval('[data-component]', (sections) =>
-      sections.map((section) => section.dataset.component),
-    );
-    if (names.includes(component)) return pathname;
+  for (const file of await readdir(templates)) {
+    if (!file.endsWith('.gts')) continue;
+    // some sections are in components the template imports
+    let source = await readFile(path.join(templates, file), 'utf8');
+    for (const [, imported] of source.matchAll(/from '(\.\.\/components\/[^']+\.gts)'/g)) {
+      source += await readFile(path.join(templates, imported), 'utf8');
+    }
+    const names = [...source.matchAll(/<Specimen\s+@name="([^"]+)"/g)].map((m) => m[1]);
+    if (names.includes(component)) return `/${path.basename(file, '.gts')}`;
     names.forEach((name) => found.add(name));
   }
   throw new Error(
@@ -262,6 +275,7 @@ async function capture(page, selector, file) {
   const margin = 16;
   await page.screenshot({
     path: file,
+    ...(file.endsWith('.webp') && { quality: 70 }),
     captureBeyondViewport: true,
     clip: {
       x: Math.max(box.x - margin, 0),
@@ -293,40 +307,48 @@ function computed(element, props) {
   return Object.fromEntries(props.map((prop) => [prop, style[prop]]));
 }
 
-/** Tabs from the top of the page until the element has keyboard focus. */
-async function focusRing(page, element) {
+/**
+ * Tabs through the page once and returns, for each element, the outline it has
+ * with keyboard focus, or 'not reachable' within 200 Tab presses.
+ */
+async function focusRings(page, elements) {
+  const rings = elements.map(() => null);
   await page.evaluate(() => document.activeElement?.blur());
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 200 && rings.includes(null); i++) {
     await page.keyboard.press('Tab');
-    const ring = await element.evaluate((el) => {
-      if (document.activeElement !== el) return null;
-      const s = getComputedStyle(el);
-      return `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor} +${s.outlineOffset}`;
+    const hit = await page.evaluate((...targets) => {
+      const at = document.activeElement;
+      // back at the first element: everything reachable has been visited
+      if (at === window.__firstFocus) return 'end';
+      if (at !== document.body) window.__firstFocus ??= at;
+      const s = getComputedStyle(at);
+      return {
+        index: targets.indexOf(at),
+        ring: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor} +${s.outlineOffset}`,
+      };
+    }, ...elements);
+    if (hit === 'end') break;
+    elements.forEach((element, n) => {
+      if (hit.index >= 0 && element === elements[hit.index]) rings[n] = hit.ring;
     });
-    if (ring) {
-      await page.evaluate(() => document.activeElement.blur());
-      return ring;
-    }
   }
-  return 'not reachable';
+  await page.evaluate(() => {
+    delete window.__firstFocus;
+    document.activeElement?.blur();
+  });
+  return rings.map((ring) => ring ?? 'not reachable');
 }
 
-/** The element's animation and transition while reduced motion is preferred. */
-async function reducedMotion(page, element) {
-  await page.emulateMediaFeatures([
-    { name: 'prefers-reduced-motion', value: 'reduce' },
-  ]);
-  const result = await element.evaluate((el) => {
-    const s = getComputedStyle(el);
-    return `animation ${s.animationName} ${s.animationDuration}, transition ${s.transitionDuration}, running ${el.getAnimations({ subtree: true }).length}`;
-  });
-  await page.emulateMediaFeatures([]);
-  return result;
-}
+/** The element's animation and transition; read while reduced motion is preferred. */
+const motion = (el) => {
+  const s = getComputedStyle(el);
+  return `animation ${s.animationName} ${s.animationDuration}, transition ${s.transitionDuration}, running ${el.getAnimations({ subtree: true }).length}`;
+};
 
 /** Styles, keyboard focus and reduced motion of each part on the open page. */
 async function measure(page, side, scope) {
   const result = { media: await page.evaluate(media) };
+  const found = [];
   for (const [name, live, demo] of parts) {
     const selector = `${scope} ${side === 'live' ? live : demo}`;
     const element = await page.$(selector);
@@ -335,12 +357,18 @@ async function measure(page, side, scope) {
       continue;
     }
     // Styles first: measuring focus and motion changes the page's state.
-    result[name] = {
-      ...(await element.evaluate(computed, PROPS)),
-      focus: await focusRing(page, element),
-      reducedMotion: await reducedMotion(page, element),
-    };
+    result[name] = await element.evaluate(computed, PROPS);
+    found.push([name, element]);
   }
+  const rings = await focusRings(page, found.map(([, element]) => element));
+  await page.emulateMediaFeatures([
+    { name: 'prefers-reduced-motion', value: 'reduce' },
+  ]);
+  for (const [i, [name, element]] of found.entries()) {
+    result[name].focus = rings[i];
+    result[name].reducedMotion = await element.evaluate(motion);
+  }
+  await page.emulateMediaFeatures([]);
   return result;
 }
 
@@ -384,15 +412,14 @@ function report(heading, live, demo) {
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 700));
+const scrollWidth = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth);
 
 /**
  * Says so when a page overflows: Chrome then lays it out wider than the viewport
  * and zooms out, so the shot is not a true picture of that width.
  */
-async function noteOverflow(page, theme, side, width) {
-  const laidOut = await page.evaluate(
-    () => document.documentElement.scrollWidth,
-  );
+function noteOverflow(laidOut, theme, side, width) {
   if (laidOut > width) {
     console.log(
       `note: ${theme} ${side} page is laid out ${laidOut}px wide, not ${width}px: it overflows`,
@@ -425,7 +452,7 @@ async function shootOpen(page, trigger, file) {
   );
   if (!reached) failures.add(`the mouse missed the trigger for ${file}`);
   await settle();
-  await page.screenshot({ path: file });
+  await page.screenshot({ path: file, ...(file.endsWith('.webp') && { quality: 70 }) });
   console.log(file);
 }
 
@@ -454,150 +481,207 @@ async function shootLive(page, theme, file) {
 }
 
 const directory = path.resolve(values.out, component);
+const baseline = path.resolve(values.baselines, component);
+const liveFile = path.join(baseline, 'live.json');
+const expectedFile = path.join(baseline, 'expected.json');
+const combos = Object.keys(THEMES).flatMap((theme) =>
+  VIEWPORTS.map((viewport) => ({ theme, viewport, key: `${theme} ${viewport.width}` })),
+);
+const saved = values.refresh ? null : await readJson(liveFile);
+const wanted = JSON.stringify(parts);
+if (!values.refresh && (!saved || saved.parts !== wanted)) {
+  console.error(
+    `screenshots: failed\n${saved ? 'the parts to compare changed since' : 'there are no'} saved live values in ${path.relative(ROOT, liveFile)}: run again with --refresh (needs www.ff.bio)`,
+  );
+  process.exit(1);
+}
+
 const run = deadline('screenshots', Number(values.deadline));
+run.step('find the demo page');
+const pathname = await findDemoPage();
+await mkdir(directory, { recursive: true });
+if (values.refresh) await mkdir(baseline, { recursive: true });
 run.step('start the demo server');
 const demo = await startDemo();
-let browser;
-try {
-  run.step('start the browser');
-  browser = await puppeteer.launch(
-    process.env.CHROME_PATH
+const browsers = [];
+const external = new Set();
+const scope = `[data-component="${component}"]`;
+
+async function launch() {
+  const browser = await puppeteer.launch({
+    ...(process.env.CHROME_PATH
       ? { executablePath: process.env.CHROME_PATH }
-      : { channel: 'chrome' },
-  );
+      : { channel: 'chrome' }),
+    protocolTimeout: 600_000,
+  });
+  browsers.push(browser);
   run.watch(browser);
+  return browser;
+}
+
+/** The live side of one theme at one width, fetched and saved with its shots. */
+async function fetchLive(browser, { theme, viewport }) {
+  const { suffix, width } = viewport;
+  const shot = (name) => path.join(baseline, `${theme}-${name}${suffix}.webp`);
+  const page = await browser.newPage();
+  await page.bringToFront();
+  // a cached live page answers 304 on the second load
+  await page.setCacheEnabled(false);
+  await page.setViewport(viewport);
+  if (!(await shootLive(page, theme, shot('live')))) return { live: false };
+  const result = { live: true, overflow: await scrollWidth(page) };
+  if (parts.length) result.styles = await measure(page, 'live', 'main.eu-main');
+  if (component === 'topo-map') {
+    result.fixture = await readTopoFixture(page, 'main.eu-main');
+  }
+  if (CHARTS.includes(component)) {
+    result.cards = await readCards(page, 'main.eu-main', component, width);
+  }
+  if (OPEN[component]) {
+    const trigger = await page.waitForSelector(
+      `main.eu-main button ::-p-text(${OPEN[component].live})`,
+    );
+    await shootOpen(page, trigger, shot('live-open'));
+  }
+  return result;
+}
+
+/** One theme at one width, in a browser of its own so the six run at once. */
+async function pass(combo) {
+  const { theme, viewport, key } = combo;
+  const { suffix, width } = viewport;
+  const file = (name) => path.join(directory, `${theme}-${name}${suffix}.png`);
+  const result = { styles: [], cards: [], live: null };
+  run.step(`${key}: start the browser`);
+  const browser = await launch();
   const page = await browser.newPage();
   // Everything the demo asks for must come from its own server.
-  const external = new Set();
   page.on('request', (request) => {
     const url = request.url();
     if (/^(https?|wss?):/.test(url)) {
       if (new URL(url).hostname !== '127.0.0.1') external.add(url);
     }
   });
-  // The live site gets its own tab, so its requests are not counted as the demo's.
-  const livePage = await browser.newPage();
-  // a cached live page answers 304 on the second width
-  await livePage.setCacheEnabled(false);
-  await page.bringToFront();
-  await page.setViewport(VIEWPORTS[0]);
-  run.step('find the demo page');
-  const pathname = await findDemoPage(page, demo.url);
-  await mkdir(directory, { recursive: true });
+  await page.setViewport(viewport);
+  run.step(`${key}: demo`);
+  await shootDemo(page, demo.url + pathname, theme, file('demo'));
+  noteOverflow(await scrollWidth(page), theme, 'demo', width);
+  await checkFonts(page, theme, scope);
+  const demoStyles = await measure(page, 'demo', scope);
+  const demoFixture =
+    component === 'topo-map' && (await readTopoFixture(page, scope));
+  const demoCards =
+    CHARTS.includes(component) &&
+    (await readCards(page, scope, component, width));
+  if (OPEN[component]) {
+    await shootOpen(page, await page.$(OPEN[component].demo), file('demo-open'));
+  }
 
-  const rows = [];
-  const styles = [];
-  const cards = [];
-  const scope = `[data-component="${component}"]`;
-  for (const theme of Object.keys(THEMES)) {
-    for (const viewport of VIEWPORTS) {
-      const { suffix, width } = viewport;
-      const file = (name) =>
-        path.join(directory, `${theme}-${name}${suffix}.png`);
-      const figure = (name, caption) =>
-        `<figure><figcaption>${caption}</figcaption><img src="${theme}-${name}${suffix}.png"></figure>`;
-      run.step(`demo ${theme} ${width}`);
-      await page.bringToFront();
-      await page.setViewport(viewport);
-      await shootDemo(page, demo.url + pathname, theme, file('demo'));
-      await noteOverflow(page, theme, 'demo', width);
-      await checkFonts(page, theme, scope);
-      const demoStyles = await measure(page, 'demo', scope);
-      const demoFixture =
-        component === 'topo-map' && (await readTopoFixture(page, scope));
-      const demoCards =
-        CHARTS.includes(component) &&
-        (await readCards(page, scope, component, width));
-      if (OPEN[component]) {
-        await shootOpen(
-          page,
-          await page.$(OPEN[component].demo),
-          file('demo-open'),
-        );
-      }
-
-      run.step(`live ${theme} ${width}`);
-      await livePage.bringToFront();
-      await livePage.setViewport(viewport);
-      const live = await shootLive(livePage, theme, file('live'));
-      if (live) await noteOverflow(livePage, theme, 'live', width);
-      let body = figure('demo', 'demo');
-      body += live ? figure('live', 'live') : '<p>No live Eva page.</p>';
-      if (live && parts.length) {
-        const liveStyles = await measure(livePage, 'live', 'main.eu-main');
-        for (const name of Object.keys(demoStyles)) {
-          const pair = [liveStyles[name], demoStyles[name]].map((value) =>
-            typeof value === 'string' ? { media: value } : (value ?? {}),
-          );
-          styles.push(report(`${theme} ${width} ${name}`, ...pair));
-        }
-      }
-      if (demoFixture && live) {
-        const liveFixture = await readTopoFixture(livePage, 'main.eu-main');
-        let differences = 0;
-        for (const [name, styled] of Object.entries(demoFixture)) {
-          for (const [prop, value] of Object.entries(styled)) {
-            const wanted = liveFixture[name]?.[prop];
-            if (wanted === value) continue;
-            // The live page has variable Geist and draws the root's weight 460;
-            // the demo's static faces draw 500, a fraction of a pixel wider.
-            const near =
-              (prop === 'width' || prop === 'height') &&
-              Math.abs(parseFloat(wanted) - parseFloat(value)) < 0.5;
-            if (!near) differences++;
-            styles.push(
-              `! ${theme} ${width} fixture ${name} ${prop}: live=${wanted} | demo=${value}\n`,
-            );
-          }
-        }
-        console.log(
-          `body parts ${theme} ${width}: ${Object.keys(demoFixture).length} elements, ${differences} differences`,
-        );
-        if (differences) {
-          failures.add(`${theme} ${width}: body parts differ (styles.txt)`);
-        }
-      }
-      if (demoCards && live) {
-        const liveCards = await readCards(
-          livePage,
-          'main.eu-main',
-          component,
-          width,
-        );
-        const result = compareCards(`${theme} ${width}`, liveCards, demoCards);
-        console.log(`cards ${theme} ${width}: ${result.summary}`);
-        cards.push(result.text);
-      }
-      if (OPEN[component]) {
-        body += figure('demo-open', 'demo, open');
-        if (live) {
-          const trigger = await livePage.waitForSelector(
-            `main.eu-main button ::-p-text(${OPEN[component].live})`,
-          );
-          await shootOpen(livePage, trigger, file('live-open'));
-          body += figure('live-open', 'live, open');
-        }
-      }
-      rows.push(`<h2>${theme} at ${width}px</h2><div>${body}</div>`);
-      if (!live) console.log(`no live Eva page for "${component}" (${theme})`);
+  let live = saved?.combos[key];
+  if (values.refresh) {
+    run.step(`${key}: live`);
+    live = await fetchLive(browser, combo);
+  }
+  result.live = live;
+  await browser.close();
+  if (!live.live) {
+    console.log(`no live Eva page for "${component}" (${theme})`);
+    return result;
+  }
+  noteOverflow(live.overflow, theme, 'live', width);
+  if (parts.length) {
+    for (const name of Object.keys(demoStyles)) {
+      const pair = [live.styles[name], demoStyles[name]].map((value) =>
+        typeof value === 'string' ? { media: value } : (value ?? {}),
+      );
+      result.styles.push(report(`${key} ${name}`, ...pair));
     }
   }
+  if (demoFixture) {
+    for (const [name, styled] of Object.entries(demoFixture)) {
+      const lines = [];
+      for (const [prop, value] of Object.entries(styled)) {
+        const other = live.fixture[name]?.[prop];
+        if (other === value) continue;
+        // The live page has variable Geist and draws the root's weight 460;
+        // the demo's static faces draw 500, a fraction of a pixel wider.
+        const near =
+          (prop === 'width' || prop === 'height') &&
+          Math.abs(parseFloat(other) - parseFloat(value)) < 0.5;
+        if (!near) lines.push(`! ${prop}: live=${other} | demo=${value}`);
+      }
+      if (lines.length) {
+        result.styles.push(`## ${key} fixture ${name}\n${lines.join('\n')}\n`);
+      }
+    }
+    console.log(`body parts ${key}: ${Object.keys(demoFixture).length} elements`);
+  }
+  if (demoCards) {
+    const compared = compareCards(key, live.cards, demoCards);
+    console.log(`cards ${key}: ${compared.summary}`);
+    result.cards.push(compared.text);
+  }
+  return result;
+}
+
+let unexpected = [];
+try {
+  const results = await Promise.all(combos.map(pass));
   run.step('write the report');
+  if (values.refresh) {
+    await writeJson(liveFile, {
+      fetched: new Date().toISOString().slice(0, 10),
+      parts: wanted,
+      combos: Object.fromEntries(combos.map(({ key }, i) => [key, results[i].live])),
+    });
+  }
   for (const url of external) {
     failures.add(`the demo requested another host: ${url}`);
   }
   if (!external.size) console.log('ok   the demo requested no other host');
-  if (styles.length) {
-    const file = path.join(directory, 'styles.txt');
-    await writeFile(file, styles.join('\n'));
-    console.log(file);
+
+  // the saved live shots sit beside the demo's, for index.html
+  const rows = [];
+  for (const [i, { theme, viewport }] of combos.entries()) {
+    const { suffix, width } = viewport;
+    const figure = async (name, caption) => {
+      const png = `${theme}-${name}${suffix}.${name.startsWith('live') ? 'webp' : 'png'}`;
+      if (name.startsWith('live')) {
+        await copyFile(path.join(baseline, png), path.join(directory, png));
+      }
+      return `<figure><figcaption>${caption}</figcaption><img src="${png}"></figure>`;
+    };
+    const hasLive = results[i].live.live;
+    let body = await figure('demo', 'demo');
+    body += hasLive ? await figure('live', 'live') : '<p>No live Eva page.</p>';
+    if (OPEN[component]) {
+      body += await figure('demo-open', 'demo, open');
+      if (hasLive) body += await figure('live-open', 'live, open');
+    }
+    rows.push(`<h2>${theme} at ${width}px</h2><div>${body}</div>`);
   }
 
-  if (cards.length) {
-    const file = path.join(directory, 'cards.txt');
-    await writeFile(file, cards.join('\n'));
+  const expected = (await readJson(expectedFile)) ?? [];
+  const texts = {
+    styles: results.flatMap((r) => r.styles).join('\n'),
+    cards: results.flatMap((r) => r.cards).join('\n'),
+  };
+  if (values.accept) await acceptLines(expectedFile, expected, texts);
+  const verdict = judge(texts, (await readJson(expectedFile)) ?? []);
+  unexpected = verdict.unexpected;
+  for (const [name, text] of Object.entries(verdict.texts)) {
+    if (!text) continue;
+    const file = path.join(directory, `${name}.txt`);
+    await writeFile(file, text);
     console.log(file);
   }
+  console.log(
+    `differences: ${verdict.expected} expected, ${unexpected.length} unexpected`,
+  );
+  if (verdict.gone) {
+    console.log(`note: ${verdict.gone} expected differences no longer occur`);
+  }
+  if (saved) console.log(`live values saved ${saved.fetched}; --refresh fetches them again`);
 
   const index = path.join(directory, 'index.html');
   await writeFile(
@@ -615,14 +699,16 @@ ${rows.join('\n')}
   );
   console.log(index);
 } finally {
-  run.step('close the browser and demo server');
-  await browser?.close();
+  run.step('close the browsers and demo server');
+  await Promise.all(browsers.map((browser) => browser.close().catch(() => {})));
   demo.stop();
   run.done();
 }
 
-if (failures.size) {
-  console.error(`screenshots: failed\n${[...failures].join('\n')}`);
+if (failures.size || unexpected.length) {
+  console.error(['screenshots: failed', ...failures, ...unexpected].join('\n'));
   process.exit(1);
 }
 console.log('screenshots: ok');
+// a handle left by a browser or the server must not keep a passed run alive
+process.exit(0);

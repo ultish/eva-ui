@@ -40,7 +40,7 @@ export async function startDemo() {
       server.kill();
       reject(new Error(`demo server ${reason}:\n${log}`));
     };
-    const timer = setTimeout(() => fail('did not start'), 60_000);
+    const timer = setTimeout(() => fail('did not start'), 180_000);
     const read = (chunk) => {
       log += chunk;
       if (/Local:\s*http/.test(log)) {

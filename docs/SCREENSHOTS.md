@@ -2,7 +2,8 @@
 
 ## Take the screenshots
 
-You need Google Chrome on the machine and network access to `www.ff.bio`.
+You need Google Chrome on the machine. The live side is read from `baselines/<name>/` in the repo, so a comparison makes no request to `www.ff.bio`. `pnpm screenshots <name> --refresh` fetches the live values and screenshots again and saves them (needs network).
+
 From the repo root:
 
 ```sh
@@ -17,17 +18,17 @@ The command starts its own demo server on a free port and stops it when it finis
 | file | content |
 |---|---|
 | `eva-original-demo.png`, `eva-modern-demo.png`, `eva-mono-demo.png` | the component's section of the demo page |
-| `eva-original-live.png`, `eva-modern-live.png`, `eva-mono-live.png` | the live Eva page for the component |
-| the same names ending `-390.png` | both at 390px wide with touch emulation, so `max-width: 600px` and `pointer: coarse` rules apply |
-| `styles.txt` | computed styles, keyboard focus outline and reduced-motion behaviour of each part, live beside demo, per theme and width. `!` marks a difference. |
-| `cards.txt` | charts only: computed styles, text and box of every element of every card, the hover tooltips and SPIKE/RESET, per theme and width. Only differences are listed, one `!` line each. Boxes may differ by 3px. |
+| `eva-original-live.webp`, `eva-modern-live.webp`, `eva-mono-live.webp` | the live Eva page for the component, as saved |
+| the same names ending `-390` | both at 390px wide with touch emulation, so `max-width: 600px` and `pointer: coarse` rules apply |
+| `styles.txt` | computed styles, keyboard focus outline and reduced-motion behaviour of each part, live beside demo, per theme and width. `~` marks an expected difference, `!` an unexpected one. |
+| `cards.txt` | charts only: computed styles, text and box of every element of every card, the hover tooltips and SPIKE/RESET, per theme and width. Only differences are listed, one line each, marked as in `styles.txt`. Boxes may differ by 3px. |
 | `index.html` | demo and live side by side, per theme and width. Open it in a browser. |
 
 `styles.txt` needs to know which elements to compare. `button` has this built in; for another component pass `--live <selector> --demo <selector>`.
 
-The command prints `screenshots: ok`, and exits 1 if a selector matches nothing, a font the demo asks for never loads, or the demo requests another host.
+The command prints `screenshots: ok` and exits 0 when only the differences listed in `baselines/<name>/expected.json` remain. It exits 1 and prints any other difference. It also exits 1 if a selector matches nothing, a font the demo asks for never loads, or the demo requests another host.
 
-For `dialog`, `alert-dialog`, `popover` and `tooltip` the script also opens the component on both sides and writes `<theme>-demo-open.png` and `<theme>-live-open.png`.
+For `dialog`, `alert-dialog`, `popover` and `tooltip` the script also opens the component on both sides and writes `<theme>-demo-open.png` and `<theme>-live-open.webp`.
 
 If a page overflows the viewport, Chrome lays it out wider and zooms out. The command then prints a `note:` line with the real width, and those shots are not true 390px. The command fails if the mouse does not reach a trigger it has to open.
 
@@ -45,6 +46,7 @@ With your own demo server running, `node scripts/controls.mjs <its url>` prints 
 
 ## Options
 
+- `--refresh` fetches and saves the live side. `--accept` adds the current unexpected differences to `expected.json`, to be given a reason by hand.
 - `--deadline <seconds>` (default 240) bounds the whole run. The script prints `step: …` before each step, and past the deadline it names that step, stops its browser and server, and exits 1.
 - `--out <dir>` writes to `<dir>/<component>/` instead of `screenshots/<component>/`.
 - `CHROME_PATH=/path/to/chrome` uses that browser instead of the installed Google Chrome.

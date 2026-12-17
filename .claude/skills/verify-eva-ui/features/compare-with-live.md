@@ -8,6 +8,7 @@ The demo's component should look and behave like `https://www.ff.bio/ui/evangeli
 - `styles` computed styles, keyboard focus outline and reduced-motion behaviour, part by part.
 - `fonts` every font family the demo section uses has loaded.
 - `offline` the demo requests nothing from another host.
+- `verdict` pass or fail by exit status, against saved live values and expected differences.
 
 ## How to get to it (user POV)
 
@@ -16,48 +17,47 @@ The demo's component should look and behave like `https://www.ff.bio/ui/evangeli
 
 ## Driving it with pnpm screenshots
 
-Preconditions: Chrome and network access to `www.ff.bio`.
+Preconditions: Chrome. No network: the live side is read from `baselines/<name>/`.
 
 ```sh
 DIR="${YAGURA_EVIDENCE:-$(mktemp -d)}"
 pnpm screenshots button --out "$DIR"
 ```
 
-- Ends with `screenshots: ok` and exit status 0. It exits 1 if a part's selector matches nothing on either side, a demo font never loads, or the demo requests another host.
-- `$DIR/button/styles.txt` has one `## <theme> <width> <part>` section per theme, width (1440, 390) and part. `!` marks a line where live and demo differ.
+- The verdict is the exit status; do not read `!` lines by hand. It prints `differences: <n> expected, 0 unexpected`, ends with `screenshots: ok` and exits 0.
+- It exits 1 on a difference that `baselines/<name>/expected.json` does not list, and prints just those lines. It also exits 1 if a part's selector matches nothing, a demo font never loads, the demo requests another host, or there are no saved live values.
+- `$DIR/button/styles.txt` has one `## <theme> <width> <part>` section per theme, width (1440, 390) and part. `~` marks an expected difference, `!` an unexpected one. The charts write `cards.txt` the same way, comparing every card.
 - `## <theme> 390 media` must say `pointer:coarse=true max-width:600px=true` for both sides, or the touch pass tested nothing.
 
-For `area-chart`, `bar-chart` and `line-chart`, `$DIR/<name>/cards.txt` compares every card, not only the first match of each part. Each section heading gives `differences=<n>`; explain every `!` line. These are the expected ones. A count or a line that does not fit this table is a difference to look into.
+## Saved live values
 
-| chart | theme | `differences` at 1440 | at 390 | expected lines |
-|---|---|---|---|---|
-| area | original | 0 | 0 | none |
-| area | modern, mono | 3 | 0 | card0 title block, title and description 336px wide, live 329 (text width) |
-| bar | original | 5 | 5 | li margin |
-| bar | modern, mono | 16 | 8 | li margin, status chips, JP title |
-| line | original | 0 | 0 | none |
-| line | modern, mono | 5 | 48 | 1440: status chips. 390: chip wrap |
+`baselines/<name>/live.json` holds what was measured on the live page, `<theme>-live[-390].webp` its screenshots. `--refresh` fetches them again from `www.ff.bio` and saves them; use it when the live page or the list of parts changes, then commit the files. `canvases.mjs` and `emergency.mjs` take `--refresh` too.
 
-- **li margin:** live has a `margin` of `4px 0px 0px` on the second `li` of the last bar card's `.eu-chart-tags`, so that card and its tags are 4px taller and the chip sits 4px lower. The margin comes from the live docs page's own stylesheet, not the component.
-- **status chips:** each text run in a chip is up to about 2px wider or narrower on the demo, so the chips' `box` and the status list's `margin-left` shift by a few pixels.
-- **JP title:** the first bar card's `.eu-ac-jp` starts 4px later on the demo (text width of the title before it).
-- **chip wrap (visible):** on the line chart at 390px in Modern and Mono, the Link monitor card's two status chips wrap onto two lines on the demo and stay on one line live. The demo card is 509px tall, live 481, and everything below the chips sits 28px lower. Live has only 0.5px spare on that line.
+```sh
+pnpm screenshots button --refresh
+```
 
-In the text-width cases the computed font size, weight and letter-spacing match and only widths differ. The likely cause is that the demo bundles `@fontsource` Geist Sans and the live site ships its own Geist build (not proved by swapping the font).
+## Expected differences
+
+`expected.json` is a list of `{ "why", "lines" }`; each line is `<section> | <line>` as in `styles.txt`, so both the live and the demo value are fixed. Sizes may move by a pixel. A new or changed difference fails. To record one, run with `--accept`, then give the new group a true `why` or fix the style; delete lines that the run reports as no longer occurring. A group whose `why` says `not yet reviewed` or `defect` records what was there when it was saved, not that it is right.
+
+## It must be able to fail
+
+```sh
+sh .claude/skills/verify-eva-ui/verdict.sh
+```
+
+It runs `button` with `www.ff.bio` unresolvable (must pass), then with a broken `letter-spacing` (must exit 1 and print that difference). It restores the stylesheet and ends with `verdict: ok`.
+
+## Canvas instruments
 
 For `hex-field` and `waveform`, run both comparisons and then the canvas check:
 
 ```sh
-DIR="${YAGURA_EVIDENCE:-$(mktemp -d)}"
-pnpm screenshots hex-field --out "$DIR" && pnpm screenshots waveform --out "$DIR" && node scripts/canvases.mjs --out "$DIR"
+pnpm screenshots hex-field && pnpm screenshots waveform && node scripts/canvases.mjs
 ```
 
-It ends with `canvases: ok` and exit status 0. It checks, in all three themes, that at 390px both components are as tall as live when given live's width; that the Original glow equals live's loaded without `?post=0`; that both canvases move, hold still under reduced motion, and repaint on a theme change without a reload; and that `styles.txt` has no `!` line other than these:
-
-- `fontFamily`: fallback names differ; the nameplate is live's `mincho`, the demo's Shippori Mincho.
-- `width`: the demo column is wider at 390px, and bundled Geist sets some text a few px wider or narrower.
-- `boxShadow` on `.eu-atf` in Original: live is loaded with `?post=0`, which drops the glow.
-- `height` at 390 on `.eu-atf`, `.eu-atf-stage` (the stage keeps its aspect ratio in a wider column) and the Original `.eu-wf` card (live's header wraps in its narrower column).
+It ends with `canvases: ok` and exit status 0. It checks, in all three themes, that at 390px both components are as tall as live when given live's width; that the Original glow equals live's loaded without `?post=0`; and that both canvases move, hold still under reduced motion, and repaint on a theme change without a reload.
 
 In Modern and Mono the Waveform card's title is about 4px wider with bundled Geist, so at exactly live's width the demo's readout wraps under the title while live has under 3px to spare; `canvases.mjs` gives the demo card those 4px.
 
@@ -67,7 +67,7 @@ In Modern and Mono the Waveform card's title is about 4px wider with bundled Gei
 pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge'
 ```
 
-`--demo` is searched inside the component's demo section, `--live` inside the live page. Without them you get screenshots and font checks but no `styles.txt`.
+`--demo` is searched inside the component's demo section, `--live` inside the live page. Without them you get screenshots and font checks but no `styles.txt`. The first run of such a component, or of new selectors, needs `--refresh`.
 
 ## Emergency takeover
 
@@ -80,15 +80,15 @@ node scripts/emergency.mjs --out "$DIR"
 
 - Ends with `emergency: ok` and exit status 0.
 - For all three themes at 1440px and 390px touch it raises each of the three live triggers on both sides and compares every part's computed style (strobe lit and dark), the tile layout and ignition delays, and reduced motion. On the demo it also checks that Tab stays on ACKNOWLEDGE, and that Escape and ACKNOWLEDGE (click or tap) close it, unlock scrolling and return focus to the trigger.
-- `$DIR/emergency/styles.txt` lists every check; `!` lines are differences. Expected differences are not listed: ACKNOWLEDGE's noise, shadow and (outside reduced motion) transition, and dock text boxes within 8px in Modern and Mono. `<theme>-<width>-<demo|live>-<lit|dark>.png` are the open takeover.
+- `$DIR/emergency/styles.txt` lists every check; `!` lines are differences. Expected differences are not listed: ACKNOWLEDGE's noise, shadow and (outside reduced motion) transition, and dock text boxes within 8px in Modern and Mono. `<theme>-<width>-demo-<lit|dark>.png` and `<theme>-<width>-live-<lit|dark>.webp` (saved) are the open takeover. The live side is read from `baselines/emergency/`.
 
 ## Gotchas
 
-- A `!` line is not a failure by itself. Decide whether it is a defect.
+- A passing run says nothing changed against `expected.json`, not that every expected line is right.
 - A `note: <theme> <demo|live> page is laid out <n>px wide, not 390px: it overflows` line means that side's `-390` shots and `390` styles are of an `<n>px` layout, zoomed out, even though `390 media` still says `max-width:600px=true`. Do not take them as true 390px. It does not fail the run.
 - For `dialog`, `alert-dialog`, `popover` and `tooltip`, look at the `-open` shots. The script fails if the mouse does not reach the trigger, but it does not check that the component opened.
-- Live pages are loaded with `?post=0` (no bloom, grain or vignette).
+- `--refresh` loads live pages with `?post=0` (no bloom, grain or vignette).
 - Sizes differ when the two pages use different label text; compare height, padding and type before width.
 - Some live entries are under `/blocks/`, and some demo components (`menu`) have no live page.
 
-For `connectors`, `pnpm screenshots connectors --out "$DIR"` ends with `screenshots: ok`. The wall is sized in `cqw`, so every size differs in proportion to the column width (live 716px, demo 976px at 1440; 302/324px against 342px at 390). The only `!` lines are those widths and heights, the sizes and `boxShadow`/`lineHeight`/`letterSpacing` that scale with them, and `fontFamily` fallback names and `fontWeight` 460 against 400 on the section's inherited body text. Any `!` on a colour, `opacity`, `border*`, `backgroundColor` or `focus` line is a defect.
+For `connectors`, the wall is sized in `cqw`, so every size differs in proportion to the column width; those lines are in its `expected.json`. Any new line on a colour, `opacity`, `border*`, `backgroundColor` or `focus` is a defect.

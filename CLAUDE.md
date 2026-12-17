@@ -24,7 +24,7 @@ Port of EVA-UI (Evangelion component library, React/shadcn, MIT) to **Ember + Ta
 pnpm install                 # repo root, once
 cd demo-app && pnpm start    # dev server (add --port 4300 to pin)
 cd demo-app && pnpm build    # static build to demo-app/dist
-pnpm screenshots button      # repo root: demo vs live Eva page in all three themes (docs/SCREENSHOTS.md)
+pnpm screenshots button      # repo root: demo vs saved live values in all three themes; exits 1 on a new difference (docs/SCREENSHOTS.md)
 node scripts/popups.mjs      # repo root: popups and keyboard use (modal to input clear button) in all three themes (needs Chrome)
 pnpm check:contract          # repo root: validates the Eva-token to daisyUI mapping. Run after ANY edit in packages/eva-daisyui/src
 ```

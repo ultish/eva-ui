@@ -112,6 +112,8 @@ Gauges and readouts (Meter, Level Bars, Stat Tile, Status Plate), `pnpm screensh
 - The live Stat Tile's value row inherits the docs site's body type (14px, weight 460); the demo's inherits its own. The number and unit set their own type.
 - The live specimens' controls (sliders, toggles, segmented control) are docs-site demo UI and are not ported; the demo shows fixed specimens and a plate tone switcher.
 
+- **Button transition under reduced motion (defect).** Eva removes the transition of `.eu-btn` under `prefers-reduced-motion: reduce`; the demo buttons keep theirs. Listed as a defect in `baselines/button/expected.json`.
+
 ## E. Form controls against live Eva: differences left on purpose
 
 Button, toggle group, badge, checkbox, radio, switch, slider, progress, input, textarea and select, in all three themes (2026-12-13). `scripts/controls.mjs` prints demo and live computed styles; `pnpm screenshots <name>` shows the pages.
