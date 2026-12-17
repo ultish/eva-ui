@@ -2,8 +2,8 @@
 // Opens the demo's popups with a real mouse (modal, dropdown, hover tooltip,
 // select list) in all three themes, checks each one is visible and readable,
 // and screenshots it. Then opens the modal and the select from the keyboard. CSS :hover and the select picker only react to real
-// input, so the Ember tests cannot cover them.
-//   node scripts/popups.mjs [--out <dir>] [--deadline <seconds>]
+// input, so the Ember tests cannot cover them. `--no-shots` skips every screenshot, including the full-page gallery pass.
+//   node scripts/popups.mjs [--out <dir>] [--no-shots] [--deadline <seconds>]
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,10 +31,11 @@ const { values } = parseArgs({
     },
     // seconds for the whole run; a full run takes about two minutes
     deadline: { type: 'string', default: '240' },
+    'no-shots': { type: 'boolean', default: false },
   },
 });
 if (!(Number(values.deadline) > 0)) {
-  console.error('usage: node scripts/popups.mjs [--out <dir>] [--deadline <seconds>]');
+  console.error('usage: node scripts/popups.mjs [--out <dir>] [--no-shots] [--deadline <seconds>]');
   process.exit(2);
 }
 
@@ -287,14 +288,18 @@ try {
     await page.waitForSelector('[data-component]');
     await page.evaluate(() => document.fonts.ready);
   };
-  const shot = (name, options) =>
-    page.screenshot({ path: path.join(values.out, `${name}.png`), ...options });
+  const shot = (name, options) => {
+    if (values['no-shots']) return;
+    return page.screenshot({ path: path.join(values.out, `${name}.png`), ...options });
+  };
 
   for (const theme of THEMES) {
-    for (const route of PAGES) {
-      run.step(`${theme} page ${route}`);
-      await open(route, theme);
-      await shot(`${theme}-page-${route}`, { fullPage: true });
+    if (!values['no-shots']) {
+      for (const route of PAGES) {
+        run.step(`${theme} page ${route}`);
+        await open(route, theme);
+        await shot(`${theme}-page-${route}`, { fullPage: true });
+      }
     }
 
     run.step(`${theme} modal`);
@@ -402,6 +407,15 @@ try {
       '"▶"',
     );
     await shot(`${theme}-select`);
+    // Eva's list: 2px between rows, and at least 230px however narrow the
+    // trigger is. The rows lose the 4px padding and the border on each side.
+    const rows = await page.$eval('select.select', (el) => {
+      el.style.width = '120px';
+      const [first, second] = [...el.options].map((o) => o.getBoundingClientRect());
+      const border = parseFloat(getComputedStyle(el, '::picker(select)').borderTopWidth);
+      return `gap ${Math.round(second.top - first.bottom)}, list ${Math.round(first.width + 8 + 2 * border)}`;
+    });
+    equal(`${theme} select rows`, rows, 'gap 2, list 230');
 
     run.step(`${theme} select keyboard`);
     await open('forms', theme);

@@ -15,8 +15,9 @@ Port of EVA-UI (Evangelion component library, React/shadcn, MIT) to **Ember + Ta
 
 - `packages/eva-daisyui`: CSS only. `vars.css` (Eva tokens per theme), `themes.css` (daisyUI keys), `components.css` (Original + shared overrides), `modern.css` (Modern + Mono structure), `fonts.css`.
 - `packages/eva-ember`: v2 addon. The `theme` service (`data-theme`, persistence, `?theme=`) and the `range-fill` modifier. Built by `pnpm install` and by the demo's scripts.
+- `packages/eva-ember-post`: optional WebGPU bloom, grain and vignette (`EvaPostLayer`, the `eva-post` service). Nothing in `packages/` depends on it.
 - `demo-app`: Vite Ember app, a gallery of every component in all three themes.
-- Planned: `eva-ember-flow`, `eva-ember-topo`, `eva-ember-post` (see `PLAN.md`).
+- Planned: `eva-ember-flow`, `eva-ember-topo`'s Topo Map (see `PLAN.md`).
 
 ## Commands
 
@@ -24,9 +25,10 @@ Port of EVA-UI (Evangelion component library, React/shadcn, MIT) to **Ember + Ta
 pnpm install                 # repo root, once
 cd demo-app && pnpm start    # dev server (add --port 4300 to pin)
 cd demo-app && pnpm build    # static build to demo-app/dist
-pnpm screenshots button      # repo root: demo vs live Eva page in all three themes (docs/SCREENSHOTS.md)
-node scripts/popups.mjs      # repo root: popups and keyboard use (modal to input clear button) in all three themes (needs Chrome)
+pnpm check:styles            # repo root: reference CSS vs compiled theme, all three themes, 1440 and 390. No network.
 pnpm check:contract          # repo root: validates the Eva-token to daisyUI mapping. Run after ANY edit in packages/eva-daisyui/src
+pnpm screenshots button      # manual eye check vs the live page (docs/SCREENSHOTS.md). Not for an agent loop.
+node scripts/popups.mjs      # repo root: popups and keyboard use (modal to input clear button) in all three themes (needs Chrome)
 ```
 
 ## Rules (non-negotiable)
@@ -36,7 +38,7 @@ pnpm check:contract          # repo root: validates the Eva-token to daisyUI map
 3. **No literals in components.** Components read `--eu-*` or the `--color-*` keys. `--fx-*` is read only in `modern.css` (Modern/Mono structure). The only allowed hex are Eva's own hardcodes (listed in DESIGN-SYSTEM §4).
 4. **No CDN, ever.** The target runs air-gapped. Fonts and every dependency come from npm and are bundled (`@fontsource`).
 5. **Modern and Mono are structurally different from Original, not recoloured**: underline-only fields, selected = type colour, no glow, 1px hairlines, bare badges. Mono is Modern with grey tokens (alarm is white). Write the shared structure once in `modern.css` under `:is([data-theme="eva-modern"], [data-theme="eva-mono"])`.
-6. **Match the live Eva page, not your memory.** For each component, open `https://www.ff.bio/ui/evangelion/components/<name>` (use `?theme=modern` / `?theme=mono`) and compare in all three themes. Past mistakes came from assuming (tick vs square checkbox, blue "secondary" button, mono body font).
+6. **Match the reference styles, not your memory.** `pnpm check:styles` compares computed styles of `reference/evangelion-react/styles` with the compiled theme, in all three themes, at 1440 and at 390. It does not fetch ff.bio. Run it after a CSS change. `pnpm screenshots` is the manual eye check against the live page. Past mistakes came from assuming (tick vs square checkbox, blue "secondary" button, mono body font).
 7. **Verify visually.** After CSS changes, look at the demo in the browser in all three themes (set `document.documentElement.dataset.theme`). Passing the contract check is not enough.
 
 ## daisyUI v5 mechanics that bite

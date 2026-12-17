@@ -1,0 +1,64 @@
+/* Ported from reference/evangelion-react/styles/evangelion-themes.css (MIT).
+   The layer spans its parent and clips; `.eu-post-light` carries half-res
+   WebGPU bloom (screen-blended) anchored to scroll, while `.eu-post-vignette`
+   and `.eu-post-grain` stay viewport-locked on compositor layers. No z-index on
+   `.eu-post` itself, so the screen blend reaches the page. */
+:has(> .eu-post) {
+  position: relative;
+}
+.eu-post {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.eu-post-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  display: block;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  visibility: hidden;
+}
+.eu-post-vignette,
+.eu-post-grain {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  visibility: hidden;
+}
+.eu-post-vignette {
+  inset: 0;
+  background: radial-gradient(
+    circle farthest-corner at 50% 50%,
+    rgba(0, 0, 0, 0) 35%,
+    rgba(0, 0, 0, 0.026) 50%,
+    rgba(0, 0, 0, 0.091) 65%,
+    rgba(0, 0, 0, 0.171) 80%,
+    rgba(0, 0, 0, 0.223) 92%,
+    rgba(0, 0, 0, 0.24) 100%
+  );
+}
+.eu-post-grain {
+  inset: -128px;
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  will-change: transform;
+}
+.eu-post[data-ready] > :is(.eu-post-light, .eu-post-vignette, .eu-post-grain) {
+  visibility: visible;
+}
+/* moved into an open fullscreen overlay (data-bloom-cover), above its contents */
+[data-bloom-cover] > :is(.eu-post-light, .eu-post-vignette, .eu-post-grain) {
+  z-index: 2147483600;
+  visibility: visible;
+}
+@media print {
+  .eu-post,
+  .eu-post-vignette,
+  .eu-post-grain {
+    display: none;
+  }
+}

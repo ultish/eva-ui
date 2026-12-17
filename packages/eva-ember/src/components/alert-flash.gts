@@ -82,6 +82,7 @@ const Card: TOC<{ Args: { card: EvaAlertFlash }; Element: HTMLDivElement }> = <t
     aria-label="{{@card.word}} {{@card.jp}}"
     data-variant={{@card.variant}}
     data-contained={{if @card.args.contained ""}}
+    data-bloom-cover={{unless @card.args.contained ""}}
     data-still={{if @card.still ""}}
     data-align={{if @card.centered "center"}}
     style={{@card.style}}
@@ -97,14 +98,14 @@ const Card: TOC<{ Args: { card: EvaAlertFlash }; Element: HTMLDivElement }> = <t
         <div class="eu-af-chev eu-af-blinker" data-dir="up"></div>
         <div class="eu-af-plates">
           {{#each @card.plates key="@index" as |jp|}}
-            <span class="eu-af-plate">{{jp}}</span>
+            <span class="eu-af-plate" data-bloom="text">{{jp}}</span>
           {{/each}}
         </div>
       </div>
-      <div class="eu-af-band">
+      <div class="eu-af-band" data-bloom>
         <div class="eu-af-track">
           {{#each @card.words key="@index" as |word|}}
-            <span class="eu-af-word">{{word}}</span>
+            <span class="eu-af-word" data-bloom="text">{{word}}</span>
           {{/each}}
         </div>
       </div>
@@ -112,49 +113,49 @@ const Card: TOC<{ Args: { card: EvaAlertFlash }; Element: HTMLDivElement }> = <t
         <div class="eu-af-chev eu-af-blinker" data-dir="down"></div>
         <div class="eu-af-plates">
           {{#each @card.plates key="@index" as |jp|}}
-            <span class="eu-af-plate">{{jp}}</span>
+            <span class="eu-af-plate" data-bloom="text">{{jp}}</span>
           {{/each}}
         </div>
       </div>
     {{else if @card.isDanger}}
       <span class="eu-af-tag eu-af-blinker" data-corner="tl">{{@card.tag}}</span>
       <div class="eu-af-plates eu-af-plates-solo" data-side="top">
-        <span class="eu-af-plate">{{@card.jp}}</span>
+        <span class="eu-af-plate" data-bloom="text">{{@card.jp}}</span>
       </div>
-      <div class="eu-af-band">
+      <div class="eu-af-band" data-bloom>
         {{! the word blinks while its track scrolls: two elements, so neither
             animation overrides the other }}
         <div class="eu-af-blinker">
           <div class="eu-af-track">
             {{#each @card.words key="@index" as |word|}}
-              <span class="eu-af-word">{{word}}</span>
+              <span class="eu-af-word" data-bloom="text">{{word}}</span>
             {{/each}}
           </div>
         </div>
       </div>
       <div class="eu-af-plates eu-af-plates-solo" data-side="bottom">
-        <span class="eu-af-plate">{{@card.jp}}</span>
+        <span class="eu-af-plate" data-bloom="text">{{@card.jp}}</span>
       </div>
       <span class="eu-af-tag eu-af-blinker" data-corner="br">{{@card.tag}}</span>
     {{else}}
-      <div class="eu-af-tape">
-        <span class="eu-af-diamond"></span>
+      <div class="eu-af-tape" data-bloom>
+        <span class="eu-af-diamond" data-bloom></span>
       </div>
-      <div class="eu-af-band">
+      <div class="eu-af-band" data-bloom>
         <div class="eu-af-fader">
           <div class="eu-af-track">
             {{#each @card.words key="@index" as |word|}}
-              <span class="eu-af-word">{{word}}</span>
+              <span class="eu-af-word" data-bloom="text">{{word}}</span>
             {{/each}}
           </div>
         </div>
         <div class="eu-af-caution" aria-hidden="true">
-          <span class="eu-af-caution-bar"></span>
-          <span class="eu-af-caution-tag">{{@card.tag}}</span>
+          <span class="eu-af-caution-bar" data-bloom></span>
+          <span class="eu-af-caution-tag" data-bloom="text">{{@card.tag}}</span>
         </div>
       </div>
-      <div class="eu-af-tape">
-        <span class="eu-af-diamond"></span>
+      <div class="eu-af-tape" data-bloom>
+        <span class="eu-af-diamond" data-bloom></span>
       </div>
     {{/if}}
   </div>

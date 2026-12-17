@@ -1,5 +1,9 @@
 # Compare a demo component with the live Eva page
 
+The check in the agent loop is `pnpm check:styles`. It renders `reference/evangelion-react/styles` beside the compiled theme and compares computed styles. It does not load `www.ff.bio`. The procedure and the known gaps are in `.claude/skills/verify-eva-ui/features/compare-with-live.md`.
+
+This page is the manual screenshot tool, for a person looking at the live site.
+
 ## Take the screenshots
 
 You need Google Chrome on the machine and network access to `www.ff.bio`.
@@ -31,7 +35,7 @@ For `dialog`, `alert-dialog`, `popover` and `tooltip` the script also opens the 
 
 If a page overflows the viewport, Chrome lays it out wider and zooms out. The command then prints a `note:` line with the real width, and those shots are not true 390px. The command fails if the mouse does not reach a trigger it has to open.
 
-The live pages are captured with `?post=0`, which turns off bloom, grain and vignette, because the demo does not have them.
+The live pages are captured with `?post=0`, which turns off bloom, grain and vignette, and the demo with it too, so bloom and grain (`eva-ember-post`) change no compared pixel.
 
 A component with no live Eva page (for example `menu`) gets demo screenshots only, and the command says so.
 

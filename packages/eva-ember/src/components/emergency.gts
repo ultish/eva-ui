@@ -232,6 +232,7 @@ export default class EvaEmergency extends Component<Signature> {
     {{#if this.mounted}}
       <dialog
         class="eu-emg"
+        data-bloom-cover
         role="alertdialog"
         tabindex="-1"
         aria-labelledby="{{this.id}}-title"
@@ -253,8 +254,11 @@ export default class EvaEmergency extends Component<Signature> {
         <div class="eu-emg-crt" aria-hidden="true"></div>
         <div class="eu-emg-dock">
           <div class="eu-emg-head">
-            <span class="eu-emg-jp" aria-hidden="true">非常事態</span>
-            <h2 class="eu-emg-title" id="{{this.id}}-title">{{this.label}}</h2>
+            <span class="eu-emg-jp" data-bloom="text" aria-hidden="true">非常事態</span>
+            <h2
+              class="eu-emg-title"
+              data-bloom="text"
+              id="{{this.id}}-title">{{this.label}}</h2>
             {{#if @code}}<span class="eu-emg-code">{{@code}}</span>{{/if}}
           </div>
           {{#if @message}}

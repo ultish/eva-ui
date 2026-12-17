@@ -26,38 +26,20 @@ until curl -fsS "http://127.0.0.1:$port/" >/dev/null 2>&1; do
   sleep 1
 done
 
-pnpm screenshots button --out "$out"
-for theme in eva-original eva-modern eva-mono; do
-  for shot in demo live demo-390 live-390; do
-    test -s "$out/button/$theme-$shot.png" || { echo "missing $theme-$shot.png"; exit 1; }
-  done
-done
-count() {
-  found=$(grep -c "$1" "$out/button/styles.txt" || true)
-  [ "$found" -eq "$2" ] || { echo "styles.txt: $found lines match '$1', expected $2"; exit 1; }
-}
-# 3 themes x 2 widths x 6 button parts
-count '^## eva-[a-z]* [0-9]* \(primary\|secondary\|nominal\|emergency\|monolith\|disabled\)$' 36
-count '^[ !] height: live=.*px | demo=.*px$' 36
-count '^[ !] focus: live=.*| demo=' 36
-count '^[ !] reducedMotion: live=.*| demo=' 36
-count 'demo=pointer:coarse=true max-width:600px=true$' 3
+# Local reference CSS against the compiled theme. No request to www.ff.bio.
+pnpm check:styles
 
-node scripts/popups.mjs --out "$out/popups" | tee "$out/popups.txt"
+node scripts/popups.mjs --no-shots --out "$out/popups" | tee "$out/popups.txt"
 [ "$(tail -n 1 "$out/popups.txt")" = 'popups: ok' ] || exit 1
 # only check lines, step lines, the output directory and the verdict
 other=$(grep -v -e '^ok ' -e '^step: ' -e '^popups: ok$' "$out/popups.txt" || true)
 [ "$other" = "$out/popups" ] || { echo "popups printed: $other"; exit 1; }
-# every gallery page is screenshotted in every theme, and SKILL.md lists it
+# SKILL.md lists every gallery page
 routes=$(sed -n "s/.*route: '\([a-z-]*\)'.*/\1/p" demo-app/app/pages.ts)
 [ -n "$routes" ] || { echo 'no routes read from demo-app/app/pages.ts'; exit 1; }
 for route in $routes; do
   grep -q "\`/$route\`" .claude/skills/verify-eva-ui/SKILL.md ||
     { echo "SKILL.md does not list the /$route page"; exit 1; }
-  for theme in eva-original eva-modern eva-mono; do
-    test -s "$out/popups/$theme-page-$route.png" ||
-      { echo "missing $theme-page-$route.png"; exit 1; }
-  done
 done
 if [ -n "$server" ]; then
   curl -fsS "http://127.0.0.1:$port/" >/dev/null || { echo 'the dev server that was running is gone'; exit 1; }
