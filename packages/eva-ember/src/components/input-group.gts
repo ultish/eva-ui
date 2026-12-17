@@ -10,7 +10,10 @@ interface Signature {
   Element: HTMLInputElement;
 }
 
-/** A text input with a CLR button, shown while there is something to clear. */
+/**
+ * A text input with a CLR button, shown while there is something to clear. The
+ * theme hides the button while the input is disabled or read-only.
+ */
 export default class EvaInputGroup extends Component<Signature> {
   input = (event: Event) =>
     this.args.onInput((event.target as HTMLInputElement).value);
@@ -18,6 +21,8 @@ export default class EvaInputGroup extends Component<Signature> {
   clear = (event: Event) => {
     const input = (event.currentTarget as HTMLElement)
       .previousElementSibling as HTMLInputElement;
+    // without the theme's CSS the button still shows
+    if (input.disabled || input.readOnly) return;
     input.value = '';
     input.focus();
     this.args.onInput('');

@@ -1,7 +1,7 @@
 import Component from '@glimmer/component';
-import { htmlSafe } from '@ember/template';
 import { modifier } from 'ember-modifier';
 import type { TOC } from '@ember/component/template-only';
+import { styleVars, type StyleVar } from '../style-vars.ts';
 
 export type AlertFlashVariant = 'emergency' | 'danger' | 'alert';
 
@@ -75,6 +75,13 @@ const lifecycle = modifier(
   },
 );
 
+/** The tempo variables, kept beside any style the caller gives the card. */
+const vars = modifier((element: HTMLElement, [values]: [StyleVar[]]) => {
+  const style = styleVars(element);
+  style.set(values);
+  return () => style.destroy();
+});
+
 const Card: TOC<{ Args: { card: EvaAlertFlash }; Element: HTMLDivElement }> = <template>
   <div
     class="eu-af"
@@ -84,7 +91,7 @@ const Card: TOC<{ Args: { card: EvaAlertFlash }; Element: HTMLDivElement }> = <t
     data-contained={{if @card.args.contained ""}}
     data-still={{if @card.still ""}}
     data-align={{if @card.centered "center"}}
-    style={{@card.style}}
+    {{vars @card.vars}}
     {{lifecycle
       duration=@card.args.duration
       onDone=@card.args.onDone
@@ -215,15 +222,16 @@ export default class EvaAlertFlash extends Component<Signature> {
     return this.variant === 'danger';
   }
 
-  get style() {
+  get vars(): StyleVar[] {
     const hz = Math.min(
       MAX_RATE,
       Math.max(0.2, this.args.rate ?? this.defaults.rate),
     );
     const scroll = this.speed > 0 ? `${(1 / this.speed).toFixed(3)}s` : '0s';
-    return htmlSafe(
-      `--af-blink: ${(1 / hz).toFixed(3)}s; --af-scroll: ${scroll}`,
-    );
+    return [
+      ['--af-blink', `${(1 / hz).toFixed(3)}s`],
+      ['--af-scroll', scroll],
+    ];
   }
 
   <template>
