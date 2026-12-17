@@ -1,3 +1,4 @@
+import { htmlSafe } from '@ember/template';
 import {
   find,
   findAll,
@@ -47,6 +48,37 @@ module('Integration | Component | alert-flash', function (hooks) {
       assert.strictEqual(style('--af-blink'), blink);
       assert.strictEqual(style('--af-scroll'), scroll);
     }
+  });
+
+  test('a style attribute adds to the tempo variables and wins where both set one', async function (assert) {
+    class Caller {
+      @tracked style = htmlSafe('margin-top: 7px; --af-blink: 2s');
+      @tracked rate = 2;
+    }
+    const caller = new Caller();
+    await render(
+      <template>
+        <EvaAlertFlash
+          @rate={{caller.rate}}
+          @contained={{true}}
+          style={{caller.style}}
+        />
+      </template>,
+    );
+    assert.strictEqual(style('--af-blink'), '2s', 'caller wins');
+    assert.strictEqual(style('--af-scroll'), '1.818s');
+    assert.strictEqual(style('margin-top'), '7px');
+
+    caller.style = htmlSafe('margin-top: 9px');
+    await settled();
+    assert.strictEqual(style('margin-top'), '9px');
+    assert.strictEqual(style('--af-blink'), '0.500s');
+    assert.strictEqual(style('--af-scroll'), '1.818s');
+
+    caller.rate = 1;
+    await settled();
+    assert.strictEqual(style('--af-blink'), '1.000s');
+    assert.strictEqual(style('margin-top'), '9px');
   });
 
   test('the blink rate never exceeds 3 per second', async function (assert) {

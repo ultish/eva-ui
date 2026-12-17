@@ -219,4 +219,37 @@ module('Integration | Eva widgets', function (hooks) {
     assert.deepEqual(answers, [true, false, false]);
     assert.false(dialog.open);
   });
+
+  test('a disabled or read-only input group offers no way to clear its value', async function (assert) {
+    class Value {
+      @tracked text = 'TOKYO-3';
+      @tracked disabled = false;
+      @tracked readonly = false;
+      set = (value: string) => (this.text = value);
+    }
+    const value = new Value();
+    await render(
+      <template>
+        <EvaInputGroup
+          @value={{value.text}}
+          @onInput={{value.set}}
+          disabled={{value.disabled}}
+          readonly={{value.readonly}}
+        />
+      </template>,
+    );
+    for (const state of ['disabled', 'readonly'] as const) {
+      value[state] = true;
+      await settled();
+      assert.dom('.eva-input-clear').isNotVisible(state);
+      // even a scripted click must not clear it
+      document.querySelector<HTMLElement>('.eva-input-clear')?.click();
+      assert.strictEqual(value.text, 'TOKYO-3', state);
+      value[state] = false;
+      await settled();
+    }
+    assert.dom('.eva-input-clear').isVisible('editable');
+    await click('.eva-input-clear');
+    assert.strictEqual(value.text, '');
+  });
 });
