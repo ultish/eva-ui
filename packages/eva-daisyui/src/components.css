@@ -18,6 +18,8 @@
 @layer utilities.eva {
   [data-theme^="eva-"] {
     --eva-label: var(--eva-label-weight) var(--eva-label-size) / 1 var(--eva-label-font);
+    /* fill of the addons' floating surfaces (integrations/); modern.css swaps it */
+    --eva-float-bg: var(--color-base-200);
 
     /* ---------- Button ---------- */
     .btn {

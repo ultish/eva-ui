@@ -10,7 +10,8 @@ import { module, test } from 'qunit';
 import { openPopover, openTooltip } from 'floating-ember/test-support';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
 
-// What a user sees in each theme. Surfaces are THEME-GUIDE section 8 rule 4;
+// What a user sees in each theme. Surfaces are THEME-GUIDE section 8 rule 4
+// (Modern and Mono: the live Eva popover, tooltip and select list colour);
 // list items are Eva's select content (evangelion.css and the data-fui overrides).
 const NONE = 'rgba(0, 0, 0, 0)';
 const OVERLAY_SHADOW = 'rgba(0, 0, 0, 0.75) 0px 16px 48px 0px';
@@ -44,7 +45,7 @@ const THEMES = {
   },
   'eva-modern': {
     surface: {
-      'background-color': 'rgb(15, 15, 18)',
+      'background-color': 'rgb(24, 24, 27)',
       'border-top-width': '1px',
       'border-top-color': 'rgba(255, 255, 255, 0.1)',
       'box-shadow': OVERLAY_SHADOW,
@@ -67,7 +68,7 @@ const THEMES = {
   },
   'eva-mono': {
     surface: {
-      'background-color': 'rgb(14, 14, 14)',
+      'background-color': 'rgb(23, 23, 23)',
       'border-top-width': '1px',
       'border-top-color': 'rgba(255, 255, 255, 0.1)',
       'box-shadow': OVERLAY_SHADOW,
@@ -189,6 +190,13 @@ module('Acceptance | addons', function (hooks) {
         const tip = document.querySelector('[role="tooltip"]')!;
         assert.strictEqual(tip.id, button.getAttribute('aria-describedby'));
         assert.deepEqual(styles(tip, expected.surface), expected.surface);
+        const arrow = tip.querySelector('[data-floating-arrow]');
+        if (arrow) {
+          assert.strictEqual(
+            getComputedStyle(arrow).fill,
+            expected.surface['background-color'],
+          );
+        }
         await triggerKeyEvent(button, 'keydown', 'Escape');
         await waitUntil(() => !document.querySelector('[role="tooltip"]'));
       }

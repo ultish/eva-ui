@@ -91,7 +91,8 @@ Choices list, floating-ember tooltip and popover comparison (live pages with `?p
 
 - Choices list: the ▶ indicator (9px, item colour, selected item only), 14px column, 8px gap, 32px text start, frame width and item type match.
 - Tooltip and popover: frame width and colour, padding, and the Modern/Mono shadow match. Tooltip type (11.5px mono) matches.
-- Differences: in Modern and Mono the live surfaces (select list, tooltip, popover) are `#18181b` / `#171717` (`--fx-overlay`), as is our native select list, while the addon surfaces are `base-200` (`#0f0f12` / `#0e0e0e`), as `THEME-GUIDE.md` section 8 specifies. In Original the live surfaces show no glow with `?post=0`; ours keep the glow that section 8 specifies.
+- Surface fill: the Choices list, floating-ember tooltip and popover and the Milkdown menus are `#18181b` / `#171717` (`--fx-overlay`) in Modern and Mono, as the live popover, tooltip and select list are, and `base-200` in Original. Highlighted Milkdown menu items take the 10% accent tint there.
+- Difference: in Original the live surfaces show no glow with `?post=0`; ours keep the glow that `THEME-GUIDE.md` section 8 specifies.
 
 Instruments comparison (Alert Flash, Emergency Hex, Countdown):
 
