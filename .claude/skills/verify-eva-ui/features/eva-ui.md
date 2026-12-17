@@ -7,6 +7,7 @@ A fresh checkout installs, passes its tests, types and token contract, renders t
 - `build-and-tests` install, demo tests, `pnpm lint:types`, contract check.
 - `button-compare` demo and live button at 1440px and at 390px with touch.
 - `popups-keyboard` popups open by mouse and keyboard.
+- `phone` no demo page is wider than a 390px touch screen.
 
 ## How to get to it (user POV)
 
@@ -27,6 +28,7 @@ Expect, in order, and exit status 0:
 - `contract: ok`;
 - `screenshots: ok`;
 - `popups: ok`, after the check lines described in [popups-and-keyboard.md](popups-and-keyboard.md);
+- `phone: ok`, after one `ok` line for each page in each theme;
 - `ok   the dev server that was running is still up` (absent if a server you started earlier already held vite's lock);
 - `verify-eva-ui: ok`.
 

@@ -69,6 +69,14 @@ pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge'
 
 `--demo` is searched inside the component's demo section, `--live` inside the live page. Without them you get screenshots and font checks but no `styles.txt`.
 
+## Dialog timing and button motion
+
+```sh
+node scripts/motion.mjs
+```
+
+Ends with `motion: ok` and exit status 0, in about 90s. In all three themes it prints one `ok` line for how long `dialog` and `alert-dialog` animate on opening and closing (live: 140ms; `none` under reduced motion), and for the transition and press scale of the primary, emergency and disabled buttons, at rest and held. Under reduced motion the demo must equal live. Without it the demo keeps its own colour ease and 0.97 press, which live does not have.
+
 ## Emergency takeover
 
 The takeover shows nothing until it is raised, so it has its own script:

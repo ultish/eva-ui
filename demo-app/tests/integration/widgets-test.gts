@@ -238,18 +238,23 @@ module('Integration | Eva widgets', function (hooks) {
         />
       </template>,
     );
-    for (const state of ['disabled', 'readonly'] as const) {
-      value[state] = true;
-      await settled();
-      assert.dom('.eva-input-clear').isNotVisible(state);
-      // even a scripted click must not clear it
-      document.querySelector<HTMLElement>('.eva-input-clear')?.click();
-      assert.strictEqual(value.text, 'TOKYO-3', state);
-      value[state] = false;
-      await settled();
+    const root = document.documentElement;
+    for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) {
+      root.dataset['theme'] = theme;
+      for (const state of ['disabled', 'readonly'] as const) {
+        value[state] = true;
+        await settled();
+        assert.dom('.eva-input-clear').isNotVisible(`${theme} ${state}`);
+        // even a scripted click must not clear it
+        document.querySelector<HTMLElement>('.eva-input-clear')?.click();
+        assert.strictEqual(value.text, 'TOKYO-3', `${theme} ${state}`);
+        value[state] = false;
+        await settled();
+      }
+      assert.dom('.eva-input-clear').isVisible(`${theme} editable`);
     }
-    assert.dom('.eva-input-clear').isVisible('editable');
     await click('.eva-input-clear');
     assert.strictEqual(value.text, '');
+    delete root.dataset['theme'];
   });
 });

@@ -59,6 +59,7 @@ for route in $routes; do
       { echo "missing $theme-page-$route.png"; exit 1; }
   done
 done
+node scripts/phone.mjs
 if [ -n "$server" ]; then
   curl -fsS "http://127.0.0.1:$port/" >/dev/null || { echo 'the dev server that was running is gone'; exit 1; }
   echo 'ok   the dev server that was running is still up'
