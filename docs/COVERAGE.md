@@ -95,7 +95,7 @@ Choices list, floating-ember tooltip and popover comparison (live pages with `?p
 
 Instruments comparison (Alert Flash, Emergency Hex, Countdown):
 
-- Eva's shell gives every `button`, `label` and button-like role `touch-action: manipulation` and no tap highlight. Topo Map's buttons have both; most other ports set neither (only parts of `charts.css` and `instruments.css` do). `pnpm screenshots` now reports `touchAction`.
+- Eva's shell gives every `button`, `label` and button-like role `touch-action: manipulation` and no tap highlight. The theme does the same for every such element under a `data-theme^="eva-"` root (`components.css`), and `demo-app/tests/acceptance/touch-test.ts` checks each demo page in all three themes. `pnpm screenshots` reports `touchAction`.
 - Modern and Mono set type in the bundled `Geist Sans` (static `@fontsource/geist-sans`, 400 to 800). Before, the stack asked for `Geist`, which no bundled face declares, so every component fell back to a system sans. The fix applies to all components.
 - The live page uses the variable `Geist` face. In the alert card the word is 1.071 of the card width against 1.054 live (Original: 0.700 against 0.701).
 - Computed styles and box sizes were compared at 390px with touch, 800px and 1400px in all three themes, with the demo given the live shell's text styles and card widths. What still differs:
