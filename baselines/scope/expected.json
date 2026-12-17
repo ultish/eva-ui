@@ -1,0 +1,83 @@
+[
+ {
+  "why": "font family list differs by name only: same first family plus next/font fallback names; mincho is Shippori Mincho B1 and Geist is Geist Sans here (docs/COVERAGE.md E)",
+  "lines": [
+   "eva-original 1440 .eu-sync-scope | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 1440 .eu-sync-scope .eu-sync-cap | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 1440 .eu-sync-scope .eu-sync-unit | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 1440 .eu-sync-scope .eu-sync-num | fontFamily: live=\"Share Tech Mono\", \"Share Tech Mono Fallback\", monospace | demo=\"Share Tech Mono\", ui-monospace, monospace, monospace",
+   "eva-original 1440 .eu-sync-scope .eu-sync-grid | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 1440 .eu-sync-scope .eu-sync-ref | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 1440 .eu-sync-scope .eu-sync-trace | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 1440 .eu-sync-scope .eu-sync-scope-frame | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 1440 .eu-sync-scope .eu-sync-alarm rect | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 1440 .eu-sync-scope .eu-sync-alarm text | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 390 .eu-sync-scope | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 390 .eu-sync-scope .eu-sync-cap | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 390 .eu-sync-scope .eu-sync-unit | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 390 .eu-sync-scope .eu-sync-num | fontFamily: live=\"Share Tech Mono\", \"Share Tech Mono Fallback\", monospace | demo=\"Share Tech Mono\", ui-monospace, monospace, monospace",
+   "eva-original 390 .eu-sync-scope .eu-sync-grid | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 390 .eu-sync-scope .eu-sync-ref | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 390 .eu-sync-scope .eu-sync-trace | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 390 .eu-sync-scope .eu-sync-scope-frame | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 390 .eu-sync-scope .eu-sync-alarm rect | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 390 .eu-sync-scope .eu-sync-alarm text | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-modern 1440 .eu-sync-scope | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 1440 .eu-sync-scope .eu-sync-cap | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 1440 .eu-sync-scope .eu-sync-unit | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 1440 .eu-sync-scope .eu-sync-num | fontFamily: live=\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, monospace | demo=\"Geist Mono\", ui-monospace, monospace, ui-monospace, monospace",
+   "eva-modern 1440 .eu-sync-scope .eu-sync-grid | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 1440 .eu-sync-scope .eu-sync-ref | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 1440 .eu-sync-scope .eu-sync-trace | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 1440 .eu-sync-scope .eu-sync-scope-frame | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 1440 .eu-sync-scope .eu-sync-alarm rect | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 1440 .eu-sync-scope .eu-sync-alarm text | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 390 .eu-sync-scope | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 390 .eu-sync-scope .eu-sync-cap | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 390 .eu-sync-scope .eu-sync-unit | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 390 .eu-sync-scope .eu-sync-num | fontFamily: live=\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, monospace | demo=\"Geist Mono\", ui-monospace, monospace, ui-monospace, monospace",
+   "eva-modern 390 .eu-sync-scope .eu-sync-grid | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 390 .eu-sync-scope .eu-sync-ref | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 390 .eu-sync-scope .eu-sync-trace | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 390 .eu-sync-scope .eu-sync-scope-frame | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 390 .eu-sync-scope .eu-sync-alarm rect | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 390 .eu-sync-scope .eu-sync-alarm text | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 1440 .eu-sync-scope | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 1440 .eu-sync-scope .eu-sync-cap | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 1440 .eu-sync-scope .eu-sync-unit | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 1440 .eu-sync-scope .eu-sync-num | fontFamily: live=\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, monospace | demo=\"Geist Mono\", ui-monospace, monospace, ui-monospace, monospace",
+   "eva-mono 1440 .eu-sync-scope .eu-sync-grid | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 1440 .eu-sync-scope .eu-sync-ref | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 1440 .eu-sync-scope .eu-sync-trace | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 1440 .eu-sync-scope .eu-sync-scope-frame | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 1440 .eu-sync-scope .eu-sync-alarm rect | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 1440 .eu-sync-scope .eu-sync-alarm text | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 390 .eu-sync-scope | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 390 .eu-sync-scope .eu-sync-cap | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 390 .eu-sync-scope .eu-sync-unit | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 390 .eu-sync-scope .eu-sync-num | fontFamily: live=\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, monospace | demo=\"Geist Mono\", ui-monospace, monospace, ui-monospace, monospace",
+   "eva-mono 390 .eu-sync-scope .eu-sync-grid | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 390 .eu-sync-scope .eu-sync-ref | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 390 .eu-sync-scope .eu-sync-trace | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 390 .eu-sync-scope .eu-sync-scope-frame | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 390 .eu-sync-scope .eu-sync-alarm rect | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 390 .eu-sync-scope .eu-sync-alarm text | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif"
+  ]
+ },
+ {
+  "why": "the demo's column is a different width from the live card, and sizes that follow from it differ (docs/COVERAGE.md E)",
+  "lines": [
+   "eva-original 390 .eu-sync-scope | width: live=302px | demo=342px",
+   "eva-modern 390 .eu-sync-scope | width: live=324px | demo=342px",
+   "eva-mono 390 .eu-sync-scope | width: live=324px | demo=342px"
+  ]
+ },
+ {
+  "why": "the demo column is wider than the live card (about 14px at 1440 in Modern and Mono, more at 390px) and drawing heights, stacking and header wrap follow from that width (docs/COVERAGE.md E, Sync parts)",
+  "lines": [
+   "eva-original 390 .eu-sync-scope | height: live=167.344px | demo=189.516px",
+   "eva-modern 390 .eu-sync-scope | height: live=179.547px | demo=189.516px",
+   "eva-mono 390 .eu-sync-scope | height: live=179.547px | demo=189.516px"
+  ]
+ }
+]
