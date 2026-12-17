@@ -221,7 +221,7 @@
   ]
  },
  {
-  "why": "not yet reviewed",
+  "why": "the same text in the same Barlow Condensed and mincho size, weight and letter-spacing, set in different font files (live: next/font builds, demo: @fontsource), is up to 1.5% wider in the demo; these boxes are as wide as their text",
   "lines": [
    "eva-original 1440 .eu-sync-ro | width: live=135.156px | demo=136.875px",
    "eva-original 1440 .eu-sync-ro-k | width: live=111.156px | demo=112.875px",

@@ -82,35 +82,45 @@
   ]
  },
  {
-  "why": "not yet reviewed",
+  "why": "demo content, not styling: the live preview names another region (HIMALAYAS · KHUMBU, with coordinates), and these two boxes are as wide as their longer line of text",
   "lines": [
-   "eva-original 1440 .eu-tm | width: live=748px | demo=976px",
-   "eva-original 1440 .eu-tm | height: live=573.094px | demo=601.734px",
-   "eva-original 1440 .eu-tm-head | width: live=748px | demo=976px",
    "eva-original 1440 .eu-tm-title | width: live=182.703px | demo=113.406px",
    "eva-original 1440 .eu-tm-sub | width: live=182.703px | demo=113.406px",
-   "eva-original 1440 .eu-tm-stage | width: live=748px | demo=976px",
-   "eva-original 390 .eu-tm | height: live=608.094px | demo=636.734px",
    "eva-original 390 .eu-tm-title | width: live=182.703px | demo=113.406px",
    "eva-original 390 .eu-tm-sub | width: live=182.703px | demo=113.406px",
-   "eva-modern 1440 .eu-tm | width: live=750px | demo=976px",
-   "eva-modern 1440 .eu-tm | height: live=576px | demo=604.641px",
-   "eva-modern 1440 .eu-tm-head | width: live=750px | demo=976px",
    "eva-modern 1440 .eu-tm-title | width: live=162.156px | demo=120.562px",
    "eva-modern 1440 .eu-tm-sub | width: live=162.156px | demo=120.562px",
-   "eva-modern 1440 .eu-tm-stage | width: live=750px | demo=976px",
-   "eva-modern 390 .eu-tm | height: live=611px | demo=639.141px",
    "eva-modern 390 .eu-tm-title | width: live=162.156px | demo=120.562px",
    "eva-modern 390 .eu-tm-sub | width: live=162.156px | demo=120.562px",
-   "eva-mono 1440 .eu-tm | width: live=750px | demo=976px",
-   "eva-mono 1440 .eu-tm | height: live=576px | demo=604.641px",
-   "eva-mono 1440 .eu-tm-head | width: live=750px | demo=976px",
    "eva-mono 1440 .eu-tm-title | width: live=162.156px | demo=120.562px",
    "eva-mono 1440 .eu-tm-sub | width: live=162.156px | demo=120.562px",
-   "eva-mono 1440 .eu-tm-stage | width: live=750px | demo=976px",
-   "eva-mono 390 .eu-tm | height: live=611px | demo=639.141px",
    "eva-mono 390 .eu-tm-title | width: live=162.156px | demo=120.562px",
    "eva-mono 390 .eu-tm-sub | width: live=162.156px | demo=120.562px"
+  ]
+ },
+ {
+  "why": "demo content, not styling: the demo passes a footer (CONTOUR INTERVAL 150M · DATUM MSL) and the live preview has none, so the demo card is taller",
+  "lines": [
+   "eva-original 1440 .eu-tm | height: live=573.094px | demo=601.734px",
+   "eva-original 390 .eu-tm | height: live=608.094px | demo=636.734px",
+   "eva-modern 1440 .eu-tm | height: live=576px | demo=604.641px",
+   "eva-modern 390 .eu-tm | height: live=611px | demo=639.141px",
+   "eva-mono 1440 .eu-tm | height: live=576px | demo=604.641px",
+   "eva-mono 390 .eu-tm | height: live=611px | demo=639.141px"
+  ]
+ },
+ {
+  "why": "page layout, not styling: the card fills its column, which is 976px on the demo page and 748px (750px in Modern and Mono) in the live preview at 1440",
+  "lines": [
+   "eva-original 1440 .eu-tm | width: live=748px | demo=976px",
+   "eva-original 1440 .eu-tm-head | width: live=748px | demo=976px",
+   "eva-original 1440 .eu-tm-stage | width: live=748px | demo=976px",
+   "eva-modern 1440 .eu-tm | width: live=750px | demo=976px",
+   "eva-modern 1440 .eu-tm-head | width: live=750px | demo=976px",
+   "eva-modern 1440 .eu-tm-stage | width: live=750px | demo=976px",
+   "eva-mono 1440 .eu-tm | width: live=750px | demo=976px",
+   "eva-mono 1440 .eu-tm-head | width: live=750px | demo=976px",
+   "eva-mono 1440 .eu-tm-stage | width: live=750px | demo=976px"
   ]
  }
 ]

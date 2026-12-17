@@ -24,7 +24,7 @@ The command starts its own demo server on a free port and stops it when it finis
 | `cards.txt` | charts only: computed styles, text and box of every element of every card, the hover tooltips and SPIKE/RESET, per theme and width. Only differences are listed, one line each, marked as in `styles.txt`. Boxes may differ by 3px. |
 | `index.html` | demo and live side by side, per theme and width. Open it in a browser. |
 
-`styles.txt` needs to know which elements to compare. `button` has this built in; for another component pass `--live <selector> --demo <selector>`.
+`styles.txt` needs to know which elements to compare: the `PARTS` list in `scripts/screenshots.mjs`. A component with no entry there gets screenshots, font checks and the offline check. For a one-off look at one pair of parts, pass `--live <selector> --demo <selector> --refresh`; it writes what it fetched to the output folder and leaves `baselines/` alone.
 
 The command prints `screenshots: ok` and exits 0 when only the differences listed in `baselines/<name>/expected.json` remain. It exits 1 and prints any other difference. It also exits 1 if a selector matches nothing, a font the demo asks for never loads, or the demo requests another host.
 
@@ -34,7 +34,9 @@ If a page overflows the viewport, Chrome lays it out wider and zooms out. The co
 
 The live pages are captured with `?post=0`, which turns off bloom, grain and vignette, because the demo does not have them.
 
-A component with no live Eva page (for example `menu`) gets demo screenshots only, and the command says so.
+A component with no live Eva page (for example `menu`) gets demo screenshots only, and the command says so. That is saved too, so it needs no network either.
+
+Styles are read with every endless animation (blinking lamps and alarms) held at the start of its first run, so the result does not depend on when they are read.
 
 ## Compare computed styles
 
@@ -60,5 +62,7 @@ Each component group is one page: `/actions`, `/forms`, `/feedback`, `/data` and
 ## Add a component to the demo
 
 Add a `<Specimen @name="..." @title="...">` to the group's template in `demo-app/app/templates/`. Set `@name` to the component's name in the live site URL (`/ui/evangelion/components/<name>`), so `pnpm screenshots <name>` finds both sides.
+
+Then run `pnpm screenshots <name> --refresh` once and commit `baselines/<name>/`.
 
 To add a group, add one line to `demo-app/app/pages.ts` and a template with the same name.

@@ -47,7 +47,7 @@ pnpm screenshots button --refresh
 sh .claude/skills/verify-eva-ui/verdict.sh
 ```
 
-It runs `button` with `www.ff.bio` unresolvable (must pass), then with a broken `letter-spacing` (must exit 1 and print that difference). It restores the stylesheet and ends with `verdict: ok`.
+With `www.ff.bio` unresolvable it checks that every gallery component has saved live values, that `button` and `badge` pass, that the pressed `topo-map` view button gets its focus ring, and that `line-chart` passes with its alarm blink shifted into the dim half. Then it runs `button` with a broken `letter-spacing` (must exit 1 and print that difference). It restores the stylesheets and ends with `verdict: ok`.
 
 ## Canvas instruments
 
@@ -61,13 +61,22 @@ It ends with `canvases: ok` and exit status 0. It checks, in all three themes, t
 
 In Modern and Mono the Waveform card's title is about 4px wider with bundled Geist, so at exactly live's width the demo's readout wraps under the title while live has under 3px to spare; `canvases.mjs` gives the demo card those 4px.
 
-`button`, `area-chart`, `bar-chart`, `line-chart`, `hex-field` and `waveform` have their parts built in. For any other component, name one pair of selectors:
+Every component in the gallery has saved live values, so `pnpm screenshots <name>` needs no network for any of them. The charts, `button`, the canvas instruments and the other instruments with a `PARTS` entry in `scripts/screenshots.mjs` compare styles part by part. The rest get screenshots, font checks and the offline check, but no `styles.txt`:
 
 ```sh
-pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge'
+DIR="${YAGURA_EVIDENCE:-$(mktemp -d)}"
+pnpm screenshots badge --out "$DIR"
 ```
 
-`--demo` is searched inside the component's demo section, `--live` inside the live page. Without them you get screenshots and font checks but no `styles.txt`. The first run of such a component, or of new selectors, needs `--refresh`.
+For a one-off look at one pair of parts, name the selectors and add `--refresh`. It needs `www.ff.bio`, writes what it fetched under `$DIR`, leaves `baselines/` alone and has no expected differences, so it exits 1 on any difference:
+
+```sh
+pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge' --refresh
+```
+
+`--demo` is searched inside the component's demo section, `--live` inside the live page. To keep a comparison, add the parts to `PARTS`, run `--refresh --accept`, and give the new lines a `why`.
+
+A live component with no page is saved as such and the run prints `no live Eva page for "<name>"` (`menu`, `dropdown`, `join` and others).
 
 ## Emergency takeover
 
@@ -80,7 +89,7 @@ node scripts/emergency.mjs --out "$DIR"
 
 - Ends with `emergency: ok` and exit status 0.
 - For all three themes at 1440px and 390px touch it raises each of the three live triggers on both sides and compares every part's computed style (strobe lit and dark), the tile layout and ignition delays, and reduced motion. On the demo it also checks that Tab stays on ACKNOWLEDGE, and that Escape and ACKNOWLEDGE (click or tap) close it, unlock scrolling and return focus to the trigger.
-- `$DIR/emergency/styles.txt` lists every check; `!` lines are differences. Expected differences are not listed: ACKNOWLEDGE's noise, shadow and (outside reduced motion) transition, and dock text boxes within 8px in Modern and Mono. `<theme>-<width>-demo-<lit|dark>.png` and `<theme>-<width>-live-<lit|dark>.webp` (saved) are the open takeover. The live side is read from `baselines/emergency/`.
+- `$DIR/emergency/styles.txt` lists every check; `!` lines are differences. Expected differences are not listed: ACKNOWLEDGE's noise, shadow and (outside reduced motion) transition, and dock text boxes within 8px in Modern and Mono. `<theme>-<width>-demo-<lit|dark>.png` and `<theme>-<width>-live-<lit|dark>.webp` (saved) are the open takeover. The live side is read from `baselines/emergency/takeover.json` and the `-lit` and `-dark` shots beside it.
 
 ## Gotchas
 
@@ -88,6 +97,7 @@ node scripts/emergency.mjs --out "$DIR"
 - A `note: <theme> <demo|live> page is laid out <n>px wide, not 390px: it overflows` line means that side's `-390` shots and `390` styles are of an `<n>px` layout, zoomed out, even though `390 media` still says `max-width:600px=true`. Do not take them as true 390px. It does not fail the run.
 - For `dialog`, `alert-dialog`, `popover` and `tooltip`, look at the `-open` shots. The script fails if the mouse does not reach the trigger, but it does not check that the component opened.
 - `--refresh` loads live pages with `?post=0` (no bloom, grain or vignette).
+- Endless animations (blinking lamps and alarms) are held at the start of their first run before styles are read, on both sides.
 - Sizes differ when the two pages use different label text; compare height, padding and type before width.
 - Some live entries are under `/blocks/`, and some demo components (`menu`) have no live page.
 

@@ -145,4 +145,6 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 
 Line chart at 390px (2026-12-17, defect): in Modern and Mono the demo's status row wraps onto a second line where live keeps one, so the card is 28px taller. The demo's static Geist faces are up to 3px wider per item than live's variable font. Listed in `baselines/line-chart/expected.json`; not fixed.
 
-Topo Map (2026-12-17, to check): the demo's card is 976px wide against live's 748px at 1440, and its title and subtitle are 113px against 183px. Neither has been looked at; both are `not yet reviewed` in `baselines/topo-map/expected.json`.
+Topo Map (2026-12-17, checked): the demo's card is wider than live's (the demo page's column), its title block narrower and its card taller (the demo uses another region name and adds a footer). These are demo content, not styling; reasons are in `baselines/topo-map/expected.json`.
+
+Connectors (2026-12-17, fixed): the bars now have `touch-action: manipulation` and no tap highlight, as on live. Live applies both to every button, tab, radio, switch, checkbox and label (`evangelion.css`, MICRO-INTERACTIONS); the port has not been checked for this on all of them.

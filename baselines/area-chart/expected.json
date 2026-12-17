@@ -83,7 +83,7 @@
   ]
  },
  {
-  "why": "there on the live page and demo when the values were saved; not yet reviewed",
+  "why": "the same text in the same Geist size, weight and letter-spacing, set in different font files (live: next/font builds, demo: @fontsource), is up to 1.5% wider in the demo; these boxes are as wide as their text",
   "lines": [
    "eva-modern 1440 title | width: live=328.859px | demo=336.188px",
    "eva-modern 1440 desc | width: live=328.859px | demo=336.188px",

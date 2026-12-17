@@ -136,7 +136,7 @@
      "opacity": "1",
      "boxShadow": "none",
      "touchAction": "manipulation",
-     "focus": "not reachable",
+     "focus": "solid 2px rgb(244, 232, 220) +2px",
      "reducedMotion": "animation none 0s, transition 0.12s, 0.12s, running 0"
     },
     ".eu-tm-stage": {
@@ -1392,7 +1392,7 @@
      "opacity": "1",
      "boxShadow": "none",
      "touchAction": "manipulation",
-     "focus": "not reachable",
+     "focus": "solid 2px rgb(244, 232, 220) +2px",
      "reducedMotion": "animation none 0s, transition 0.12s, 0.12s, running 0"
     },
     ".eu-tm-stage": {
@@ -2648,7 +2648,7 @@
      "opacity": "1",
      "boxShadow": "rgba(213, 180, 101, 0.55) 0px 0px 0px 1px inset",
      "touchAction": "manipulation",
-     "focus": "not reachable",
+     "focus": "solid 1px rgb(213, 180, 101) +2px",
      "reducedMotion": "animation none 0s, transition 0.12s, 0.12s, running 0"
     },
     ".eu-tm-stage": {
@@ -3904,7 +3904,7 @@
      "opacity": "1",
      "boxShadow": "rgba(213, 180, 101, 0.55) 0px 0px 0px 1px inset",
      "touchAction": "manipulation",
-     "focus": "not reachable",
+     "focus": "solid 1px rgb(213, 180, 101) +2px",
      "reducedMotion": "animation none 0s, transition 0.12s, 0.12s, running 0"
     },
     ".eu-tm-stage": {
@@ -5160,7 +5160,7 @@
      "opacity": "1",
      "boxShadow": "none",
      "touchAction": "manipulation",
-     "focus": "not reachable",
+     "focus": "solid 1px rgb(233, 233, 233) +2px",
      "reducedMotion": "animation none 0s, transition 0.12s, 0.12s, running 0"
     },
     ".eu-tm-stage": {
@@ -6416,7 +6416,7 @@
      "opacity": "1",
      "boxShadow": "none",
      "touchAction": "manipulation",
-     "focus": "not reachable",
+     "focus": "solid 1px rgb(233, 233, 233) +2px",
      "reducedMotion": "animation none 0s, transition 0.12s, 0.12s, running 0"
     },
     ".eu-tm-stage": {

@@ -215,11 +215,5 @@
    "eva-mono 390 | card0 eu-lc-alarm>span #0 box: live=130 122 80 22 | demo=128 150 82 22",
    "eva-mono 390 | card0 eu-lc-alarm>span #1 box: live=216 122 65 22 | demo=216 150 65 22"
   ]
- },
- {
-  "why": "not yet reviewed",
-  "lines": [
-   "eva-original 1440 alarm | opacity: live=1 | demo=0.25"
-  ]
  }
 ]

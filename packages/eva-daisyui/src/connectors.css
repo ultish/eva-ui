@@ -147,6 +147,9 @@
       box-shadow: 0 0 0.7cqw color-mix(in srgb, var(--cb-fill) 36%, transparent);
       cursor: pointer;
       appearance: none;
+      /* as on the live page, where every button has both */
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
     .eu-cb-bar[data-engaged="true"] {
       --cb-fill: var(--cb-on);

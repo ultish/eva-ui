@@ -566,22 +566,5 @@
    "eva-mono 390 .eu-cb-plate span | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, sans-serif",
    "eva-mono 390 .eu-cb-hz | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif"
   ]
- },
- {
-  "why": "there on the live page and demo when the values were saved; not yet reviewed",
-  "lines": [
-   "eva-original 1440 .eu-cb-bar[data-engaged=\"true\"] | touchAction: live=manipulation | demo=auto",
-   "eva-original 1440 .eu-cb-bar[data-engaged=\"false\"] | touchAction: live=manipulation | demo=auto",
-   "eva-original 390 .eu-cb-bar[data-engaged=\"true\"] | touchAction: live=manipulation | demo=auto",
-   "eva-original 390 .eu-cb-bar[data-engaged=\"false\"] | touchAction: live=manipulation | demo=auto",
-   "eva-modern 1440 .eu-cb-bar[data-engaged=\"true\"] | touchAction: live=manipulation | demo=auto",
-   "eva-modern 1440 .eu-cb-bar[data-engaged=\"false\"] | touchAction: live=manipulation | demo=auto",
-   "eva-modern 390 .eu-cb-bar[data-engaged=\"true\"] | touchAction: live=manipulation | demo=auto",
-   "eva-modern 390 .eu-cb-bar[data-engaged=\"false\"] | touchAction: live=manipulation | demo=auto",
-   "eva-mono 1440 .eu-cb-bar[data-engaged=\"true\"] | touchAction: live=manipulation | demo=auto",
-   "eva-mono 1440 .eu-cb-bar[data-engaged=\"false\"] | touchAction: live=manipulation | demo=auto",
-   "eva-mono 390 .eu-cb-bar[data-engaged=\"true\"] | touchAction: live=manipulation | demo=auto",
-   "eva-mono 390 .eu-cb-bar[data-engaged=\"false\"] | touchAction: live=manipulation | demo=auto"
-  ]
  }
 ]

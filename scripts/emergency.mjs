@@ -186,7 +186,7 @@ function compare(heading, live, demo) {
 }
 
 const baseline = fileURLToPath(new URL('../baselines/emergency', import.meta.url));
-const liveFile = path.join(baseline, 'live.json');
+const liveFile = path.join(baseline, 'takeover.json');
 const saved = values.refresh ? {} : await readJson(liveFile);
 if (!saved) {
   console.error('emergency: there are no saved live values: run again with --refresh (needs www.ff.bio)');
@@ -279,7 +279,7 @@ try {
   );
   if (values.refresh) await writeJson(liveFile, saved);
   for (const file of await readdir(baseline)) {
-    if (file.endsWith('.webp')) await copyFile(path.join(baseline, file), path.join(out, file));
+    if (/-(lit|dark)\.webp$/.test(file)) await copyFile(path.join(baseline, file), path.join(out, file));
   }
 } catch (error) {
   failures.push(error.message);

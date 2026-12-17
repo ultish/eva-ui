@@ -308,6 +308,21 @@ function computed(element, props) {
 }
 
 /**
+ * Holds every endless animation at the start of its first run, so a blinking
+ * part reads the same on both sides and on every run.
+ */
+function freeze(page) {
+  return page.evaluate(() => {
+    for (const animation of document.getAnimations()) {
+      const { iterations, delay } = animation.effect.getTiming();
+      if (iterations !== Infinity) continue;
+      animation.pause();
+      animation.currentTime = delay;
+    }
+  });
+}
+
+/**
  * Tabs through the page once and returns, for each element, the outline it has
  * with keyboard focus, or 'not reachable' within 200 Tab presses.
  */
@@ -323,14 +338,13 @@ async function focusRings(page, elements) {
       if (at !== document.body) window.__firstFocus ??= at;
       const s = getComputedStyle(at);
       return {
-        index: targets.indexOf(at),
+        // two parts may be the same element, such as the pressed view button
+        indices: targets.flatMap((target, n) => (target === at ? [n] : [])),
         ring: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor} +${s.outlineOffset}`,
       };
     }, ...elements);
     if (hit === 'end') break;
-    elements.forEach((element, n) => {
-      if (hit.index >= 0 && element === elements[hit.index]) rings[n] = hit.ring;
-    });
+    for (const n of hit.indices) rings[n] = hit.ring;
   }
   await page.evaluate(() => {
     delete window.__firstFocus;
@@ -349,6 +363,7 @@ const motion = (el) => {
 async function measure(page, side, scope) {
   const result = { media: await page.evaluate(media) };
   const found = [];
+  await freeze(page);
   for (const [name, live, demo] of parts) {
     const selector = `${scope} ${side === 'live' ? live : demo}`;
     const element = await page.$(selector);
@@ -481,7 +496,10 @@ async function shootLive(page, theme, file) {
 }
 
 const directory = path.resolve(values.out, component);
-const baseline = path.resolve(values.baselines, component);
+// Selectors given by hand are a one-off look: what is fetched for them goes to
+// the output folder and leaves the saved values alone.
+const baseline =
+  values.live && values.refresh ? directory : path.resolve(values.baselines, component);
 const liveFile = path.join(baseline, 'live.json');
 const expectedFile = path.join(baseline, 'expected.json');
 const combos = Object.keys(THEMES).flatMap((theme) =>
@@ -646,7 +664,7 @@ try {
     const { suffix, width } = viewport;
     const figure = async (name, caption) => {
       const png = `${theme}-${name}${suffix}.${name.startsWith('live') ? 'webp' : 'png'}`;
-      if (name.startsWith('live')) {
+      if (name.startsWith('live') && baseline !== directory) {
         await copyFile(path.join(baseline, png), path.join(directory, png));
       }
       return `<figure><figcaption>${caption}</figcaption><img src="${png}"></figure>`;
