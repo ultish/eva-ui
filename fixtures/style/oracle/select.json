@@ -112,14 +112,14 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "auto",
-          "transitionDuration": "0.2s",
-          "transitionProperty": "color, background-color"
+          "transitionDuration": "0s",
+          "transitionProperty": "none"
         },
         "reduced": {
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.2s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -192,14 +192,14 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "auto",
-          "transitionDuration": "0.2s",
-          "transitionProperty": "color, background-color"
+          "transitionDuration": "0s",
+          "transitionProperty": "none"
         },
         "reduced": {
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.2s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -273,19 +273,19 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "manipulation",
-          "transitionDuration": "0s",
-          "transitionProperty": "all"
+          "transitionDuration": "0.12s, 0.12s, 0.12s, 0.12s",
+          "transitionProperty": "background-color, border-color, color, scale"
         },
         "focus": {
           "demo": "solid 1px rgb(213, 180, 101) +2px",
           "reference": "solid 1px rgb(213, 180, 101) +2px"
         },
         "press": {
-          "demo": "none",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "pressReduced": {
-          "demo": "none",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "reduced": {
@@ -293,7 +293,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "32px",
-            "transitionDuration": "0s"
+            "transitionDuration": "0.12s, 0.12s, 0.12s, 0.12s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -450,14 +450,14 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "auto",
-          "transitionDuration": "0.2s",
-          "transitionProperty": "color, background-color"
+          "transitionDuration": "0s",
+          "transitionProperty": "none"
         },
         "reduced": {
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.2s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -530,14 +530,14 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "auto",
-          "transitionDuration": "0.2s",
-          "transitionProperty": "color, background-color"
+          "transitionDuration": "0s",
+          "transitionProperty": "none"
         },
         "reduced": {
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.2s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -611,19 +611,19 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "manipulation",
-          "transitionDuration": "0s",
-          "transitionProperty": "all"
+          "transitionDuration": "0.12s, 0.12s, 0.12s, 0.12s",
+          "transitionProperty": "background-color, border-color, color, scale"
         },
         "focus": {
           "demo": "solid 1px rgb(213, 180, 101) +2px",
           "reference": "solid 1px rgb(213, 180, 101) +2px"
         },
         "press": {
-          "demo": "none",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "pressReduced": {
-          "demo": "none",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "reduced": {
@@ -631,7 +631,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "32px",
-            "transitionDuration": "0s"
+            "transitionDuration": "0.12s, 0.12s, 0.12s, 0.12s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -790,14 +790,14 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "auto",
-          "transitionDuration": "0.2s",
-          "transitionProperty": "color, background-color"
+          "transitionDuration": "0s",
+          "transitionProperty": "none"
         },
         "reduced": {
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.2s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -870,14 +870,14 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "auto",
-          "transitionDuration": "0.2s",
-          "transitionProperty": "color, background-color"
+          "transitionDuration": "0s",
+          "transitionProperty": "none"
         },
         "reduced": {
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.2s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -951,19 +951,19 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "manipulation",
-          "transitionDuration": "0s",
-          "transitionProperty": "all"
+          "transitionDuration": "0.12s, 0.12s, 0.12s, 0.12s",
+          "transitionProperty": "background-color, border-color, color, scale"
         },
         "focus": {
           "demo": "solid 1px rgb(233, 233, 233) +2px",
           "reference": "solid 1px rgb(233, 233, 233) +2px"
         },
         "press": {
-          "demo": "none",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "pressReduced": {
-          "demo": "none",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "reduced": {
@@ -971,7 +971,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "32px",
-            "transitionDuration": "0s"
+            "transitionDuration": "0.12s, 0.12s, 0.12s, 0.12s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1128,14 +1128,14 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "auto",
-          "transitionDuration": "0.2s",
-          "transitionProperty": "color, background-color"
+          "transitionDuration": "0s",
+          "transitionProperty": "none"
         },
         "reduced": {
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.2s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1208,14 +1208,14 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "auto",
-          "transitionDuration": "0.2s",
-          "transitionProperty": "color, background-color"
+          "transitionDuration": "0s",
+          "transitionProperty": "none"
         },
         "reduced": {
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.2s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1289,19 +1289,19 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "manipulation",
-          "transitionDuration": "0s",
-          "transitionProperty": "all"
+          "transitionDuration": "0.12s, 0.12s, 0.12s, 0.12s",
+          "transitionProperty": "background-color, border-color, color, scale"
         },
         "focus": {
           "demo": "solid 1px rgb(233, 233, 233) +2px",
           "reference": "solid 1px rgb(233, 233, 233) +2px"
         },
         "press": {
-          "demo": "none",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "pressReduced": {
-          "demo": "none",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "reduced": {
@@ -1309,7 +1309,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "32px",
-            "transitionDuration": "0s"
+            "transitionDuration": "0.12s, 0.12s, 0.12s, 0.12s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1468,14 +1468,14 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "auto",
-          "transitionDuration": "0.2s",
-          "transitionProperty": "color, background-color"
+          "transitionDuration": "0s",
+          "transitionProperty": "none"
         },
         "reduced": {
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.2s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1548,14 +1548,14 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "auto",
-          "transitionDuration": "0.2s",
-          "transitionProperty": "color, background-color"
+          "transitionDuration": "0s",
+          "transitionProperty": "none"
         },
         "reduced": {
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.2s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1629,19 +1629,19 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "manipulation",
-          "transitionDuration": "0s",
-          "transitionProperty": "all"
+          "transitionDuration": "0.12s, 0.12s, 0.12s, 0.12s",
+          "transitionProperty": "background-color, border-color, color, scale"
         },
         "focus": {
           "demo": "solid 2px rgb(244, 232, 220) +2px",
           "reference": "solid 2px rgb(244, 232, 220) +2px"
         },
         "press": {
-          "demo": "none",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "pressReduced": {
-          "demo": "none",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "reduced": {
@@ -1649,7 +1649,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "32px",
-            "transitionDuration": "0s"
+            "transitionDuration": "0.12s, 0.12s, 0.12s, 0.12s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1806,14 +1806,14 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "auto",
-          "transitionDuration": "0.2s",
-          "transitionProperty": "color, background-color"
+          "transitionDuration": "0s",
+          "transitionProperty": "none"
         },
         "reduced": {
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.2s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1886,14 +1886,14 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "auto",
-          "transitionDuration": "0.2s",
-          "transitionProperty": "color, background-color"
+          "transitionDuration": "0s",
+          "transitionProperty": "none"
         },
         "reduced": {
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.2s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1967,19 +1967,19 @@
           "paddingTop": "8px",
           "textTransform": "none",
           "touchAction": "manipulation",
-          "transitionDuration": "0s",
-          "transitionProperty": "all"
+          "transitionDuration": "0.12s, 0.12s, 0.12s, 0.12s",
+          "transitionProperty": "background-color, border-color, color, scale"
         },
         "focus": {
           "demo": "solid 2px rgb(244, 232, 220) +2px",
           "reference": "solid 2px rgb(244, 232, 220) +2px"
         },
         "press": {
-          "demo": "none",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "pressReduced": {
-          "demo": "none",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "reduced": {
@@ -1987,7 +1987,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "32px",
-            "transitionDuration": "0s"
+            "transitionDuration": "0.12s, 0.12s, 0.12s, 0.12s"
           },
           "reference": {
             "animationDuration": "0s",

@@ -233,6 +233,8 @@
     }
     .input { height: auto; }
     .textarea { min-height: 0; }
+    /* Eva leaves touch behaviour on text fields to the browser */
+    .input, .textarea { touch-action: auto; }
     .select {
       height: auto;
       padding-block: 8px;
@@ -253,6 +255,8 @@
       color: var(--eu-accent);
     }
     .fieldset-legend { padding: 0; margin-block-end: 6px; font-size: 12px; }
+    .label:where(:not(p)) { font-size: 12px; }
+    .fieldset { padding-block: 0; }
     /* a <p class="label"> is daisyUI's hint line, not a field name: Eva's description type */
     p.label {
       font: 400 12px / 1.45 var(--eva-mono);
@@ -271,6 +275,24 @@
       text-transform: uppercase;
     }
 
+    /* Pressables answer at once: a 120ms colour ease and a slight scale. Eva
+       keeps the scale under reduced motion for these (its parts are not
+       button elements, or its press rule outranks the reduced one). */
+    .checkbox, .select, .toggle {
+      transition:
+        background-color 120ms ease,
+        border-color 120ms ease,
+        color 120ms ease,
+        scale 120ms var(--eu-ease-out);
+    }
+    :is(.checkbox, .select, .toggle):not(:disabled):active { scale: 0.97; }
+
+    /* no 300ms tap delay and no grey tap flash on phones */
+    :is(.checkbox, .radio, .toggle, .eva-row, .label:not(p), .fieldset-legend, .eva-field-label, .eva-input-clear, .eva-seg-item) {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
     /* Select list (customizable select; other browsers keep their native list):
        Eva's select content, selected item and highlighted item. The open list
        replaces the trigger's ring, which daisyUI would draw in the ink colour. */
@@ -286,6 +308,7 @@
       color: var(--eu-ink);
       font: var(--eva-label);
       letter-spacing: 0.05em;
+      transition: none;
     }
     .select option::checkmark { content: "▶"; font-size: 9px; }
     .select option:checked { background-color: var(--eu-surface-2); color: var(--eu-accent); }
@@ -361,9 +384,24 @@
       color: var(--eu-accent);
       box-shadow: none;
     }
-    /* Eva's 16px thumb; daisyUI would stretch it to half the track */
-    .toggle:before { width: 16px; height: 16px; }
-    .toggle:checked:before, .toggle[aria-checked="true"]:before { justify-self: end; }
+    /* Eva's 16px thumb; daisyUI would stretch it to half the track. daisyUI
+       moves it by resizing grid columns: hold one column and slide it as Eva
+       does. */
+    .toggle, .toggle:checked, .toggle[aria-checked="true"], .toggle:indeterminate { grid-template-columns: 100%; }
+    .toggle:before {
+      grid-column-start: 1;
+      justify-self: start;
+      width: 16px;
+      height: 16px;
+      translate: none;
+      transform: none;
+      transition: transform 120ms var(--eu-ease-out);
+    }
+    .toggle:indeterminate:before { transform: translateX(10.5px); }
+    .toggle:checked:before, .toggle[aria-checked="true"]:before { transform: translateX(21px); }
+    @media (prefers-reduced-motion: reduce) {
+      .toggle:before { transition: none; }
+    }
     .toggle:checked, .toggle[aria-checked="true"] {
       border-color: var(--eu-mint);
       color: var(--eu-mint);
@@ -375,6 +413,8 @@
        the track from --eva-pct (0-100%), kept in sync by the eva range-fill modifier. Without
        the modifier the track shows no fill. */
     .range {
+      cursor: ew-resize;
+      touch-action: none;
       --range-fill: 0;
       --range-thumb-size: 18px;
       --range-thumb: var(--eu-ink);
@@ -479,7 +519,6 @@
     .eva-seg-item:not(:disabled):active { scale: 0.97; }
     /* reduced motion keeps the colour fades and drops the press movement */
     @media (prefers-reduced-motion: reduce) {
-      .eva-seg-item:not(:disabled):active,
       .btn:not(:disabled, .btn-disabled):active { scale: none; }
     }
 

@@ -30,7 +30,7 @@ pnpm check:styles button --update
 - It exits 1 with `no oracle` until you run `--update` for a new component.
 - One headless Chrome, two iframes (reference CSS, compiled demo CSS). Themes `eva-original`, `eva-modern`, `eva-mono`, viewports 1440 and 390 with touch. Focus comes from real Tab presses. Reduced motion is emulated, and the resting read is pinned to `prefers-reduced-motion: no-preference`.
 - `--update` rewrites the oracle and prints each gap in `background`, `color`, borders, type, padding, shadow, focus, transition and reduced motion. A gap is a difference to explain. The check itself fails only when a later run drifts from the committed oracle.
-- Covered now: `button`, `badge`. Add a component by appending to `fixtures/style/parts.mjs` (the class names have to appear in that file, or daisyUI omits the component CSS), then `--update`.
+- Covered now: `button`, `badge`, `join`, `input`, `select`, `checkbox`, `radio`, `switch`, `slider`, `file-input`, `fieldset`. Parts with no counterpart in the reference are frozen, not compared, and the gaps left are listed with reasons in `docs/COVERAGE.md` §F. Add a component by appending to `fixtures/style/parts.mjs` (the class names have to appear in that file, or daisyUI omits the component CSS), then `--update`.
 - Both sides use the demo's bundled `@fontsource` faces. The reference variables are bound in `fixtures/style/reference-fonts.css`. A computed family name is what is compared. The loaded-face check stays in `pnpm screenshots`.
 
 Button matches the reference on colour, padding, border, type, shadow and focus. Two transition differences are frozen in the oracle:
@@ -39,6 +39,8 @@ Button matches the reference on colour, padding, border, type, shadow and focus.
 - Reduced motion: the reference computed `transitionDuration` is `0s` (`.eu-btn { transition: none }`). The demo keeps `0.1s, 0.12s, 0.12s, 0.12s, 0.12s`.
 
 Badge matches on every compared property.
+
+The form parts also read pseudo-elements, the range's shadow-tree track and thumb (through DevTools), fixed box sizes, and `scale` while the mouse holds a pressable part (`press`, `pressReduced`).
 
 ## Driving the manual live comparison
 

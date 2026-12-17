@@ -31,7 +31,7 @@
           "paddingRight": "10px",
           "paddingTop": "0",
           "textTransform": "none",
-          "touchAction": "auto",
+          "touchAction": "manipulation",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -116,7 +116,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -287,7 +287,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -371,7 +371,7 @@
           "paddingRight": "0",
           "paddingTop": "0",
           "textTransform": "uppercase",
-          "touchAction": "auto",
+          "touchAction": "manipulation",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -452,7 +452,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -541,7 +541,7 @@
           "paddingRight": "10px",
           "paddingTop": "0",
           "textTransform": "none",
-          "touchAction": "auto",
+          "touchAction": "manipulation",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -626,7 +626,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -797,7 +797,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -881,7 +881,7 @@
           "paddingRight": "0",
           "paddingTop": "0",
           "textTransform": "uppercase",
-          "touchAction": "auto",
+          "touchAction": "manipulation",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -962,7 +962,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -1053,7 +1053,7 @@
           "paddingRight": "10px",
           "paddingTop": "0",
           "textTransform": "none",
-          "touchAction": "auto",
+          "touchAction": "manipulation",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -1138,7 +1138,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -1309,7 +1309,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -1393,7 +1393,7 @@
           "paddingRight": "0",
           "paddingTop": "0",
           "textTransform": "uppercase",
-          "touchAction": "auto",
+          "touchAction": "manipulation",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -1474,7 +1474,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -1563,7 +1563,7 @@
           "paddingRight": "10px",
           "paddingTop": "0",
           "textTransform": "none",
-          "touchAction": "auto",
+          "touchAction": "manipulation",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -1648,7 +1648,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -1819,7 +1819,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -1903,7 +1903,7 @@
           "paddingRight": "0",
           "paddingTop": "0",
           "textTransform": "uppercase",
-          "touchAction": "auto",
+          "touchAction": "manipulation",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -1984,7 +1984,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -2075,7 +2075,7 @@
           "paddingRight": "10px",
           "paddingTop": "0",
           "textTransform": "none",
-          "touchAction": "auto",
+          "touchAction": "manipulation",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -2160,7 +2160,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -2331,7 +2331,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -2415,7 +2415,7 @@
           "paddingRight": "0",
           "paddingTop": "0",
           "textTransform": "uppercase",
-          "touchAction": "auto",
+          "touchAction": "manipulation",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -2496,7 +2496,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -2585,7 +2585,7 @@
           "paddingRight": "10px",
           "paddingTop": "0",
           "textTransform": "none",
-          "touchAction": "auto",
+          "touchAction": "manipulation",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -2670,7 +2670,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -2841,7 +2841,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -2925,7 +2925,7 @@
           "paddingRight": "0",
           "paddingTop": "0",
           "textTransform": "uppercase",
-          "touchAction": "auto",
+          "touchAction": "manipulation",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },
@@ -3006,7 +3006,7 @@
           "paddingRight": "10px",
           "paddingTop": "8px",
           "textTransform": "none",
-          "touchAction": "manipulation",
+          "touchAction": "auto",
           "transitionDuration": "0s",
           "transitionProperty": "all"
         },

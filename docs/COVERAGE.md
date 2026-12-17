@@ -140,3 +140,41 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 - The model is `SyncModel` (a class with a tracked `reading`) in place of React's `useSyncModel`; a part given `@model` shares its clock, otherwise it runs its own. The clock runs on `requestAnimationFrame` only while an observed drawing is on screen and the tab is visible; reduced motion and `@paused` draw still frames and a scenario change jumps to its end.
 - The live "PLATES ON/OFF" switch is not documented; the demo's switch hides the header plate and the scope's alarm plate.
 
+
+## F. Local style check: form controls and the button join (2026-12-17)
+
+`pnpm check:styles join input select checkbox radio switch slider file-input fieldset` compares the reference CSS with the theme in all three themes at 1440 and 390 touch.
+
+**No counterpart in the reference styles.** Their readings are frozen or borrowed, not proof of parity:
+
+- **File input.** Eva has none. The frame is compared with `.eu-input` (THEME-GUIDE D7). The file button is frozen only.
+- **Fieldset hint** (`p.label`). Frozen only. The fieldset, legend and label are compared with `.eu-field` and `.eu-field-label`.
+- **Button join** (`.join > .join-item`). Eva has no joined button group. Each item is compared with `.eu-btn`. Eva's own joined control, `.eu-seg`, is compared with `.eva-seg` in the same oracle.
+
+**Fixed by this check:** the switch thumb now slides 120ms (none under reduced motion); checkbox, switch and select trigger ease colours over 120ms and scale to 0.97 while pressed; select options no longer transition; segmented items keep the press scale under reduced motion, as the reference's computed style does; checkbox, radio, switch, row, label, clear button and segmented item take `touch-action: manipulation` and no tap highlight; text fields leave `touch-action` to the browser; the slider takes `ew-resize` and `touch-action: none`; `.label` is 12px in Original; `.fieldset` has no block padding.
+
+**Gaps left, every line `--update` prints:**
+
+| component, part | property | reason |
+|---|---|---|
+| checkbox, radio, switch boxes, thumbs and marks | `color`, `borderTopColor`, `fontFamily`, `fontSize` | These elements hold no text and draw no border of that colour, so nothing is painted. The reference buttons show the UA's Arial and black. |
+| checkbox, radio mark | `transitionProperty` (`all` / `none`), `minHeight` | Both have a duration of 0s. The check mark's size is not compared: Eva's is a `■` glyph, ours a 4px square (§E). |
+| input group, grouped field (Modern, Mono) | `borderTopColor` | The border width is 0. |
+| select trigger | `paddingRight` 28px / 12px | Room for daisyUI's chevron (§E). |
+| select trigger, option, content | `minHeight` | daisyUI's 24px floor; the trigger's rendered height matches. |
+| select option | `transitionProperty` (`all` / `none`) | Both have a duration of 0s. |
+| select content | `padding` 4px / 0 | Eva pads the inner `.eu-select-list` by 4px; the picker has no inner list. |
+| select content | `fontSize`, `fontWeight`, `letterSpacing` | Inherited from the trigger; each option sets its own type. |
+| slider control, track, thumb | `color`, `borderTopColor` | The range has no text or border; `color` is what daisyUI draws with. |
+| slider control | `paddingTop`, `paddingBottom`, `boxHeight` 18px / 21px (17px Modern, Mono) | A native range cannot let the thumb overflow, so it is the thumb's 18px high. The hit area is 3px shorter in Original, 1px taller in Modern and Mono. |
+| slider track | `backgroundColor`, `backgroundImage`, `height` 3px / 1px (Modern, Mono), `minHeight` | The fill is a gradient on the track (§E); Modern and Mono draw a 3px run on a 1px line in one 3px box. |
+| slider thumb (Modern, Mono) | `focus` 1px accent / 2px ink | The demo rings the range input, by the reference's `input` rule. The reference fixture's thumb is a `div`; live Eva shows no ring (§E). |
+| switch on (Original) | `backgroundColor` | The same mint at 22%, written in `oklab`. |
+| switch thumbs | `minHeight` | `auto` and `0` size the same 16px box. |
+| file input field | `padding` | daisyUI draws the file button flush inside the frame. |
+| fieldset frame | `display` grid / flex, `fontSize` | daisyUI's fieldset is a one-column grid; every child sets its own type. |
+| fieldset legend | `minHeight` | `auto` against `0`. |
+| segmented item at 390 and in Mono/Modern touch | `minHeight`, `boxHeight` 32px | The 32px touch target of the live page. |
+| join item | `transitionProperty`, `transitionDuration`, and both under reduced motion | The button's own, recorded in `verify-eva-ui` (compare-with-live). |
+
+The check does not open the select list or hover an option (`node scripts/popups.mjs` covers the highlight), and it does not read the slider's Firefox pseudo-elements.
