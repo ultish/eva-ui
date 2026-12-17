@@ -151,7 +151,7 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 - **Fieldset hint** (`p.label`). Frozen only. The fieldset, legend and label are compared with `.eu-field` and `.eu-field-label`.
 - **Button join** (`.join > .join-item`). Eva has no joined button group. Each item is compared with `.eu-btn`. Eva's own joined control, `.eu-seg`, is compared with `.eva-seg` in the same oracle.
 
-**Fixed by this check:** the switch thumb now slides 120ms (none under reduced motion); checkbox, switch and select trigger ease colours over 120ms and scale to 0.97 while pressed; select options no longer transition; segmented items keep the press scale under reduced motion, as the reference's computed style does; checkbox, radio, switch, row, label, clear button and segmented item take `touch-action: manipulation` and no tap highlight; text fields leave `touch-action` to the browser; the slider takes `ew-resize` and `touch-action: none`; `.label` is 12px in Original; `.fieldset` has no block padding.
+**Fixed by this check:** the switch thumb now slides 120ms (none under reduced motion); checkbox, switch and select trigger ease colours over 120ms and scale to 0.97 while pressed; select options no longer transition; checkbox, radio, switch, row, label, clear button and segmented item take `touch-action: manipulation` and no tap highlight; text fields leave `touch-action` to the browser; the slider takes `ew-resize` and `touch-action: none`; `.label` is 12px in Original; `.fieldset` has no block padding.
 
 **Gaps left, every line `--update` prints:**
 
@@ -175,6 +175,7 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 | fieldset frame | `display` grid / flex, `fontSize` | daisyUI's fieldset is a one-column grid; every child sets its own type. |
 | fieldset legend | `minHeight` | `auto` against `0`. |
 | segmented item at 390 and in Mono/Modern touch | `minHeight`, `boxHeight` 32px | The 32px touch target of the live page. |
+| segmented item | `pressReduced` none / 0.97 | We drop the press movement under reduced motion, which the reference's comment intends and `demo-app` tests assert. Its computed style keeps 0.97, because the press rule outranks the reduced one. Checkbox, switch and select trigger follow the computed style. |
 | join item | `transitionProperty`, `transitionDuration`, and both under reduced motion | The button's own, recorded in `verify-eva-ui` (compare-with-live). |
 
 The check does not open the select list or hover an option (`node scripts/popups.mjs` covers the highlight), and it does not read the slider's Firefox pseudo-elements.

@@ -519,6 +519,7 @@
     .eva-seg-item:not(:disabled):active { scale: 0.97; }
     /* reduced motion keeps the colour fades and drops the press movement */
     @media (prefers-reduced-motion: reduce) {
+      .eva-seg-item:not(:disabled):active,
       .btn:not(:disabled, .btn-disabled):active { scale: none; }
     }
 
