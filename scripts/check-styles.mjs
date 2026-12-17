@@ -42,7 +42,7 @@ const GAP_PROPS = new Set([
   'backgroundColor', 'color', 'borderTopColor', 'borderTopWidth', 'borderRadius',
   'fontSize', 'fontWeight', 'fontFamily', 'letterSpacing', 'textTransform',
   'opacity', 'boxShadow', 'paddingTop', 'paddingRight', 'paddingBottom',
-  'paddingLeft', 'minHeight', 'focus', 'transitionProperty', 'transitionDuration',
+  'paddingLeft', 'minHeight', 'lineHeight', 'focus', 'transitionProperty', 'transitionDuration',
 ]);
 // Per-part extras and the press reading are gaps too.
 const EXTRA = new Set(['width', 'height', 'cursor', 'display', 'rowGap', 'touchAction', 'transform', 'backgroundImage', 'boxHeight', 'webkitTapHighlightColor', 'press', 'pressReduced']);

@@ -151,7 +151,7 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 - **Fieldset hint** (`p.label`). Frozen only. The fieldset, legend and label are compared with `.eu-field` and `.eu-field-label`.
 - **Button join** (`.join > .join-item`). Eva has no joined button group. Each item is compared with `.eu-btn`. Eva's own joined control, `.eu-seg`, is compared with `.eva-seg` in the same oracle.
 
-**Fixed by this check:** the switch thumb now slides 120ms (none under reduced motion); checkbox, switch and select trigger ease colours over 120ms and scale to 0.97 while pressed; select options no longer transition; checkbox, radio, switch, row, label, clear button and segmented item take `touch-action: manipulation` and no tap highlight; text fields leave `touch-action` to the browser; the slider takes `ew-resize` and `touch-action: none`; `.label` is 12px in Original; `.fieldset` has no block padding.
+**Fixed by this check:** the switch thumb now slides 120ms (none under reduced motion); checkbox, switch and select trigger ease colours over 120ms and scale to 0.97 while pressed; select options no longer transition; checkbox, radio, switch, row, label, clear button and segmented item take `touch-action: manipulation` and no tap highlight; text fields leave `touch-action` to the browser; the slider takes `ew-resize` and `touch-action: none`; select options take Eva's 1.1 line-height in Original; the file input takes the field's 1.4 line-height and 36px height; `.label` is 12px in Original; `.fieldset` has no block padding.
 
 **Gaps left, every line `--update` prints:**
 
@@ -160,6 +160,10 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 | checkbox, radio, switch boxes, thumbs and marks | `color`, `borderTopColor`, `fontFamily`, `fontSize` | These elements hold no text and draw no border of that colour, so nothing is painted. The reference buttons show the UA's Arial and black. |
 | checkbox, radio mark | `transitionProperty` (`all` / `none`), `minHeight` | Both have a duration of 0s. The check mark's size is not compared: Eva's is a `■` glyph, ours a 4px square (§E). |
 | input group, grouped field (Modern, Mono) | `borderTopColor` | The border width is 0. |
+| checkbox, radio, switch boxes, thumbs and marks; slider control, track, thumb | `lineHeight` `normal` / 24px (check mark 11px / 12px) | They hold no text. The demo inherits the page's 1.5; the reference fixture sets none. Sizes are fixed. |
+| checkbox, radio, switch rows; segments; input group | `lineHeight` `normal` / 24px | Wrappers with no text of their own. Every text child sets its own line-height, and the row heights match. |
+| fieldset frame | `lineHeight` `normal` / 24px | Neither side sets one: both inherit from the page. |
+| select content | `lineHeight` `normal` / 14px | Inherited from the trigger. Each option sets its own. |
 | select trigger | `paddingRight` 28px / 12px | Room for daisyUI's chevron (§E). |
 | select trigger, option, content | `minHeight` | daisyUI's 24px floor; the trigger's rendered height matches. |
 | select option | `transitionProperty` (`all` / `none`) | Both have a duration of 0s. |

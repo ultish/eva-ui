@@ -232,6 +232,9 @@
       line-height: 1.4;
     }
     .input { height: auto; }
+    /* The file input is drawn as Eva's field: its line box and its 36px height.
+       daisyUI sizes the file button from the height. */
+    .file-input { --size: 36px; line-height: 1.4; }
     .textarea { min-height: 0; }
     /* Eva leaves touch behaviour on text fields to the browser */
     .input, .textarea { touch-action: auto; }
@@ -307,6 +310,7 @@
       padding: 8px 10px;
       color: var(--eu-ink);
       font: var(--eva-label);
+      line-height: 1.1;
       letter-spacing: 0.05em;
       transition: none;
     }

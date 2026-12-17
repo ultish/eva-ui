@@ -198,7 +198,7 @@ const FORMS = [
     // so the frame is compared with that. The button has no counterpart.
     name: 'file-input',
     parts: [
-      part('field', `<input class="eu-input" %>`, `<input type="file" class="file-input" aria-label="File" %>`, { focus: true }),
+      part('field', `<input class="eu-input" %>`, `<input type="file" class="file-input" aria-label="File" %>`, { focus: true, props: ['boxHeight'] }),
       part('button', null, `<input type="file" class="file-input" aria-label="File" tabindex="-1" %>`, { pseudo: { demo: '::file-selector-button' } }),
     ],
   },
