@@ -1,0 +1,52 @@
+[
+ {
+  "why": "font family list differs by name only: same first family plus next/font fallback names; mincho is Shippori Mincho B1 and Geist is Geist Sans here (docs/COVERAGE.md E)",
+  "lines": [
+   "eva-original 1440 .eu-sync-plate[data-tone=\"neutral\"] | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 1440 .eu-sync-plate[data-tone=\"ok\"] | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 1440 .eu-sync-plate[data-tone=\"warn\"] | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 1440 .eu-sync-plate[data-tone=\"alert\"] | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 390 .eu-sync-plate[data-tone=\"neutral\"] | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 390 .eu-sync-plate[data-tone=\"ok\"] | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 390 .eu-sync-plate[data-tone=\"warn\"] | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-original 390 .eu-sync-plate[data-tone=\"alert\"] | fontFamily: live=\"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Barlow Condensed\", sans-serif | demo=\"Barlow Condensed\", sans-serif, \"Barlow Condensed\", sans-serif",
+   "eva-modern 1440 .eu-sync-plate[data-tone=\"neutral\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 1440 .eu-sync-plate[data-tone=\"ok\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 1440 .eu-sync-plate[data-tone=\"warn\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 1440 .eu-sync-plate[data-tone=\"alert\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 390 .eu-sync-plate[data-tone=\"neutral\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 390 .eu-sync-plate[data-tone=\"ok\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 390 .eu-sync-plate[data-tone=\"warn\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-modern 390 .eu-sync-plate[data-tone=\"alert\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 1440 .eu-sync-plate[data-tone=\"neutral\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 1440 .eu-sync-plate[data-tone=\"ok\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 1440 .eu-sync-plate[data-tone=\"warn\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 1440 .eu-sync-plate[data-tone=\"alert\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 390 .eu-sync-plate[data-tone=\"neutral\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 390 .eu-sync-plate[data-tone=\"ok\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 390 .eu-sync-plate[data-tone=\"warn\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif",
+   "eva-mono 390 .eu-sync-plate[data-tone=\"alert\"] | fontFamily: live=Geist, \"Geist Fallback\", ui-sans-serif, system-ui, ui-sans-serif, sans-serif | demo=\"Geist Sans\", ui-sans-serif, system-ui, sans-serif, ui-sans-serif, sans-serif"
+  ]
+ },
+ {
+  "why": "Modern and Mono text is at most 3px wider or narrower (the right-aligned status row moves by the sum, at most 6px): the demo has static Geist faces, live the variable font",
+  "lines": [
+   "eva-modern 1440 .eu-sync-plate[data-tone=\"neutral\"] | width: live=72.7344px | demo=74.0312px",
+   "eva-modern 1440 .eu-sync-plate[data-tone=\"ok\"] | width: live=74.5781px | demo=74.9531px",
+   "eva-modern 1440 .eu-sync-plate[data-tone=\"warn\"] | width: live=74.7969px | demo=75.2812px",
+   "eva-modern 1440 .eu-sync-plate[data-tone=\"alert\"] | width: live=56.4375px | demo=57.4219px",
+   "eva-modern 390 .eu-sync-plate[data-tone=\"neutral\"] | width: live=72.7344px | demo=74.0312px",
+   "eva-modern 390 .eu-sync-plate[data-tone=\"ok\"] | width: live=74.5781px | demo=74.9531px",
+   "eva-modern 390 .eu-sync-plate[data-tone=\"warn\"] | width: live=74.7969px | demo=75.2812px",
+   "eva-modern 390 .eu-sync-plate[data-tone=\"alert\"] | width: live=56.4375px | demo=57.4219px",
+   "eva-mono 1440 .eu-sync-plate[data-tone=\"neutral\"] | width: live=72.7344px | demo=74.0312px",
+   "eva-mono 1440 .eu-sync-plate[data-tone=\"ok\"] | width: live=74.5781px | demo=74.9531px",
+   "eva-mono 1440 .eu-sync-plate[data-tone=\"warn\"] | width: live=74.7969px | demo=75.2812px",
+   "eva-mono 1440 .eu-sync-plate[data-tone=\"alert\"] | width: live=56.4375px | demo=57.4219px",
+   "eva-mono 390 .eu-sync-plate[data-tone=\"neutral\"] | width: live=72.7344px | demo=74.0312px",
+   "eva-mono 390 .eu-sync-plate[data-tone=\"ok\"] | width: live=74.5781px | demo=74.9531px",
+   "eva-mono 390 .eu-sync-plate[data-tone=\"warn\"] | width: live=74.7969px | demo=75.2812px",
+   "eva-mono 390 .eu-sync-plate[data-tone=\"alert\"] | width: live=56.4375px | demo=57.4219px"
+  ]
+ }
+]
