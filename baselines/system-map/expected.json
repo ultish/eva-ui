@@ -109,7 +109,7 @@
   ]
  },
  {
-  "why": "not yet reviewed",
+  "why": "the demo column is wider than the live card (about 14px at 1440 in Modern and Mono, more at 390px) and drawing heights, stacking and header wrap follow from that width (docs/COVERAGE.md E)",
   "lines": [
    "eva-modern 1440 .eu-sysmap | width: live=702px | demo=716px",
    "eva-modern 1440 .eu-sysmap | height: live=390px | demo=397.766px",

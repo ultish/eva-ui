@@ -79,7 +79,7 @@
   ]
  },
  {
-  "why": "the demo column is wider than the live card (about 14px at 1440 in Modern and Mono, more at 390px) and drawing heights, stacking and header wrap follow from that width (docs/COVERAGE.md E, Sync parts)",
+  "why": "the demo column is wider than the live card (about 14px at 1440 in Modern and Mono, more at 390px) and drawing heights, stacking and header wrap follow from that width (docs/COVERAGE.md E)",
   "lines": [
    "eva-original 390 .eu-sync-phase | height: live=170.906px | demo=193.547px",
    "eva-modern 390 .eu-sync-phase | height: live=183.359px | demo=193.547px",
