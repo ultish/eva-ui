@@ -18,7 +18,8 @@ export default class Application extends Component {
         <h1
           class="text-2xl font-bold uppercase tracking-widest text-primary"
         >Eva · daisyUI</h1>
-        <div class="flex flex-wrap items-center gap-4">
+        {{! min-w-0: lets the switcher scroll where it is wider than the page }}
+        <div class="flex min-w-0 flex-wrap items-center gap-4">
           <ThemeSwitcher />
           <PostSwitch @theme={{this.theme.current}} />
         </div>
