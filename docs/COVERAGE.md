@@ -95,7 +95,7 @@ Choices list, floating-ember tooltip and popover comparison (live pages with `?p
 
 Instruments comparison (Alert Flash, Emergency Hex, Countdown):
 
-- Eva's shell gives every `button`, `label` and button-like role `touch-action: manipulation` and no tap highlight. Topo Map's buttons have both; most other ports set neither (only parts of `charts.css` and `instruments.css` do). `pnpm screenshots` now reports `touchAction`.
+- Eva's shell gives every `button`, `label` and button-like role `touch-action: manipulation` and no tap highlight. Under a `data-theme^="eva-"` root the theme gives the same to those, to native checkbox, radio, button, submit, reset and file inputs (the accordion and collapsible triggers among them), `summary`, the Choices trigger, `.collapse-title`, and links in `.menu`, `.navbar`, `.breadcrumbs` or classed `link`, `tab` or `btn` (`components.css`). Left to the browser on purpose: text fields (`auto`), select options (`option`, `role="option"`: not in Eva's list) and other links in running text. Drag surfaces such as the slider keep `none`. `demo-app/tests/acceptance/touch-test.ts` checks the elements on each demo page, plus anything else showing a pointer cursor, in all three themes. `pnpm screenshots` reports `touchAction`.
 - Modern and Mono set type in the bundled `Geist Sans` (static `@fontsource/geist-sans`, 400 to 800). Before, the stack asked for `Geist`, which no bundled face declares, so every component fell back to a system sans. The fix applies to all components.
 - The live page uses the variable `Geist` face. In the alert card the word is 1.071 of the card width against 1.054 live (Original: 0.700 against 0.701).
 - Computed styles and box sizes were compared at 390px with touch, 800px and 1400px in all three themes, with the demo given the live shell's text styles and card widths. What still differs:
@@ -169,7 +169,7 @@ The rows for `button` and `badge` are here because this check's added properties
 | button, join item, switch and thumbs, file input field, select trigger, content, options and option marker | `userSelect` `auto` / `none` | daisyUI stops a press or drag from selecting a control's text. Kept. |
 | badge, field legend and label, input fields, select trigger | `rowGap`, `columnGap` `normal` / 6px or 8px | daisyUI's gap for an icon or control beside the text. These hold one run of text or none, so nothing is spaced. A badge or label given an icon will space it; Eva's would not. |
 | input fields, select trigger | `whiteSpace` `normal` / `nowrap` | A single-line field and a closed select never wrap. |
-| file input field | `whiteSpace` `normal` / `pre`, `cursor` `text` / `pointer` | The field is a button that opens the file picker, not a place to type. |
+| file input field | `whiteSpace` `normal` / `pre`, `cursor` `text` / `pointer`, `touchAction` `auto` / `manipulation` | The field is a button that opens the file picker, not a place to type, so it takes what Eva gives buttons. The reference side is the text field. |
 | select trigger | `paddingRight` 12px / 28px | Room for daisyUI's chevron (§E). |
 | select trigger, option, content | `minHeight` | daisyUI's 24px floor; the trigger's rendered height matches. |
 | select option marker | `minHeight` `auto` / 0 | Eva's marker is a `span`; ours is the option's `::checkmark`. Neither sets a minimum height. |

@@ -23,6 +23,7 @@ sh .claude/skills/verify-eva-ui/prove.sh
 Expect, in order, and exit status 0:
 
 - the demo tests report `# fail  0` and end `# ok`;
+  They include `Acceptance | touch behaviour`, which fails when a pressable control on a demo page (connector bars and `.btn` among them) loses `touch-action: manipulation` or the transparent tap highlight;
 - `progress: ok`, the last line of the demo tests: `scripts/progress.mjs` measures the track, fill and grey of the daisyUI progress bars from screenshot pixels in all three themes, one `ok` line each;
 - `contract: ok`;
 - `styles: ok`;

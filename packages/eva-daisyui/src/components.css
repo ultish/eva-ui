@@ -239,8 +239,9 @@
        daisyUI sizes the file button from the height. */
     .file-input { --size: 36px; line-height: 1.4; }
     .textarea { min-height: 0; }
-    /* Eva leaves touch behaviour on text fields to the browser */
-    .input, .textarea { touch-action: auto; }
+    /* Eva leaves touch behaviour on text fields to the browser. daisyUI also puts
+       .input on a <label> wrapper, which stays pressable. */
+    :where(input, textarea):is(.input, .textarea) { touch-action: auto; }
     .select {
       height: auto;
       padding-block: 8px;
@@ -294,8 +295,15 @@
     }
     :is(.checkbox, .select, .toggle):not(:disabled):active { scale: 0.97; }
 
-    /* no 300ms tap delay and no grey tap flash on phones */
-    :is(.checkbox, .radio, .toggle, .eva-row, .label:not(p), .fieldset-legend, .eva-field-label, .eva-input-clear, .eva-seg-item) {
+    /* no 300ms tap delay and no grey tap flash on phones: Eva's shell list of
+       pressables, the native controls with those roles, what we draw as Eva's
+       buttons with other elements (select and accordion triggers, nav links),
+       then our own parts. :where() keeps a component's own touch-action (a drag
+       surface's none) ahead of this. */
+    :where(button, [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="checkbox"], label),
+    :where(input:is([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="file"]), summary),
+    :where(.choices, .collapse-title, .menu a, .navbar a, .breadcrumbs a, a.link, a.tab, a.btn),
+    :is(.checkbox, .radio, .toggle, .eva-row, .label:not(p), .fieldset-legend, .eva-field-label) {
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
