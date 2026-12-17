@@ -169,7 +169,7 @@ The rows for `button` and `badge` are here because this check's added properties
 | button, join item, switch and thumbs, file input field, select trigger, content, options and option marker | `userSelect` `auto` / `none` | daisyUI stops a press or drag from selecting a control's text. Kept. |
 | badge, field legend and label, input fields, select trigger | `rowGap`, `columnGap` `normal` / 6px or 8px | daisyUI's gap for an icon or control beside the text. These hold one run of text or none, so nothing is spaced. A badge or label given an icon will space it; Eva's would not. |
 | input fields, select trigger | `whiteSpace` `normal` / `nowrap` | A single-line field and a closed select never wrap. |
-| file input field | `whiteSpace` `normal` / `pre`, `cursor` `text` / `pointer` | The field is a button that opens the file picker, not a place to type. |
+| file input field | `whiteSpace` `normal` / `pre`, `cursor` `text` / `pointer`, `touchAction` `auto` / `manipulation` | The field is a button that opens the file picker, not a place to type, so it takes what Eva gives buttons. The reference side is the text field. |
 | select trigger | `paddingRight` 12px / 28px | Room for daisyUI's chevron (§E). |
 | select trigger, option, content | `minHeight` | daisyUI's 24px floor; the trigger's rendered height matches. |
 | select option marker | `minHeight` `auto` / 0 | Eva's marker is a `span`; ours is the option's `::checkmark`. Neither sets a minimum height. |
