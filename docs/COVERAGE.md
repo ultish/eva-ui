@@ -142,3 +142,5 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 - The model is `SyncModel` (a class with a tracked `reading`) in place of React's `useSyncModel`; a part given `@model` shares its clock, otherwise it runs its own. The clock runs on `requestAnimationFrame` only while an observed drawing is on screen and the tab is visible; reduced motion and `@paused` draw still frames and a scenario change jumps to its end.
 - The live "PLATES ON/OFF" switch is not documented; the demo's switch hides the header plate and the scope's alarm plate.
 
+
+Line chart at 390px (2026-12-17, defect): in Modern and Mono the demo's status row wraps onto a second line where live keeps one, so the card is 28px taller. The demo's static Geist faces are up to 3px wider per item than live's variable font. Listed in `baselines/line-chart/expected.json`; not fixed.
