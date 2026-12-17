@@ -60,7 +60,7 @@ function part(name, reference, demo, extra = {}) {
 function choice(kind, box, ref, demoInput) {
   const on = (checked) => (checked ? ' data-checked aria-checked="true"' : ' aria-checked="false"');
   const out = [
-    part('row', `<label class="eu-${kind}-row" %><span>Cable lock</span></label>`, `<label class="eva-row" %><span>Cable lock</span></label>`, { props: ['touchAction', 'boxHeight', 'webkitTapHighlightColor'] }),
+    part('row', `<label class="eu-${kind}-row" %><button type="button" class="${box}" tabindex="-1"></button><span class="eu-check-label">Cable lock</span><span class="eu-check-jp">注水</span></label>`, `<label class="eva-row" %><input type="${demoInput}" class="${demoInput}" tabindex="-1" aria-label="row"><span class="eva-row-label">Cable lock</span><span class="eva-jp">注水</span></label>`, { props: ['touchAction', 'boxHeight', 'webkitTapHighlightColor'] }),
     part('label', `<span class="eu-check-label" %>Cable lock</span>`, `<span class="eva-row-label" %>Cable lock</span>`),
     part('jp', `<span class="eu-check-jp" %>注水</span>`, `<span class="eva-jp" %>注水</span>`),
   ];
@@ -180,7 +180,7 @@ const FORMS = [
   {
     name: 'switch',
     parts: [
-      part('row', `<label class="eu-switch-row" %><span>Toggle</span></label>`, `<label class="eva-row" %><span>Toggle</span></label>`, { props: ['touchAction', 'boxHeight', 'webkitTapHighlightColor'] }),
+      part('row', `<label class="eu-switch-row" %><span class="eu-check-label">Toggle</span><button type="button" class="eu-switch" tabindex="-1"><span class="eu-switch-thumb"></span></button></label>`, `<label class="eva-row" %><span class="eva-row-label">Toggle</span><input type="checkbox" class="toggle" tabindex="-1" aria-label="row"></label>`, { props: ['touchAction', 'boxHeight', 'webkitTapHighlightColor'] }),
       ...toggle('off', false),
       ...toggle('on', true),
     ],
@@ -188,7 +188,7 @@ const FORMS = [
   {
     name: 'slider',
     parts: [
-      part('control', `<div class="eu-slider-ctrl" %></div>`, `${slider(' %')}`, { props: ['cursor', 'boxHeight'] }),
+      part('control', `<div class="eu-slider-ctrl" %><div class="eu-slider-track"></div></div>`, `${slider(' %')}`, { props: ['cursor', 'boxHeight'] }),
       part('track', `<div class="eu-slider-track" %></div>`, `${slider(' tabindex="-1" %')}`, { shadow: 'track', props: ['height', 'backgroundImage'] }),
       part('thumb', `<div class="eu-slider-thumb" tabindex="0" %></div>`, `${slider(' %')}`, { shadow: 'thumb', props: BOX, focus: true }),
     ],

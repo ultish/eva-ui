@@ -217,7 +217,7 @@
           "borderTopColor": "rgba(0, 0, 0, 0)",
           "borderTopStyle": "solid",
           "borderTopWidth": "1px",
-          "boxHeight": "46px",
+          "boxHeight": "44px",
           "boxShadow": "none",
           "color": "rgb(250, 250, 250)",
           "fontFamily": "geist sans, ui-sans-serif, system-ui, sans-serif",
@@ -241,7 +241,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "46px",
+            "boxHeight": "44px",
             "touchAction": "auto",
             "transitionDuration": "0s",
             "webkitTapHighlightColor": "rgba(0, 0, 0, 0)"
@@ -249,7 +249,7 @@
           "reference": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "43px",
+            "boxHeight": "44px",
             "touchAction": "manipulation",
             "transitionDuration": "0s",
             "webkitTapHighlightColor": "rgba(0, 0, 0, 0)"
@@ -270,7 +270,7 @@
           "borderTopColor": "rgba(0, 0, 0, 0)",
           "borderTopStyle": "solid",
           "borderTopWidth": "1px",
-          "boxHeight": "43px",
+          "boxHeight": "44px",
           "boxShadow": "none",
           "color": "rgb(250, 250, 250)",
           "fontFamily": "geist sans, ui-sans-serif, system-ui, sans-serif",
@@ -693,7 +693,7 @@
           "borderTopColor": "rgba(0, 0, 0, 0)",
           "borderTopStyle": "solid",
           "borderTopWidth": "1px",
-          "boxHeight": "46px",
+          "boxHeight": "44px",
           "boxShadow": "none",
           "color": "rgb(250, 250, 250)",
           "fontFamily": "geist sans, ui-sans-serif, system-ui, sans-serif",
@@ -717,7 +717,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "46px",
+            "boxHeight": "44px",
             "touchAction": "auto",
             "transitionDuration": "0s",
             "webkitTapHighlightColor": "rgba(0, 0, 0, 0)"
@@ -725,7 +725,7 @@
           "reference": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "43px",
+            "boxHeight": "44px",
             "touchAction": "manipulation",
             "transitionDuration": "0s",
             "webkitTapHighlightColor": "rgba(0, 0, 0, 0)"
@@ -746,7 +746,7 @@
           "borderTopColor": "rgba(0, 0, 0, 0)",
           "borderTopStyle": "solid",
           "borderTopWidth": "1px",
-          "boxHeight": "43px",
+          "boxHeight": "44px",
           "boxShadow": "none",
           "color": "rgb(250, 250, 250)",
           "fontFamily": "geist sans, ui-sans-serif, system-ui, sans-serif",
@@ -1171,7 +1171,7 @@
           "borderTopColor": "rgba(0, 0, 0, 0)",
           "borderTopStyle": "solid",
           "borderTopWidth": "1px",
-          "boxHeight": "46px",
+          "boxHeight": "44px",
           "boxShadow": "none",
           "color": "rgb(255, 255, 255)",
           "fontFamily": "geist sans, ui-sans-serif, system-ui, sans-serif",
@@ -1195,7 +1195,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "46px",
+            "boxHeight": "44px",
             "touchAction": "auto",
             "transitionDuration": "0s",
             "webkitTapHighlightColor": "rgba(0, 0, 0, 0)"
@@ -1203,7 +1203,7 @@
           "reference": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "43px",
+            "boxHeight": "44px",
             "touchAction": "manipulation",
             "transitionDuration": "0s",
             "webkitTapHighlightColor": "rgba(0, 0, 0, 0)"
@@ -1224,7 +1224,7 @@
           "borderTopColor": "rgba(0, 0, 0, 0)",
           "borderTopStyle": "solid",
           "borderTopWidth": "1px",
-          "boxHeight": "43px",
+          "boxHeight": "44px",
           "boxShadow": "none",
           "color": "rgb(255, 255, 255)",
           "fontFamily": "geist sans, ui-sans-serif, system-ui, sans-serif",
@@ -1647,7 +1647,7 @@
           "borderTopColor": "rgba(0, 0, 0, 0)",
           "borderTopStyle": "solid",
           "borderTopWidth": "1px",
-          "boxHeight": "46px",
+          "boxHeight": "44px",
           "boxShadow": "none",
           "color": "rgb(255, 255, 255)",
           "fontFamily": "geist sans, ui-sans-serif, system-ui, sans-serif",
@@ -1671,7 +1671,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "46px",
+            "boxHeight": "44px",
             "touchAction": "auto",
             "transitionDuration": "0s",
             "webkitTapHighlightColor": "rgba(0, 0, 0, 0)"
@@ -1679,7 +1679,7 @@
           "reference": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "43px",
+            "boxHeight": "44px",
             "touchAction": "manipulation",
             "transitionDuration": "0s",
             "webkitTapHighlightColor": "rgba(0, 0, 0, 0)"
@@ -1700,7 +1700,7 @@
           "borderTopColor": "rgba(0, 0, 0, 0)",
           "borderTopStyle": "solid",
           "borderTopWidth": "1px",
-          "boxHeight": "43px",
+          "boxHeight": "44px",
           "boxShadow": "none",
           "color": "rgb(255, 255, 255)",
           "fontFamily": "geist sans, ui-sans-serif, system-ui, sans-serif",
@@ -2125,7 +2125,7 @@
           "borderTopColor": "rgba(240, 135, 36, 0.24)",
           "borderTopStyle": "solid",
           "borderTopWidth": "1px",
-          "boxHeight": "46px",
+          "boxHeight": "44px",
           "boxShadow": "none",
           "color": "rgb(244, 232, 220)",
           "fontFamily": "barlow condensed, sans-serif",
@@ -2149,7 +2149,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "46px",
+            "boxHeight": "44px",
             "touchAction": "auto",
             "transitionDuration": "0s",
             "webkitTapHighlightColor": "rgba(0, 0, 0, 0)"
@@ -2157,7 +2157,7 @@
           "reference": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "41px",
+            "boxHeight": "44px",
             "touchAction": "manipulation",
             "transitionDuration": "0s",
             "webkitTapHighlightColor": "rgba(0, 0, 0, 0)"
@@ -2178,7 +2178,7 @@
           "borderTopColor": "rgba(240, 135, 36, 0.24)",
           "borderTopStyle": "solid",
           "borderTopWidth": "1px",
-          "boxHeight": "41px",
+          "boxHeight": "44px",
           "boxShadow": "none",
           "color": "rgb(244, 232, 220)",
           "fontFamily": "barlow condensed, sans-serif",
@@ -2601,7 +2601,7 @@
           "borderTopColor": "rgba(240, 135, 36, 0.24)",
           "borderTopStyle": "solid",
           "borderTopWidth": "1px",
-          "boxHeight": "46px",
+          "boxHeight": "44px",
           "boxShadow": "none",
           "color": "rgb(244, 232, 220)",
           "fontFamily": "barlow condensed, sans-serif",
@@ -2625,7 +2625,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "46px",
+            "boxHeight": "44px",
             "touchAction": "auto",
             "transitionDuration": "0s",
             "webkitTapHighlightColor": "rgba(0, 0, 0, 0)"
@@ -2633,7 +2633,7 @@
           "reference": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "41px",
+            "boxHeight": "44px",
             "touchAction": "manipulation",
             "transitionDuration": "0s",
             "webkitTapHighlightColor": "rgba(0, 0, 0, 0)"
@@ -2654,7 +2654,7 @@
           "borderTopColor": "rgba(240, 135, 36, 0.24)",
           "borderTopStyle": "solid",
           "borderTopWidth": "1px",
-          "boxHeight": "41px",
+          "boxHeight": "44px",
           "boxShadow": "none",
           "color": "rgb(244, 232, 220)",
           "fontFamily": "barlow condensed, sans-serif",

@@ -48,7 +48,7 @@
           "reference": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "16px",
+            "boxHeight": "17px",
             "cursor": "ew-resize",
             "transitionDuration": "0s"
           }
@@ -68,7 +68,7 @@
           "borderTopColor": "rgb(250, 250, 250)",
           "borderTopStyle": "none",
           "borderTopWidth": "0",
-          "boxHeight": "16px",
+          "boxHeight": "17px",
           "boxShadow": "none",
           "color": "rgb(250, 250, 250)",
           "cursor": "ew-resize",
@@ -318,7 +318,7 @@
           "reference": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "16px",
+            "boxHeight": "17px",
             "cursor": "ew-resize",
             "transitionDuration": "0s"
           }
@@ -338,7 +338,7 @@
           "borderTopColor": "rgb(250, 250, 250)",
           "borderTopStyle": "none",
           "borderTopWidth": "0",
-          "boxHeight": "16px",
+          "boxHeight": "17px",
           "boxShadow": "none",
           "color": "rgb(250, 250, 250)",
           "cursor": "ew-resize",
@@ -590,7 +590,7 @@
           "reference": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "16px",
+            "boxHeight": "17px",
             "cursor": "ew-resize",
             "transitionDuration": "0s"
           }
@@ -610,7 +610,7 @@
           "borderTopColor": "rgb(255, 255, 255)",
           "borderTopStyle": "none",
           "borderTopWidth": "0",
-          "boxHeight": "16px",
+          "boxHeight": "17px",
           "boxShadow": "none",
           "color": "rgb(255, 255, 255)",
           "cursor": "ew-resize",
@@ -860,7 +860,7 @@
           "reference": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "16px",
+            "boxHeight": "17px",
             "cursor": "ew-resize",
             "transitionDuration": "0s"
           }
@@ -880,7 +880,7 @@
           "borderTopColor": "rgb(255, 255, 255)",
           "borderTopStyle": "none",
           "borderTopWidth": "0",
-          "boxHeight": "16px",
+          "boxHeight": "17px",
           "boxShadow": "none",
           "color": "rgb(255, 255, 255)",
           "cursor": "ew-resize",
@@ -1132,7 +1132,7 @@
           "reference": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "16px",
+            "boxHeight": "21px",
             "cursor": "ew-resize",
             "transitionDuration": "0s"
           }
@@ -1152,7 +1152,7 @@
           "borderTopColor": "rgb(244, 232, 220)",
           "borderTopStyle": "none",
           "borderTopWidth": "0",
-          "boxHeight": "16px",
+          "boxHeight": "21px",
           "boxShadow": "none",
           "color": "rgb(244, 232, 220)",
           "cursor": "ew-resize",
@@ -1402,7 +1402,7 @@
           "reference": {
             "animationDuration": "0s",
             "animationName": "none",
-            "boxHeight": "16px",
+            "boxHeight": "21px",
             "cursor": "ew-resize",
             "transitionDuration": "0s"
           }
@@ -1422,7 +1422,7 @@
           "borderTopColor": "rgb(244, 232, 220)",
           "borderTopStyle": "none",
           "borderTopWidth": "0",
-          "boxHeight": "16px",
+          "boxHeight": "21px",
           "boxShadow": "none",
           "color": "rgb(244, 232, 220)",
           "cursor": "ew-resize",
