@@ -65,7 +65,7 @@ yagura evidence run --page eva-ui --timeout 900 -- sh .claude/skills/verify-eva-
 
 ## When a script hangs
 
-`check-styles.mjs` (default 90s), `screenshots.mjs` and `popups.mjs` (default 240s) print `step: …` before each step. `--deadline <seconds>` changes it. Past the deadline the script exits 1 with `deadline of <n>s passed during step: <step>` and stops its own browser and server. Report that line. The live screenshot steps depend on the network and `www.ff.bio`.
+`check-styles.mjs` (default 180s), `screenshots.mjs` and `popups.mjs` (default 240s) print `step: …` before each step. `--deadline <seconds>` changes it. Past the deadline the script exits 1 with `deadline of <n>s passed during step: <step>` and stops its own browser and server. Report that line. The live screenshot steps depend on the network and `www.ff.bio`.
 
 ## Cleanup
 
