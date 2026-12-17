@@ -15,8 +15,9 @@ Port of EVA-UI (Evangelion component library, React/shadcn, MIT) to **Ember + Ta
 
 - `packages/eva-daisyui`: CSS only. `vars.css` (Eva tokens per theme), `themes.css` (daisyUI keys), `components.css` (Original + shared overrides), `modern.css` (Modern + Mono structure), `fonts.css`.
 - `packages/eva-ember`: v2 addon. The `theme` service (`data-theme`, persistence, `?theme=`) and the `range-fill` modifier. Built by `pnpm install` and by the demo's scripts.
+- `packages/eva-ember-post`: optional WebGPU bloom, grain and vignette (`EvaPostLayer`, the `eva-post` service). Nothing in `packages/` depends on it.
 - `demo-app`: Vite Ember app, a gallery of every component in all three themes.
-- Planned: `eva-ember-flow`, `eva-ember-topo`, `eva-ember-post` (see `PLAN.md`).
+- Planned: `eva-ember-flow`, `eva-ember-topo`'s Topo Map (see `PLAN.md`).
 
 ## Commands
 

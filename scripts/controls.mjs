@@ -119,7 +119,7 @@ for (const [theme, query] of Object.entries(THEMES)) {
   for (const [name, livePage, liveSel, demoPage, demoSel] of CONTROLS) {
     await open(`${LIVE}/${livePage}?theme=${query}&post=0`);
     const a = await measure(liveSel);
-    await open(`${demo}/${demoPage}?theme=${theme}`);
+    await open(`${demo}/${demoPage}?theme=${theme}&post=0`);
     const b = await measure(demoSel);
     if (values.shots && !b.missing) {
       await mkdir(values.shots, { recursive: true });
@@ -150,7 +150,7 @@ for (const [theme, query] of Object.entries(THEMES)) {
       Object.assign(a, await paint('.eu-slider-track', live.at, 0.37));
       a.thumbAheadOfValue = Math.round(live.aheadOfValue * 2) / 2;
       a.thumbBoxAboveLine = Math.round(live.above * 2) / 2;
-      await open(`${demo}/${demoPage}?theme=${theme}`);
+      await open(`${demo}/${demoPage}?theme=${theme}&post=0`);
       // a native range centres its thumb on the value, give or take half a thumb
       Object.assign(b, await paint(demoSel, 0.4, 0.2));
     }

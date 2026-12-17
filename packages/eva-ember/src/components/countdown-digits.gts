@@ -73,6 +73,7 @@ export default class EvaCountdownDigits extends Component<Signature> {
   <template>
     <svg
       class="eu-cd-svg"
+      data-bloom
       viewBox="0 0 338 104"
       preserveAspectRatio="xMidYMid meet"
       role="img"
