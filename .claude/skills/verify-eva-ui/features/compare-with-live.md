@@ -90,7 +90,7 @@ It ends with `canvases: ok` and exit status 0. It checks, in all three themes, t
 
 In Modern and Mono the Waveform card's title is about 4px wider with bundled Geist, so at exactly live's width the demo's readout wraps under the title while live has under 3px to spare; `canvases.mjs` gives the demo card those 4px.
 
-`button`, `area-chart`, `bar-chart`, `line-chart`, `hex-field` and `waveform` have their parts built in. For any other component, name one pair of selectors:
+These components have their parts built in (the `PARTS` table in `scripts/screenshots.mjs`): `button`, `area-chart`, `bar-chart`, `line-chart`, `hex-field`, `waveform`, `connectors`, `meter`, `level-bars`, `phase-plot`, `scope`, `offset-strips`, `sync-block`, `system-map`, `topo-map`, `stat-tile` and `status-plate`. Logic Flow is not in the demo yet, so it has no entry; add one to `PARTS` and a note here when it lands. For any other component, name one pair of selectors:
 
 ```sh
 pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge'
