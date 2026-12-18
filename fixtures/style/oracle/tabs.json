@@ -316,11 +316,11 @@
           "reference": "solid 1px rgb(213, 180, 101) +2px"
         },
         "press": {
-          "demo": "not active",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "pressReduced": {
-          "demo": "not active",
+          "demo": "none",
           "reference": "0.97"
         },
         "reduced": {
@@ -800,11 +800,11 @@
           "reference": "solid 1px rgb(213, 180, 101) +2px"
         },
         "press": {
-          "demo": "not active",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "pressReduced": {
-          "demo": "not active",
+          "demo": "none",
           "reference": "0.97"
         },
         "reduced": {
@@ -1286,11 +1286,11 @@
           "reference": "solid 1px rgb(233, 233, 233) +2px"
         },
         "press": {
-          "demo": "not active",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "pressReduced": {
-          "demo": "not active",
+          "demo": "none",
           "reference": "0.97"
         },
         "reduced": {
@@ -1770,11 +1770,11 @@
           "reference": "solid 1px rgb(233, 233, 233) +2px"
         },
         "press": {
-          "demo": "not active",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "pressReduced": {
-          "demo": "not active",
+          "demo": "none",
           "reference": "0.97"
         },
         "reduced": {
@@ -2256,11 +2256,11 @@
           "reference": "solid 2px rgb(244, 232, 220) +2px"
         },
         "press": {
-          "demo": "not active",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "pressReduced": {
-          "demo": "not active",
+          "demo": "none",
           "reference": "0.97"
         },
         "reduced": {
@@ -2740,11 +2740,11 @@
           "reference": "solid 2px rgb(244, 232, 220) +2px"
         },
         "press": {
-          "demo": "not active",
+          "demo": "0.97",
           "reference": "0.97"
         },
         "pressReduced": {
-          "demo": "not active",
+          "demo": "none",
           "reference": "0.97"
         },
         "reduced": {

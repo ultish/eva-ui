@@ -209,7 +209,11 @@ The reference pages have no box-sizing reset, so the progress track, hazard bars
 
 | component, part | property | reason |
 |---|---|---|
-| wrappers: alert, dialog, alert-dialog, hazard, popover, table, tabs, accordion, collapsible, toast, progress, tooltip frames and lists | `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing` | These boxes hold no text of their own, or the demo sets on the box the type its only text child uses. Each text part is compared. The reference fixture sets no line-height, the demo page 1.5. |
+| wrappers: alert, popover popup, table frame | `fontFamily`, `fontSize`, `lineHeight` | These boxes hold no text of their own, or the demo sets on the box the type its only text child uses. Each text part is compared. The reference fixture sets no line-height, the demo page 1.5. |
+| wrappers: accordion, alert-dialog, dialog, hazard, progress, tabs, toast, collapsible, episode and monolith cards | `lineHeight` | As above. |
+| collapsible head and panel | `fontSize` | As above. |
+| collapsible panel | `fontFamily` | As above. |
+| Original: collapsible head | `fontWeight`, `letterSpacing` | As above: the header box carries no text; the title does. |
 | Original: alert, popover and dialog titles, tabs, table head, collapsible head and title | `textTransform` `none` / `uppercase` | The reference CSS sets no capitals here. The live popover title does (`demo-app` tests assert it), and live wins. The others are kept as they were for the same reason; a manual look at the live page should confirm each. |
 | alert | `boxShadow`, `paddingLeft`, `backgroundImage` | The rail and hazard column are an inset shadow and a background on the box, not an element (§E). |
 | alert | `rowGap`, `columnGap` `normal` / 16px | daisyUI's grid gap. The alert has one child. |
@@ -220,10 +224,13 @@ The reference pages have no box-sizing reset, so the progress track, hazard bars
 | dialog, alert-dialog frame | `transitionProperty` (`transform` / `scale`), `minHeight` | The same 96% ease, on the `scale` property. |
 | dialog backdrop | `transitionProperty`, `transitionDuration` | The `.modal` holds the top layer until the box has eased out. |
 | popover, floating tooltip, tooltip | `transitionProperty` | The same 130ms fade and scale under other property names; the CSS tooltip is daisyUI's pseudo-element. |
+| tooltip | `transitionDuration` `0.13s, 0.13s` / `0.13s` | The same 130ms; Chrome prints one value where the pseudo-element's properties share it. |
 | chamber cards | `fontFamily`, `fontSize`, `lineHeight` | The reference button shows the UA's Arial; every text child sets its own type. |
 | chamber cards | `focus` | The clip would cut an outset ring off, so the ring is inset in the card's ink. |
 | chamber, episode, monolith cards | `transitionProperty` (`all` / `none`) | Both have no duration. |
-| dropdown items | `fontSize` and `lineHeight` of the list, `minHeight`, `userSelect`, `touchAction` | Items are buttons and links in a menu: daisyUI stops text selection, and they take the shared press behaviour. |
+| dropdown list | `fontSize`, `lineHeight` | The list holds only items, which are compared. |
+| dropdown items | `minHeight`, `userSelect`, `touchAction` | Items are buttons and links in a menu: daisyUI stops text selection, and they take the shared press behaviour. |
+| dropdown list and items | `transitionProperty` (`all` / `none`) | Both have no duration. |
 | progress track and fill | `color`, `borderTopColor` | `color` is what `<progress>` draws its fill with. No text, and no border of that colour is painted. |
 | progress | `minHeight` `auto` / 0 | Neither sets one. |
 | progress fill | `transitionProperty` `width` / `inline-size` | The same axis, as Chrome names it for the value box. |
@@ -235,4 +242,4 @@ The reference pages have no box-sizing reset, so the progress track, hazard bars
 | tabs | `userSelect` `auto` / `none` | daisyUI's, as on buttons. |
 | toast dismiss | `fontFamily`, `fontSize`, `lineHeight` | The reference button shows the UA's Arial; ours sets 14px/20px for the × glyph. |
 
-The check reads the accordion ring from the box around daisyUI's input, and does not hold the mouse on an accordion header (its input covers it). Dialog, dropdown and tooltip opening are driven by `node scripts/popups.mjs`.
+The check reads the accordion ring from the box around daisyUI's input, and does not hold the mouse on an accordion header (its input covers it). While it holds the mouse on a part it hides the other components, so an open popup cannot take the press. Dialog, dropdown and tooltip opening are driven by `node scripts/popups.mjs`.

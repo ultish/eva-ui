@@ -289,17 +289,26 @@ async function settle() {
     new Promise((resolve) => setTimeout(resolve, 1000)),
   ]);
 }
+function only(side, component) {
+  for (const group of doc(side).querySelectorAll('[data-component]')) {
+    group.style.visibility = !component || group.dataset.component === component ? '' : 'hidden';
+  }
+}
 function centre(side, component, part) {
   const el = doc(side).querySelector('[data-component="' + component + '"] [data-part="' + part + '"]');
   frames[side].scrollIntoView();
   el.scrollIntoView({ block: 'center' });
+  // an open popup of another component must not take the mouse from this part
+  only(side, component);
   const rect = el.getBoundingClientRect();
   const frame = frames[side].getBoundingClientRect();
   return { x: frame.left + rect.left + rect.width / 2, y: frame.top + rect.top + rect.height / 2 };
 }
 function scaleOf(side, component, part) {
   const el = doc(side).querySelector('[data-component="' + component + '"] [data-part="' + part + '"]');
-  return el.matches(':active') ? frames[side].contentWindow.getComputedStyle(el).scale : 'not active';
+  const scale = el.matches(':active') ? frames[side].contentWindow.getComputedStyle(el).scale : 'not active';
+  only(side);
+  return scale;
 }
 window.__styleCheck = { centre, scaleOf, applyTheme, stylesOf, focused, media, settle, ready: true };
 } catch (error) {
