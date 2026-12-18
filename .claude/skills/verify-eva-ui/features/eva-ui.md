@@ -34,6 +34,8 @@ Expect, in order, and exit status 0:
 - `ok   the dev server that was running is still up` (absent if a server you started earlier already held vite's lock);
 - `verify-eva-ui: ok`.
 
+With `--all` on a loaded machine the popups step took 973s (demo tests 83s, style check 18s, phone 25s). Give `yagura evidence run` `--timeout 1500`, as SKILL.md says. prove.sh passes only when popups prints `popups: ok` last, so a step that throws (a puppeteer `Navigation timeout`, say) fails it.
+
 The style oracle is `fixtures/style/oracle/*.json`, already in the repo. prove.sh writes the popups log to `$YAGURA_EVIDENCE` (or a new temporary directory, printed at the end).
 
 ## Scoping: run only what the change affects
