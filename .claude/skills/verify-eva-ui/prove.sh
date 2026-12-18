@@ -37,6 +37,7 @@ step install pnpm install --frozen-lockfile
 plan=$(node scripts/scope.mjs --sh $scope) || exit 1
 eval "$plan"
 step 'scope test' node --test scripts/scope.test.mjs
+step 'gap tests' node --test scripts/check-gaps.test.mjs
 
 # the demo tests; TESTS_FILTER (a QUnit filter) limits them to some modules
 if [ "$RUN_TESTS" = 1 ]; then
@@ -47,6 +48,8 @@ else
 fi
 step types pnpm --dir demo-app lint:types
 step contract node packages/eva-daisyui/scripts/check-contract.mjs
+# every gap the style oracle records for the instruments has a reason in docs/COVERAGE.md, and the reverse
+step gaps node scripts/check-gaps.mjs
 
 server=
 if [ "$RUN_POPUPS" = 1 ]; then

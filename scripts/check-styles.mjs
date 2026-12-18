@@ -18,6 +18,7 @@ import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
 import { eachTheme } from './themes.mjs';
+import { GAP_PROPS, EXTRA } from './gap-props.mjs';
 import { COMPONENTS, THEMES } from '../fixtures/style/parts.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -41,26 +42,6 @@ const PROPS = [
   'transitionDuration', 'cursor', 'whiteSpace', 'rowGap', 'columnGap', 'userSelect',
 ];
 const REDUCED = ['animationName', 'animationDuration', 'transitionDuration'];
-const GAP_PROPS = new Set([
-  'backgroundColor', 'color', 'borderTopColor', 'borderTopWidth', 'borderRadius',
-  'fontSize', 'fontWeight', 'fontFamily', 'letterSpacing', 'textTransform',
-  'opacity', 'boxShadow', 'paddingTop', 'paddingRight', 'paddingBottom',
-  'paddingLeft', 'minHeight', 'lineHeight', 'focus', 'transitionProperty', 'transitionDuration',
-  'cursor', 'whiteSpace', 'rowGap', 'columnGap', 'userSelect',
-]);
-// Per-part extras and the press reading are gaps too.
-const EXTRA = new Set([
-  'width', 'height', 'minWidth', 'display', 'touchAction', 'transform', 'backgroundImage', 'boxHeight', 'webkitTapHighlightColor', 'press', 'pressReduced',
-  // the instruments: positioning, grid, animation, SVG paint and masks
-  'position', 'inset', 'zIndex', 'overflow', 'containerType', 'gridTemplateRows', 'gridTemplateColumns', 'gridRow', 'alignItems',
-  'alignSelf', 'justifyContent', 'flexDirection', 'pointerEvents', 'animationName', 'animationDuration', 'animationTimingFunction',
-  'animationIterationCount', 'animationDelay', 'animationFillMode', 'animationDirection', 'fill', 'mixBlendMode', 'maskImage',
-  'maskSize', 'maskPosition', 'maskRepeat', 'clipPath', 'aspectRatio', 'overscrollBehaviorX', 'scrollbarWidth', 'scrollbarColor',
-  'transformOrigin', 'textAlign', 'filter', 'marginTop', 'marginBottom', 'marginLeft', 'marginRight', 'backgroundSize', 'backgroundPosition',
-  'maxWidth',
-  'outlineColor', 'fontStretch', 'textShadow', 'writingMode', 'flexGrow', 'flexShrink', 'flexWrap', 'verticalAlign', 'strokeWidth', 'stroke',
-  'content', 'overflowX', 'overflowY', 'left', 'top', 'appearance', 'transitionTimingFunction', 'transition',
-]);
 /* source(none) plus an explicit @source: daisyUI only emits a component when
  * its class appears in a scanned file. parts.mjs is that file. Scanning the
  * Ember app as well would compile every gallery utility for no gain. */
