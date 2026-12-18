@@ -3,13 +3,13 @@
 // killed here; the demo server is killed by demo-server.mjs as the process exits.
 export function deadline(script, seconds) {
   let current = 'starting';
-  let browser;
+  const browsers = [];
   const timer = setTimeout(() => {
     console.error(
       `${script}: deadline of ${seconds}s passed during step: ${current}`,
     );
     // Not browser.close(): a hung browser may never answer it.
-    browser?.process()?.kill('SIGKILL');
+    for (const browser of browsers) browser.process()?.kill('SIGKILL');
     process.exit(1);
   }, seconds * 1000);
   return {
@@ -18,7 +18,7 @@ export function deadline(script, seconds) {
       console.log(`step: ${label}`);
     },
     watch(launched) {
-      browser = launched;
+      browsers.push(launched);
     },
     done() {
       clearTimeout(timer);

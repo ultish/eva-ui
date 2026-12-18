@@ -3,7 +3,9 @@
 // demo CSS. No Ember app, no request to www.ff.bio. One headless Chrome, two
 // iframes, so each side has its own :root and the stylesheets cannot leak.
 //
-//   pnpm check:styles [component ...] [--update] [--deadline <seconds>]
+//   pnpm check:styles [component ...] [--update] [--deadline <seconds>] [--serial]
+//
+// The themes are read at once, one Chrome each; --serial reads them one at a time.
 //
 // The accepted reading is fixtures/style/oracle/<component>.json. A drift
 // exits 1. --update rewrites the oracle after an intentional change.
@@ -15,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
+import { eachTheme } from './themes.mjs';
 import { COMPONENTS, THEMES } from '../fixtures/style/parts.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -61,13 +64,14 @@ const { values, positionals } = parseArgs({
   options: {
     update: { type: 'boolean', default: false },
     deadline: { type: 'string', default: '480' },
+    serial: { type: 'boolean', default: false },
   },
 });
 const names = positionals.length ? positionals : COMPONENTS.map((c) => c.name);
 const unknown = names.filter((name) => !COMPONENTS.some((c) => c.name === name));
 if (unknown.length || !(Number(values.deadline) > 0)) {
   console.error(
-    `usage: pnpm check:styles [component ...] [--update] [--deadline <seconds>]\ncomponents: ${COMPONENTS.map((c) => c.name).join(', ')}`,
+    `usage: pnpm check:styles [component ...] [--update] [--deadline <seconds>] [--serial]\ncomponents: ${COMPONENTS.map((c) => c.name).join(', ')}`,
   );
   process.exit(2);
 }
@@ -532,15 +536,18 @@ run.step('compile the demo CSS');
 const cssName = await buildDemoCss();
 run.step('start the page');
 const server = await startServer(cssName);
-let browser;
+const browsers = [];
 const failures = [];
+const taken = {};
 try {
-  browser = await puppeteer.launch(
+  await eachTheme(THEMES, async (theme) => {
+  const browser = await puppeteer.launch(
     process.env.CHROME_PATH
       ? { executablePath: process.env.CHROME_PATH, headless: true }
       : { channel: 'chrome', headless: true },
   );
   run.watch(browser);
+  browsers.push(browser);
   const page = await browser.newPage();
   page.on('pageerror', (error) => console.error('pageerror', error.message));
   page.on('console', (message) => {
@@ -565,8 +572,6 @@ try {
   await client.send('DOM.enable');
   await client.send('CSS.enable');
 
-  const taken = {};
-  for (const theme of THEMES) {
     taken[theme.id] = {};
     for (const viewport of VIEWPORTS) {
       run.step(`${theme.id} ${viewport.name}`);
@@ -613,7 +618,9 @@ try {
       await motion('no-preference');
       taken[theme.id][viewport.name] = readingFrom(raw, focus, reduced, press, stillPress);
     }
-  }
+  await browser.close();
+  });
+
 
   run.step('compare');
   await mkdir(ORACLE, { recursive: true });
@@ -684,7 +691,7 @@ try {
   if (values.update) console.log(`gaps where reference and demo differ: ${gaps}`);
 } finally {
   run.step('close');
-  await browser?.close();
+  await Promise.all(browsers.map((browser) => browser.close().catch(() => {})));
   await server.close();
   run.done();
 }
