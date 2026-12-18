@@ -282,7 +282,9 @@ async function settle() {
   for (const side of ['reference', 'demo']) {
     for (const el of doc(side).querySelectorAll('*')) {
       for (const animation of el.getAnimations()) {
-        if (animation.effect.getComputedTiming().endTime !== Infinity) {
+        // a scroll-driven animation (the page's scroll-state flag) never finishes
+        const timed = animation.timeline?.constructor.name === 'DocumentTimeline';
+        if (timed && animation.effect.getComputedTiming().endTime !== Infinity) {
           pending.push(animation.finished.catch(() => {}));
         }
       }
@@ -539,6 +541,17 @@ const server = await startServer(cssName);
 const browsers = [];
 const failures = [];
 const taken = {};
+/** Milliseconds per phase of one theme and width; themes run side by side. */
+const phases = {};
+const timed = async (key, name, work) => {
+  const start = performance.now();
+  try {
+    return await work();
+  } finally {
+    phases[name] ??= {};
+    phases[name][key] = (phases[name][key] ?? 0) + performance.now() - start;
+  }
+};
 try {
   await eachTheme(THEMES, async (theme) => {
   const browser = await puppeteer.launch(
@@ -586,7 +599,8 @@ try {
       if (media !== expect) {
         throw new Error(`${theme.id} ${viewport.name} media is "${media}", expected "${expect}"`);
       }
-      const raw = await readStyles(page, client, PROPS);
+      const key = `${theme.id} ${viewport.name}`;
+      const raw = await timed(key, 'reading styles', () => readStyles(page, client, PROPS));
       await page.evaluate(() => {
         const active = document.activeElement;
         if (active && active !== document.body) active.blur();
@@ -602,26 +616,38 @@ try {
         }
         return count;
       };
-      for (let i = 0; i < 200 && seen() < want; i++) {
-        await page.keyboard.press('Tab');
-        const hit = await page.evaluate(() => window.__styleCheck.focused());
-        if (!hit) continue;
-        focus[hit.component] ??= {};
-        focus[hit.component][hit.part] ??= {};
-        focus[hit.component][hit.part][hit.side] ??= hit.outline;
-      }
-      const press = await pressed(page);
-      await motion('reduce');
-      await page.evaluate(() => window.__styleCheck.settle());
-      const reduced = await readStyles(page, client, REDUCED);
-      const stillPress = await pressed(page);
-      await motion('no-preference');
+      await timed(key, 'Tab focus', async () => {
+        for (let i = 0; i < 200 && seen() < want; i++) {
+          await page.keyboard.press('Tab');
+          const hit = await page.evaluate(() => window.__styleCheck.focused());
+          if (!hit) continue;
+          focus[hit.component] ??= {};
+          focus[hit.component][hit.part] ??= {};
+          focus[hit.component][hit.part][hit.side] ??= hit.outline;
+        }
+      });
+      const press = await timed(key, 'mouse press', () => pressed(page));
+      const { reduced, stillPress } = await timed(key, 'reduced motion', async () => {
+        await motion('reduce');
+        await page.evaluate(() => window.__styleCheck.settle());
+        const reduced = await readStyles(page, client, REDUCED);
+        const stillPress = await pressed(page);
+        await motion('no-preference');
+        return { reduced, stillPress };
+      });
       taken[theme.id][viewport.name] = readingFrom(raw, focus, reduced, press, stillPress);
     }
   await browser.close();
   });
 
 
+  const seconds = (ms) => (ms / 1000).toFixed(1).padStart(6) + 's';
+  console.log('phase times (seconds, summed over the six theme and width runs; themes run side by side)');
+  for (const [name, byKey] of Object.entries(phases)) {
+    const all = Object.values(byKey);
+    const total = all.reduce((a, b) => a + b, 0);
+    console.log(`time ${name.padEnd(15)} total ${seconds(total)}  longest run ${seconds(Math.max(...all))}`);
+  }
   run.step('compare');
   await mkdir(ORACLE, { recursive: true });
   let gaps = 0;
