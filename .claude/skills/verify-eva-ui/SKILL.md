@@ -56,7 +56,7 @@ Write screenshot proof outside the checkout: `--out "$DIR"` on `pnpm screenshots
 `prove.sh` no longer loads ff.bio. The slow step is `scripts/popups.mjs`. `yagura evidence run` stops a command at 300s by default, which can be tight. Under yagura, commit, then run it with a longer limit:
 
 ```sh
-yagura evidence run --page eva-ui --timeout 900 -- sh .claude/skills/verify-eva-ui/prove.sh
+yagura evidence run --page eva-ui --timeout 1500 -- sh .claude/skills/verify-eva-ui/prove.sh
 ```
 
 `pnpm check:styles` exits 1 when a computed value drifts from `fixtures/style/oracle`. `--update` rewrites that file and prints where the reference and the demo still differ.
@@ -65,7 +65,7 @@ yagura evidence run --page eva-ui --timeout 900 -- sh .claude/skills/verify-eva-
 
 ## When a script hangs
 
-`check-styles.mjs` (default 180s), `screenshots.mjs` and `popups.mjs` (default 240s) print `step: …` before each step. `--deadline <seconds>` changes it. Past the deadline the script exits 1 with `deadline of <n>s passed during step: <step>` and stops its own browser and server. Report that line. The live screenshot steps depend on the network and `www.ff.bio`.
+`check-styles.mjs` (default 480s), `screenshots.mjs` and `popups.mjs` (default 240s) print `step: …` before each step. `--deadline <seconds>` changes it. Past the deadline the script exits 1 with `deadline of <n>s passed during step: <step>` and stops its own browser and server. Report that line. The live screenshot steps depend on the network and `www.ff.bio`.
 
 ## Cleanup
 

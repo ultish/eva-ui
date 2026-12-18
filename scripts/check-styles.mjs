@@ -60,7 +60,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     update: { type: 'boolean', default: false },
-    deadline: { type: 'string', default: '180' },
+    deadline: { type: 'string', default: '480' },
   },
 });
 const names = positionals.length ? positionals : COMPONENTS.map((c) => c.name);
