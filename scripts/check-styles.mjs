@@ -60,7 +60,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     update: { type: 'boolean', default: false },
-    deadline: { type: 'string', default: '180' },
+    deadline: { type: 'string', default: '480' },
   },
 });
 const names = positionals.length ? positionals : COMPONENTS.map((c) => c.name);
@@ -192,6 +192,7 @@ function documents(cssName) {
 <link rel="stylesheet" href="/reference/fonts.css">
 <link rel="stylesheet" href="/reference/evangelion.css">
 <link rel="stylesheet" href="/reference/evangelion-themes.css">
+<link rel="stylesheet" href="/reference/evangelion-meter.css">
 <body><div class="eva-root"><div class="eu-shell" id="shell">${group('reference')}</div></div>`,
     demo: `${shell}
 <link rel="stylesheet" href="/assets/${cssName}">
@@ -252,15 +253,18 @@ function focused() {
   const frame = document.activeElement;
   if (!frame || !frame.contentDocument) return null;
   const el = frame.contentDocument.activeElement;
-  if (!el || !el.dataset || !el.dataset.part) return null;
+  const name = el && el.dataset && (el.dataset.part || el.dataset.focusPart);
+  if (!name) return null;
   // only parts that ask for a ring count towards the Tab loop's target
   const component = el.closest('[data-component]').dataset.component;
-  if (!SPEC.meta[component][el.dataset.part].focus) return null;
-  const style = frame.contentWindow.getComputedStyle(el);
+  if (!SPEC.meta[component][name].focus) return null;
+  // an input hidden inside a box shows its ring on the box marked data-ring
+  const ring = el.tagName === 'INPUT' && el.closest('[data-ring]') || el;
+  const style = frame.contentWindow.getComputedStyle(ring);
   return {
     side: frame.id,
     component,
-    part: el.dataset.part,
+    part: name,
     outline: style.outlineStyle + ' ' + style.outlineWidth + ' ' + style.outlineColor + ' +' + style.outlineOffset,
   };
 }
@@ -285,17 +289,26 @@ async function settle() {
     new Promise((resolve) => setTimeout(resolve, 1000)),
   ]);
 }
+function only(side, component) {
+  for (const group of doc(side).querySelectorAll('[data-component]')) {
+    group.style.visibility = !component || group.dataset.component === component ? '' : 'hidden';
+  }
+}
 function centre(side, component, part) {
   const el = doc(side).querySelector('[data-component="' + component + '"] [data-part="' + part + '"]');
   frames[side].scrollIntoView();
   el.scrollIntoView({ block: 'center' });
+  // an open popup of another component must not take the mouse from this part
+  only(side, component);
   const rect = el.getBoundingClientRect();
   const frame = frames[side].getBoundingClientRect();
   return { x: frame.left + rect.left + rect.width / 2, y: frame.top + rect.top + rect.height / 2 };
 }
 function scaleOf(side, component, part) {
   const el = doc(side).querySelector('[data-component="' + component + '"] [data-part="' + part + '"]');
-  return el.matches(':active') ? frames[side].contentWindow.getComputedStyle(el).scale : 'not active';
+  const scale = el.matches(':active') ? frames[side].contentWindow.getComputedStyle(el).scale : 'not active';
+  only(side);
+  return scale;
 }
 window.__styleCheck = { centre, scaleOf, applyTheme, stylesOf, focused, media, settle, ready: true };
 } catch (error) {
@@ -423,7 +436,7 @@ async function shadowStyles(client, props) {
     for (const part of component.parts.filter((p) => p.shadow)) {
       const group = find(demo, (a) => a['data-component'] === component.name);
       const host = find(group, (a) => a['data-part'] === part.part);
-      const node = find(host, (a) => a.id === part.shadow);
+      const node = find(host, (a) => a.id === part.shadow || a.pseudo === part.shadow);
       if (!node) throw new Error(`no ${part.shadow} in ${component.name} ${part.part}`);
       const { computedStyle } = await client.send('CSS.getComputedStyleForNode', { nodeId: node.nodeId });
       const style = Object.fromEntries(computedStyle.map(({ name, value }) => [name, value]));

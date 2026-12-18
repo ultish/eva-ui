@@ -194,3 +194,62 @@ The rows for `button` and `badge` are here because this check's added properties
 | button, join item | `transitionProperty`, `transitionDuration` (without reduced motion; under it both read `0s`) | The button's own transition, recorded in `verify-eva-ui` (compare-with-live). |
 
 The check does not open the select list or hover an option (`node scripts/popups.mjs` covers the highlight), and it does not read the slider's Firefox pseudo-elements.
+
+## G. Local style check: feedback, data and navigation (2026-12-18)
+
+`pnpm check:styles alert hazard progress tooltip toast dialog alert-dialog popover dropdown tabs accordion collapsible card table stat kbd navbar link divider`. Open and selected states are static markup.
+
+**No counterpart in the reference styles.** Frozen only, not proof of parity: **stat**, **divider**, the plain **card** (`.card`, body, title; Eva's episode, monolith and chamber cards are compared). **Menu** has no counterpart and no oracle of its own. The **dropdown** is compared with Eva's select list. The floating-ember tooltip and popover panels are compared with `.eu-tooltip` and `.eu-popover`. The data grid is an addon and is left out.
+
+**Partial counterpart, frozen.** The reference sets a few properties for **link**, **kbd** and **navbar** items, but has no element to hold the rest, so these parts are frozen and the properties below are not compared. The demo reads the same today (checked by hand against the reference rule):
+
+| part | what the reference sets | where |
+|---|---|---|
+| link, navbar item | focus ring: 2px ink, offset 2px (Original); 1px yellow, offset 2px (Modern, Mono) | `.eu-shell a:focus-visible` (evangelion.css:768), `.eu-shell[data-fui]` (themes:802) |
+| kbd | Modern and Mono: 1px border in `--fx-line-2`, radius `--fx-radius`, no shadow. Original: no rule | `.eu-kbd` in the themes frame list (themes:360) |
+| navbar item | the site top bar's `.eu-top-nav-btn` takes the 120ms colour ease, the 0.97 press and `manipulation` touch action. It is the site's own bar, not a navbar component | evangelion.css:794-811 |
+
+The reference pages have no box-sizing reset, so the progress track, hazard bars and show cards set `border-box` in the fixture, as Tailwind's reset does on the live page.
+
+**Fixed by this check:** the accordion chevron turns with `transform` and takes no transition under reduced motion, as `.eu-acc-chevron` does (it kept a 120ms `rotate` ease; the closed and open chevrons are now parts); tabs ease 120ms and press to 0.97; table text takes 1.4 line-height and heads wrap; dropdown items take the select option's padding, type, cursor and no-wrap, with 4px list padding and no ease; accordion and collapse open at once; the accordion header eases 120ms, takes 1.1 line-height and presses to 0.99; the Modern and Mono accordion ring is 1px accent; collapsible key rows are muted with ink values; the collapsible title is tracked 0.06em; the tooltip eases 130ms and the progress fill 160ms; the Modern and Mono alert dialog casts the floating shadow.
+
+**Gaps left, every line `--update` prints.** Values read reference / demo. A property's row also covers its `reduced.` reading.
+
+| component, part | property | reason |
+|---|---|---|
+| wrappers: alert, popover popup, table frame | `fontFamily`, `fontSize`, `lineHeight` | These boxes hold no text of their own, or the demo sets on the box the type its only text child uses. Each text part is compared. The reference fixture sets no line-height, the demo page 1.5. |
+| wrappers: accordion, alert-dialog, dialog, hazard, progress, tabs, toast, collapsible, episode and monolith cards | `lineHeight` | As above. |
+| collapsible head and panel | `fontSize` | As above. |
+| collapsible panel | `fontFamily` | As above. |
+| Original: collapsible head | `fontWeight`, `letterSpacing` | As above: the header box carries no text; the title does. |
+| Original: alert, popover, dialog and alert-dialog titles, tabs, table head, collapsible head and title | `textTransform` `none` / `uppercase` | Read from the live page (computed, Original theme, 2026-12-18): the alert, dialog, alert-dialog and popover titles, the tabs, the table heads and the collapsible head and title all compute `none`. Their text is written in capitals in the live markup (`EXTERNAL UMBILICAL…`, `ENTRY PLUG CONFIGURATION`). The demo's text is mixed case, so it capitalises with CSS and shows the same capitals. Deliberate; if the demo's strings become capitals, remove the rule. |
+| alert | `boxShadow`, `paddingLeft`, `backgroundImage` | The rail and hazard column are an inset shadow and a background on the box, not an element (§E). |
+| alert | `rowGap`, `columnGap` `normal` / 16px | daisyUI's grid gap. The alert has one child. |
+| accordion, collapsible frames (Modern, Mono) | `backgroundColor` card / card-2 | The reference gives card-2 to a list nested in a panel, which is where the gallery's specimens sit. |
+| accordion panel, collapsible | `minHeight`, `transitionProperty` (`all` / `none`) | Both have no duration. |
+| collapsible head, title | `cursor`, `touchAction` | The whole header toggles; in Eva only its button does. |
+| collapsible row | `rowGap`, `columnGap` `normal` / 12px | A floor between key and value. `space-between` sets the real gap. |
+| dialog, alert-dialog frame | `transitionProperty` (`transform` / `scale`), `minHeight` | The same 96% ease, on the `scale` property. |
+| dialog backdrop | `transitionProperty`, `transitionDuration` | The `.modal` holds the top layer until the box has eased out. |
+| popover, floating tooltip, tooltip | `transitionProperty` | The same 130ms fade and scale under other property names; the CSS tooltip is daisyUI's pseudo-element. |
+| tooltip | `transitionDuration` `0.13s, 0.13s` / `0.13s` | The same 130ms; Chrome prints one value where the pseudo-element's properties share it. |
+| chamber cards | `fontFamily`, `fontSize`, `lineHeight` | The reference button shows the UA's Arial; every text child sets its own type. |
+| chamber cards | `focus` | The clip would cut an outset ring off, so the ring is inset in the card's ink. |
+| chamber, episode, monolith cards | `transitionProperty` (`all` / `none`) | Both have no duration. |
+| dropdown list | `fontSize`, `lineHeight` | The list holds only items, which are compared. |
+| dropdown items | `minHeight`, `userSelect`, `touchAction` | Items are buttons and links in a menu: daisyUI stops text selection, and they take the shared press behaviour. |
+| dropdown list and items | `transitionProperty` (`all` / `none`) | Both have no duration. |
+| progress track and fill | `color`, `borderTopColor` | `color` is what `<progress>` draws its fill with. No text, and no border of that colour is painted. |
+| progress | `minHeight` `auto` / 0 | Neither sets one. |
+| progress fill | `transitionProperty` `width` / `inline-size` | The same axis, as Chrome names it for the value box. |
+| table head | `backgroundColor`, `borderTopColor` | The head fill is on `thead`, not each `th`; no top border is drawn. |
+| table cells | `borderTopColor` | No top border is drawn. |
+| table last cell | `boxHeight` 36px / 37px | Collapsed borders sit on rows in daisyUI and on cells in Eva, so the last row takes the shared hairline differently. |
+| tabs | `borderTopColor` | The border width is 0. |
+| tabs | `pressReduced` 0.97 / none | As the segmented item: no press movement under reduced motion. |
+| tabs | `userSelect` `auto` / `none` | daisyUI's, as on buttons. |
+| toast dismiss | `fontFamily`, `fontSize`, `lineHeight` | The reference button shows the UA's Arial; ours sets 14px/20px for the × glyph. |
+
+The reference's reduced-motion list (evangelion.css:821) maps to parts: `.eu-btn` button, `.eu-acc-chevron` accordion chevrons, `.eu-prog-fill` progress fills, `.eu-dialog`, `.eu-popover`, `.eu-tooltip` their frames; `.eu-switch-thumb` is in the form controls; `.eu-sidebar` has no demo counterpart. The toast's reduced rule (evangelion.css:707) is read as the toast's resting transition. The toast's `@starting-style` entry is not read: the check reads resting styles.
+
+The check reads the accordion ring from the box around daisyUI's input, and does not hold the mouse on an accordion header (its input covers it). While it holds the mouse on a part it hides the other components, so an open popup cannot take the press. Dialog, dropdown and tooltip opening are driven by `node scripts/popups.mjs`.
