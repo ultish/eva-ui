@@ -489,7 +489,7 @@ const SURFACES = [
 // Only the marked element may take Tab: the loop in check-styles has a fixed budget.
 const quiet = (html) =>
   html.replace(/<button\b[^>]*>|<[^>]*tabindex="0"[^>]*>/g, (tag) => (tag.includes(' %') ? tag : tag.replace(/ tabindex="0"/, '').replace(/^<(\w+)/, '<$1 tabindex="-1"')));
-const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors'].map((n) => `[data-component="${n}"]`).join(', ');
+const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'meter', 'level-bars', 'stat-tile', 'status-plate', 'hex-field', 'waveform'].map((n) => `[data-component="${n}"]`).join(', ');
 // Scoped to these components, so the other oracles read what they read before.
 // The page's reset: border-box, buttons inherit type. The reference page also has the
 // browser's 8px body margin, which the demo's reset removes; undo it there so a width in
@@ -696,7 +696,172 @@ const CONNECTORS = {
   ],
 };
 
-const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS];
+
+// ---- Gauges, tiles, plates, hex field, waveform: Eva's own class names on both sides.
+// `fx(name, width, doc, props, extra, target)` reads element `target` (default: the part's own name) of `doc`.
+const fx = (name, width, doc, props, extra = {}, target = name) =>
+  inst(name, () => `<div style="width: ${width}px; max-width: 100%">${doc((n) => (n === target ? ' %' : ''))}</div>`, { props, ...extra });
+const TEXT = ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'textTransform', 'color'];
+const BOXED = ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderTopColor', 'backgroundColor', 'borderRadius', 'boxShadow'];
+
+// ---- Meter
+const mtrDoc = ({ tone = 'mint', size = 'md', cells = 0, indeterminate = false, box = true } = {}) => (m) => {
+  const track = cells
+    ? `<div class="eu-mtr-cells" data-size="${size}"${m('cells')}>${Array.from({ length: cells }, (_, i) => `<span class="eu-mtr-cell"${i < cells / 2 ? ' data-lit=""' : ''}${i === 0 ? m('cell-lit') : i === cells - 1 ? m('cell') : ''}></span>`).join('')}</div>`
+    : `<div class="eu-prog-track" data-size="${size}"${indeterminate ? ' data-indeterminate=""' : ''}${m('track')}><div class="eu-prog-fill eu-mtr-fill"${indeterminate ? ' data-indeterminate=""' : ' style="width: 64%"'}${m('fill')}></div></div>`;
+  return `<div class="eu-progress eu-mtr${box ? ' eu-life-box eu-mtr-box' : ''}" data-tone="${tone}" role="meter"${m('root')}><div class="eu-prog-head"${m('head')}><span class="eu-field-label"${m('label')}>CORE LOAD</span><span class="eu-ctrl-val eu-mtr-val" aria-hidden="true"${m('val')}>64%</span></div><div class="eu-mtr-rail"${m('rail')}>${track}<span class="eu-mtr-mark" style="inset-inline-start: 30%"${m('mark')}></span></div><div class="eu-mtr-ticks"${m('ticks')}><span class="eu-mtr-tick" data-major="" style="inset-inline-start: 0%"${m('tick-major')}></span><span class="eu-mtr-tick" style="inset-inline-start: 50%"${m('tick')}></span><span class="eu-mtr-tick" data-major="" style="inset-inline-start: 100%"${m('tick-last')}></span></div></div>`;
+};
+const mt = (name, props, opts, extra, target) => fx(name, 360, mtrDoc(opts), props, extra, target);
+const TRACK = ['position', 'width', 'boxHeight', 'borderTopWidth', 'borderTopColor', 'backgroundColor', 'overflow', 'borderRadius', 'boxShadow'];
+const METER = {
+  name: 'meter',
+  parts: [
+    mt('root', ['display', 'flexDirection', 'rowGap', 'width', ...BOXED]),
+    mt('root-plain', ['paddingTop', 'paddingLeft', 'borderTopWidth', 'backgroundColor'], { box: false }, {}, 'root'),
+    mt('head', ['display', 'justifyContent', 'alignItems', 'marginBottom']),
+    mt('label', TEXT),
+    mt('val', [...TEXT, 'marginLeft', 'minWidth', 'textAlign']),
+    mt('rail', ['position', 'width']),
+    ...['sm', 'md', 'lg'].map((size) => mt(`track-${size}`, TRACK, { size }, {}, 'track')),
+    ...['sm', 'lg'].map((size) => mt(`fill-${size}`, ['height', 'boxHeight'], { size }, {}, 'fill')),
+    ...['mint', 'amber', 'red', 'grey'].map((tone) => mt(`fill-${tone}`, ['backgroundColor', 'height', 'boxHeight', 'transitionProperty', 'transitionDuration', 'boxShadow'], { tone }, {}, 'fill')),
+    mt('fill-indeterminate', ['width', 'backgroundColor', 'opacity', ...ANIM], { indeterminate: true }, {}, 'fill'),
+    mt('mark', ['position', 'width', 'backgroundColor', 'opacity', 'pointerEvents', 'marginLeft', 'boxHeight']),
+    mt('ticks', ['position', 'boxHeight', 'marginTop']),
+    mt('tick', ['position', 'width', 'boxHeight', 'backgroundColor']),
+    mt('tick-major', ['boxHeight']),
+    mt('tick-last', ['transform']),
+    ...['sm', 'md', 'lg'].map((size) => mt(`cells-${size}`, ['display', 'columnGap', 'rowGap', 'width', 'boxHeight'], { size, cells: 8 }, {}, 'cells')),
+    mt('cell', ['backgroundColor', 'borderTopWidth', 'borderTopColor'], { cells: 8 }),
+    mt('cell-lit', ['backgroundColor', 'borderTopWidth', 'borderTopColor'], { cells: 8 }),
+    mt('cell-lit-red', ['backgroundColor', 'borderTopColor'], { cells: 8, tone: 'red' }, {}, 'cell-lit'),
+  ],
+};
+
+// ---- Level Bars
+const lbDoc = () => (m) =>
+  `<div class="eu-mtr eu-mtr-lb eu-life-box eu-mtr-box" role="group"${m('root')}><div class="eu-life-head"${m('head')}><span>INTEGRITY</span><span class="eu-txt-alert"${m('alert')}>MIN 55%</span></div><div class="eu-mtr-lb-plot"${m('plot')}><div class="eu-safety-line" style="bottom: 55%"${m('line')}></div><div class="eu-life-segs" role="meter"${m('segs')}>${[['true', 'false', 'seg-lit'], ['true', 'true', 'seg-bad'], ['false', 'false', 'seg-off']].map(([lit, bad, key]) => `<span class="eu-life-seg" data-lit="${lit}" data-bad="${bad}"${m(key)}></span>`).join('')}<span class="eu-life-seg" data-lit="true" data-bad="false" data-tone="amber"${m('seg-amber')}></span></div><div class="eu-life-segs"><span class="eu-life-seg" data-lit="false" data-bad="false"></span></div></div><div class="eu-mtr-lb-labels"${m('labels')}><span class="eu-life-lbl" data-bad="false"${m('lbl')}>A</span><span class="eu-life-lbl" data-bad="true"${m('lbl-bad')}>B</span><span class="eu-life-lbl" data-bad="false" data-tone="amber"${m('lbl-amber')}>C</span></div></div>`;
+const lb = (name, props, extra, target) => fx(name, 360, lbDoc(), props, extra, target);
+const SEG = ['backgroundColor', 'boxHeight', 'borderTopWidth', 'borderTopColor', 'borderRadius', 'boxShadow'];
+const LEVEL_BARS = {
+  name: 'level-bars',
+  parts: [
+    lb('root', ['display', 'flexDirection', 'width', ...BOXED]),
+    lb('head', ['display', 'justifyContent', 'columnGap', 'marginBottom', ...TEXT]),
+    lb('alert', ['color']),
+    lb('plot', ['position', 'display', 'columnGap', 'rowGap']),
+    lb('line', ['position', 'inset', 'top', 'transform', 'pointerEvents', 'boxHeight', 'backgroundColor', 'boxShadow']),
+    lb('segs', ['display', 'rowGap', 'width']),
+    lb('seg-lit', SEG),
+    lb('seg-bad', SEG),
+    lb('seg-off', SEG),
+    lb('seg-amber', SEG),
+    lb('labels', ['display', 'columnGap', 'marginTop', 'textAlign']),
+    lb('lbl', TEXT),
+    lb('lbl-bad', ['color']),
+    lb('lbl-amber', ['color']),
+  ],
+};
+
+// ---- Stat Tile
+const stDoc = (tone) => (m) =>
+  `<div class="eu-sync-ro eu-sync-part" data-tone="${tone}"${m('root')}><span class="eu-sync-ro-k"${m('key')}>SYNC RATIO <i${m('key-jp')}>同期率</i></span><span class="eu-sync-ro-v" data-bloom="text"${m('value')}><b${m('num')}>41.3</b><small${m('unit')}>%</small></span><span class="eu-sync-ro-sub"${m('sub')}>NOMINAL BAND 35 TO 60</span></div>`;
+const st = (name, props, tone = 'default', target) => fx(name, 220, stDoc(tone), props, {}, target);
+const STAT_TILE = {
+  name: 'stat-tile',
+  parts: [
+    st('root', ['display', 'flexDirection', 'rowGap', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'minWidth', 'width', 'fontFamily', 'color', 'boxHeight']),
+    st('key', [...TEXT, 'whiteSpace']),
+    st('key-jp', [...TEXT, 'marginLeft', 'display']),
+    st('value', ['display', 'alignItems', 'columnGap', 'color', 'fontVariantNumeric']),
+    st('num', [...TEXT, 'fontVariantNumeric']),
+    st('unit', TEXT),
+    st('sub', [...TEXT, 'minHeight', 'whiteSpace', 'overflow', 'textOverflow']),
+    ...['ok', 'warn', 'alert'].map((tone) => st(`value-${tone}`, ['color'], tone, 'value')),
+    ...['ok', 'warn', 'alert'].map((tone) => st(`num-${tone}`, ['color'], tone, 'num')),
+  ],
+};
+
+// ---- Status Plate
+const spDoc = (tone, jp = true) => (m) =>
+  `<div class="eu-sync-plate eu-sync-part" data-tone="${tone}" role="status"${m('root')}>NOMINAL ${jp ? `<i${m('jp')}>正常</i>` : ''}</div>`;
+const sp = (name, props, tone, target, jp) => fx(name, 220, spDoc(tone, jp), props, {}, target);
+const PLATE = ['display', 'whiteSpace', ...TEXT, 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderTopStyle', 'borderTopColor', 'backgroundColor', 'borderRadius', 'boxHeight', 'width', 'boxShadow'];
+const STATUS_PLATE = {
+  name: 'status-plate',
+  parts: [
+    ...['neutral', 'ok', 'warn', 'alert'].map((tone) => sp(`plate-${tone}`, PLATE, tone, 'root')),
+    sp('plate-bare', ['paddingTop', 'boxHeight', 'width'], 'ok', 'root', false),
+    ...['neutral', 'alert'].map((tone) => sp(`jp-${tone}`, [...TEXT, 'marginLeft', 'fontStyle', 'display'], tone, 'jp')),
+  ],
+};
+
+// ---- Hex Field (the canvas is drawn by script; only its box is read)
+const hexDoc = ({ frame = 'amber', top = 'name' } = {}) => (m) =>
+  `<div class="eu-atf" data-mode="field" data-frame="${frame}" data-bands="both"${m('root')}><div class="eu-atf-band eu-atf-band-top"${m('band-top')}>${top === 'name' ? `<div class="eu-atf-nameplate"${m('nameplate')}><span${m('nameplate-text')}>絶対領域</span></div>` : ''}</div><div class="eu-atf-stage"${m('stage')}><canvas class="eu-atf-canvas" role="img" aria-label="field"${m('canvas')}></canvas><div class="eu-atf-spread" aria-hidden="true"${m('spread')}><div class="eu-atf-tags"${m('tags')}><div class="eu-atf-tag"${m('tag')}><span class="eu-atf-tag-code"${m('tag-code')}>CODE:601</span><span class="eu-atf-tag-label"${m('tag-label')}>PATTERN BLUE</span></div></div><div class="eu-atf-alarm"${m('alarm')}><span class="eu-atf-alarm-line"${m('alarm-line')}>WARNING</span><span class="eu-atf-alarm-word"${m('alarm-word')}>ALERT</span></div></div><div class="eu-atf-plate-outer" aria-live="polite"${m('plate-outer')}><div class="eu-atf-plate-inner"${m('plate-inner')}><div class="eu-atf-unit"${m('unit')}>A.T. FIELD</div><div class="eu-atf-headline"${m('headline')}>HEXAGONAL MONITOR</div><div class="eu-atf-rule" aria-hidden="true"${m('rule')}></div><div class="eu-atf-subline"${m('subline')}>OPERATION CALLOUT</div></div></div></div><div class="eu-atf-band eu-atf-band-bot"${m('band-bot')}></div></div>`;
+const hx = (name, props, opts, target) => fx(name, 447, hexDoc(opts), props, {}, target);
+const HEX_TEXT = [...TEXT, 'whiteSpace', 'textShadow', 'transform', 'display'];
+const HEX_BOX = ['backgroundColor', 'borderTopWidth', 'borderTopColor', 'borderRadius', 'boxShadow', 'outlineColor'];
+const HEX_FIELD = {
+  name: 'hex-field',
+  parts: [
+    hx('root', ['display', 'flexDirection', 'width', 'overflow', 'userSelect', ...HEX_BOX]),
+    hx('root-frameless', ['borderTopWidth', 'boxShadow', 'backgroundColor'], { frame: 'none' }, 'root'),
+    hx('band-top', ['position', 'display', 'alignItems', 'justifyContent', 'boxHeight', 'flexGrow', 'flexShrink', 'backgroundImage', 'borderTopWidth', 'borderTopColor', 'boxShadow']),
+    hx('band-top-empty', ['boxHeight'], { top: 'none' }, 'band-top'),
+    hx('band-bot', ['boxHeight', 'borderTopWidth', 'backgroundImage', 'boxShadow']),
+    hx('nameplate', ['position', 'display', 'alignItems', 'justifyContent', 'boxHeight', 'paddingLeft', 'paddingRight', 'backgroundColor', 'borderTopWidth', 'borderTopColor', 'boxShadow']),
+    hx('nameplate-text', HEX_TEXT),
+    hx('stage', ['position', 'width', 'boxHeight', 'minHeight', 'aspectRatio', 'cursor', 'overflow', 'flexGrow']),
+    hx('canvas', ['position', 'inset', 'display', 'width', 'height']),
+    hx('spread', ['position', 'inset', 'pointerEvents', 'display', 'alignItems', 'justifyContent', 'columnGap', 'paddingTop', 'paddingLeft', ...TEXT, 'textShadow']),
+    hx('tags', ['display', 'flexDirection', 'alignItems', 'rowGap']),
+    hx('tag', ['display', 'flexDirection', 'paddingTop', 'paddingLeft', ...HEX_BOX]),
+    hx('tag-code', HEX_TEXT),
+    hx('tag-label', HEX_TEXT),
+    hx('alarm', ['display', 'flexDirection', 'alignItems', 'marginLeft', 'paddingTop', 'paddingLeft', 'outlineStyle', 'outlineWidth', 'outlineOffset', ...HEX_BOX]),
+    hx('alarm-line', [...HEX_TEXT, 'borderBottomWidth', 'paddingBottom']),
+    hx('alarm-word', HEX_TEXT),
+    hx('plate-outer', ['position', 'left', 'transform', 'width', 'paddingTop', 'pointerEvents', ...HEX_BOX]),
+    hx('plate-inner', ['paddingTop', 'paddingLeft', 'color', 'textShadow', ...HEX_BOX]),
+    hx('unit', HEX_TEXT),
+    hx('headline', [...HEX_TEXT, 'marginTop']),
+    hx('rule', ['boxHeight', 'marginTop', 'marginBottom', 'backgroundColor', 'boxShadow']),
+    hx('subline', HEX_TEXT),
+  ],
+};
+
+// ---- Waveform (the canvas is drawn by script; only its box is read)
+const wfDoc = ({ alert = false, chrome = true } = {}) => (m) =>
+  `<div class="eu-wf"${chrome ? ' data-chrome=""' : ''}${alert ? ' data-alert="true"' : ''}${m('root')}><div class="eu-wf-head"${m('head')}><div class="eu-wf-titles"${m('titles')}><div class="eu-wf-title"${m('title')}>Harmonics</div><div class="eu-wf-sub"${m('sub')}>pattern blue trace</div></div><div class="eu-wf-readout" aria-live="polite"${m('readout')}><span class="eu-wf-readout-lbl"${m('readout-lbl')}>SYNC</span><span class="eu-wf-readout-val"${m('readout-val')}>41.3<small${m('readout-unit')}>%</small></span></div></div><div class="eu-wf-plot" style="height: 200px"${m('plot')}><canvas class="eu-wf-canvas" role="img" aria-label="wave"${m('canvas')}></canvas></div><div class="eu-wf-legend"${m('legend')}><span${m('legend-item')}><i style="background: currentColor"${m('swatch')}></i>MAIN</span><span><i style="background: currentColor"></i>REF</span></div></div>`;
+const wf = (name, props, opts, target) => fx(name, 480, wfDoc(opts), props, {}, target);
+const WF_ROOT = ['display', 'flexDirection', 'width', 'color', 'rowGap', 'boxHeight', 'minWidth', ...BOXED];
+const WF_READOUT = ['borderTopColor', 'borderTopWidth'];
+const WAVEFORM = {
+  name: 'waveform',
+  parts: [
+    wf('root', WF_ROOT),
+    wf('root-bare', ['display', 'width', 'boxHeight', 'rowGap', 'paddingTop', 'borderTopWidth', 'backgroundColor'], { chrome: false }, 'root'),
+    wf('head', ['display', 'justifyContent', 'alignItems', 'columnGap', 'flexWrap']),
+    wf('titles', ['minWidth']),
+    wf('title', TEXT),
+    wf('sub', [...TEXT, 'marginTop']),
+    wf('readout', ['display', 'flexDirection', 'alignItems', 'rowGap', 'paddingTop', 'paddingLeft', 'borderTopWidth', 'borderTopColor', 'borderRadius']),
+    wf('readout-lbl', TEXT),
+    wf('readout-val', [...TEXT, 'fontVariantNumeric']),
+    wf('readout-unit', [...TEXT, 'marginLeft']),
+    wf('readout-alert', [...WF_READOUT, 'borderRadius'], { alert: true }, 'readout'),
+    wf('readout-val-alert', ['color'], { alert: true }, 'readout-val'),
+    wf('plot', ['position', 'flexGrow', 'flexShrink', 'minHeight', 'width', 'boxHeight', 'overflow']),
+    wf('plot-bare', ['flexGrow', 'flexShrink', 'boxHeight'], { chrome: false }, 'plot'),
+    wf('canvas', ['position', 'inset', 'display', 'width', 'height']),
+    wf('legend', ['display', 'justifyContent', 'columnGap', 'rowGap', 'flexWrap', ...TEXT]),
+    wf('legend-item', ['display', 'alignItems', 'columnGap']),
+    wf('swatch', ['display', 'width', 'height', 'borderRadius']),
+  ],
+};
+
+const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, METER, LEVEL_BARS, STAT_TILE, STATUS_PLATE, HEX_FIELD, WAVEFORM];
 
 const COMPONENTS = [
   {

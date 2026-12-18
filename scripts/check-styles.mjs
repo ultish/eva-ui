@@ -192,6 +192,9 @@ function documents(cssName) {
 <link rel="stylesheet" href="/reference/evangelion-alert-flash.css">
 <link rel="stylesheet" href="/reference/evangelion-emergency.css">
 <link rel="stylesheet" href="/reference/evangelion-connectors.css">
+<link rel="stylesheet" href="/reference/evangelion-sync.css">
+<link rel="stylesheet" href="/reference/evangelion-hex-field.css">
+<link rel="stylesheet" href="/reference/evangelion-waveform.css">
 <body><div class="eva-root"><div class="eu-shell" id="shell">${group('reference')}</div></div>`,
     demo: `${shell}
 <link rel="stylesheet" href="/assets/${cssName}">

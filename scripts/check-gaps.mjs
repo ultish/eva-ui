@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { GAP_PROPS, EXTRA } from './gap-props.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-export const CHECKED = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors'];
+export const CHECKED = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'meter', 'level-bars', 'stat-tile', 'status-plate', 'hex-field', 'waveform'];
 const SECTION = /^## H\. /m;
 
 /** Set of "component prop" for every printed property where reference and demo differ. */
