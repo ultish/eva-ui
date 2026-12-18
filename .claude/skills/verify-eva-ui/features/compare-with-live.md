@@ -103,7 +103,7 @@ pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge'
 node scripts/motion.mjs
 ```
 
-Ends with `motion: ok` and exit status 0, in about 90s. In all three themes it prints one `ok` line for how long `dialog` and `alert-dialog` animate on opening and closing (live: 140ms; `none` under reduced motion), and for the transition and press scale of the primary, emergency and disabled buttons, at rest and held. Under reduced motion the demo must equal live. Without it the demo keeps its own colour ease and 0.97 press, which live does not have.
+Ends with `motion: ok` and exit status 0, in about 90s. In all three themes it prints one `ok` line for how long `dialog` and `alert-dialog` animate on opening and closing (live: 140ms; `none` under reduced motion), and for the transition and press (held width over rest width, so `transform` and `scale` both count) of the primary, emergency and disabled buttons, at rest and held. The press must equal live: 0.970 for enabled buttons, with or without reduced motion. Under reduced motion the transition must equal live too. Without it the demo keeps its own colour ease, which live does not have.
 
 ## Emergency takeover
 

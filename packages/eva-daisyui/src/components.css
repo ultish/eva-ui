@@ -546,11 +546,11 @@
         scale 120ms var(--eu-ease-out);
     }
     .eva-seg-item:not(:disabled):active { scale: 0.97; }
-    /* reduced motion keeps the colour fades and drops the press movement */
+    /* reduced motion: segments and toggles keep the colour fades and drop the press movement */
     @media (prefers-reduced-motion: reduce) {
       .eva-seg-item:not(:disabled):active,
-      .btn:not(:disabled, .btn-disabled):active { scale: none; }
-      /* Eva's button drops its transition altogether; toggles keep their colour fades */
+      .btn[aria-pressed]:not(.join-item, :disabled, .btn-disabled):active { scale: none; }
+      /* Eva's button drops its transition altogether and still presses, at once */
       .btn:not([aria-pressed]:not(.join-item)) { transition: none; }
     }
 

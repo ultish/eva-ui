@@ -142,7 +142,7 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 - The live "PLATES ON/OFF" switch is not documented; the demo's switch hides the header plate and the scope's alarm plate.
 
 
-Button and dialog motion (`node scripts/motion.mjs`): both dialogs animate for 140ms like live, and demo buttons drop their transition under reduced motion. Without reduced motion the demo's buttons still ease colour and press to 0.97, which live's button does not. Not compared: the reference also drops the transition under reduced motion on the accordion chevron, progress fill, popover and tooltip.
+Button and dialog motion (`node scripts/motion.mjs`): both dialogs animate for 140ms like live, demo buttons press to 0.97 as live's do, and they drop their transition under reduced motion, where the press is instant. Without reduced motion the demo's buttons also ease colour, which live's button does not. Not compared: the reference also drops the transition under reduced motion on the accordion chevron, progress fill, popover and tooltip.
 
 ## F. Local style check: form controls and the button join (2026-12-17)
 
