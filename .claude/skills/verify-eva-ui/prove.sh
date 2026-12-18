@@ -1,39 +1,90 @@
 #!/bin/sh
 # Proves eva-ui from a fresh checkout. See features/eva-ui.md.
+#   prove.sh                     run what the change against the base branch affects
+#   prove.sh --all               run every step in full
+#   prove.sh --components a,b    run those components, ignoring the diff
+#   prove.sh --base <ref>        diff against that ref instead of origin/main
+# Install, types and the contract check always run. The plan, with the reason for
+# every skipped step, is printed first; every step prints its time.
 set -eu
 cd "$(dirname "$0")/../../.."
 out=${YAGURA_EVIDENCE:-$(mktemp -d)}
 
-pnpm install --frozen-lockfile
-pnpm --dir demo-app test
-pnpm --dir demo-app lint:types
-node packages/eva-daisyui/scripts/check-contract.mjs
-
-# A dev server of this checkout, as `pnpm start` leaves running. The browser
-# scripts must work beside it and leave it alone.
-log=$(mktemp)
-port=$(node -e "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")
-(cd demo-app && exec node_modules/.bin/vite --host 127.0.0.1 --port "$port" --strictPort) >"$log" 2>&1 &
-server=$!
-trap 'kill "$server" 2>/dev/null || true; rm -f "$log"' EXIT
-until curl -fsS "http://127.0.0.1:$port/" >/dev/null 2>&1; do
-  if ! kill -0 "$server" 2>/dev/null; then
-    # one you started earlier already holds the lock, which tests the same thing
-    grep -q 'another Vite dev' "$log" || { cat "$log"; exit 1; }
-    server=
-    break
-  fi
-  sleep 1
+scope=
+while [ $# -gt 0 ]; do
+  case $1 in
+    --all) scope="$scope --all" ;;
+    --components) scope="$scope --components $2"; shift ;;
+    --base) scope="$scope --base $2"; shift ;;
+    *) echo "usage: prove.sh [--all | --components a,b] [--base <ref>]"; exit 2 ;;
+  esac
+  shift
 done
 
-# Local reference CSS against the compiled theme. No request to www.ff.bio.
-pnpm check:styles
+timings=
+step() { # step <label> <command...>: runs it and records how long it took
+  label=$1; shift
+  echo "== $label"
+  t0=$(date +%s)
+  "$@" || { echo "FAILED: $label after $(($(date +%s) - t0))s"; exit 1; }
+  timings="$timings
+  $label: $(($(date +%s) - t0))s"
+}
 
-node scripts/popups.mjs --no-shots --out "$out/popups" | tee "$out/popups.txt"
-[ "$(tail -n 1 "$out/popups.txt")" = 'popups: ok' ] || exit 1
-# only check lines, step lines, the output directory and the verdict
-other=$(grep -v -e '^ok ' -e '^step: ' -e '^popups: ok$' "$out/popups.txt" || true)
-[ "$other" = "$out/popups" ] || { echo "popups printed: $other"; exit 1; }
+step install pnpm install --frozen-lockfile
+# the plan: what changed, what runs, what is skipped and why (on stderr); variables on stdout
+# shellcheck disable=SC2086
+plan=$(node scripts/scope.mjs --sh $scope) || exit 1
+eval "$plan"
+step 'scope test' node --test scripts/scope.test.mjs
+
+# the demo tests; TESTS_FILTER (a QUnit filter) limits them to some modules
+if [ "$RUN_TESTS" = 1 ]; then
+  EVA_TEST_FILTER=$TESTS_FILTER step 'demo tests' pnpm --dir demo-app test
+else
+  echo "== skipped demo tests"
+fi
+step types pnpm --dir demo-app lint:types
+step contract node packages/eva-daisyui/scripts/check-contract.mjs
+
+server=
+if [ "$RUN_POPUPS" = 1 ]; then
+  # A dev server of this checkout, as `pnpm start` leaves running. The popups
+  # script must work beside it and leave it alone.
+  log=$(mktemp)
+  port=$(node -e "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")
+  (cd demo-app && exec node_modules/.bin/vite --host 127.0.0.1 --port "$port" --strictPort) >"$log" 2>&1 &
+  server=$!
+  trap 'kill "$server" 2>/dev/null || true; rm -f "$log"' EXIT
+  until curl -fsS "http://127.0.0.1:$port/" >/dev/null 2>&1; do
+    if ! kill -0 "$server" 2>/dev/null; then
+      # one you started earlier already holds the lock, which tests the same thing
+      grep -q 'another Vite dev' "$log" || { cat "$log"; exit 1; }
+      server=
+      break
+    fi
+    sleep 1
+  done
+fi
+
+# Local reference CSS against the compiled theme. No request to www.ff.bio.
+if [ "$RUN_STYLES" = 1 ]; then
+  # shellcheck disable=SC2086
+  step 'style check' pnpm check:styles $STYLES_ARGS
+else
+  echo "== skipped style check"
+fi
+
+popups() {
+  # shellcheck disable=SC2086
+  node scripts/popups.mjs $POPUPS_ARGS --no-shots --out "$out/popups" | tee "$out/popups.txt"
+  [ "$(tail -n 1 "$out/popups.txt")" = 'popups: ok' ] || return 1
+  # only check lines, step lines, the output directory and the verdict
+  other=$(grep -v -e '^ok ' -e '^step: ' -e '^popups: ok$' "$out/popups.txt" || true)
+  [ "$other" = "$out/popups" ] || { echo "popups printed: $other"; return 1; }
+}
+if [ "$RUN_POPUPS" = 1 ]; then step popups popups; else echo "== skipped popups"; fi
+
 # SKILL.md lists every gallery page
 routes=$(sed -n "s/.*route: '\([a-z-]*\)'.*/\1/p" demo-app/app/pages.ts)
 [ -n "$routes" ] || { echo 'no routes read from demo-app/app/pages.ts'; exit 1; }
@@ -41,10 +92,17 @@ for route in $routes; do
   grep -q "\`/$route\`" .claude/skills/verify-eva-ui/SKILL.md ||
     { echo "SKILL.md does not list the /$route page"; exit 1; }
 done
-node scripts/phone.mjs
+
+if [ "$RUN_PHONE" = 1 ]; then
+  # shellcheck disable=SC2086
+  step phone node scripts/phone.mjs $PHONE_ARGS
+else
+  echo "== skipped phone width"
+fi
 if [ -n "$server" ]; then
   curl -fsS "http://127.0.0.1:$port/" >/dev/null || { echo 'the dev server that was running is gone'; exit 1; }
   echo 'ok   the dev server that was running is still up'
 fi
+echo "step times:$timings"
 echo "evidence in $out"
 echo 'verify-eva-ui: ok'
