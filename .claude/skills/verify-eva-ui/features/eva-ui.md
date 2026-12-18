@@ -36,6 +36,37 @@ Expect, in order, and exit status 0:
 
 The style oracle is `fixtures/style/oracle/*.json`, already in the repo. prove.sh writes the popups log to `$YAGURA_EVIDENCE` (or a new temporary directory, printed at the end).
 
+## Scoping: run only what the change affects
+
+`prove.sh` diffs the working tree against the base (`git merge-base HEAD origin/main`) and runs only the Chrome steps the change affects. Install, the scope test, types and the contract check always run. Before anything else it prints the plan: each changed file and where it was attributed, then `RUN` or `SKIP` for demo tests, style check, popups and phone, with the reason. Each step prints its time, and the last lines list them.
+
+```sh
+sh .claude/skills/verify-eva-ui/prove.sh                      # what the diff affects
+sh .claude/skills/verify-eva-ui/prove.sh --all                # every step in full: use before you hand off, and after any doubt
+sh .claude/skills/verify-eva-ui/prove.sh --components select,tooltip   # name them, ignore the diff
+sh .claude/skills/verify-eva-ui/prove.sh --base origin/other  # diff against another ref
+node scripts/scope.mjs                                        # only print the plan (JSON; --sh for shell variables)
+```
+
+How a change is attributed (`scripts/scope.mjs`, tested by `node --test scripts/scope.test.mjs`):
+
+- A changed rule in `components.css` or `modern.css` goes to every component whose fixture markup (`fixtures/style/parts.mjs`) uses a class in the rule's selector. A rule with no such class (`:root`, `[data-theme]`, `@keyframes`, a class no fixture uses) is not attributable: everything runs. Whitespace and comment changes select nothing.
+- `vars.css`, `themes.css`, every other stylesheet, `parts.mjs`, `scripts/`, `testem.cjs`, `prove.sh`, app components, lockfile or any file not listed here: everything runs.
+- An oracle file runs its component. A gallery page template runs its page and the components on it. A demo test file runs only its own modules. Docs run nothing.
+- No change against the base also runs everything.
+- A scoped demo test run keeps the modules that look at every component (gallery, touch, fonts), plus the modules that name the component as a string or `data-component`.
+
+Run each step alone, by hand, for names:
+
+| step | alone | names |
+|---|---|---|
+| demo tests | `EVA_TEST_FILTER='/^(?:Acceptance \| popups)/i' pnpm --dir demo-app test` | a QUnit filter (module name prefix) |
+| style check | `pnpm check:styles select tooltip` | component names (`pnpm check:styles` lists them) |
+| popups | `node scripts/popups.mjs select modal` | a step (`modal tooltip dropdown select widgets`) or a component that has one (`dialog tooltip dropdown select alert-dialog popover toast choices input`) |
+| phone width | `node scripts/phone.mjs forms actions` | a page (`index actions forms feedback data navigation instruments`) or a component on one |
+
+A scoped style check does not read the other components' oracle files, so a change that breaks another component's style is not seen. That is the price of scoping; `--all` reads everything. Use `--all` when the change touches theme variables or shared code (the plan already does), when a scoped run is green but the page looks wrong, and before the last hand-off.
+
 ## Parallel themes and `--serial`
 
 `pnpm check:styles`, `node scripts/popups.mjs` and `node scripts/phone.mjs` run the three themes at once, one headless Chrome each; the checks inside a theme stay in order. Each prints its result lines in theme order, so the pass/fail lines are the same however the themes ran. Only the `step:` lines interleave.

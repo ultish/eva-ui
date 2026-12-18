@@ -1,19 +1,29 @@
 #!/usr/bin/env node
 // Every demo page must fit a 390px touch screen in all three themes: a wider
 // page is laid out zoomed out on a phone.
-import { readFileSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
 import { eachTheme } from './themes.mjs';
+import { componentPages, pageRoutes } from './scope-map.mjs';
 
-const pages = readFileSync(new URL('../demo-app/app/pages.ts', import.meta.url), 'utf8');
-const routes = ['', ...[...pages.matchAll(/route: '([a-z-]+)'/g)].map((m) => m[1])];
+// node scripts/phone.mjs [page | component ...] [--serial]: `index` is the home page,
+// a component name means the page that shows it. No name: every page.
+const all = ['', ...pageRoutes()];
+const wanted = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const byComponent = componentPages();
+const resolve = (name) => (name === 'index' ? '' : all.includes(name) ? name : byComponent[name]);
+const bad = wanted.filter((name) => resolve(name) === undefined);
+if (bad.length) {
+  console.error(`usage: node scripts/phone.mjs [page | component ...] [--serial]\nunknown: ${bad.join(', ')}\npages: index ${pageRoutes().join(' ')}`);
+  process.exit(2);
+}
+const routes = wanted.length ? [...new Set(wanted.map(resolve))] : all;
 
 const run = deadline('phone', 200);
 run.step('start the demo server');
 const demo = await startDemo();
-let failed = routes.length < 2;
+let failed = routes.length < 1;
 const browsers = [];
 const launch = async () => {
   const browser = await puppeteer.launch(

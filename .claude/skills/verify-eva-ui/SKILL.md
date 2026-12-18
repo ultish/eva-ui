@@ -79,11 +79,11 @@ kill "$SERVER"; rm -f "$LOG"
 
 | command | does |
 |---|---|
-| `sh .claude/skills/verify-eva-ui/prove.sh` | install, tests, types, contract, local style check, popups, phone width; prints `verify-eva-ui: ok` |
+| `sh .claude/skills/verify-eva-ui/prove.sh [--all \| --components a,b]` | install, types, contract always; tests, style check, popups, phone width for what the diff against the base affects (`--all`: everything); prints the plan, step times, `verify-eva-ui: ok`. See features/eva-ui.md |
 | `pnpm check:styles [component ...] [--update]` | reference CSS against the compiled theme. No network. See features/compare-with-live.md |
 | `pnpm screenshots <component> [--out <dir>]` | manual: demo and live screenshots, computed styles, focus, reduced motion, fonts |
-| `node scripts/popups.mjs [--out <dir>] [--no-shots]` | opens popups by mouse and keyboard and drives the Phase 2 widgets by keyboard, in all themes. `--no-shots` skips the PNGs |
-| `node scripts/phone.mjs` | every demo page is at most 390px wide with touch, in all themes |
+| `node scripts/popups.mjs [step\|component ...] [--out <dir>] [--no-shots]` | opens popups by mouse and keyboard and drives the Phase 2 widgets by keyboard, in all themes. `--no-shots` skips the PNGs |
+| `node scripts/phone.mjs [page\|component ...]` | every demo page is at most 390px wide with touch, in all themes |
 | `node scripts/motion.mjs` | manual: dialog animation length and button reduced motion, demo against live |
 | `node scripts/controls.mjs "http://127.0.0.1:$PORT" [--shots <dir>]` | computed styles of the form controls, demo beside live (needs your own server, as in Launch) |
 

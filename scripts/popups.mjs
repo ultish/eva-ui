@@ -13,6 +13,7 @@ import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
 import { eachTheme } from './themes.mjs';
+import { POPUP_COMPONENT, POPUP_STEPS } from './scope-map.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const THEMES = ['eva-original', 'eva-modern', 'eva-mono'];
@@ -24,7 +25,8 @@ const PAGES = [
   'navigation',
   'instruments',
 ];
-const { values } = parseArgs({
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
   options: {
     out: {
       type: 'string',
@@ -37,10 +39,19 @@ const { values } = parseArgs({
     serial: { type: 'boolean', default: false },
   },
 });
-if (!(Number(values.deadline) > 0)) {
-  console.error('usage: node scripts/popups.mjs [--out <dir>] [--no-shots] [--deadline <seconds>] [--serial]');
+// node scripts/popups.mjs [step | component ...]: run only those steps. No name: every step.
+const stepOf = (name) => (POPUP_STEPS.includes(name) ? name : POPUP_COMPONENT[name]);
+const badNames = positionals.filter((name) => !stepOf(name));
+if (!(Number(values.deadline) > 0) || badNames.length) {
+  console.error(
+    `usage: node scripts/popups.mjs [step | component ...] [--out <dir>] [--no-shots] [--deadline <seconds>] [--serial]\n` +
+      `${badNames.length ? `no popup step for: ${badNames.join(', ')}\n` : ''}` +
+      `steps: ${POPUP_STEPS.join(', ')}\ncomponents: ${Object.keys(POPUP_COMPONENT).join(', ')}`,
+  );
   process.exit(2);
 }
+const steps = new Set(positionals.length ? positionals.map(stepOf) : POPUP_STEPS);
+const want = (step) => steps.has(step);
 
 // Eva's values, read from reference/evangelion-react/styles: the list frame, the
 // highlighted item's text, and the muted mono dialog description.
@@ -314,135 +325,148 @@ try {
       }
     }
 
-    run.step(`${theme} modal`);
-    await open('feedback', theme);
-    await page.click('[data-open="dialog"]');
-    await sleep(500);
-    await check(page, `${theme} modal title`, '#dialog h3');
-    await check(page, `${theme} modal text`, '#dialog p');
-    equal(
-      `${theme} modal description`,
-      await page.$eval('#dialog p', (el) => {
-        const { fontFamily, color } = getComputedStyle(el);
-        return `${fontFamily.split(',')[0]} ${color}`;
-      }),
-      EVA[theme].description,
-    );
-    await shot(`${theme}-modal`);
-    await page.click('#dialog .modal-action button');
-    await sleep(500);
+    if (want('modal')) {
+      run.step(`${theme} modal`);
+      await open('feedback', theme);
+      await page.click('[data-open="dialog"]');
+      await sleep(500);
+      await check(page, `${theme} modal title`, '#dialog h3');
+      await check(page, `${theme} modal text`, '#dialog p');
+      equal(
+        `${theme} modal description`,
+        await page.$eval('#dialog p', (el) => {
+          const { fontFamily, color } = getComputedStyle(el);
+          return `${fontFamily.split(',')[0]} ${color}`;
+        }),
+        EVA[theme].description,
+      );
+      await shot(`${theme}-modal`);
+      await page.click('#dialog .modal-action button');
+      await sleep(500);
 
-    run.step(`${theme} tooltip`);
-    // The mouse is still where the dialog was, so park it off the button.
-    await page.mouse.move(0, 0);
-    await sleep(500);
-    equal(
-      `${theme} tooltip opacity before hover`,
-      await page.$eval(
-        '.tooltip',
-        (el) => getComputedStyle(el, '::before').opacity,
-      ),
-      '0',
-    );
-    await page.hover('.tooltip button');
-    await sleep(500);
-    await check(page, `${theme} tooltip`, '.tooltip', '::before');
-    await shot(`${theme}-tooltip`);
+    }
+    if (want('tooltip')) {
+      if (!want('modal')) await open('feedback', theme);
+      run.step(`${theme} tooltip`);
+      // The mouse is still where the dialog was, so park it off the button.
+      await page.mouse.move(0, 0);
+      await sleep(500);
+      equal(
+        `${theme} tooltip opacity before hover`,
+        await page.$eval(
+          '.tooltip',
+          (el) => getComputedStyle(el, '::before').opacity,
+        ),
+        '0',
+      );
+      await page.hover('.tooltip button');
+      await sleep(500);
+      await check(page, `${theme} tooltip`, '.tooltip', '::before');
+      await shot(`${theme}-tooltip`);
 
-    run.step(`${theme} modal keyboard`);
-    await open('feedback', theme);
-    await keyboard(
-      page,
-      equal,
-      `${theme} modal`,
-      '[data-open="dialog"]',
-      'Enter',
-      () => document.querySelector('#dialog').open,
-    );
+    }
+    if (want('modal')) {
+      run.step(`${theme} modal keyboard`);
+      await open('feedback', theme);
+      await keyboard(
+        page,
+        equal,
+        `${theme} modal`,
+        '[data-open="dialog"]',
+        'Enter',
+        () => document.querySelector('#dialog').open,
+      );
 
-    run.step(`${theme} dropdown`);
-    await open('navigation', theme);
-    await page.click('.dropdown > [role="button"]');
-    await sleep(500);
-    await check(page, `${theme} dropdown`, '.dropdown-content button');
-    await page.hover('.dropdown-content li:last-child button');
-    await sleep(300);
-    await check(
-      page,
-      `${theme} dropdown highlighted`,
-      '.dropdown-content li:last-child button',
-    );
-    await shot(`${theme}-dropdown`);
+    }
+    if (want('dropdown')) {
+      run.step(`${theme} dropdown`);
+      await open('navigation', theme);
+      await page.click('.dropdown > [role="button"]');
+      await sleep(500);
+      await check(page, `${theme} dropdown`, '.dropdown-content button');
+      await page.hover('.dropdown-content li:last-child button');
+      await sleep(300);
+      await check(
+        page,
+        `${theme} dropdown highlighted`,
+        '.dropdown-content li:last-child button',
+      );
+      await shot(`${theme}-dropdown`);
 
-    run.step(`${theme} select`);
-    await open('forms', theme);
-    await page.click('select.select');
-    await sleep(500);
-    const isOpen = await page.$eval('select.select', (el) =>
-      el.matches(':open'),
-    );
-    if (!isOpen) failures.push(`${theme} select did not open`);
-    await check(page, `${theme} select selected`, 'select.select option');
-    await check(
-      page,
-      `${theme} select option`,
-      'select.select option:nth-child(2)',
-    );
-    await page.hover('select.select option:nth-child(2)');
-    await sleep(300);
-    await check(
-      page,
-      `${theme} select highlighted`,
-      'select.select option:nth-child(2)',
-    );
-    equal(
-      `${theme} select list frame`,
-      await page.$eval('select.select', (el) => {
-        const style = getComputedStyle(el, '::picker(select)');
-        return `${style.borderTopWidth} ${style.borderTopColor}`;
-      }),
-      EVA[theme].frame,
-    );
-    equal(
-      `${theme} select highlighted text`,
-      await page.$eval(
+    }
+    if (want('select')) {
+      run.step(`${theme} select`);
+      await open('forms', theme);
+      await page.click('select.select');
+      await sleep(500);
+      const isOpen = await page.$eval('select.select', (el) =>
+        el.matches(':open'),
+      );
+      if (!isOpen) failures.push(`${theme} select did not open`);
+      await check(page, `${theme} select selected`, 'select.select option');
+      await check(
+        page,
+        `${theme} select option`,
         'select.select option:nth-child(2)',
-        (el) => getComputedStyle(el).color,
-      ),
-      EVA[theme].highlight,
-    );
-    equal(
-      `${theme} select marker`,
-      await page.$eval(
-        'select.select option',
-        (el) => getComputedStyle(el, '::checkmark').content,
-      ),
-      '"▶"',
-    );
-    await shot(`${theme}-select`);
-    // Eva's list: 2px between rows, and at least 230px however narrow the
-    // trigger is. The rows lose the 4px padding and the border on each side.
-    const rows = await page.$eval('select.select', (el) => {
-      el.style.width = '120px';
-      const [first, second] = [...el.options].map((o) => o.getBoundingClientRect());
-      const border = parseFloat(getComputedStyle(el, '::picker(select)').borderTopWidth);
-      return `gap ${Math.round(second.top - first.bottom)}, list ${Math.round(first.width + 8 + 2 * border)}`;
-    });
-    equal(`${theme} select rows`, rows, 'gap 2, list 230');
+      );
+      await page.hover('select.select option:nth-child(2)');
+      await sleep(300);
+      await check(
+        page,
+        `${theme} select highlighted`,
+        'select.select option:nth-child(2)',
+      );
+      equal(
+        `${theme} select list frame`,
+        await page.$eval('select.select', (el) => {
+          const style = getComputedStyle(el, '::picker(select)');
+          return `${style.borderTopWidth} ${style.borderTopColor}`;
+        }),
+        EVA[theme].frame,
+      );
+      equal(
+        `${theme} select highlighted text`,
+        await page.$eval(
+          'select.select option:nth-child(2)',
+          (el) => getComputedStyle(el).color,
+        ),
+        EVA[theme].highlight,
+      );
+      equal(
+        `${theme} select marker`,
+        await page.$eval(
+          'select.select option',
+          (el) => getComputedStyle(el, '::checkmark').content,
+        ),
+        '"▶"',
+      );
+      await shot(`${theme}-select`);
+      // Eva's list: 2px between rows, and at least 230px however narrow the
+      // trigger is. The rows lose the 4px padding and the border on each side.
+      const rows = await page.$eval('select.select', (el) => {
+        el.style.width = '120px';
+        const [first, second] = [...el.options].map((o) => o.getBoundingClientRect());
+        const border = parseFloat(getComputedStyle(el, '::picker(select)').borderTopWidth);
+        return `gap ${Math.round(second.top - first.bottom)}, list ${Math.round(first.width + 8 + 2 * border)}`;
+      });
+      equal(`${theme} select rows`, rows, 'gap 2, list 230');
 
-    run.step(`${theme} select keyboard`);
-    await open('forms', theme);
-    // Chrome opens a closed select with Space; Enter does not.
-    await keyboard(page, equal, `${theme} select`, 'select.select', 'Space', () =>
-      document.querySelector('select.select').matches(':open'),
-    );
+      run.step(`${theme} select keyboard`);
+      await open('forms', theme);
+      // Chrome opens a closed select with Space; Enter does not.
+      await keyboard(page, equal, `${theme} select`, 'select.select', 'Space', () =>
+        document.querySelector('select.select').matches(':open'),
+      );
 
-    run.step(`${theme} widgets keyboard`);
-    try {
-      await widgets(page, theme, open, shot, equal);
-    } catch (error) {
-      failures.push(`${theme} widgets: ${error.message}`);
-      log(`FAIL ${theme} widgets: ${error.message}`);
+    }
+    if (want('widgets')) {
+      run.step(`${theme} widgets keyboard`);
+      try {
+        await widgets(page, theme, open, shot, equal);
+      } catch (error) {
+        failures.push(`${theme} widgets: ${error.message}`);
+        log(`FAIL ${theme} widgets: ${error.message}`);
+      }
     }
   }
   await browser.close();
