@@ -40,6 +40,14 @@ test('a nested theme rule is attributed to its classes', () => {
   assert.deepEqual(p.steps.styles.args, ['button', 'join']);
 });
 
+test('rules nested inside a theme block are attributed to their own classes', () => {
+  const nested = '@layer utilities.eva { [data-theme^="eva-"] { --x: 1; .select { padding: 1px; } .btn { color: red; &:hover { color: blue; } } } }';
+  assert.deepEqual(edit(CSS, nested, nested.replace('padding: 1px', 'padding: 2px')).steps.styles.args, ['select']);
+  assert.deepEqual(edit(CSS, nested, nested.replace('color: blue', 'color: pink')).steps.styles.args, ['button', 'join']);
+  // a declaration directly in the classless parent reaches every component
+  assert.deepEqual(ran(edit(CSS, nested, nested.replace('--x: 1', '--x: 2'))), fullSet);
+});
+
 test('a rule with no component class runs everything', () => {
   for (const rule of [':root { --x: 1; }', '[data-theme="eva-modern"] { --x: 1; }', '@keyframes spin { to { opacity: 0; } }']) {
     const p = edit(CSS, '', rule);

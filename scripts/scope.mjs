@@ -20,9 +20,10 @@ import { POPUP_COMPONENT, ROOT, TEST_ALWAYS, componentPages, modulesFor, pageRou
 
 // ---- CSS: which rules changed -------------------------------------------------
 
-/** Flattens a stylesheet to `[{ key, prelude }]`, one per style rule or at-rule, with the
- *  enclosing @layer/@media/@supports in the key. Nested rules stay inside their parent's body. */
-export function cssRules(text, context = '') {
+/** Flattens a stylesheet to one entry per leaf: a style rule without nested rules, or a
+ *  declaration directly inside a rule that has nested rules. `chain` is the selectors from the
+ *  outermost rule in; the enclosing @layer/@media/@supports go in the key. */
+export function cssRules(text, context = '', chain = []) {
   const src = text.replace(/\/\*[\s\S]*?\*\//g, '');
   const out = [];
   let i = 0;
@@ -31,7 +32,7 @@ export function cssRules(text, context = '') {
     while (j < src.length && src[j] !== '{' && src[j] !== ';') j++;
     const prelude = src.slice(i, j).trim();
     if (src[j] === ';' || j >= src.length) {
-      if (prelude) out.push({ prelude, key: `${context}\u0000${prelude};` });
+      if (prelude) out.push({ chain, key: `${context}\u0000${chain.join(' >> ')}\u0000${prelude};` });
       i = j + 1;
       continue;
     }
@@ -43,9 +44,12 @@ export function cssRules(text, context = '') {
     }
     const body = src.slice(j + 1, k - 1);
     if (/^@(layer|media|supports|container|scope)\b/.test(prelude)) {
-      out.push(...cssRules(body, `${context} ${prelude}`));
+      out.push(...cssRules(body, `${context} ${prelude}`, chain));
+    } else if (body.includes('{') && !prelude.startsWith('@')) {
+      out.push(...cssRules(body, context, [...chain, prelude]));
     } else {
-      out.push({ prelude, key: `${context}\u0000${prelude}\u0000${body.replace(/\s+/g, ' ').trim()}` });
+      const own = [...chain, prelude];
+      out.push({ chain: own, key: `${context}\u0000${own.join(' >> ')}\u0000${body.replace(/\s+/g, ' ').trim()}` });
     }
     i = k;
   }
@@ -68,27 +72,30 @@ export function changedRules(oldText, newText) {
   return out;
 }
 
-/** Class names that a selector list needs, or null when a selector names no class
- *  (`:root`, `[data-theme]`, `*`, an @keyframes) and so cannot be attributed. */
-export function selectorClasses(prelude) {
-  if (prelude.startsWith('@')) return null;
+/** The class names a rule needs: those in every selector of its chain. null when it cannot be
+ *  attributed: no class anywhere (`:root`, `[data-theme]`), an @-rule such as @keyframes, or an
+ *  innermost selector part that names neither a class nor `&` (so it could match anything). */
+export function selectorClasses(chain) {
+  if (chain.some((prelude) => prelude.startsWith('@'))) return null;
   const classes = new Set();
-  let depth = 0;
-  let current = '';
-  const lists = [];
-  for (const ch of prelude) {
-    if (ch === '(' || ch === '[') depth++;
-    if (ch === ')' || ch === ']') depth--;
-    if (ch === ',' && depth === 0) { lists.push(current); current = ''; } else current += ch;
-  }
-  lists.push(current);
-  for (const sel of lists) {
-    const cleaned = stripNot(sel).replace(/\[[^\]]*\]/g, '');
-    const found = [...cleaned.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]);
-    if (!found.length) return null;
-    found.forEach((c) => classes.add(c));
-  }
-  return classes;
+  chain.forEach((prelude, level) => {
+    let depth = 0;
+    let current = '';
+    const parts = [];
+    for (const ch of prelude) {
+      if (ch === '(' || ch === '[') depth++;
+      if (ch === ')' || ch === ']') depth--;
+      if (ch === ',' && depth === 0) { parts.push(current); current = ''; } else current += ch;
+    }
+    parts.push(current);
+    for (const part of parts) {
+      const cleaned = stripNot(part).replace(/\[[^\]]*\]/g, '');
+      const found = [...cleaned.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]);
+      found.forEach((c) => classes.add(c));
+      if (level === chain.length - 1 && !found.length && !part.includes('&')) classes.add('\u0000none');
+    }
+  });
+  return classes.has('\u0000none') || !classes.size ? null : classes;
 }
 
 function stripNot(sel) {
@@ -125,10 +132,11 @@ export function attributeCss(oldText, newText) {
   const index = classIndex();
   const names = new Set();
   for (const rule of changedRules(oldText, newText)) {
-    const classes = selectorClasses(rule.prelude);
-    if (!classes) return { all: `rule \`${rule.prelude.slice(0, 60)}\` names no component class` };
+    const classes = selectorClasses(rule.chain);
+    const shown = rule.chain.join(' { ').slice(0, 70);
+    if (!classes) return { all: `rule \`${shown}\` names no component class` };
     const hit = [...classes].filter((c) => index.has(c));
-    if (!hit.length) return { all: `rule \`${rule.prelude.slice(0, 60)}\` uses no class any component fixture uses` };
+    if (!hit.length) return { all: `rule \`${shown}\` uses no class any component fixture uses` };
     hit.forEach((c) => index.get(c).forEach((n) => names.add(n)));
   }
   return { components: names };
