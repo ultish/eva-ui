@@ -192,6 +192,7 @@ function documents(cssName) {
 <link rel="stylesheet" href="/reference/fonts.css">
 <link rel="stylesheet" href="/reference/evangelion.css">
 <link rel="stylesheet" href="/reference/evangelion-themes.css">
+<link rel="stylesheet" href="/reference/evangelion-meter.css">
 <body><div class="eva-root"><div class="eu-shell" id="shell">${group('reference')}</div></div>`,
     demo: `${shell}
 <link rel="stylesheet" href="/assets/${cssName}">
@@ -252,15 +253,18 @@ function focused() {
   const frame = document.activeElement;
   if (!frame || !frame.contentDocument) return null;
   const el = frame.contentDocument.activeElement;
-  if (!el || !el.dataset || !el.dataset.part) return null;
+  const name = el && el.dataset && (el.dataset.part || el.dataset.focusPart);
+  if (!name) return null;
   // only parts that ask for a ring count towards the Tab loop's target
   const component = el.closest('[data-component]').dataset.component;
-  if (!SPEC.meta[component][el.dataset.part].focus) return null;
-  const style = frame.contentWindow.getComputedStyle(el);
+  if (!SPEC.meta[component][name].focus) return null;
+  // an input hidden inside a box shows its ring on the box marked data-ring
+  const ring = el.tagName === 'INPUT' && el.closest('[data-ring]') || el;
+  const style = frame.contentWindow.getComputedStyle(ring);
   return {
     side: frame.id,
     component,
-    part: el.dataset.part,
+    part: name,
     outline: style.outlineStyle + ' ' + style.outlineWidth + ' ' + style.outlineColor + ' +' + style.outlineOffset,
   };
 }
@@ -423,7 +427,7 @@ async function shadowStyles(client, props) {
     for (const part of component.parts.filter((p) => p.shadow)) {
       const group = find(demo, (a) => a['data-component'] === component.name);
       const host = find(group, (a) => a['data-part'] === part.part);
-      const node = find(host, (a) => a.id === part.shadow);
+      const node = find(host, (a) => a.id === part.shadow || a.pseudo === part.shadow);
       if (!node) throw new Error(`no ${part.shadow} in ${component.name} ${part.part}`);
       const { computedStyle } = await client.send('CSS.getComputedStyleForNode', { nodeId: node.nodeId });
       const style = Object.fromEntries(computedStyle.map(({ name, value }) => [name, value]));

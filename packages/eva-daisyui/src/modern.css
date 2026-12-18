@@ -103,6 +103,7 @@
       padding-inline-start: 36px;
     }
     .eva-alert-title { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; }
+    :is(.eva-alert-title, .eva-pop-title, .tab, .modal-box :is(h1, h2, h3)), .table :where(thead, tfoot) { text-transform: uppercase; }
 
     /* ---------- Fields: underline only ---------- */
     .input, .textarea, .file-input, .select {
@@ -200,6 +201,7 @@
     .modal-box.eva-emergency {
       border-color: color-mix(in srgb, var(--fx-red) 32%, transparent);
       background-color: color-mix(in srgb, var(--fx-red-fill) 16%, var(--fx-overlay));
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
     }
     .eva-hazard {
       background: repeating-linear-gradient(-45deg, var(--fx-red) 0 1px, transparent 1px 7px);
@@ -208,6 +210,7 @@
     .modal-box > .eva-hazard { border-bottom: 1px solid var(--fx-line); }
     .eva-pop-title { font: 500 11px / 1 var(--eva-telop); letter-spacing: 0.05em; }
     .menu { background-color: var(--fx-overlay); }
+    .dropdown-content.menu li > :is(a, button) { font: 400 14px / 1.1 var(--eva-telop); letter-spacing: 0; }
     .menu :where(li > *:not(ul, .menu-title, details, .btn):is(:hover, :focus-visible, .menu-active, [aria-current="page"])) {
       background-color: color-mix(in srgb, var(--fx-yellow) 10%, transparent);
       color: var(--fx-yellow);
@@ -222,11 +225,13 @@
       color: var(--fx-yellow);
       box-shadow: inset 2px 0 0 var(--fx-yellow);
     }
+    /* daisyUI rings the box for its input: Modern's ring, not the ink one */
+    .collapse:has(> input:focus-visible) { outline: 1px solid var(--fx-yellow); }
     .eva-accordion, .eva-collapsible { border-color: transparent; background-color: var(--fx-card-2); }
     .eva-accordion .collapse { background-color: transparent; }
     .eva-collapsible:is([open], :has(> input:checked)) > .collapse-title { color: var(--fx-white); box-shadow: none; }
     .eva-collapsible > .collapse-title,
-    .eva-collapsible:is([open], :has(> input:checked)) > .collapse-title { font-size: 14px; }
+    .eva-collapsible:is([open], :has(> input:checked)) > .collapse-title { font-size: 14px; letter-spacing: 0; }
 
     .kbd { border-color: var(--fx-line-2); color: var(--eu-muted); }
     .divider { color: var(--eu-muted); }
