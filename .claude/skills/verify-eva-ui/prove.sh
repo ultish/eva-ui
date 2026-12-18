@@ -40,7 +40,8 @@ step 'scope test' node --test scripts/scope.test.mjs
 
 # the demo tests; TESTS_FILTER (a QUnit filter) limits them to some modules
 if [ "$RUN_TESTS" = 1 ]; then
-  EVA_TEST_FILTER=$TESTS_FILTER step 'demo tests' pnpm --dir demo-app test
+  export EVA_TEST_FILTER=$TESTS_FILTER
+  step 'demo tests' pnpm --dir demo-app test
 else
   echo "== skipped demo tests"
 fi
