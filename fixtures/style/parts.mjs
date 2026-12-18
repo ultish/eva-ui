@@ -317,16 +317,18 @@ function tab(name, selected) {
  *  button and on daisyUI's input; data-ring names the box that shows it. */
 function accordion(state) {
   const open = state === 'open';
-  const ref = (item, trigger, num, jp, panel) =>
-    `<div class="eu-accordion"><div class="eu-acc-item"${item}><h3 class="eu-acc-header"><button type="button" class="eu-acc-trigger" aria-expanded="${open}"${trigger}><span class="eu-acc-num"${num}>01</span><span>Field</span><span class="eu-acc-jp"${jp}>領域</span><span class="eu-acc-chevron">▸</span></button></h3>${open ? `<div class="eu-acc-panel"${panel}>Deploy.</div>` : ''}</div></div>`;
+  const ref = (item, trigger, num, jp, panel, chevron) =>
+    `<div class="eu-accordion"><div class="eu-acc-item"${item}><h3 class="eu-acc-header"><button type="button" class="eu-acc-trigger" aria-expanded="${open}"${trigger}><span class="eu-acc-num"${num}>01</span><span>Field</span><span class="eu-acc-jp"${jp}>領域</span><span class="eu-acc-chevron"${chevron}>▸</span></button></h3>${open ? `<div class="eu-acc-panel"${panel}>Deploy.</div>` : ''}</div></div>`;
   const demo = (item, trigger, num, jp, panel) =>
     `<div class="eva-accordion"><div class="collapse"${item} data-ring><input type="checkbox" aria-label="${state}"${open ? ' checked' : ''} data-focus-part="${state}-trigger"><div class="collapse-title"${trigger}><span class="eva-acc-num"${num}>01</span><span>Field</span><span class="eva-jp"${jp}>領域</span></div><div class="collapse-content"${panel}>Deploy.</div></div></div>`;
-  const slots = (n) => [0, 1, 2, 3, 4].map((i) => (i === n ? ' %' : ''));
-  const both = (name, n, extra) => part(`${state}-${name}`, ref(...slots(n)), demo(...slots(n)), extra);
+  const slots = (n) => [0, 1, 2, 3, 4, 5].map((i) => (i === n ? ' %' : ''));
+  const both = (name, n, extra, demoSlot = n) => part(`${state}-${name}`, ref(...slots(n)), demo(...slots(demoSlot)), extra);
   const out = [
     both('trigger', 1, { focus: true, props: ['boxHeight'] }),
     both('num', 2),
     both('jp', 3, { props: ['transform'] }),
+    // Eva's chevron is a span; daisyUI draws it as the title's ::after
+    both('chevron', 5, { pseudo: { demo: '::after' }, props: ['transform'] }, 1),
   ];
   if (open) out.push(both('panel', 4));
   return out;

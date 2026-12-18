@@ -721,9 +721,12 @@
       content: "▸";
       font-size: 13px;
       color: var(--eu-accent);
-      transition: rotate 120ms var(--eu-ease-out);
+      transition: transform 120ms var(--eu-ease-out);
     }
-    .eva-accordion .collapse:is([open], :has(> input:checked)) > .collapse-title::after { rotate: 90deg; }
+    .eva-accordion .collapse:is([open], :has(> input:checked)) > .collapse-title::after { transform: rotate(90deg); }
+    @media (prefers-reduced-motion: reduce) {
+      .eva-accordion .collapse-title::after { transition: none; }
+    }
     .eva-acc-num { width: 28px; flex: none; font: 400 12px / 1 var(--eva-mono); color: var(--eu-accent); }
     .eva-accordion .eva-jp { font-size: 15px; color: var(--eu-accent); transform: scaleX(0.78); }
     .eva-accordion .collapse-content { padding-inline: 52px 14px; }
