@@ -46,9 +46,14 @@ async function dialog(page, open) {
   ].join(', ');
 }
 
+// The press is read from the box, so it counts whether it is done with
+// `transform` (live) or `scale` (the demo).
 const read = (element) => {
   const s = getComputedStyle(element);
-  return `transition ${s.transitionProperty} ${s.transitionDuration}, scale ${s.scale}`;
+  return {
+    transition: `${s.transitionProperty} ${s.transitionDuration}`,
+    width: element.getBoundingClientRect().width,
+  };
 };
 
 async function button(page, selector) {
@@ -63,7 +68,10 @@ async function button(page, selector) {
   await page.mouse.up();
   await page.mouse.move(0, 0);
   await wait(300);
-  return { rest, held };
+  return {
+    rest: { transition: rest.transition, press: '1.000' },
+    held: { transition: held.transition, press: (held.width / rest.width).toFixed(3) },
+  };
 }
 
 const reduce = (page, on) =>
@@ -120,14 +128,21 @@ try {
       for (const [index, [name, , selector]] of BUTTONS.entries()) {
         const mine = await button(page, `[data-component="button"] ${selector}`);
         for (const state of ['rest', 'held']) {
-          // Without reduced motion the demo keeps its own ease and press,
-          // which live does not have.
-          const kept = `transition scale, filter, background-color, color, border-color 0.1s, 0.12s, 0.12s, 0.12s, 0.12s, scale ${state === 'held' && name !== 'disabled' ? '0.97' : 'none'}`;
+          const show = ({ transition, press }) => `transition ${transition}, width x${press}`;
+          // Without reduced motion the demo keeps its own colour ease; the
+          // press matches live either way.
+          const wanted = reduced
+            ? theirs[index][state]
+            : {
+                transition:
+                  'scale, filter, background-color, color, border-color 0.1s, 0.12s, 0.12s, 0.12s, 0.12s',
+                press: theirs[index][state].press,
+              };
           check(
             `${theme} button ${name} ${state}${reduced ? ' reduced' : ''}`,
-            theirs[index][state],
-            mine[state],
-            reduced ? theirs[index][state] : kept,
+            show(theirs[index][state]),
+            show(mine[state]),
+            show(wanted),
           );
         }
       }

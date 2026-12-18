@@ -126,12 +126,15 @@ async function widgets(page, theme, open, shot, equal) {
   equal(`${theme} segmented focus follows`, await focus(), await text(segment));
   await shot(`${theme}-segmented`);
 
-  // held down with a real mouse, as on live: 0.97, and no movement under reduced motion
-  for (const [name, item] of [
-    ['segment', '.eva-seg-item'],
-    ['toggle', '[data-component="toggle-group"] button'],
+  // held down with a real mouse: 0.97. Under reduced motion segments and toggles
+  // stay still, and buttons keep the press, as live's .eu-btn does
+  for (const [name, item, reducedScale] of [
+    ['segment', '.eva-seg-item', 'none'],
+    ['toggle', '[data-component="toggle-group"] button', 'none'],
+    ['button', '[data-component="button"] .btn-primary', '0.97'],
+    ['join item', '[data-component="join"] .join-item', '0.97'],
   ]) {
-    for (const [motion, expected] of [['no-preference', '0.97'], ['reduce', 'none']]) {
+    for (const [motion, expected] of [['no-preference', '0.97'], ['reduce', reducedScale]]) {
       await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: motion }]);
       await (await page.$(item)).hover();
       await page.mouse.down();
