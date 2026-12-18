@@ -3,7 +3,8 @@
 // select list) in all three themes, checks each one is visible and readable,
 // and screenshots it. Then opens the modal and the select from the keyboard. CSS :hover and the select picker only react to real
 // input, so the Ember tests cannot cover them. `--no-shots` skips every screenshot, including the full-page gallery pass.
-//   node scripts/popups.mjs [--out <dir>] [--no-shots] [--deadline <seconds>]
+//   node scripts/popups.mjs [--out <dir>] [--no-shots] [--deadline <seconds>] [--serial]
+// The themes run at once, one Chrome each; --serial runs them one at a time.
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +12,7 @@ import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
+import { eachTheme } from './themes.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const THEMES = ['eva-original', 'eva-modern', 'eva-mono'];
@@ -32,10 +34,11 @@ const { values } = parseArgs({
     // seconds for the whole run; a full run takes about two minutes
     deadline: { type: 'string', default: '240' },
     'no-shots': { type: 'boolean', default: false },
+    serial: { type: 'boolean', default: false },
   },
 });
 if (!(Number(values.deadline) > 0)) {
-  console.error('usage: node scripts/popups.mjs [--out <dir>] [--no-shots] [--deadline <seconds>]');
+  console.error('usage: node scripts/popups.mjs [--out <dir>] [--no-shots] [--deadline <seconds>] [--serial]');
   process.exit(2);
 }
 
@@ -220,21 +223,24 @@ function inspect(selector, pseudo) {
 }
 
 const failures = [];
-async function check(page, name, selector, pseudo) {
-  const result = await page.evaluate(inspect, selector, pseudo);
-  const ok = result.shown && result.contrast >= 4.5;
-  console.log(
-    `${ok ? 'ok  ' : 'FAIL'} ${name}: shown=${result.shown} contrast=${result.contrast.toFixed(1)} border=${result.border}`,
-  );
-  if (!ok) failures.push(name);
-}
-
-function equal(name, actual, expected) {
-  const ok = actual === expected;
-  console.log(
-    `${ok ? 'ok  ' : 'FAIL'} ${name}: ${actual}${ok ? '' : ` (expected ${expected})`}`,
-  );
-  if (!ok) failures.push(name);
+/** check and equal for one theme: lines go to its `log`, failures to the shared list. */
+function reporter(log) {
+  const check = async (page, name, selector, pseudo) => {
+    const result = await page.evaluate(inspect, selector, pseudo);
+    const ok = result.shown && result.contrast >= 4.5;
+    log(
+      `${ok ? 'ok  ' : 'FAIL'} ${name}: shown=${result.shown} contrast=${result.contrast.toFixed(1)} border=${result.border}`,
+    );
+    if (!ok) failures.push(name);
+  };
+  const equal = (name, actual, expected) => {
+    const ok = actual === expected;
+    log(
+      `${ok ? 'ok  ' : 'FAIL'} ${name}: ${actual}${ok ? '' : ` (expected ${expected})`}`,
+    );
+    if (!ok) failures.push(name);
+  };
+  return { check, equal };
 }
 
 /** Presses Tab until the element has focus, so it gets :focus-visible. */
@@ -249,7 +255,7 @@ async function tabTo(page, selector) {
 }
 
 /** Tab to the trigger, the key opens, Escape closes, focus stays on the trigger. */
-async function keyboard(page, name, trigger, key, isOpen) {
+async function keyboard(page, equal, name, trigger, key, isOpen) {
   const reached = await tabTo(page, trigger);
   await page.keyboard.press(key);
   await sleep(500);
@@ -272,15 +278,18 @@ await mkdir(values.out, { recursive: true });
 const run = deadline('popups', Number(values.deadline));
 run.step('start the demo server');
 const demo = await startDemo();
-let browser;
+const browsers = [];
 try {
-  run.step('start the browser');
-  browser = await puppeteer.launch(
+  run.step('start the browsers');
+  await eachTheme(THEMES, async (theme, log) => {
+  const { check, equal } = reporter(log);
+  const browser = await puppeteer.launch(
     process.env.CHROME_PATH
       ? { executablePath: process.env.CHROME_PATH }
       : { channel: 'chrome' },
   );
   run.watch(browser);
+  browsers.push(browser);
   const page = await browser.newPage();
   await page.setViewport({ width: 1100, height: 800, deviceScaleFactor: 1 });
   page.setDefaultTimeout(20_000);
@@ -296,7 +305,7 @@ try {
     return page.screenshot({ path: path.join(values.out, `${name}.png`), ...options });
   };
 
-  for (const theme of THEMES) {
+  {
     if (!values['no-shots']) {
       for (const route of PAGES) {
         run.step(`${theme} page ${route}`);
@@ -344,6 +353,7 @@ try {
     await open('feedback', theme);
     await keyboard(
       page,
+      equal,
       `${theme} modal`,
       '[data-open="dialog"]',
       'Enter',
@@ -423,7 +433,7 @@ try {
     run.step(`${theme} select keyboard`);
     await open('forms', theme);
     // Chrome opens a closed select with Space; Enter does not.
-    await keyboard(page, `${theme} select`, 'select.select', 'Space', () =>
+    await keyboard(page, equal, `${theme} select`, 'select.select', 'Space', () =>
       document.querySelector('select.select').matches(':open'),
     );
 
@@ -432,17 +442,22 @@ try {
       await widgets(page, theme, open, shot, equal);
     } catch (error) {
       failures.push(`${theme} widgets: ${error.message}`);
-      console.log(`FAIL ${theme} widgets: ${error.message}`);
+      log(`FAIL ${theme} widgets: ${error.message}`);
     }
   }
+  await browser.close();
+  });
 } finally {
-  run.step('close the browser and demo server');
-  await browser?.close();
+  run.step('close the browsers and demo server');
+  await Promise.all(browsers.map((browser) => browser.close().catch(() => {})));
   demo.stop();
   run.done();
 }
 
 console.log(values.out);
+// themes finish in any order; every failure name starts with its theme
+const rank = (name) => THEMES.findIndex((theme) => name.startsWith(theme));
+failures.sort((a, b) => rank(a) - rank(b));
 if (failures.length) {
   console.error(`popups: ${failures.length} failed: ${failures.join(', ')}`);
   process.exit(1);

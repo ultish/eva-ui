@@ -8,6 +8,7 @@ A fresh checkout installs, passes its tests, types and token contract, matches t
 - `styles` `pnpm check:styles`: reference CSS against the compiled theme. See [compare-with-live.md](compare-with-live.md).
 - `popups-keyboard` popups open by mouse and keyboard, without gallery screenshots.
 - `phone` no demo page is wider than a 390px touch screen.
+- `serial` the three browser scripts run the themes in parallel; `--serial` runs them one at a time (see below).
 
 ## How to get to it (user POV)
 
@@ -34,6 +35,21 @@ Expect, in order, and exit status 0:
 - `verify-eva-ui: ok`.
 
 The style oracle is `fixtures/style/oracle/*.json`, already in the repo. prove.sh writes the popups log to `$YAGURA_EVIDENCE` (or a new temporary directory, printed at the end).
+
+## Parallel themes and `--serial`
+
+`pnpm check:styles`, `node scripts/popups.mjs` and `node scripts/phone.mjs` run the three themes at once, one headless Chrome each; the checks inside a theme stay in order. Each prints its result lines in theme order, so the pass/fail lines are the same however the themes ran. Only the `step:` lines interleave.
+
+On a loaded machine, where three Chromes make timing-based checks flaky or hit a deadline, run the themes one at a time:
+
+```sh
+pnpm check:styles --serial
+node scripts/popups.mjs --no-shots --serial
+node scripts/phone.mjs --serial
+EVA_SERIAL=1 sh .claude/skills/verify-eva-ui/prove.sh   # the same for every script prove.sh runs
+```
+
+Proof: `node scripts/themes-parallel.mjs phone popups check-styles` runs each script by default and with `--serial`, then expects exit 0 from both, a peak of 3 Chrome browsers by default and 1 with `--serial`, and identical result lines. It ends `themes-parallel: ok`. It takes about as long as both modes together, five minutes or more.
 
 ## Gotchas
 
