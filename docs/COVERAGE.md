@@ -189,7 +189,6 @@ The rows for `button` and `badge` are here because this check's added properties
 | file input field | `padding` | daisyUI draws the file button flush inside the frame. |
 | fieldset frame | `display` flex / grid, `fontSize` | daisyUI's fieldset is a one-column grid; every child sets its own type. |
 | fieldset legend | `minHeight` 0 / `auto` | Neither gives the legend a minimum height. |
-| segmented item at 390 | `minHeight`, `boxHeight` 32px | The 32px touch target of the live page. |
 | segmented item | `pressReduced` 0.97 / none | We drop the press movement under reduced motion, which the reference's comment intends and `demo-app` tests assert. Its computed style keeps 0.97, because the press rule outranks the reduced one. Checkbox, switch and select trigger follow the computed style. |
 | button, join item | `transitionProperty`, `transitionDuration` (without reduced motion; under it both read `0s`) | The button's own transition, recorded in `verify-eva-ui` (compare-with-live). |
 
@@ -253,3 +252,24 @@ The reference pages have no box-sizing reset, so the progress track, hazard bars
 The reference's reduced-motion list (evangelion.css:821) maps to parts: `.eu-btn` button, `.eu-acc-chevron` accordion chevrons, `.eu-prog-fill` progress fills, `.eu-dialog`, `.eu-popover`, `.eu-tooltip` their frames; `.eu-switch-thumb` is in the form controls; `.eu-sidebar` has no demo counterpart. The toast's reduced rule (evangelion.css:707) is read as the toast's resting transition. The toast's `@starting-style` entry is not read: the check reads resting styles.
 
 The check reads the accordion ring from the box around daisyUI's input, and does not hold the mouse on an accordion header (its input covers it). While it holds the mouse on a part it hides the other components, so an open popup cannot take the press. Dialog, dropdown and tooltip opening are driven by `node scripts/popups.mjs`.
+
+## H. Local style check: instruments (2026-12-18)
+
+`pnpm check:styles alert-flash emergency-hex emergency countdown connectors`. The demo components use Eva's own class names and markup, so each part is the same element on both sides. Each fixture pauses every animation at its first frame (a resting read of a blinking part would otherwise depend on the clock; the animation properties themselves are still read), gives the fixture `box-sizing: border-box` and `font: inherit` on buttons (the live page's Tailwind reset, which the reference page lacks) and takes the reference page's 8px body margin back, so a width in `cqw` is the same on both sides. The fixtures hold the Alert Flash cards in three variants and their parts, the tile in three tones, lit and igniting, the emergency takeover open (dialog, wall in each pulse, tile, scanline, dock, head, title, code, message, ACKNOWLEDGE), the countdown in both power states, and the connector wall in both variants (bar, tab, halves, latch, labels, traces, plate). Tab focus is read on the lamps, power boxes, bars and the wall.
+
+**Fixed by this check:**
+- Modern and Mono set the flash words, tags and caution tag, and the hex word, in `var(--eva-wide), sans-serif`, as Eva does (the demo kept the Original fallback names `Arial Narrow` and `Arial Black`).
+- Modern and Mono notes and vertical labels on the connector wall take 0.03em tracking (the demo kept the base 0.02em).
+- `evangelion-connectors.css` also holds Eva's phone and touch rules for other components. They are now in the reference page, so the check sees them: tables tighten at 600px (11.5px type, 8px 7px cells, 11px head with 0.04em in Original); a four-option segmented control or tab row is a 2 x 2 grid; segmented items and tabs are 36px high, 32px on touch (the tab had no touch height). All three are in `components.css` and parts `join` `segments-four`, `tabs` `list-four` read them.
+
+**No counterpart in the demo.** `.eu-hex-cluster` and `.eu-hex-row` are layout classes of Eva's docs page; the gallery lays the tiles out with utilities (`instruments.gts`). They are read for the record only.
+
+**Gaps left, checked by `node scripts/check-gaps.mjs`.** It reads the oracle files and fails when a printed gap has no row here, or a row names a gap that is gone. Values read reference / demo. A property's row also covers its `reduced.` reading.
+
+| component | property | reason |
+|---|---|---|
+| alert-flash, connectors, countdown, emergency, emergency-hex | `lineHeight` | Wrappers and parts that hold no text of their own (cards, bands, tracks, bars, svg, rows). The reference fixture sets no line-height (`normal`); the demo page's 1.5 gives 24px. Every text part sets its own line-height and is compared (the flash word 0.86, the hex word's `normal` / 36px is the SVG text's inherited value and draws nothing). |
+| emergency | `fontSize`, `fontWeight`, `letterSpacing` | The dialog, wall, tile, scanline, dock and head inherit the page's type: the reference fixture page is 16px / 400, the demo page 14px / 460 / -0.09px (the same body type as the live docs page, §D). Each text part sets its own type and matches. |
+| emergency | `transitionProperty`, `transitionDuration`, `userSelect` | ACKNOWLEDGE is the gallery's `btn btn-emergency` (daisyUI's colour, filter and `scale` ease at 120ms and no text selection). Eva's `eu-btn` animates `transform` for 0.1s. Recorded for the button in §F. |
+| countdown | `pressReduced` | The lamp and the power box press to 0.97. Under reduced motion the demo drops the press, as the segmented item does (§F); the reference keeps its computed `scale`. |
+| emergency-hex | `position`, `width`, `height`, `aspectRatio`, `display`, `alignItems`, `flexWrap`, `rowGap`, `columnGap` | `eu-hex-cluster` and `eu-hex-row` are docs-page layout classes with no demo counterpart (see above). The demo's tile sizes come from its `@size` argument. |

@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { compare, documented, gapsOf } from './check-gaps.mjs';
+
+const side = (over = {}) => ({ color: 'red', lineHeight: 'normal', ...over });
+const entry = (reference, demo, extra = {}) => ({ reference, demo, reduced: { reference: {}, demo: {} }, ...extra });
+const oracle = (parts) => ({ 'eva-original': { 1440: parts, 390: parts } });
+
+test('a differing printed property is a gap; equal ones and frozen parts are not', () => {
+  const gaps = gapsOf('countdown', oracle({
+    lamp: entry(side(), side({ lineHeight: '24px' })),
+    same: entry(side(), side()),
+    frozen: { demo: side(), reduced: { demo: {} } },
+  }));
+  assert.deepEqual([...gaps], ['countdown lineHeight']);
+});
+
+test('focus, press and reduced-motion readings count, and reduced.x is the same gap as x', () => {
+  const gaps = gapsOf('countdown', oracle({
+    a: entry(side(), side(), { focus: { reference: 'solid 1px', demo: 'missing' }, pressReduced: { reference: '0.97', demo: 'none' } }),
+    b: { ...entry(side(), side()), reduced: { reference: { animationName: 'x' }, demo: { animationName: 'none' } } },
+  }));
+  assert.deepEqual([...gaps].sort(), ['countdown animationName', 'countdown focus', 'countdown pressReduced']);
+});
+
+const doc = (rows) => `## G. other\n| x | `+'`color`'+` | no |\n## H. Local style check: instruments\n| component | property | reason |\n|---|---|---|\n${rows}\n## I. next\n| countdown | `+'`width`'+` | outside |\n`;
+
+test('rows list components and properties; rows outside section H are ignored', () => {
+  const { rows } = documented(doc('| countdown, emergency | `lineHeight`, `width` | wrappers hold no text |'));
+  assert.deepEqual([...rows.keys()].sort(), ['countdown lineHeight', 'countdown width', 'emergency lineHeight', 'emergency width']);
+});
+
+test('an undocumented gap and a stale row are both reported', () => {
+  const { rows } = documented(doc('| countdown | `width` | stale |'));
+  const problems = compare(new Set(['countdown lineHeight']), rows, ['countdown']);
+  assert.deepEqual(problems, [
+    'gap with no row in COVERAGE.md section H: countdown lineHeight',
+    'row for a gap that no longer exists: countdown width',
+  ]);
+});
+
+test('a row with an empty reason does not count', () => {
+  const { rows } = documented(doc('| countdown | `lineHeight` |  |'));
+  assert.deepEqual(compare(new Set(['countdown lineHeight']), rows, ['countdown']), ['row has no reason: countdown lineHeight']);
+});
+
+test('a documented gap passes', () => {
+  const { rows } = documented(doc('| countdown | `lineHeight` | wrappers |'));
+  assert.deepEqual(compare(new Set(['countdown lineHeight']), rows, ['countdown']), []);
+});
+
+test('a missing section is an error', () => {
+  assert.match(documented('# nothing').error, /no section/);
+});

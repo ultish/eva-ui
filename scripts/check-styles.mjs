@@ -18,6 +18,7 @@ import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
 import { eachTheme } from './themes.mjs';
+import { GAP_PROPS, EXTRA } from './gap-props.mjs';
 import { COMPONENTS, THEMES } from '../fixtures/style/parts.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -41,15 +42,6 @@ const PROPS = [
   'transitionDuration', 'cursor', 'whiteSpace', 'rowGap', 'columnGap', 'userSelect',
 ];
 const REDUCED = ['animationName', 'animationDuration', 'transitionDuration'];
-const GAP_PROPS = new Set([
-  'backgroundColor', 'color', 'borderTopColor', 'borderTopWidth', 'borderRadius',
-  'fontSize', 'fontWeight', 'fontFamily', 'letterSpacing', 'textTransform',
-  'opacity', 'boxShadow', 'paddingTop', 'paddingRight', 'paddingBottom',
-  'paddingLeft', 'minHeight', 'lineHeight', 'focus', 'transitionProperty', 'transitionDuration',
-  'cursor', 'whiteSpace', 'rowGap', 'columnGap', 'userSelect',
-]);
-// Per-part extras and the press reading are gaps too.
-const EXTRA = new Set(['width', 'height', 'minWidth', 'display', 'touchAction', 'transform', 'backgroundImage', 'boxHeight', 'webkitTapHighlightColor', 'press', 'pressReduced']);
 /* source(none) plus an explicit @source: daisyUI only emits a component when
  * its class appears in a scanned file. parts.mjs is that file. Scanning the
  * Ember app as well would compile every gallery utility for no gain. */
@@ -197,6 +189,9 @@ function documents(cssName) {
 <link rel="stylesheet" href="/reference/evangelion.css">
 <link rel="stylesheet" href="/reference/evangelion-themes.css">
 <link rel="stylesheet" href="/reference/evangelion-meter.css">
+<link rel="stylesheet" href="/reference/evangelion-alert-flash.css">
+<link rel="stylesheet" href="/reference/evangelion-emergency.css">
+<link rel="stylesheet" href="/reference/evangelion-connectors.css">
 <body><div class="eva-root"><div class="eu-shell" id="shell">${group('reference')}</div></div>`,
     demo: `${shell}
 <link rel="stylesheet" href="/assets/${cssName}">

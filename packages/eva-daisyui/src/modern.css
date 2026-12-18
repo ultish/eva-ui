@@ -288,6 +288,9 @@
       --af-field-alert: var(--af-ground);
       --af-ink: var(--af-word);
     }
+    .eu-af-word,
+    .eu-af-tag,
+    .eu-af-caution-tag { font-family: var(--eva-wide), sans-serif; }
 
     /* ---------- Emergency Hex: a hairline outline, lit tiles filled ---------- */
     .eu-hex-grain { opacity: calc(var(--hex-grain) * 0.6); }
@@ -312,7 +315,7 @@
       vector-effect: non-scaling-stroke;
     }
     .eu-hex[data-lit] .eu-hex-mark { fill: var(--fx-red); fill-opacity: 0.85; stroke: none; }
-    .eu-hex-word { fill: var(--fx-red); font-weight: 400; font-size: 24px; }
+    .eu-hex-word { fill: var(--fx-red); font-family: var(--eva-wide), sans-serif; font-weight: 400; font-size: 24px; }
     .eu-hex[data-lit] .eu-hex-word { fill: var(--fx-white); }
 
     /* ---------- Emergency: the same wall, drawn thin ---------- */
@@ -659,6 +662,7 @@
     }
     .eu-cb-tx:is([data-kind="note"], [data-kind="vert"]) {
       font-size: 0.6cqw;
+      letter-spacing: 0.03em;
       opacity: 0.75;
     }
     .eu-cb-tx[data-kind="cap"] {
