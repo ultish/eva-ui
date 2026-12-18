@@ -3,6 +3,7 @@ import { registerDestructor } from '@ember/destroyable';
 import type Owner from '@ember/owner';
 import { htmlSafe } from '@ember/template';
 import Modifier, { type ArgsFor } from 'ember-modifier';
+import { styleVars, type StyleVar } from '../style-vars.ts';
 import { waveformEngine, type WaveformSettings } from '../waveform-engine.ts';
 
 /** Colour overrides; each also reads from a --wf-* property on the root. */
@@ -40,9 +41,9 @@ const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 const repeat = (v: string | string[] | undefined, n: number) =>
   v === undefined ? [] : typeof v === 'string' ? Array<string>(n).fill(v) : v;
 
-/** The colour args become CSS variables on the root, so they win over a stylesheet's. */
-function colorVars(c: WaveformColors | undefined) {
-  if (!c) return undefined;
+/** The colour args as CSS variables for the root, so they win over a stylesheet's. */
+function colorVars(c: WaveformColors | undefined): StyleVar[] {
+  if (!c) return [];
   const [m1, m2, m3] = repeat(c.signal, 3);
   const [o1, o2] = repeat(c.offset, 2);
   const [r1, r2] = repeat(c.reference, 2);
@@ -60,28 +61,35 @@ function colorVars(c: WaveformColors | undefined) {
     'ref-1': r1,
     'ref-2': r2,
   };
-  return htmlSafe(
-    Object.entries(vars)
-      .filter(([, value]) => value)
-      .map(([name, value]) => `--wf-${name}: ${value}`)
-      .join('; '),
+  return Object.entries(vars).flatMap(([name, value]) =>
+    value ? [[`--wf-${name}`, value]] : [],
   );
 }
 
 interface WaveSignature {
   Element: HTMLDivElement;
-  Args: { Positional: [WaveformSettings, unknown] };
+  Args: { Positional: [WaveformSettings, WaveformColors | undefined] };
 }
 
 class WaveModifier extends Modifier<WaveSignature> {
   engine?: ReturnType<typeof waveformEngine>;
+  vars?: ReturnType<typeof styleVars>;
 
   constructor(owner: Owner, args: ArgsFor<WaveSignature>) {
     super(owner, args);
-    registerDestructor(this, () => this.engine?.destroy());
+    registerDestructor(this, () => {
+      this.engine?.destroy();
+      this.vars?.destroy();
+    });
   }
 
-  modify(box: HTMLDivElement, [settings]: [WaveformSettings, unknown]) {
+  modify(
+    box: HTMLDivElement,
+    [settings, colors]: [WaveformSettings, WaveformColors | undefined],
+  ) {
+    // on the root, and before the engine reads them to paint
+    this.vars ??= styleVars(box.parentElement!);
+    this.vars.set(colorVars(colors));
     this.engine ??= waveformEngine(
       box.parentElement!,
       box,
@@ -222,7 +230,6 @@ export default class EvaWaveform extends Component<Signature> {
       class="eu-wf"
       data-chrome={{this.chrome}}
       data-alert={{if this.alert "true"}}
-      style={{colorVars @colors}}
       ...attributes
     >
       {{#if this.showHeader}}

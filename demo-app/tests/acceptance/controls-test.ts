@@ -49,6 +49,7 @@ const pressedScale = (selector: string, reducedMotion: boolean) => {
 
 const primary = '[data-component="button"] .btn-primary';
 const toggle = '[data-component="toggle-group"] .btn';
+const joinItem = '[data-component="join"] .join-item';
 const switchOff = '.toggle:not(:checked)';
 
 const THEMES = [
@@ -229,6 +230,16 @@ module('Acceptance | controls', function (hooks) {
         );
         assert.strictEqual(pressedScale(item, false), '0.97', item);
         assert.strictEqual(pressedScale(item, true), 'none', item);
+      }
+    });
+
+    test(`${theme.name}: buttons keep their press under reduced motion`, async function (assert) {
+      await visit(`/actions?theme=${theme.name}`);
+
+      // live .eu-btn only drops its transition, so it still shrinks, at once
+      for (const item of [primary, joinItem]) {
+        assert.strictEqual(pressedScale(item, false), '0.97', item);
+        assert.strictEqual(pressedScale(item, true), '0.97', item);
       }
     });
 

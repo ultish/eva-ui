@@ -546,10 +546,12 @@
         scale 120ms var(--eu-ease-out);
     }
     .eva-seg-item:not(:disabled):active { scale: 0.97; }
-    /* reduced motion keeps the colour fades and drops the press movement */
+    /* reduced motion: segments and toggles keep the colour fades and drop the press movement */
     @media (prefers-reduced-motion: reduce) {
       .eva-seg-item:not(:disabled):active,
-      .btn:not(:disabled, .btn-disabled):active { scale: none; }
+      .btn[aria-pressed]:not(.join-item, :disabled, .btn-disabled):active { scale: none; }
+      /* Eva's button drops its transition altogether and still presses, at once */
+      .btn:not([aria-pressed]:not(.join-item)) { transition: none; }
     }
 
     /* touch: a 32px hit area, as on the live page */
@@ -562,6 +564,8 @@
     .eva-field-label { font: 700 12px / 1 var(--eva-telop); letter-spacing: 0.08em; text-transform: uppercase; color: var(--eu-accent); }
     .eva-input-group { display: flex; align-items: stretch; width: 100%; border: 1.5px solid var(--eu-border); background: var(--eu-bg); }
     .eva-input-group > .input { flex: 1; min-width: 0; width: 100%; border: 0; }
+    /* nothing to clear in a value the user cannot edit */
+    .eva-input-group > .input:is(:disabled, [readonly]) + .eva-input-clear { display: none; }
     .eva-input-clear {
       padding: 0 10px;
       border: 0;
@@ -613,6 +617,14 @@
 
     /* ---------- Modal (dialog) ---------- */
     .modal { background-color: rgb(4 2 3 / 0.84); }
+    /* Eva's dialog eases in and out over 140ms from 96%, and its backdrop does not fade */
+    @media (prefers-reduced-motion: no-preference) {
+      .modal { transition: overlay 140ms allow-discrete, visibility 140ms allow-discrete; }
+      /* visible at once on opening, or showModal cannot focus inside it */
+      .modal:is([open], .modal-open) { transition: overlay 140ms allow-discrete, visibility 0s; }
+      .modal-box { transition: scale 140ms var(--eu-ease-out), opacity 140ms var(--eu-ease-out); }
+    }
+    dialog.modal:not([open]) > .modal-box { scale: 0.96; }
     .modal-box {
       max-width: 480px;
       padding: 20px 22px;

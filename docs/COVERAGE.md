@@ -142,6 +142,8 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 - The live "PLATES ON/OFF" switch is not documented; the demo's switch hides the header plate and the scope's alarm plate.
 
 
+Button and dialog motion (`node scripts/motion.mjs`): both dialogs animate for 140ms like live, demo buttons press to 0.97 as live's do, and they drop their transition under reduced motion, where the press is instant. Without reduced motion the demo's buttons also ease colour, which live's button does not. Not compared: the reference also drops the transition under reduced motion on the accordion chevron, progress fill, popover and tooltip.
+
 ## F. Local style check: form controls and the button join (2026-12-17)
 
 The rows for `button` and `badge` are here because this check's added properties print them too.
@@ -189,6 +191,6 @@ The rows for `button` and `badge` are here because this check's added properties
 | fieldset legend | `minHeight` 0 / `auto` | Neither gives the legend a minimum height. |
 | segmented item at 390 | `minHeight`, `boxHeight` 32px | The 32px touch target of the live page. |
 | segmented item | `pressReduced` 0.97 / none | We drop the press movement under reduced motion, which the reference's comment intends and `demo-app` tests assert. Its computed style keeps 0.97, because the press rule outranks the reduced one. Checkbox, switch and select trigger follow the computed style. |
-| button, join item | `transitionProperty`, `transitionDuration` (also under reduced motion) | The button's own transition, recorded in `verify-eva-ui` (compare-with-live). |
+| button, join item | `transitionProperty`, `transitionDuration` (without reduced motion; under it both read `0s`) | The button's own transition, recorded in `verify-eva-ui` (compare-with-live). |
 
 The check does not open the select list or hover an option (`node scripts/popups.mjs` covers the highlight), and it does not read the slider's Firefox pseudo-elements.

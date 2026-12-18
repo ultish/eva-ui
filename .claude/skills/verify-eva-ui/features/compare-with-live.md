@@ -33,10 +33,9 @@ pnpm check:styles button --update
 - Covered now: `button`, `badge`, `join`, `input`, `select`, `checkbox`, `radio`, `switch`, `slider`, `file-input`, `fieldset`. Parts with no counterpart in the reference are frozen, not compared, and the gaps left are listed with reasons in `docs/COVERAGE.md` §F. Add a component by appending to `fixtures/style/parts.mjs` (the class names have to appear in that file, or daisyUI omits the component CSS), then `--update`.
 - Both sides use the demo's bundled `@fontsource` faces. The reference variables are bound in `fixtures/style/reference-fonts.css`. A computed family name is what is compared. The loaded-face check stays in `pnpm screenshots`.
 
-Button matches the reference on colour, padding, border, type, shadow and focus. Three differences are frozen in the oracle:
+Button matches the reference on colour, padding, border, type, shadow, focus and reduced motion (`transitionDuration` `0s` on both). Two differences are frozen in the oracle:
 
 - Resting transition: the reference `.eu-btn` animates `transform` for `0.1s`. The demo animates `scale` plus filter, background, colour and border.
-- Reduced motion: the reference computed `transitionDuration` is `0s` (`.eu-btn { transition: none }`). The demo keeps `0.1s, 0.12s, 0.12s, 0.12s, 0.12s`.
 - `userSelect`: the reference computes `auto`, the demo `none` (daisyUI's).
 
 Badge differs only in `rowGap` and `columnGap`: `normal` in the reference, `8px` in the demo (daisyUI's). `docs/COVERAGE.md` §F has the reason.
@@ -97,6 +96,14 @@ pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge'
 ```
 
 `--demo` is searched inside the component's demo section, `--live` inside the live page. Without them you get screenshots and font checks but no `styles.txt`.
+
+## Dialog timing and button motion
+
+```sh
+node scripts/motion.mjs
+```
+
+Ends with `motion: ok` and exit status 0, in about 90s. In all three themes it prints one `ok` line for how long `dialog` and `alert-dialog` animate on opening and closing (live: 140ms; `none` under reduced motion), and for the transition and press (held width over rest width, so `transform` and `scale` both count) of the primary, emergency and disabled buttons, at rest and held. The press must equal live: 0.970 for enabled buttons, with or without reduced motion. Under reduced motion the transition must equal live too. Without it the demo keeps its own colour ease, which live does not have.
 
 ## Emergency takeover
 

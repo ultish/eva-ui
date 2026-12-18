@@ -50,7 +50,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "40px",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -148,7 +148,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "40px",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -550,7 +550,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "40px",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -648,7 +648,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "40px",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1052,7 +1052,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "40px",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1150,7 +1150,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "40px",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1552,7 +1552,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "40px",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1650,7 +1650,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "40px",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2054,7 +2054,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "33px",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2152,7 +2152,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "33px",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2554,7 +2554,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "33px",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2652,7 +2652,7 @@
             "animationDuration": "0s",
             "animationName": "none",
             "boxHeight": "33px",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",

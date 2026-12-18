@@ -44,7 +44,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -138,7 +138,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -232,7 +232,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -326,7 +326,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -420,7 +420,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -514,7 +514,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -606,7 +606,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -700,7 +700,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -794,7 +794,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -888,7 +888,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -982,7 +982,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1076,7 +1076,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1170,7 +1170,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1264,7 +1264,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1358,7 +1358,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1452,7 +1452,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1546,7 +1546,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1640,7 +1640,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1732,7 +1732,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1826,7 +1826,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -1920,7 +1920,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2014,7 +2014,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2108,7 +2108,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2202,7 +2202,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2296,7 +2296,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2390,7 +2390,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2484,7 +2484,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2578,7 +2578,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2672,7 +2672,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2766,7 +2766,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2858,7 +2858,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -2952,7 +2952,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -3046,7 +3046,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -3140,7 +3140,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -3234,7 +3234,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",
@@ -3328,7 +3328,7 @@
           "demo": {
             "animationDuration": "0s",
             "animationName": "none",
-            "transitionDuration": "0.1s, 0.12s, 0.12s, 0.12s, 0.12s"
+            "transitionDuration": "0s"
           },
           "reference": {
             "animationDuration": "0s",

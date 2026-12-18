@@ -1,3 +1,5 @@
+import { settled } from '@ember/test-helpers';
+import { htmlSafe } from '@ember/template';
 import { render, waitUntil } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import { rerender } from '@ember/test-helpers';
@@ -104,6 +106,45 @@ module('Integration | waveform', function (hooks) {
     await waitUntil(() => rail() === '1,2,3,255');
     assert.strictEqual(rail(), '1,2,3,255');
   });
+  test('a style attribute adds to the @colors variables and wins where both set one', async function (assert) {
+    class Caller {
+      @tracked style = htmlSafe('margin-top: 7px; --wf-grid: rgb(9, 9, 9)');
+      @tracked colors = { rail: 'rgb(1, 2, 3)', grid: 'rgb(4, 5, 6)' };
+    }
+    const caller = new Caller();
+    await render(
+      <template>
+        <div style="width: 600px; height: 240px">
+          <EvaWaveform
+            @paused={{true}}
+            @colors={{caller.colors}}
+            style={{caller.style}}
+          />
+        </div>
+      </template>,
+    );
+    const root = document.querySelector<HTMLElement>('.eu-wf')!;
+    const value = (name: string) => root.style.getPropertyValue(name);
+    await waitUntil(() => rail() === '1,2,3,255');
+    assert.strictEqual(value('--wf-rail'), 'rgb(1, 2, 3)');
+    assert.strictEqual(value('--wf-grid'), 'rgb(9, 9, 9)', 'caller wins');
+    assert.strictEqual(value('margin-top'), '7px');
+
+    // the caller's style changes
+    caller.style = htmlSafe('margin-top: 9px');
+    await settled();
+    assert.strictEqual(value('margin-top'), '9px');
+    assert.strictEqual(value('--wf-rail'), 'rgb(1, 2, 3)');
+    assert.strictEqual(value('--wf-grid'), 'rgb(4, 5, 6)');
+
+    // the colours change
+    caller.colors = { rail: 'rgb(7, 8, 9)', grid: 'rgb(4, 5, 6)' };
+    await settled();
+    await waitUntil(() => rail() === '7,8,9,255');
+    assert.strictEqual(value('--wf-rail'), 'rgb(7, 8, 9)');
+    assert.strictEqual(value('margin-top'), '9px');
+  });
+
   for (const reduce of [false, true]) {
     test(`the canvas ${reduce ? 'holds still' : 'animates'} when reduced motion is ${reduce ? 'on' : 'off'}`, async function (assert) {
       const restore = preferReducedMotion(reduce);

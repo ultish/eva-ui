@@ -57,7 +57,7 @@ import Specimen from '../components/specimen.gts';
   </Specimen>
 
   <Specimen @name="stat" @title="Stat">
-    <div class="stats">
+    <div class="stats max-w-full">
       <div class="stat">
         <div class="stat-title">Sync ratio</div>
         <div class="stat-value">41.3%</div>

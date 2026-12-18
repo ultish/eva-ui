@@ -41,6 +41,7 @@ for route in $routes; do
   grep -q "\`/$route\`" .claude/skills/verify-eva-ui/SKILL.md ||
     { echo "SKILL.md does not list the /$route page"; exit 1; }
 done
+node scripts/phone.mjs
 if [ -n "$server" ]; then
   curl -fsS "http://127.0.0.1:$port/" >/dev/null || { echo 'the dev server that was running is gone'; exit 1; }
   echo 'ok   the dev server that was running is still up'
