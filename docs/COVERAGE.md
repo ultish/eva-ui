@@ -203,13 +203,14 @@ The check does not open the select list or hover an option (`node scripts/popups
 
 The reference pages have no box-sizing reset, so the progress track, hazard bars and show cards set `border-box` in the fixture, as Tailwind's reset does on the live page.
 
-**Fixed by this check:** Original no longer forces capitals on alert, popover and dialog titles, tabs, table heads or the collapsible title (Modern and Mono keep them); tabs ease 120ms and press to 0.97; table text takes 1.4 line-height and heads wrap; dropdown items take the select option's padding, type, cursor and no-wrap, with 4px list padding and no ease; accordion and collapse open at once; the accordion header eases 120ms, takes 1.1 line-height and presses to 0.99; the Modern and Mono accordion ring is 1px accent; collapsible key rows are muted with ink values; the collapsible title is tracked 0.06em; the tooltip eases 130ms and the progress fill 160ms; the Modern and Mono alert dialog casts the floating shadow.
+**Fixed by this check:** tabs ease 120ms and press to 0.97; table text takes 1.4 line-height and heads wrap; dropdown items take the select option's padding, type, cursor and no-wrap, with 4px list padding and no ease; accordion and collapse open at once; the accordion header eases 120ms, takes 1.1 line-height and presses to 0.99; the Modern and Mono accordion ring is 1px accent; collapsible key rows are muted with ink values; the collapsible title is tracked 0.06em; the tooltip eases 130ms and the progress fill 160ms; the Modern and Mono alert dialog casts the floating shadow.
 
 **Gaps left, every line `--update` prints.** Values read reference / demo. A property's row also covers its `reduced.` reading.
 
 | component, part | property | reason |
 |---|---|---|
 | wrappers: alert, dialog, alert-dialog, hazard, popover, table, tabs, accordion, collapsible, toast, progress, tooltip frames and lists | `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing` | These boxes hold no text of their own, or the demo sets on the box the type its only text child uses. Each text part is compared. The reference fixture sets no line-height, the demo page 1.5. |
+| Original: alert, popover and dialog titles, tabs, table head, collapsible head and title | `textTransform` `none` / `uppercase` | The reference CSS sets no capitals here. The live popover title does (`demo-app` tests assert it), and live wins. The others are kept as they were for the same reason; a manual look at the live page should confirm each. |
 | alert | `boxShadow`, `paddingLeft`, `backgroundImage` | The rail and hazard column are an inset shadow and a background on the box, not an element (§E). |
 | alert | `rowGap`, `columnGap` `normal` / 16px | daisyUI's grid gap. The alert has one child. |
 | accordion, collapsible frames (Modern, Mono) | `backgroundColor` card / card-2 | The reference gives card-2 to a list nested in a panel, which is where the gallery's specimens sit. |

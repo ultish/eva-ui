@@ -103,7 +103,6 @@
       padding-inline-start: 36px;
     }
     .eva-alert-title { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; }
-    :is(.eva-alert-title, .eva-pop-title, .tab, .modal-box :is(h1, h2, h3)), .table :where(thead, tfoot) { text-transform: uppercase; }
 
     /* ---------- Fields: underline only ---------- */
     .input, .textarea, .file-input, .select {

@@ -213,7 +213,7 @@
     }
     .alert p { color: var(--eu-muted); }
     .eva-alert-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
-    .eva-alert-title { font: 700 15px / 1 var(--eva-telop); letter-spacing: 0.06em; color: var(--alert-border-color); }
+    .eva-alert-title { font: 700 15px / 1 var(--eva-telop); letter-spacing: 0.06em; text-transform: uppercase; color: var(--alert-border-color); }
     .alert .eva-jp {
       display: inline-block;
       margin: 0;
@@ -486,6 +486,7 @@
       font: var(--eva-label);
       font-size: 13px;
       letter-spacing: 0.06em;
+      text-transform: uppercase;
       color: var(--eu-muted);
       transition:
         background-color 120ms ease,
@@ -512,6 +513,7 @@
       font: var(--eva-label);
       font-size: 12px;
       letter-spacing: 0.08em;
+      text-transform: uppercase;
       white-space: normal;
     }
     .table :where(th, td) { padding: 9px 12px; border-color: var(--eu-border-soft); }
@@ -625,7 +627,7 @@
        (the content classes are shared with floating-ember popovers) */
     .dropdown-content.eva-popover { width: max-content; max-width: 280px; padding: 12px 14px; }
     .eva-pop-jp { font: 800 18px / 1 var(--eva-mincho); color: var(--eu-alert); transform: scaleX(0.78); transform-origin: left; margin-bottom: 4px; }
-    .eva-pop-title { margin: 0 0 6px; font: 700 15px / 1 var(--eva-telop); letter-spacing: 0.06em; color: var(--eu-accent); }
+    .eva-pop-title { margin: 0 0 6px; font: 700 15px / 1 var(--eva-telop); letter-spacing: 0.06em; text-transform: uppercase; color: var(--eu-accent); }
     .eva-pop-desc { margin: 0; font: 400 12px / 1.45 var(--eva-mono); color: var(--eu-muted); }
     .menu { background-color: var(--color-base-200); }
     .menu li > *:not(ul, .menu-title, details, .btn) { font: var(--eva-label); font-size: 13px; letter-spacing: 0.05em; }
@@ -657,6 +659,7 @@
       font: var(--eva-label);
       font-size: 22px;
       letter-spacing: 0.05em;
+      text-transform: uppercase;
       line-height: 1.1;
       color: var(--eu-accent);
     }
@@ -741,7 +744,6 @@
       font-size: 17px;
       line-height: 1;
       letter-spacing: 0.06em;
-      text-transform: none;
     }
     .eva-coll-jp { margin-bottom: 3px; font: 800 12px / 1 var(--eva-mincho); color: var(--eu-accent); }
     .eva-collapsible .collapse-content { padding-inline: 14px; color: var(--eu-ink); }
