@@ -130,6 +130,12 @@ const FORMS = [
         ),
       ),
       part('segments', `<div class="eu-seg" %></div>`, `<div class="eva-seg" %></div>`),
+      part(
+        'segments-four',
+        `<div class="eu-seg" %>${['A', 'B', 'C', 'D'].map((x) => `<button type="button" role="radio" class="eu-seg-item" aria-checked="false" tabindex="-1">${x}</button>`).join('')}</div>`,
+        `<div class="eva-seg" %>${['A', 'B', 'C', 'D'].map((x) => `<button type="button" role="radio" class="eva-seg-item" aria-checked="false" tabindex="-1">${x}</button>`).join('')}</div>`,
+        { props: ['display', 'boxHeight'] },
+      ),
       ...['off', 'on'].map((state) =>
         part(
           `segment-${state}`,
@@ -396,6 +402,12 @@ const SURFACES = [
     parts: [
       part('frame', `<div class="eu-tabs" %></div>`, `<div class="eva-tabs" %></div>`),
       part('list', `<div class="eu-tabs"><div class="eu-tablist" %></div></div>`, `<div class="eva-tabs"><div class="tabs tabs-box" %></div></div>`),
+      part(
+        'list-four',
+        `<div class="eu-tabs"><div class="eu-tablist" %>${['A', 'B', 'C', 'D'].map((x) => `<button type="button" class="eu-tab" tabindex="-1">${x}</button>`).join('')}</div></div>`,
+        `<div class="eva-tabs"><div class="tabs tabs-box" %>${['A', 'B', 'C', 'D'].map((x) => `<button type="button" class="tab" tabindex="-1">${x}</button>`).join('')}</div></div>`,
+        { props: ['display', 'boxHeight'] },
+      ),
       tab('tab', false),
       tab('tab-selected', true),
       text('panel', 'div', 'eu-tabpanel', 'eva-tabpanel', 'Integrity 34%.'),
@@ -469,6 +481,223 @@ const SURFACES = [
   { name: 'divider', parts: [part('divider', null, `<div class="divider" %>OR</div>`), part('line', null, `<div class="divider" %>OR</div>`, { pseudo: { demo: '::before' }, props: ['height'] })] },
 ];
 
+// ---- Instruments: Eva's own class names on both sides ----------------------
+// The demo components use Eva's markup and class names, so one builder gives both
+// sides. `build(m)` returns the markup with `m(name)` marking the part that is read.
+// Every animation is paused at its first frame so a resting read is steady; the
+// animation properties themselves are still read.
+// Only the marked element may take Tab: the loop in check-styles has a fixed budget.
+const quiet = (html) =>
+  html.replace(/<button\b[^>]*>|<[^>]*tabindex="0"[^>]*>/g, (tag) => (tag.includes(' %') ? tag : tag.replace(/ tabindex="0"/, '').replace(/^<(\w+)/, '<$1 tabindex="-1"')));
+const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors'].map((n) => `[data-component="${n}"]`).join(', ');
+// Scoped to these components, so the other oracles read what they read before.
+// The page's reset: border-box, buttons inherit type. The reference page also has the
+// browser's 8px body margin, which the demo's reset removes; undo it there so a width in
+// cqw or % is the same on both sides.
+const FIXTURE_CSS = `:is(${OWN}) *, :is(${OWN}) *::before, :is(${OWN}) *::after { animation-play-state: paused !important; box-sizing: border-box; } @layer base { :is(${OWN}) button { font: inherit; color: inherit; letter-spacing: inherit; } }`;
+const PAUSE = `<style>${FIXTURE_CSS}</style>`;
+const PAUSE_REFERENCE = `<style>${FIXTURE_CSS} :is(${OWN}) { margin-inline: -8px; }</style>`;
+function inst(name, build, extra = {}) {
+  const html = build((n) => (n === name ? ' %' : ''));
+  return part(name, PAUSE_REFERENCE + quiet(html), PAUSE + quiet(html), extra);
+}
+const ANIM = ['animationName', 'animationDuration', 'animationTimingFunction', 'animationIterationCount', 'animationDelay', 'animationFillMode', 'animationDirection'];
+const POS = ['position', 'inset', 'zIndex', 'overflow', 'pointerEvents'];
+const FLEX = ['display', 'alignItems', 'justifyContent', 'flexDirection'];
+const AF_VARS = '--af-scroll: 12s; --af-blink: 0.5s;';
+
+// one contained 320x180 card per variant
+const af = (variant, inner, attrs = '') => (m) =>
+  `<div style="position: relative; width: 320px; height: 180px"><div class="eu-af" data-variant="${variant}" data-contained="" style="${AF_VARS}"${attrs}${m('root')}>${inner(m)}</div></div>`;
+const afEmergency = (m) =>
+  `<div class="eu-af-row"${m('row')}><div class="eu-af-chev eu-af-blinker" data-dir="up"${m('chev')}></div><div class="eu-af-plates"${m('plates')}><span class="eu-af-plate"${m('plate')}>非常</span></div></div><div class="eu-af-band"${m('band')}><div class="eu-af-track"${m('track')}><span class="eu-af-word"${m('word')}>KESTREL</span></div></div><div class="eu-af-row"><div class="eu-af-chev eu-af-blinker" data-dir="down"${m('chev-down')}></div></div>`;
+const afDanger = (m) =>
+  `<span class="eu-af-tag eu-af-blinker" data-corner="tl"${m('tag')}>CORE</span><div class="eu-af-plates eu-af-plates-solo" data-side="top"${m('plates-solo')}><span class="eu-af-plate"${m('plate')}>過熱</span></div><div class="eu-af-band"${m('band')}><div class="eu-af-blinker"${m('blinker')}><div class="eu-af-track"${m('track')}><span class="eu-af-word"${m('word')}>OVERHEAT</span></div></div></div><div class="eu-af-plates eu-af-plates-solo" data-side="bottom"><span class="eu-af-plate">過熱</span></div><span class="eu-af-tag eu-af-blinker" data-corner="br"${m('tag-br')}>CORE</span>`;
+const afAlert = (m) =>
+  `<div class="eu-af-tape"${m('tape')}><span class="eu-af-diamond"${m('diamond')}></span></div><div class="eu-af-band"${m('band')}><div class="eu-af-fader"${m('fader')}><div class="eu-af-track"${m('track')}><span class="eu-af-word"${m('word')}>LOCKDOWN</span></div></div><div class="eu-af-caution" aria-hidden="true"${m('caution')}><div class="eu-af-caution-bar"${m('caution-bar')}></div><div class="eu-af-caution-tag"${m('caution-tag')}>SECTOR 7</div><div class="eu-af-caution-bar"></div></div></div><div class="eu-af-tape"${m('tape-last')}></div>`;
+const AF_BOX = [...POS, 'containerType', 'display', 'gridTemplateRows', 'userSelect', 'backgroundColor', 'boxHeight'];
+const AF_PART = [...ANIM, 'display', 'position', 'width'];
+const afPart = (name, variant, inner, props = AF_PART, extra = {}) => inst(name, af(variant, inner), { props, ...extra });
+
+const ALERT_FLASH = {
+  name: 'alert-flash',
+  parts: [
+    ...['emergency', 'danger', 'alert'].map((v) =>
+      inst(`card-${v}`, (m) => af(v, v === 'emergency' ? afEmergency : v === 'danger' ? afDanger : afAlert, '')((n) => (n === 'root' ? m(`card-${v}`) : '')), { props: AF_BOX }),
+    ),
+    afPart('row', 'emergency', afEmergency, [...FLEX, ...POS]),
+    afPart('chev', 'emergency', afEmergency, [...ANIM, ...POS, 'backgroundColor', 'maskImage', 'maskSize', 'maskPosition', 'maskRepeat', 'transform']),
+    afPart('chev-down', 'emergency', afEmergency, ['transform', 'backgroundColor']),
+    afPart('plates', 'emergency', afEmergency, [...ANIM, 'display', 'position', 'columnGap', 'whiteSpace']),
+    afPart('plate', 'emergency', afEmergency, ['display', 'flexGrow', 'flexShrink', 'boxHeight', 'backgroundColor', 'width']),
+    afPart('band', 'emergency', afEmergency, [...FLEX, ...POS, 'backgroundColor', 'boxHeight']),
+    afPart('track', 'emergency', afEmergency, [...ANIM, 'display', 'width', 'whiteSpace']),
+    afPart('word', 'emergency', afEmergency, ['paddingRight', 'transform', 'transformOrigin', 'width']),
+    afPart('tag', 'danger', afDanger, [...ANIM, 'position', 'inset', 'boxHeight', 'width']),
+    afPart('tag-br', 'danger', afDanger, ['position', 'inset']),
+    afPart('plates-solo', 'danger', (m) => afDanger(m), ['display', 'alignSelf', 'justifyContent', 'paddingBottom', 'paddingTop'], {}),
+    afPart('blinker', 'danger', afDanger, ANIM),
+    afPart('tape', 'alert', afAlert, ['position', 'gridRow', 'overflow', 'boxHeight']),
+    afPart('tape-last', 'alert', afAlert, ['gridRow']),
+    afPart('diamond', 'alert', afAlert, ['position', 'inset', 'width', 'height', 'transform', 'boxShadow', 'backgroundColor']),
+    afPart('fader', 'alert', afAlert, ANIM),
+    afPart('caution', 'alert', afAlert, [...ANIM, ...FLEX, 'position', 'inset', 'rowGap', 'opacity']),
+    afPart('caution-bar', 'alert', afAlert, ['width', 'height', 'clipPath', 'backgroundColor']),
+    afPart('caution-tag', 'alert', afAlert, ['color']),
+    ...['emergency', 'danger', 'alert'].map((v) =>
+      inst(`word-${v}`, (m) => af(v, v === 'emergency' ? afEmergency : v === 'danger' ? afDanger : afAlert)((n) => (n === 'root' ? '' : n === 'word' ? m(`word-${v}`) : '')), { props: ['paddingRight', 'width'] }),
+    ),
+    ...['emergency', 'danger'].map((v) =>
+      inst(`plate-${v}`, (m) => af(v, v === 'emergency' ? afEmergency : afDanger)((n) => (n === 'root' ? '' : n === 'plate' ? m(`plate-${v}`) : '')), { props: ['boxHeight', 'width'] }),
+    ),
+    inst('stage', (m) => `<div style="position: relative; width: 320px; aspect-ratio: 16 / 9; overflow: hidden"${m('stage')}></div>`, { props: ['position', 'aspectRatio', 'overflow', 'width'] }),
+  ],
+};
+
+// ---- Emergency Hex
+const hexSvg = (m, attrs = '', inner = '') =>
+  `<svg class="eu-hex"${attrs} width="96" height="83" viewBox="0 0 200 173.2"${m('root')}><polygon class="eu-hex-plate" points="50,0 150,0 200,86.6 150,173.2 50,173.2 0,86.6"${m('plate')}></polygon><polygon class="eu-hex-mark" points="100,20 130,60 70,60"${m('mark')}></polygon><polygon class="eu-hex-mark" points="100,153 130,113 70,113"></polygon><text class="eu-hex-word" x="100" y="86.6" text-anchor="middle" dominant-baseline="central"${m('word')}>EMERGENCY</text><polygon class="eu-hex-grain" points="50,0 150,0 200,86.6 150,173.2 50,173.2 0,86.6" style="--hex-grain: 0.18"${m('grain')}></polygon>${inner}</svg>`;
+const HEX_ROOT = ['display', 'overflow', 'width', 'height'];
+const hexPart = (name, attrs, props, pick = 'root') =>
+  inst(name, (m) => hexSvg((n) => (n === pick ? m(name) : ''), attrs), { props });
+const HEX_PAINT = ['fill', 'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'mixBlendMode', 'opacity', 'pointerEvents', ...ANIM, 'filter', 'transform'];
+const EMERGENCY_HEX = {
+  name: 'emergency-hex',
+  parts: [
+    ...['red', 'amber', 'grey'].map((t) => hexPart(`root-${t}`, ` data-tone="${t}"`, HEX_ROOT)),
+    hexPart('root-lit', ' data-lit=""', HEX_ROOT),
+    ...['red', 'amber', 'grey'].flatMap((t) =>
+      ['plate', 'mark', 'word', 'grain'].map((piece) => hexPart(`${piece}-${t}`, ` data-tone="${t}"`, HEX_PAINT, piece)),
+    ),
+    ...['plate', 'mark', 'word'].map((piece) => hexPart(`${piece}-lit`, ' data-lit=""', HEX_PAINT, piece)),
+    hexPart('plate-ignite', ' data-ignite=""', HEX_PAINT, 'plate'),
+    hexPart('grain-lit', ' data-lit=""', HEX_PAINT, 'grain'),
+    inst('cluster', (m) => `<div class="eu-hex-cluster"${m('cluster')}></div>`, { props: ['position', 'aspectRatio', 'maxWidth', 'width'] }),
+    inst('cluster-hex', (m) => `<div class="eu-hex-cluster">${hexSvg((n) => (n === 'root' ? m('cluster-hex') : ''), '')}</div>`, { props: ['position', 'width', 'height', 'display'] }),
+    inst('row', (m) => `<div class="eu-hex-row"${m('row')}></div>`, { props: [...FLEX, 'flexWrap', 'columnGap', 'rowGap'] }),
+  ],
+};
+
+// ---- Emergency takeover (opened, static)
+const EMG_PROPS = {
+  dialog: [...POS, 'width', 'height', 'maxWidth', 'maxHeight', 'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'color', 'display', 'backgroundColor', 'borderTopWidth'],
+  wall: ['position', 'inset', 'display', 'backgroundColor', 'overflow', 'animationName'],
+  tile: ['position', 'display', 'animationName', 'transform', 'backgroundColor'],
+  crt: ['position', 'inset', 'pointerEvents', 'backgroundImage', 'mixBlendMode', 'opacity'],
+  dock: [...POS, 'display', 'flexDirection', 'rowGap', 'backgroundColor', 'boxHeight', 'width', ...ANIM, 'transform', 'borderTopWidth', 'borderTopColor'],
+  head: [...FLEX, 'columnGap', 'flexWrap'],
+  jp: ['transform', 'transformOrigin', 'fontFamily'],
+  title: ['textTransform', 'textShadow'],
+  code: ['borderTopWidth', 'display'],
+  msg: ['maxWidth', 'marginTop', 'marginBottom'],
+};
+const emgDoc = (m, wallAttr = '', btn = 'eu-btn') =>
+  `<dialog class="eu-emg" open${m('dialog')}><div class="eu-emg-wall" data-pulse="breathe" data-settled=""${wallAttr}${m('wall')}><div class="eu-emg-tile" style="left: 10px; top: 10px; width: 80px; height: 70px"${m('tile')}></div></div><div class="eu-emg-crt" aria-hidden="true"${m('crt')}></div><div class="eu-emg-dock"${m('dock')}><div class="eu-emg-head"${m('head')}><span class="eu-emg-jp"${m('jp')}>非常事態</span><h2 class="eu-emg-title"${m('title')}>EMERGENCY</h2><span class="eu-emg-code"${m('code')}>CODE 601</span></div><p class="eu-emg-msg"${m('msg')}>Intruder in the Geofront.</p><button type="button" class="${btn} eu-emg-ack"${m('ack')}>ACKNOWLEDGE</button></div></dialog>`;
+function emgPart(name, props, extra = {}) {
+  const html = (btn, lead) => lead + quiet(emgDoc((n) => (n === name ? ' %' : ''), '', btn).replace('eu-emg-ack"', btn === 'eu-btn' ? 'eu-emg-ack" data-variant="emergency"' : 'eu-emg-ack"'));
+  return part(name, html('eu-btn', PAUSE_REFERENCE), html('btn btn-emergency', PAUSE), { props, ...extra });
+}
+const EMERGENCY = {
+  name: 'emergency',
+  parts: [
+    ...Object.entries(EMG_PROPS).map(([name, props]) => emgPart(name, props)),
+    ...['breathe', 'blink', 'strobe'].map((pulse) =>
+      inst(`wall-${pulse}`, (m) => `<dialog class="eu-emg" open><div class="eu-emg-wall" data-pulse="${pulse}"${m(`wall-${pulse}`)}></div></dialog>`, { props: ['animationName', 'animationDuration', 'animationTimingFunction', 'animationIterationCount', 'opacity', 'backgroundColor', 'filter'] }),
+    ),
+    inst('wall-unsettled', (m) => `<dialog class="eu-emg" open><div class="eu-emg-wall"${m('wall-unsettled')}></div></dialog>`, { props: ['backgroundColor', 'animationName'] }),
+    emgPart('ack', ['display', 'marginTop', 'alignSelf', 'boxHeight'], { focus: true }),
+  ],
+};
+
+
+// ---- Countdown
+const cdSvg = (m) =>
+  `<svg class="eu-cd-svg" viewBox="0 0 338 104"${m('svg')}><g><polygon points="8,2 48,2 40,14 16,14" class="eu-7seg-on"${m('seg-on')}></polygon><polygon points="51,5 54,10 54,46 47,49 41,42 42,16" class="eu-7seg-off"${m('seg-off')}></polygon></g></svg>`;
+const cdDoc = (power) => (m) =>
+  `<div class="eu-countdown-chassis" data-power="${power}"${m('chassis')}><div class="eu-cd-beam-top"${m('beam')}></div><div class="eu-cd-grid"${m('grid')}><div class="eu-cd-left"${m('left')}><div class="eu-cd-head"${m('head')}><span class="eu-cd-jp"${m('jp')}>活動限界まで</span><span class="eu-cd-en"${m('en')}>ACTIVE TIME REMAINING</span></div>${cdSvg(m)}<div class="eu-cd-lamps" role="radiogroup"${m('lamps')}><button type="button" class="eu-cd-lamp" role="radio" aria-checked="false"${m('lamp')}><span>0.5</span><i class="eu-cd-lamp-bar"${m('lamp-bar')}></i></button><button type="button" class="eu-cd-lamp" role="radio" aria-checked="true"${m('lamp-on')}><span>1</span><i class="eu-cd-lamp-bar"${m('lamp-bar-on')}></i></button></div></div><div class="eu-cd-right"${m('right')}><button type="button" class="eu-cd-power-box" data-lit="true"${m('power-lit')}><span${m('power-text')}><strong${m('power-jp')}>内部</strong><small${m('power-en')}>INTERNAL</small></span><i class="eu-cd-stripes"${m('stripes-lit')}></i></button><div class="eu-cd-mid-plate"${m('plate')}><strong${m('plate-jp')}>主電源供給システム</strong><small${m('plate-en')}>MAIN ENERGY SUPPLY SYSTEM</small></div><button type="button" class="eu-cd-power-box" data-lit="false"${m('power')}><span><strong>外部</strong><small>EXTERNAL</small></span><i class="eu-cd-stripes"${m('stripes')}></i></button></div></div></div>`;
+const CD_TEXT = ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing'];
+const cdPart = (name, props, extra = {}, power = 'internal') => inst(name, (m) => cdDoc(power)((n) => (n === name.replace(/-external$/, '') ? ' %' : '')), { props, ...extra });
+const COUNTDOWN = {
+  name: 'countdown',
+  parts: [
+    cdPart('chassis', ['maxWidth', 'width', 'backgroundColor', 'borderTopWidth', 'borderTopColor']),
+    cdPart('chassis-external', ['borderTopColor', 'backgroundColor'], {}, 'external'),
+    cdPart('beam', ['height', 'backgroundImage', 'opacity']),
+    cdPart('beam-external', ['backgroundImage'], {}, 'external'),
+    cdPart('grid', ['display', 'gridTemplateColumns', 'columnGap', 'rowGap']),
+    cdPart('left', ['display', 'flexDirection', 'rowGap']),
+    cdPart('head', ['display', 'alignItems', 'columnGap', 'color']),
+    cdPart('jp', ['transform', 'transformOrigin']),
+    cdPart('en', []),
+    cdPart('svg', ['width', 'height']),
+    cdPart('seg-on', ['fill']),
+    cdPart('seg-off', ['fill']),
+    cdPart('seg-on-external', ['fill'], {}, 'external'),
+    cdPart('lamps', ['display', 'gridTemplateColumns', 'columnGap', 'rowGap', 'backgroundImage', 'borderTopWidth', 'borderTopColor']),
+    cdPart('lamp', ['display', 'flexDirection', 'alignItems', 'rowGap', 'backgroundColor', 'borderTopWidth', 'borderTopColor', 'boxHeight'], { focus: true, press: true }),
+    cdPart('lamp-on', ['color', 'backgroundColor', 'borderTopColor', 'boxHeight', 'borderTopWidth'], { focus: true }),
+    cdPart('lamp-bar', ['width', 'height', 'backgroundColor']),
+    cdPart('lamp-bar-on', ['backgroundColor']),
+    cdPart('right', ['display', 'gridTemplateRows', 'alignItems', 'rowGap']),
+    cdPart('power-lit', ['display', 'gridTemplateColumns', 'borderTopWidth', 'borderTopColor', 'backgroundColor', 'textAlign', 'overflow', 'boxHeight'], { focus: true, press: true }),
+    cdPart('power', ['borderTopColor', 'borderTopWidth', 'boxHeight'], { focus: true }),
+    cdPart('power-text', ['display', 'flexDirection', 'justifyContent', 'rowGap']),
+    cdPart('power-jp', ['lineHeight']),
+    cdPart('power-en', []),
+    cdPart('stripes-lit', ['backgroundImage']),
+    cdPart('stripes', []),
+    cdPart('plate', ['display', 'flexDirection', 'borderTopWidth', 'borderTopColor']),
+    cdPart('plate-jp', []),
+    cdPart('plate-en', []),
+    cdPart('power-lit-external', ['borderTopColor', 'color'], {}, 'external'),
+  ],
+};
+
+// ---- Connectors
+const cbBar = (m, extra = '', engaged = true, name = 'bar') =>
+  `<button type="button" class="eu-cb-bar" data-slope="rise" data-engaged="${engaged}"${extra} style="left: 20cqw; top: 15cqw; transform: skewY(-10deg)"${m(name)}>${''}<i class="eu-cb-tab"${m(name + '-tab')}></i></button>`;
+const cbDoc = (variant = 'bars', phase = 'done') => (m) =>
+  `<div class="eu-cb-wrap" role="group" tabindex="0"${m('wrap')}><div class="eu-cb-track"${m('track')}><div class="eu-cb" data-phase="${phase}" data-variant="${variant}" style="--cb-delay: 200ms"${m('root')}><div class="eu-cb-wall"${m('wall')}><svg class="eu-cb-wiring" viewBox="0 0 1060 520" aria-hidden="true"${m('wiring')}><path class="eu-cb-trace" d="M0 100 L400 100"${m('trace')}></path><path class="eu-cb-trace" data-tone="red" d="M0 200 L400 200"${m('trace-red')}></path><rect class="eu-cb-node" x="100" y="100" width="5" height="5"${m('node')}></rect></svg><span class="eu-cb-tx" data-kind="cap" style="left: 10cqw; top: 5cqw"${m('tx')}>CAPTION</span><span class="eu-cb-tx" data-kind="num" data-align="r" style="left: 30cqw; top: 5cqw"${m('tx-num')}>07</span><span class="eu-cb-tx" data-kind="note" data-align="c" style="left: 50cqw; top: 5cqw"${m('tx-note')}>note</span><span class="eu-cb-tx" data-kind="vert" style="left: 60cqw; top: 5cqw"${m('tx-vert')}>vertical</span>${variant === 'coupling' ? cbCoupling(m) : cbBar(m, '', true, 'bar') + cbBar(m, '', false, 'bar-off').replace('left: 20cqw', 'left: 40cqw')}<div class="eu-cb-plate" style="left: 30cqw; top: 30cqw; transform: skewY(-10deg)"${m('plate')}><i class="eu-cb-hz"${m('hz')}></i><span${m('plate-text')}>BORDER-LINE</span><i class="eu-cb-hz"></i></div></div></div></div></div>`;
+const cbCoupling = (m) =>
+  `<button type="button" class="eu-cb-bar" data-slope="rise" data-engaged="true" style="left: 20cqw; top: 15cqw; transform: skewY(-10deg)"${m('c-bar')}><i class="eu-cb-half" data-side="plug"${m('half-plug')}><i class="eu-cb-tab"${m('half-tab')}></i></i><i class="eu-cb-half" data-side="socket"${m('half-socket')}></i><i class="eu-cb-latch"${m('latch')}></i></button><button type="button" class="eu-cb-bar" data-slope="rise" data-engaged="false" style="left: 40cqw; top: 15cqw; transform: skewY(-10deg)"${m('c-bar-off')}><i class="eu-cb-half" data-side="plug"${m('half-plug-off')}></i><i class="eu-cb-half" data-side="socket"></i><i class="eu-cb-latch"></i></button>`;
+const CB_TX = ['position', 'whiteSpace', 'pointerEvents', 'transform', 'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'color', 'opacity'];
+const cbPart = (name, props, extra = {}, doc = cbDoc(), target = name) => inst(name, (m) => doc((n) => (n === target ? ' %' : '')), { props, ...extra });
+const cbCouple = (name, props, extra = {}, phase = 'done') => cbPart(name, props, extra, cbDoc('coupling', phase));
+const CB_BAR = ['position', 'width', 'height', 'backgroundColor', 'boxShadow', 'transform', 'transformOrigin', 'cursor', 'appearance', 'borderTopWidth', ...ANIM, 'filter'];
+const CONNECTORS = {
+  name: 'connectors',
+  parts: [
+    cbPart('wrap', ['width', 'overflowX', 'overflowY', 'overscrollBehaviorX', 'scrollbarWidth', 'scrollbarColor', 'backgroundColor', 'cursor'], { focus: true }),
+    cbPart('track', ['width']),
+    cbPart('root', ['position', 'width', 'aspectRatio', 'overflow', 'containerType', 'userSelect', 'height']),
+    cbPart('wall', ['position', 'width', 'height', 'inset']),
+    cbPart('wiring', ['position', 'inset', 'width', 'height', 'overflow']),
+    cbPart('trace', ['fill', 'stroke', 'strokeWidth', 'opacity']),
+    cbPart('trace-red', ['stroke', 'strokeWidth', 'opacity']),
+    cbPart('node', ['fill', 'opacity']),
+    cbPart('tx', CB_TX),
+    cbPart('tx-num', CB_TX),
+    cbPart('tx-note', CB_TX),
+    cbPart('tx-vert', [...CB_TX, 'transformOrigin']),
+    cbPart('bar', CB_BAR, { focus: true }),
+    cbPart('bar-off', ['backgroundColor', 'boxShadow', 'cursor']),
+    cbPart('bar-tab', ['position', 'width', 'height', 'backgroundColor', 'boxShadow', 'borderTopWidth', 'borderRadius', 'pointerEvents', 'zIndex', 'backgroundImage']),
+    cbPart('bar-before', ['content', 'position', 'backgroundColor', 'borderTopWidth', 'borderTopColor', 'borderRadius', 'pointerEvents'], { pseudo: { reference: '::before', demo: '::before' } }, cbDoc(), 'bar'),
+    cbPart('plate', ['position', 'display', 'alignItems', 'width', 'height', 'backgroundColor', 'transformOrigin', 'pointerEvents', 'marginTop', 'borderTopWidth', 'borderTopColor', 'borderRadius', 'overflow']),
+    cbPart('plate-text', ['display', 'whiteSpace', 'color', 'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight']),
+    cbPart('hz', ['flexGrow', 'flexShrink', 'backgroundImage']),
+    cbCouple('c-bar', [...CB_BAR, 'transition'], { focus: true }),
+    cbCouple('half-plug', ['position', 'width', 'backgroundColor', 'boxShadow', 'transform', 'transitionProperty', 'transitionDuration', 'transitionTimingFunction', 'pointerEvents', 'borderTopWidth', 'borderRadius']),
+    cbCouple('half-socket', ['position', 'width', 'zIndex', 'backgroundColor', 'transform', 'borderRadius']),
+    cbCouple('half-plug-off', ['transform', 'backgroundColor']),
+    cbCouple('half-tab', ['left']),
+    cbCouple('latch', ['position', 'left', 'top', 'zIndex', 'width', 'height', 'backgroundColor', 'opacity', 'pointerEvents']),
+    cbCouple('c-bar-off', ['backgroundColor', 'boxShadow']),
+  ],
+};
+
+const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS];
+
 const COMPONENTS = [
   {
     name: 'button',
@@ -494,6 +723,7 @@ const COMPONENTS = [
   },
   ...FORMS,
   ...SURFACES,
+  ...INSTRUMENTS,
 ];
 
 export { COMPONENTS, THEMES };

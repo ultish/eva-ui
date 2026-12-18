@@ -49,7 +49,18 @@ const GAP_PROPS = new Set([
   'cursor', 'whiteSpace', 'rowGap', 'columnGap', 'userSelect',
 ]);
 // Per-part extras and the press reading are gaps too.
-const EXTRA = new Set(['width', 'height', 'minWidth', 'display', 'touchAction', 'transform', 'backgroundImage', 'boxHeight', 'webkitTapHighlightColor', 'press', 'pressReduced']);
+const EXTRA = new Set([
+  'width', 'height', 'minWidth', 'display', 'touchAction', 'transform', 'backgroundImage', 'boxHeight', 'webkitTapHighlightColor', 'press', 'pressReduced',
+  // the instruments: positioning, grid, animation, SVG paint and masks
+  'position', 'inset', 'zIndex', 'overflow', 'containerType', 'gridTemplateRows', 'gridTemplateColumns', 'gridRow', 'alignItems',
+  'alignSelf', 'justifyContent', 'flexDirection', 'pointerEvents', 'animationName', 'animationDuration', 'animationTimingFunction',
+  'animationIterationCount', 'animationDelay', 'animationFillMode', 'animationDirection', 'fill', 'mixBlendMode', 'maskImage',
+  'maskSize', 'maskPosition', 'maskRepeat', 'clipPath', 'aspectRatio', 'overscrollBehaviorX', 'scrollbarWidth', 'scrollbarColor',
+  'transformOrigin', 'textAlign', 'filter', 'marginTop', 'marginBottom', 'marginLeft', 'marginRight', 'backgroundSize', 'backgroundPosition',
+  'maxWidth',
+  'outlineColor', 'fontStretch', 'textShadow', 'writingMode', 'flexGrow', 'flexShrink', 'flexWrap', 'verticalAlign', 'strokeWidth', 'stroke',
+  'content', 'overflowX', 'overflowY', 'left', 'top', 'appearance', 'transitionTimingFunction', 'transition',
+]);
 /* source(none) plus an explicit @source: daisyUI only emits a component when
  * its class appears in a scanned file. parts.mjs is that file. Scanning the
  * Ember app as well would compile every gallery utility for no gain. */
@@ -197,6 +208,9 @@ function documents(cssName) {
 <link rel="stylesheet" href="/reference/evangelion.css">
 <link rel="stylesheet" href="/reference/evangelion-themes.css">
 <link rel="stylesheet" href="/reference/evangelion-meter.css">
+<link rel="stylesheet" href="/reference/evangelion-alert-flash.css">
+<link rel="stylesheet" href="/reference/evangelion-emergency.css">
+<link rel="stylesheet" href="/reference/evangelion-connectors.css">
 <body><div class="eva-root"><div class="eu-shell" id="shell">${group('reference')}</div></div>`,
     demo: `${shell}
 <link rel="stylesheet" href="/assets/${cssName}">
