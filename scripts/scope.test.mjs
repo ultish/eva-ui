@@ -31,7 +31,7 @@ test('a component with no popup skips the popup step and says why', () => {
   assert.deepEqual(p.steps.styles.args, ['button', 'emergency', 'join']); // join's markup and the takeover's ACKNOWLEDGE hold buttons
   assert.equal(p.steps.popups.run, false);
   assert.match(p.steps.popups.why, /no popup/);
-  assert.deepEqual(p.steps.phone.args, ['actions']);
+  assert.deepEqual(p.steps.phone.args, ['actions', 'instruments']); // the takeover's ACKNOWLEDGE sits on the instruments page
 });
 
 test('a nested theme rule is attributed to its classes', () => {
