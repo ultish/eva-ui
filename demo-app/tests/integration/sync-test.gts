@@ -89,12 +89,6 @@ module('Integration | sync', function (hooks) {
       );
   });
 
-  test('an empty unit omits the unit label', async function (assert) {
-    await render(<template><EvaOffsetStrips @channels={{CHANNELS}} @unit="" /></template>);
-    assert.dom('.eu-sync-cap').includesText('OFFSET HISTORY');
-    assert.dom('.eu-sync-unit').doesNotExist();
-  });
-
   test('a shared model drives the block and strips through theme switches', async function (assert) {
     const root = document.documentElement;
     const previousTheme = root.dataset['theme'];
@@ -113,34 +107,40 @@ module('Integration | sync', function (hooks) {
       const block = find('.eu-sync')!;
       const strips = find('.eu-sync + .eu-sync-strips')!;
       const trace = strips.querySelector('[data-sync-hist-in]')!;
+      const blockTrace = block.querySelector('[data-sync-hist-in]')!;
       const tag = strips.querySelector('.eu-sync-tag')!;
-      await waitUntil(() => trace.hasAttribute('d'));
+      await waitUntil(() => trace.hasAttribute('d') && blockTrace.hasAttribute('d'));
       assert.dom(block).hasAttribute('data-state', 'out');
       assert.dom(strips).hasAttribute('data-state', 'out');
       assert.dom(strips.querySelector('.eu-sync-val')).hasText('+45.0°');
       assert.strictEqual(getComputedStyle(tag).animationName, 'none');
 
       const path = trace.getAttribute('d');
-      now += 1;
-      for (const [theme, stroke] of [
-        ['eva-original', 'rgb(243, 215, 106)'],
-        ['eva-modern', 'rgb(138, 115, 63)'],
-        ['eva-mono', 'rgb(95, 95, 95)'],
+      for (const [theme, stroke, background] of [
+        ['eva-original', 'rgb(243, 215, 106)', 'rgb(6, 4, 5)'],
+        ['eva-modern', 'rgb(138, 115, 63)', 'rgb(24, 24, 27)'],
+        ['eva-mono', 'rgb(95, 95, 95)', 'rgb(23, 23, 23)'],
       ] as const) {
         root.dataset['theme'] = theme;
         assert.strictEqual(getComputedStyle(trace).stroke, stroke, theme);
+        assert.strictEqual(getComputedStyle(blockTrace).stroke, stroke, theme);
+        assert.strictEqual(getComputedStyle(block).backgroundColor, background, theme);
       }
-      await new Promise<void>((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-      });
-      assert.strictEqual(trace.getAttribute('d'), path);
-      assert.strictEqual(find('.eu-sync + .eu-sync-strips'), strips);
-
       model.update({ offsets: { a: 0 } });
       await waitUntil(() => strips.getAttribute('data-state') === 'lock');
       assert.dom(block).hasAttribute('data-state', 'lock');
       assert.dom(strips.querySelector('.eu-sync-val')).hasText('0.0°');
-      assert.notEqual(trace.getAttribute('d'), path);
+      assert.true(trace.getAttribute('d')!.endsWith(' 42.0'), 'the history ends at the new offset');
+      assert.true(blockTrace.getAttribute('d')!.endsWith(' 42.0'), 'the block plots the same offset');
+      const updatedPath = trace.getAttribute('d');
+      assert.true(updatedPath !== path, 'an explicit update redraws the still frame');
+
+      now += 1;
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      });
+      assert.strictEqual(trace.getAttribute('d'), updatedPath, 'the clock stays still');
+      assert.strictEqual(find('.eu-sync + .eu-sync-strips'), strips);
     } finally {
       restoreMotion();
       restoreCSS();

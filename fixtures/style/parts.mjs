@@ -489,7 +489,7 @@ const SURFACES = [
 // Only the marked element may take Tab: the loop in check-styles has a fixed budget.
 const quiet = (html) =>
   html.replace(/<button\b[^>]*>|<[^>]*tabindex="0"[^>]*>/g, (tag) => (tag.includes(' %') ? tag : tag.replace(/ tabindex="0"/, '').replace(/^<(\w+)/, '<$1 tabindex="-1"')));
-const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors'].map((n) => `[data-component="${n}"]`).join(', ');
+const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips'].map((n) => `[data-component="${n}"]`).join(', ');
 // Scoped to these components, so the other oracles read what they read before.
 // The page's reset: border-box, buttons inherit type. The reference page also has the
 // browser's 8px body margin, which the demo's reset removes; undo it there so a width in
@@ -696,7 +696,129 @@ const CONNECTORS = {
   ],
 };
 
-const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS];
+// ---- Sync Block and Offset Strips
+const SYNC_BOX = [...BOX, 'boxHeight', 'display'];
+const SYNC_TEXT = ['fontStyle', 'fontVariantNumeric'];
+const SYNC_BOTTOM = ['borderBottomColor', 'borderBottomWidth', 'borderBottomStyle'];
+const SYNC_LEFT = ['borderLeftColor', 'borderLeftWidth', 'borderLeftStyle'];
+const SYNC_STROKE = ['stroke', 'strokeWidth', 'fill'];
+const SYNC_TEXT_PAINT = ['fill', ...SYNC_TEXT];
+const SYNC_STATES = [
+  { state: 'lock', tone: 'ok', label: 'IN PHASE', tag: 'LOCK', jp: '同期', value: '+4.0°' },
+  { state: 'drift', tone: 'warn', label: 'PHASE DRIFT', tag: 'DRIFT', jp: '位相偏差', value: '+20.0°' },
+  { state: 'out', tone: 'alert', label: 'OUT OF PHASE', tag: 'OUT OF PHASE', jp: '位相逸脱', value: '+45.0°' },
+];
+
+function strips(m, wide = false) {
+  return `<svg role="img" class="eu-sync-svg eu-sync-part eu-sync-strips${wide ? ' eu-sync-plots-wide' : ''}" data-state="out" viewBox="0 0 1000 188"${m('strips')}>
+    <text class="eu-sync-cap" x="0" y="12"${m('caption')}>OFFSET HISTORY <tspan class="eu-sync-cap-jp"${m('caption-jp')}>位相偏差履歴</tspan></text>
+    <text class="eu-sync-unit" x="736" y="12" text-anchor="end"${m('unit')}>±90° · LAST 12 s</text>
+    ${SYNC_STATES.map(({ state, tag, jp, value }, i) => {
+      const y = 24 + i * 46;
+      return `<g class="eu-sync-row" data-state="${state}"${m('row-' + state)}>
+        <text class="eu-sync-lbl" y="${y + 22}"${m('label-' + state)}>LINK ${i + 1}</text>
+        <rect class="eu-sync-strip" x="98" y="${y}" width="638" height="36"${m('strip-' + state)}></rect>
+        <rect class="eu-sync-band" x="98" y="${y + 12}" width="638" height="12"${i === 0 ? m('band') : ''}></rect>
+        <line class="eu-sync-zero" x1="98" x2="736" y1="${y + 18}" y2="${y + 18}"${i === 0 ? m('zero') : ''}></line>
+        <line class="eu-sync-edge" x1="98" x2="736" y1="${y + 12}" y2="${y + 12}"${i === 0 ? m('edge') : ''}></line>
+        <path class="eu-sync-hist" d="M98 ${y + 18} L736 ${y + 14}"${i === 0 ? m('history') : ''}></path>
+        <path class="eu-sync-hist" data-out d="M410 ${y + 12} L736 ${y + 9}"${i === 0 ? m('history-out') : ''}></path>
+        <line class="eu-sync-now" x1="736" x2="736" y1="${y - 2}" y2="${y + 38}"${i === 0 ? m('now') : ''}></line>
+        <text class="eu-sync-val" x="812" y="${y + 23}" text-anchor="end"${m('value-' + state)}>${value}</text>
+        <g class="eu-sync-tag"${m('tag-' + state)}>
+          <rect x="826" y="${y + 1}" width="173" height="34"${m('tag-frame-' + state)}></rect>
+          <text x="836" y="${y + 22}"${m('tag-text-' + state)}>${tag} <tspan class="eu-sync-tag-jp"${m('tag-jp-' + state)}>${jp}</tspan></text>
+        </g>
+      </g>`;
+    }).join('')}
+    <line class="eu-sync-tick" x1="736" x2="736" y1="156" y2="161"${m('tick')}></line>
+    <text class="eu-sync-num" x="100" y="174"${m('time')}>−12 s</text>
+    <text class="eu-sync-num" x="736" y="174" text-anchor="end" data-zero${m('time-now')}>NOW</text>
+  </svg>`;
+}
+
+function syncBlock({ state, tone, label, jp }, m) {
+  return `<div class="eu-sync" data-state="${state}"${m('block')}>
+    <div class="eu-sync-head"${m('head')}>
+      <div class="eu-sync-title"${m('title')}><span class="eu-sync-title-en"${m('title-en')}>SYNCHRONIZATION</span><span class="eu-sync-title-jp"${m('title-jp')}>同期</span></div>
+      <div class="eu-sync-source"${m('source')}><span${m('source-name')}>KESTREL-04 · PHASE MONITOR</span><span class="eu-sync-meta"${m('meta')}>3 CH · REF 1.00 Hz · LIMIT ±30°</span></div>
+      <div class="eu-sync-part eu-sync-plate" data-tone="${tone}"${m('plate-' + state)}>${label} <i${m('plate-jp')}>${jp}</i></div>
+    </div>
+    <div class="eu-sync-readouts"${m('readouts')}>
+      ${[
+        ['ratio', 'default', 'SYNC RATIO', '同期率', '90.0', '%', 'MEAN COS Δφ'],
+        ['offset', tone, 'WORST OFFSET', '最大偏差', '+45.0', '°', '+125.0 ms · LINK 3'],
+        ['drift', 'default', 'DRIFT RATE', '偏差速度', '0.0', '°/s', 'LINK 1'],
+        ['out', state === 'out' ? 'alert' : 'default', 'OUT OF PHASE', '逸脱', '1/3', '', 'LIMIT ±30°'],
+      ].map(([key, tileTone, name, kanji, number, unit, caption]) => `<div class="eu-sync-ro eu-sync-part" data-tone="${tileTone}"${m('tile-' + key)}>
+        <span class="eu-sync-ro-k"${m('key-' + key)}>${name}<i${m('key-jp-' + key)}>${kanji}</i></span>
+        <span class="eu-sync-ro-v"${m('reading-' + key)}><b${m('number-' + key)}>${number}</b>${unit ? `<small${m('unit-' + key)}>${unit}</small>` : ''}</span>
+        <span class="eu-sync-ro-sub"${m('note-' + key)}>${caption}</span>
+      </div>`).join('')}
+    </div>
+    <div class="eu-sync-scroll"${m('scroll')}>
+      <div class="eu-sync-plots"${m('plots')}>${strips(m, true)}</div>
+    </div>
+  </div>`;
+}
+
+const SYNC_BLOCK = {
+  name: 'sync-block',
+  parts: [
+    ...Object.entries({
+      block: [...SYNC_BOX, 'borderTopStyle', 'flexDirection'],
+      head: [...SYNC_BOX, ...SYNC_BOTTOM, 'alignItems', 'flexWrap'],
+      title: [...SYNC_BOX, 'borderTopStyle', 'alignItems'],
+      'title-en': SYNC_TEXT, 'title-jp': SYNC_TEXT,
+      source: [...SYNC_BOX, 'flexDirection', 'minWidth'],
+      'source-name': SYNC_TEXT, meta: SYNC_TEXT,
+      'plate-jp': [...SYNC_TEXT, 'marginLeft'],
+      readouts: [...SYNC_BOX, ...SYNC_BOTTOM, 'gridTemplateColumns'],
+      scroll: [...SYNC_BOX, 'overflowX', 'overflowY'],
+      plots: [...SYNC_BOX, 'gridTemplateColumns', 'minWidth'],
+      strips: [...BOX, 'gridColumn', 'display', 'overflow'],
+    }).map(([name, props]) => inst(name, (m) => syncBlock(SYNC_STATES[0], m), { props })),
+    ...SYNC_STATES.flatMap((variant) => [
+      inst('plate-' + variant.state, (m) => syncBlock(variant, m), { props: [...SYNC_BOX, 'marginLeft'] }),
+      inst('reading-offset-' + variant.state, (m) => syncBlock(variant, (name) => m(name + '-' + variant.state)), { props: [...SYNC_BOX, ...SYNC_TEXT, 'alignItems'] }),
+    ]),
+    ...['ratio', 'offset', 'drift', 'out'].flatMap((key) =>
+      Object.entries({
+        tile: [...SYNC_BOX, ...SYNC_LEFT, ...SYNC_BOTTOM, 'borderTopStyle', 'flexDirection', 'minWidth'],
+        key: SYNC_TEXT,
+        'key-jp': [...SYNC_TEXT, 'marginLeft', 'display'],
+        reading: [...SYNC_BOX, ...SYNC_TEXT, 'alignItems'],
+        number: SYNC_TEXT,
+        ...(key === 'out' ? {} : { unit: SYNC_TEXT }),
+        note: [...SYNC_TEXT, 'overflow', 'textOverflow'],
+      }).map(([name, props]) => inst(name + '-' + key, (m) => syncBlock(SYNC_STATES[2], m), { props })),
+    ),
+  ],
+};
+
+const OFFSET_STRIPS = {
+  name: 'offset-strips',
+  parts: Object.entries({
+    strips: [...BOX, 'display', 'overflow'],
+    caption: SYNC_TEXT_PAINT, 'caption-jp': SYNC_TEXT_PAINT, unit: SYNC_TEXT_PAINT,
+    band: ['fill', ...BOX], zero: SYNC_STROKE, edge: SYNC_STROKE, now: SYNC_STROKE,
+    history: [...SYNC_STROKE, 'strokeLinejoin', 'strokeLinecap'],
+    'history-out': [...SYNC_STROKE, 'strokeLinejoin', 'strokeLinecap'],
+    tick: SYNC_STROKE, time: SYNC_TEXT_PAINT, 'time-now': SYNC_TEXT_PAINT,
+    ...Object.fromEntries(SYNC_STATES.flatMap(({ state }) => [
+      ['row-' + state, ['display']],
+      ['label-' + state, SYNC_TEXT_PAINT],
+      ['strip-' + state, [...SYNC_STROKE, ...BOX]],
+      ['value-' + state, SYNC_TEXT_PAINT],
+      ['tag-' + state, ANIM],
+      ['tag-frame-' + state, [...SYNC_STROKE, ...BOX]],
+      ['tag-text-' + state, SYNC_TEXT_PAINT],
+      ['tag-jp-' + state, SYNC_TEXT_PAINT],
+    ])),
+  }).map(([name, props]) => inst(name, strips, { props })),
+};
+
+const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS];
 
 const COMPONENTS = [
   {

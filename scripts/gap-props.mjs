@@ -16,7 +16,9 @@ export const EXTRA = new Set([
   'animationIterationCount', 'animationDelay', 'animationFillMode', 'animationDirection', 'fill', 'mixBlendMode', 'maskImage',
   'maskSize', 'maskPosition', 'maskRepeat', 'clipPath', 'aspectRatio', 'overscrollBehaviorX', 'scrollbarWidth', 'scrollbarColor',
   'transformOrigin', 'textAlign', 'filter', 'marginTop', 'marginBottom', 'marginLeft', 'marginRight', 'backgroundSize', 'backgroundPosition',
-  'maxWidth',
+  'maxWidth', 'fontStyle', 'fontVariantNumeric', 'borderTopStyle', 'borderBottomColor',
+  'borderBottomStyle', 'borderBottomWidth', 'borderLeftColor', 'borderLeftStyle', 'borderLeftWidth',
+  'gridColumn', 'textOverflow', 'strokeLinejoin', 'strokeLinecap',
   'outlineColor', 'fontStretch', 'textShadow', 'writingMode', 'flexGrow', 'flexShrink', 'flexWrap', 'verticalAlign', 'strokeWidth', 'stroke',
   'content', 'overflowX', 'overflowY', 'left', 'top', 'appearance', 'transitionTimingFunction', 'transition',
 ]);
