@@ -5,10 +5,13 @@ import {
   EvaPhasePlot,
   EvaScope,
   EvaSyncBlock,
+  SyncModel,
   type SyncChannel,
 } from 'eva-ember';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
+import { preferReducedMotion } from 'demo-app/tests/helpers/canvas';
+import emulate from 'demo-app/tests/helpers/emulate';
 
 const CHANNELS: SyncChannel[] = [
   { id: 'a', label: 'LINK A', noise: 0 },
@@ -84,6 +87,66 @@ module('Integration | sync', function (hooks) {
         'aria-label',
         'OFFSET HISTORY: 2 channels over the last 12 seconds, limit ±30 degrees',
       );
+  });
+
+  test('an empty unit omits the unit label', async function (assert) {
+    await render(<template><EvaOffsetStrips @channels={{CHANNELS}} @unit="" /></template>);
+    assert.dom('.eu-sync-cap').includesText('OFFSET HISTORY');
+    assert.dom('.eu-sync-unit').doesNotExist();
+  });
+
+  test('a shared model drives the block and strips through theme switches', async function (assert) {
+    const root = document.documentElement;
+    const previousTheme = root.dataset['theme'];
+    const restoreMotion = preferReducedMotion(true);
+    const restoreCSS = emulate('(prefers-reduced-motion: reduce)');
+    root.dataset['theme'] = 'eva-original';
+    let now = 100;
+    const model = new SyncModel(CHANNELS, { offsets: { a: 45 } }, () => now);
+    try {
+      await render(
+        <template>
+          <EvaSyncBlock @model={{model}} @showPlot={{false}} @showScope={{false}} />
+          <EvaOffsetStrips @model={{model}} />
+        </template>,
+      );
+      const block = find('.eu-sync')!;
+      const strips = find('.eu-sync + .eu-sync-strips')!;
+      const trace = strips.querySelector('[data-sync-hist-in]')!;
+      const tag = strips.querySelector('.eu-sync-tag')!;
+      await waitUntil(() => trace.hasAttribute('d'));
+      assert.dom(block).hasAttribute('data-state', 'out');
+      assert.dom(strips).hasAttribute('data-state', 'out');
+      assert.dom(strips.querySelector('.eu-sync-val')).hasText('+45.0°');
+      assert.strictEqual(getComputedStyle(tag).animationName, 'none');
+
+      const path = trace.getAttribute('d');
+      now += 1;
+      for (const [theme, stroke] of [
+        ['eva-original', 'rgb(243, 215, 106)'],
+        ['eva-modern', 'rgb(130, 107, 58)'],
+        ['eva-mono', 'rgb(95, 95, 95)'],
+      ] as const) {
+        root.dataset['theme'] = theme;
+        assert.strictEqual(getComputedStyle(trace).stroke, stroke, theme);
+      }
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      });
+      assert.strictEqual(trace.getAttribute('d'), path);
+      assert.strictEqual(find('.eu-sync + .eu-sync-strips'), strips);
+
+      model.update({ offsets: { a: 0 } });
+      await waitUntil(() => strips.getAttribute('data-state') === 'lock');
+      assert.dom(block).hasAttribute('data-state', 'lock');
+      assert.dom(strips.querySelector('.eu-sync-val')).hasText('0.0°');
+      assert.notEqual(trace.getAttribute('d'), path);
+    } finally {
+      restoreMotion();
+      restoreCSS();
+      if (previousTheme === undefined) delete root.dataset['theme'];
+      else root.dataset['theme'] = previousTheme;
+    }
   });
 
   test('a narrow strip drawing is laid out again with short tags', async function (assert) {
