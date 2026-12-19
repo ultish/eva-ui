@@ -100,6 +100,38 @@ module('Integration | sync', function (hooks) {
       );
   });
 
+  for (const [when, elapsed] of [
+    ['within', 0.01],
+    ['across', 0.06],
+  ] as const) {
+    test(`scenario and spread update NOW ${when} a sample boundary under reduced motion`, async function (assert) {
+      const restore = preferReducedMotion(true);
+      try {
+        let now = 100;
+        const channels = [{ id: 'a', label: 'LINK A', noise: 0, target: 45 }];
+        const model = new SyncModel(channels, {}, () => now);
+        await render(<template><EvaOffsetStrips @model={{model}} /></template>);
+
+        const trace = find('[data-sync-hist-in]') as SVGPathElement;
+        const endpoint = () => trace.getPointAtLength(trace.getTotalLength()).y;
+        await waitUntil(() => trace.hasAttribute('d'));
+        assert.strictEqual(endpoint(), 42, 'locked at 0°');
+
+        now += elapsed;
+        model.update({ scenario: 'drifting' });
+        await waitUntil(() => text('.eu-sync-val') === '+45.0°');
+        assert.strictEqual(endpoint(), 33, 'drifting at +45°');
+
+        now += elapsed;
+        model.update({ scenario: 'drifting', spread: 2 });
+        await waitUntil(() => text('.eu-sync-val') === '+90.0°');
+        assert.strictEqual(endpoint(), 24, 'spread to +90°');
+      } finally {
+        restore();
+      }
+    });
+  }
+
   test('a shared model drives the block and strips through theme switches', async function (assert) {
     const root = document.documentElement;
     const previousTheme = root.dataset['theme'];
