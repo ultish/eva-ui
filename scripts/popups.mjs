@@ -152,12 +152,14 @@ async function widgets(page, theme, open, shot, equal) {
       await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: motion }]);
       await (await page.$(item)).hover();
       await page.mouse.down();
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      equal(
-        `${theme} ${name} pressed, motion ${motion}`,
-        await page.$eval(item, (el) => getComputedStyle(el).scale),
-        expected,
-      );
+      const scale = await page.$eval(item, async (el) => {
+        const transition = el.getAnimations().find(
+          (animation) => animation instanceof CSSTransition && animation.transitionProperty === 'scale',
+        );
+        await transition?.finished;
+        return getComputedStyle(el).scale;
+      });
+      equal(`${theme} ${name} pressed, motion ${motion}`, scale, expected);
       await page.mouse.up();
     }
   }
