@@ -309,7 +309,7 @@ try {
     const url = `${demo.url}/${route}?theme=${theme}`;
     // Cold Vite transforms can take longer than the interaction timeout.
     const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-    if (!response?.ok()) throw new Error(`could not open ${url}: HTTP ${response?.status()}`);
+    if (!response || response.status() >= 400) throw new Error(`could not open ${url}: HTTP ${response?.status()}`);
     await page.waitForSelector(`html[data-theme="${theme}"]`);
     await page.waitForSelector('[data-component]');
     await page.evaluate(() => document.fonts.ready);
