@@ -216,15 +216,20 @@ await Promise.all(Object.values(frames).map((frame) => new Promise((resolve) => 
   frame.addEventListener('load', ready);
   ready();
 })));
-await Promise.all(Object.values(frames).map((frame) => frame.contentDocument.fonts.ready));
 const doc = (side) => frames[side].contentDocument;
 
-function applyTheme(id) {
+async function applyTheme(id) {
   const theme = SPEC.themes.find((item) => item.id === id);
   const shell = doc('reference').getElementById('shell');
   shell.dataset.theme = theme.reference;
   shell.toggleAttribute('data-fui', theme.fui);
   doc('demo').getElementById('theme').dataset.theme = id;
+  await Promise.all(['reference', 'demo'].map((side) => {
+    const document = doc(side);
+    // Lay out the themed fixture so fonts.ready includes newly used faces.
+    document.body.getBoundingClientRect();
+    return document.fonts.ready;
+  }));
 }
 function stylesOf(props) {
   const out = {};
