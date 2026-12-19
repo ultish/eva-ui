@@ -282,6 +282,7 @@ export class SyncModel {
   #raf = 0;
   /** a change is waiting to be drawn, even if the loop may not run */
   #dirty = false;
+  #offsetsChanged = false;
 
   constructor(
     channels: SyncChannel[],
@@ -328,6 +329,7 @@ export class SyncModel {
     this.#options = options;
     const scenario = options.scenario ?? 'locked';
     const changedScenario = scenario !== (before.scenario ?? 'locked');
+    this.#offsetsChanged ||= options.offsets !== before.offsets;
     if (changedScenario) {
       const t = this.#now();
       const { s, l, e } = levels(this.#seg, t);
@@ -346,7 +348,7 @@ export class SyncModel {
     }
     if (
       changedScenario ||
-      options.offsets !== before.offsets ||
+      this.#offsetsChanged ||
       options.paused !== before.paused ||
       options.spread !== before.spread
     ) {
@@ -466,8 +468,17 @@ export class SyncModel {
 
   #advance(t: number) {
     const target = Math.floor(t / SYNC_STEP) * SYNC_STEP;
-    let steps = Math.round((target - this.#lastT) / SYNC_STEP);
-    if (steps <= 0) return;
+    const steps = Math.round((target - this.#lastT) / SYNC_STEP);
+    const replaceLatest = this.#offsetsChanged;
+    this.#offsetsChanged = false;
+    if (steps <= 0) {
+      if (replaceLatest) {
+        this.#hist.forEach((h, k) => {
+          h[h.length - 1] = this.#offsetAt(k, t);
+        });
+      }
+      return;
+    }
     this.#hist.forEach((h, k) => {
       const n = Math.min(steps, h.length);
       h.copyWithin(0, n);

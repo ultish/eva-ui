@@ -43,7 +43,10 @@ module('Integration | sync', function (hooks) {
     assert.dom('.eu-sync').hasAttribute('data-state', 'lock');
     assert.dom('.eu-sync').hasAttribute('data-scenario', 'controlled');
     assert.strictEqual(text('.eu-sync-plate'), 'IN PHASE 同期');
-    assert.strictEqual(text('.eu-sync-meta'), '2 CH · REF 1.00 Hz · LIMIT ±30°');
+    assert.strictEqual(
+      text('.eu-sync-meta'),
+      '2 CH · REF 1.00 Hz · LIMIT ±30°',
+    );
 
     state.offsets = { a: -60, b: 0 };
     await rerender();
@@ -51,7 +54,12 @@ module('Integration | sync', function (hooks) {
       () => find('.eu-sync')?.getAttribute('data-state') === 'out',
     );
     assert.strictEqual(text('.eu-sync-plate'), 'OUT OF PHASE 位相逸脱');
-    assert.deepEqual(texts('.eu-sync-ro-v'), ['75.0 %', '−60.0 °', texts('.eu-sync-ro-v')[2], '1/2']);
+    assert.deepEqual(texts('.eu-sync-ro-v'), [
+      '75.0 %',
+      '−60.0 °',
+      texts('.eu-sync-ro-v')[2],
+      '1/2',
+    ]);
     assert.strictEqual(texts('.eu-sync-val')[0], '−60.0°');
     assert.strictEqual(texts('.eu-sync-tag text')[0], 'OUT OF PHASE 位相逸脱');
   });
@@ -79,7 +87,10 @@ module('Integration | sync', function (hooks) {
       );
     assert
       .dom('.eu-sync-scope')
-      .hasAttribute('aria-label', 'REFERENCE SCOPE: 2 channels against a reference')
+      .hasAttribute(
+        'aria-label',
+        'REFERENCE SCOPE: 2 channels against a reference',
+      )
       .hasAttribute('data-state', 'out');
     assert
       .dom('.eu-sync-strips')
@@ -100,7 +111,11 @@ module('Integration | sync', function (hooks) {
     try {
       await render(
         <template>
-          <EvaSyncBlock @model={{model}} @showPlot={{false}} @showScope={{false}} />
+          <EvaSyncBlock
+            @model={{model}}
+            @showPlot={{false}}
+            @showScope={{false}}
+          />
           <EvaOffsetStrips @model={{model}} />
         </template>,
       );
@@ -109,7 +124,9 @@ module('Integration | sync', function (hooks) {
       const trace = strips.querySelector('[data-sync-hist-in]')!;
       const blockTrace = block.querySelector('[data-sync-hist-in]')!;
       const tag = strips.querySelector('.eu-sync-tag')!;
-      await waitUntil(() => trace.hasAttribute('d') && blockTrace.hasAttribute('d'));
+      await waitUntil(
+        () => trace.hasAttribute('d') && blockTrace.hasAttribute('d'),
+      );
       assert.dom(block).hasAttribute('data-state', 'out');
       assert.dom(strips).hasAttribute('data-state', 'out');
       assert.dom(strips.querySelector('.eu-sync-val')).hasText('+45.0°');
@@ -124,22 +141,39 @@ module('Integration | sync', function (hooks) {
         root.dataset['theme'] = theme;
         assert.strictEqual(getComputedStyle(trace).stroke, stroke, theme);
         assert.strictEqual(getComputedStyle(blockTrace).stroke, stroke, theme);
-        assert.strictEqual(getComputedStyle(block).backgroundColor, background, theme);
+        assert.strictEqual(
+          getComputedStyle(block).backgroundColor,
+          background,
+          theme,
+        );
       }
       model.update({ offsets: { a: 0 } });
       await waitUntil(() => strips.getAttribute('data-state') === 'lock');
       assert.dom(block).hasAttribute('data-state', 'lock');
       assert.dom(strips.querySelector('.eu-sync-val')).hasText('0.0°');
-      assert.true(trace.getAttribute('d')!.endsWith(' 42.0'), 'the history ends at the new offset');
-      assert.true(blockTrace.getAttribute('d')!.endsWith(' 42.0'), 'the block plots the same offset');
+      assert.true(
+        trace.getAttribute('d')!.endsWith(' 42.0'),
+        'the history ends at the new offset',
+      );
+      assert.true(
+        blockTrace.getAttribute('d')!.endsWith(' 42.0'),
+        'the block plots the same offset',
+      );
       const updatedPath = trace.getAttribute('d');
-      assert.true(updatedPath !== path, 'an explicit update redraws the still frame');
+      assert.true(
+        updatedPath !== path,
+        'an explicit update redraws the still frame',
+      );
 
       now += 1;
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
       });
-      assert.strictEqual(trace.getAttribute('d'), updatedPath, 'the clock stays still');
+      assert.strictEqual(
+        trace.getAttribute('d'),
+        updatedPath,
+        'the clock stays still',
+      );
       assert.strictEqual(find('.eu-sync + .eu-sync-strips'), strips);
     } finally {
       restoreMotion();
