@@ -60,7 +60,7 @@ if [ "$RUN_POPUPS" = 1 ]; then
   (cd demo-app && exec node_modules/.bin/vite --host 127.0.0.1 --port "$port" --strictPort) >"$log" 2>&1 &
   server=$!
   trap 'kill "$server" 2>/dev/null || true; rm -f "$log"' EXIT
-  until curl -fsS "http://127.0.0.1:$port/" >/dev/null 2>&1; do
+  until demo_html=$(curl -fsS "http://127.0.0.1:$port/" 2>/dev/null); do
     if ! kill -0 "$server" 2>/dev/null; then
       # one you started earlier already holds the lock, which tests the same thing
       grep -q 'another Vite dev' "$log" || { cat "$log"; exit 1; }
@@ -69,6 +69,10 @@ if [ "$RUN_POPUPS" = 1 ]; then
     fi
     sleep 1
   done
+  if [ -n "$server" ]; then
+    printf '%s\n' "$demo_html" | grep -Fq '<title>DemoApp</title>' ||
+      { echo 'the dev server did not return the demo index'; exit 1; }
+  fi
 fi
 
 # Local reference CSS against the compiled theme. No request to www.ff.bio.
@@ -104,7 +108,9 @@ else
   echo "== skipped phone width"
 fi
 if [ -n "$server" ]; then
-  curl -fsS "http://127.0.0.1:$port/" >/dev/null || { echo 'the dev server that was running is gone'; exit 1; }
+  current_html=$(curl -fsS "http://127.0.0.1:$port/") &&
+    [ "$current_html" = "$demo_html" ] && kill -0 "$server" ||
+    { echo 'the dev server that was running no longer serves the demo index'; exit 1; }
   echo 'ok   the dev server that was running is still up'
 fi
 echo "step times:$timings"
