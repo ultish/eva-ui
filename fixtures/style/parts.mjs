@@ -740,7 +740,7 @@ const METER = {
 
 // ---- Level Bars
 const lbDoc = () => (m) =>
-  `<div class="eu-mtr eu-mtr-lb eu-life-box eu-mtr-box" role="group"${m('root')}><div class="eu-life-head"${m('head')}><span>INTEGRITY</span><span class="eu-txt-alert"${m('alert')}>MIN 55%</span></div><div class="eu-mtr-lb-plot"${m('plot')}><div class="eu-safety-line" style="bottom: 55%"${m('line')}></div><div class="eu-life-segs" role="meter"${m('segs')}>${[['true', 'false', 'seg-lit'], ['true', 'true', 'seg-bad'], ['false', 'false', 'seg-off']].map(([lit, bad, key]) => `<span class="eu-life-seg" data-lit="${lit}" data-bad="${bad}"${m(key)}></span>`).join('')}<span class="eu-life-seg" data-lit="true" data-bad="false" data-tone="amber"${m('seg-amber')}></span></div><div class="eu-life-segs"><span class="eu-life-seg" data-lit="false" data-bad="false"></span></div></div><div class="eu-mtr-lb-labels"${m('labels')}><span class="eu-life-lbl" data-bad="false"${m('lbl')}>A</span><span class="eu-life-lbl" data-bad="true"${m('lbl-bad')}>B</span><span class="eu-life-lbl" data-bad="false" data-tone="amber"${m('lbl-amber')}>C</span></div></div>`;
+  `<div class="eu-mtr eu-mtr-lb eu-life-box eu-mtr-box" role="group"${m('root')}><div class="eu-life-head"${m('head')}><span>INTEGRITY</span><span class="eu-txt-alert"${m('alert')}>MIN 55%</span></div><div class="eu-mtr-lb-plot"${m('plot')}><div class="eu-safety-line" style="bottom: 55%"${m('line')}></div><div class="eu-life-segs" role="meter"${m('segs')}>${[['true', 'false', 'seg-lit'], ['true', 'false', 'seg-lit-even'], ['false', 'false', 'seg-off'], ['true', 'true', 'seg-bad']].map(([lit, bad, key]) => `<span class="eu-life-seg" data-lit="${lit}" data-bad="${bad}"${m(key)}></span>`).join('')}<span class="eu-life-seg" data-lit="true" data-bad="false" data-tone="amber"${m('seg-amber')}></span></div><div class="eu-life-segs"><span class="eu-life-seg" data-lit="false" data-bad="false"></span></div></div><div class="eu-mtr-lb-labels"${m('labels')}><span class="eu-life-lbl" data-bad="false"${m('lbl')}>A</span><span class="eu-life-lbl" data-bad="true"${m('lbl-bad')}>B</span><span class="eu-life-lbl" data-bad="false" data-tone="amber"${m('lbl-amber')}>C</span></div></div>`;
 const lb = (name, props, extra, target) => fx(name, 360, lbDoc(), props, extra, target);
 const SEG = ['backgroundColor', 'boxHeight', 'borderTopWidth', 'borderTopColor', 'borderRadius', 'boxShadow'];
 const LEVEL_BARS = {
@@ -753,7 +753,8 @@ const LEVEL_BARS = {
     lb('line', ['position', 'inset', 'top', 'transform', 'pointerEvents', 'boxHeight', 'backgroundColor', 'boxShadow']),
     lb('segs', ['display', 'rowGap', 'width']),
     lb('seg-lit', SEG),
-    lb('seg-bad', SEG),
+    lb('seg-lit-even', SEG),
+    lb('seg-bad', [...SEG, 'backgroundImage']),
     lb('seg-off', SEG),
     lb('seg-amber', SEG),
     lb('labels', ['display', 'columnGap', 'marginTop', 'textAlign']),

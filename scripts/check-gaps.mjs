@@ -5,8 +5,8 @@
 //
 // A gap is a property where the reference CSS and the demo differ in
 // fixtures/style/oracle/<component>.json, in a property `pnpm check:styles --update`
-// prints. For the components in CHECKED, every gap must be named in a row of the
-// COVERAGE.md section "H. Local style check: instruments", and every row must name a
+// prints. For each checked component, every gap must have a row in its assigned
+// COVERAGE.md section, and every row for that component must name a
 // gap that still exists. A row reads `| component, component | `prop`, `prop` | reason |`.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -14,8 +14,11 @@ import { fileURLToPath } from 'node:url';
 import { GAP_PROPS, EXTRA } from './gap-props.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-export const CHECKED = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'meter', 'level-bars', 'stat-tile', 'status-plate', 'hex-field', 'waveform'];
-const SECTION = /^## H\. /m;
+const COMPONENTS_BY_SECTION = {
+  G: ['meter', 'level-bars', 'stat-tile', 'status-plate', 'hex-field', 'waveform'],
+  H: ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors'],
+};
+export const CHECKED = Object.values(COMPONENTS_BY_SECTION).flat();
 
 /** Set of "component prop" for every printed property where reference and demo differ. */
 export function gapsOf(component, oracle) {
@@ -43,10 +46,10 @@ export function gapsOf(component, oracle) {
   return out;
 }
 
-/** Set of "component prop" named in the rows of section H, with each row's reason. */
-export function documented(markdown) {
-  const start = markdown.search(SECTION);
-  if (start < 0) return { rows: new Map(), error: 'docs/COVERAGE.md has no section "H. Local style check: instruments"' };
+/** Set of "component prop" named in the rows of a section, with each row's reason. */
+export function documented(markdown, section = 'H') {
+  const start = markdown.search(new RegExp(`^## ${section}\\. `, 'm'));
+  if (start < 0) return { rows: new Map(), error: `docs/COVERAGE.md has no section ${section}` };
   const rest = markdown.slice(start + 1);
   const end = rest.search(/^## /m);
   const body = end < 0 ? rest : rest.slice(0, end);
@@ -62,10 +65,10 @@ export function documented(markdown) {
   return { rows };
 }
 
-export function compare(gaps, rows, checked = CHECKED) {
+export function compare(gaps, rows, checked = CHECKED, section = 'H') {
   const problems = [];
   for (const gap of [...gaps].sort()) {
-    if (!rows.has(gap)) problems.push(`gap with no row in COVERAGE.md section H: ${gap}`);
+    if (!rows.has(gap)) problems.push(`gap with no row in COVERAGE.md section ${section}: ${gap}`);
     else if (!rows.get(gap)) problems.push(`row has no reason: ${gap}`);
   }
   for (const key of [...rows.keys()].sort()) {
@@ -81,8 +84,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const oracle = JSON.parse(await readFile(path.join(ROOT, 'fixtures/style/oracle', `${name}.json`), 'utf8'));
     for (const gap of gapsOf(name, oracle)) all.add(gap);
   }
-  const { rows, error } = documented(await readFile(path.join(ROOT, 'docs/COVERAGE.md'), 'utf8'));
-  const problems = error ? [error] : compare(all, rows);
+  const markdown = await readFile(path.join(ROOT, 'docs/COVERAGE.md'), 'utf8');
+  const problems = Object.entries(COMPONENTS_BY_SECTION).flatMap(([section, components]) => {
+    const { rows, error } = documented(markdown, section);
+    const gaps = new Set([...all].filter((gap) => components.includes(gap.split(' ')[0])));
+    return error ? [error] : compare(gaps, rows, components, section);
+  });
   if (problems.length) {
     console.error(`gaps: failed\n${problems.join('\n')}`);
     process.exit(1);
