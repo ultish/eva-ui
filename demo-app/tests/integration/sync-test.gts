@@ -226,5 +226,10 @@ module('Integration | sync', function (hooks) {
     await waitUntil(() => find('.eu-sync-strips[data-compact]'));
     assert.dom('.eu-sync-strips').hasAttribute('viewBox', /^0 0 3\d\d 142$/);
     assert.deepEqual(texts('.eu-sync-tag text'), ['OUT', 'LOCK']);
+    assert.strictEqual(text('.eu-sync-strips .eu-sync-num[data-zero]'), 'NOW');
+    assert
+      .dom('.eu-sync-tick:has(+ .eu-sync-num[data-zero])')
+      .hasAttribute('data-zero', '');
+    assert.dom('.eu-sync-strips .eu-sync-tick[data-zero]').exists({ count: 1 });
   });
 });

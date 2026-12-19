@@ -45,6 +45,8 @@ Badge differs only in `rowGap` and `columnGap`: `normal` in the reference, `8px`
 
 The form parts also read pseudo-elements, the range's shadow-tree track and thumb (through DevTools), fixed box sizes, and `scale` while the mouse holds a pressable part (`press`, `pressReduced`).
 
+The sync fixtures read a two-column plot grid at 1440px and a one-column grid with an 18px row gap at 390px. The standalone strips are 716px wide in the desktop pass and 342px wide in the compact pass. Both passes record the thresholds, clipping regions, paired history strokes and the NOW tick.
+
 ## Driving the manual live comparison
 
 Preconditions: Chrome and network access to `www.ff.bio`. This is for a person looking. Leave it out of `prove.sh` and out of an agent loop.

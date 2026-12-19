@@ -35,7 +35,7 @@ export function gapsOf(component, oracle) {
         for (const [prop, reference, demo] of pairs) {
           if (reference === demo) continue;
           const base = prop.replace(/^reduced\./, '');
-          if (GAP_PROPS.has(base) || EXTRA.has(base) || prop.startsWith('reduced.')) out.add(`${component} ${base}`);
+          if (GAP_PROPS.has(base) || EXTRA.has(base) || prop.startsWith('reduced.') || prop.startsWith('attr.')) out.add(`${component} ${base}`);
         }
       }
     }

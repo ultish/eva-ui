@@ -12,6 +12,7 @@
 //   referenceFrom  { selector, props }: the reference reads these properties from
 //              that descendant, where Eva splits one demo box over two elements.
 //   press      also read `scale` while the mouse holds the part down.
+//   desktopOnly  the part has no markup in the compact fixture.
 
 const THEMES = [
   { id: 'eva-original', fui: false, reference: 'amber' },
@@ -48,7 +49,7 @@ const BOX = ['width', 'height'];
 
 /** One element per side. `attrs` is added to the element that is read. */
 function part(name, reference, demo, extra = {}) {
-  const mark = (html) => html?.replace(' %>', ` data-part="${name}">`);
+  const mark = (html) => html?.replaceAll(' %>', ` data-part="${name}">`);
   return {
     part: name,
     focus: false,
@@ -709,13 +710,34 @@ const SYNC_STATES = [
   { state: 'out', tone: 'alert', label: 'OUT OF PHASE', tag: 'OUT OF PHASE', jp: '位相逸脱', value: '+45.0°' },
 ];
 
-function strips(m, { compact = false, nested = false } = {}) {
-  const w = compact ? 342 : 1000;
+function syncFixture(name, build, { desktopOnly = false, ...extra } = {}) {
+  return inst(name, (mark) => {
+    const desktop = build(mark, null, name);
+    const mobile = desktopOnly ? '' : [
+      ['amber', 314],
+      ['modern mono', 310],
+    ].map(([themes, nestedWidth]) =>
+      `<template data-style-viewport="390" data-style-themes="${themes}">${build(mark, nestedWidth, name)}</template>`,
+    ).join('');
+    return `<div data-style-layout><template data-style-viewport="1440">${desktop}</template>${mobile}<div data-style-output></div></div>`;
+  }, { desktopOnly, ...extra });
+}
+
+function strips(m, compactWidth, id, nested = false) {
+  const compact = compactWidth !== null;
+  const w = compactWidth ?? 1000;
   const x0 = compact ? 58 : 98;
   const tagX = w - (compact ? 58 : 174);
   const valueX = tagX - (compact ? 8 : 14);
   const x1 = valueX - (compact ? 58 : 76);
-  return `<svg role="img" class="eu-sync-svg eu-sync-part eu-sync-strips${nested ? ' eu-sync-plots-wide' : ''}" data-state="out" viewBox="0 0 ${w} 188"${compact ? ' data-compact style="max-width: 342px"' : ''}${m('strips')}>
+  return `<svg role="img" class="eu-sync-svg eu-sync-part eu-sync-strips${nested ? ' eu-sync-plots-wide' : ''}" data-state="out" viewBox="0 0 ${w} 188"${compact ? ' data-compact' : ''}${m('strips')}>
+    <defs>
+      ${SYNC_STATES.map(({ state }, i) => {
+        const y = 24 + i * 46;
+        return `<clipPath id="${id}-${state}-in"><rect x="${x0}" y="${y + 12}" width="${x1 - x0}" height="12"${i === 0 ? m('clip-in') : ''}></rect></clipPath>
+          <clipPath id="${id}-${state}-out"><path d="M${x0} ${y - 2}H${x1}V${y + 12}H${x0}Z M${x0} ${y + 24}H${x1}V${y + 38}H${x0}Z"${i === 0 ? m('clip-out') : ''}></path></clipPath>`;
+      }).join('')}
+    </defs>
     <text class="eu-sync-cap" x="0" y="12"${m('caption')}>OFFSET HISTORY${compact ? '' : ` <tspan class="eu-sync-cap-jp"${m('caption-jp')}>位相偏差履歴</tspan>`}</text>
     <text class="eu-sync-unit" x="${x1}" y="12" text-anchor="end"${m('unit')}>±90° · LAST 12 s</text>
     ${SYNC_STATES.map(({ state, tag, jp, value }, i) => {
@@ -727,8 +749,9 @@ function strips(m, { compact = false, nested = false } = {}) {
         <rect class="eu-sync-band" x="${x0}" y="${y + 12}" width="${x1 - x0}" height="12"${first('band')}></rect>
         <line class="eu-sync-zero" x1="${x0}" x2="${x1}" y1="${y + 18}" y2="${y + 18}"${first('zero')}></line>
         <line class="eu-sync-edge" x1="${x0}" x2="${x1}" y1="${y + 12}" y2="${y + 12}"${first('edge')}></line>
-        <path class="eu-sync-hist" d="M${x0} ${y + 18} L${x1} ${y + 14}"${first('history')}></path>
-        <path class="eu-sync-hist" data-out d="M${x0} ${y + 12} L${x1} ${y + 9}"${first('history-out')}></path>
+        <line class="eu-sync-edge" x1="${x0}" x2="${x1}" y1="${y + 24}" y2="${y + 24}"${first('edge-bottom')}></line>
+        <path class="eu-sync-hist" data-sync-hist-in clip-path="url(#${id}-${state}-in)" d="M${x0} ${y + 32} L${x1} ${y + 9}"${first('history')}></path>
+        <path class="eu-sync-hist" data-out data-sync-hist-out clip-path="url(#${id}-${state}-out)" d="M${x0} ${y + 32} L${x1} ${y + 9}"${first('history-out')}></path>
         <line class="eu-sync-now" x1="${x1}" x2="${x1}" y1="${y - 2}" y2="${y + 38}"${first('now')}></line>
         <text class="eu-sync-val" x="${valueX}" y="${y + 23}" text-anchor="end"${m('value-' + state)}>${value}</text>
         <g class="eu-sync-tag"${m('tag-' + state)}>
@@ -737,14 +760,16 @@ function strips(m, { compact = false, nested = false } = {}) {
         </g>
       </g>`;
     }).join('')}
-    <line class="eu-sync-tick" x1="${x1}" x2="${x1}" y1="156" y2="161"${m('tick')}></line>
+    <line class="eu-sync-tick" x1="${x0}" x2="${x0}" y1="156" y2="161"${m('tick')}></line>
+    <line class="eu-sync-tick" x1="${x1}" x2="${x1}" y1="156" y2="161" data-zero${m('tick-now')}></line>
     <text class="eu-sync-num" x="${x0}" y="174"${m('time')}>−12 s</text>
     <text class="eu-sync-num" x="${x1}" y="174" text-anchor="end" data-zero${m('time-now')}>NOW</text>
   </svg>`;
 }
 
-function syncBlock({ state, tone, label, jp }, m) {
-  return `<div class="eu-sync" data-state="${state}" style="max-width: 716px"${m('block')}>
+function syncBlock({ state, tone, label, jp, value }, m, compactWidth, id) {
+  const offsetMs = Number(value.slice(0, -1)) * 1000 / 360;
+  return `<div class="eu-sync" data-state="${state}" style="max-width: min(716px, calc(100vw - 48px))"${m('block')}>
     <div class="eu-sync-head"${m('head')}>
       <div class="eu-sync-title"${m('title')}><span class="eu-sync-title-en"${m('title-en')}>SYNCHRONIZATION</span><span class="eu-sync-title-jp"${m('title-jp')}>同期</span></div>
       <div class="eu-sync-source"${m('source')}><span${m('source-name')}>KESTREL-04 · PHASE MONITOR</span><span class="eu-sync-meta"${m('meta')}>3 CH · REF 1.00 Hz · LIMIT ±30°</span></div>
@@ -753,7 +778,7 @@ function syncBlock({ state, tone, label, jp }, m) {
     <div class="eu-sync-readouts"${m('readouts')}>
       ${[
         ['ratio', 'default', 'SYNC RATIO', '同期率', '90.0', '%', 'MEAN COS Δφ'],
-        ['offset', tone, 'WORST OFFSET', '最大偏差', '+45.0', '°', '+125.0 ms · LINK 3'],
+        ['offset', state === 'lock' ? 'default' : tone, 'WORST OFFSET', '最大偏差', value.slice(0, -1), '°', `+${offsetMs.toFixed(1)} ms · LINK 3`],
         ['drift', 'default', 'DRIFT RATE', '偏差速度', '0.0', '°/s', 'LINK 1'],
         ['out', state === 'out' ? 'alert' : 'default', 'OUT OF PHASE', '逸脱', '1/3', '', 'LIMIT ±30°'],
       ].map(([key, tileTone, name, kanji, number, unit, caption]) => `<div class="eu-sync-ro eu-sync-part" data-tone="${tileTone}"${m('tile-' + key)}>
@@ -763,7 +788,11 @@ function syncBlock({ state, tone, label, jp }, m) {
       </div>`).join('')}
     </div>
     <div class="eu-sync-scroll"${m('scroll')}>
-      <div class="eu-sync-plots"${m('plots')}>${strips(m, { nested: true })}</div>
+      <div class="eu-sync-plots" data-plot data-scope${m('plots')}>
+        <svg class="eu-sync-svg eu-sync-part eu-sync-phase" viewBox="0 0 470 266"${m('phase')}></svg>
+        <svg class="eu-sync-svg eu-sync-part eu-sync-scope" viewBox="0 0 480 266"${m('scope')}></svg>
+        ${strips(m, compactWidth, id, true)}
+      </div>
     </div>
   </div>`;
 }
@@ -782,11 +811,13 @@ const SYNC_BLOCK = {
       readouts: [...SYNC_BOX, ...SYNC_BOTTOM, 'gridTemplateColumns'],
       scroll: [...SYNC_BOX, 'overflowX', 'overflowY'],
       plots: [...SYNC_BOX, 'gridTemplateColumns', 'minWidth'],
-      strips: [...BOX, 'gridColumn', 'display', 'overflow'],
-    }).map(([name, props]) => inst(name, (m) => syncBlock(SYNC_STATES[0], m), { props })),
+      phase: [...BOX, 'gridColumn'],
+      scope: [...BOX, 'gridColumn'],
+      strips: [...BOX, 'gridColumn', 'display', 'overflow', 'attr.viewBox', 'attr.data-compact'],
+    }).map(([name, props]) => syncFixture(name, (m, width, id) => syncBlock(SYNC_STATES[0], m, width, id), { props })),
     ...SYNC_STATES.flatMap((variant) => [
-      inst('plate-' + variant.state, (m) => syncBlock(variant, m), { props: [...SYNC_BOX, 'marginLeft'] }),
-      inst('reading-offset-' + variant.state, (m) => syncBlock(variant, (name) => m(name + '-' + variant.state)), { props: [...SYNC_BOX, ...SYNC_TEXT, 'alignItems'] }),
+      syncFixture('plate-' + variant.state, (m, width, id) => syncBlock(variant, m, width, id), { props: [...SYNC_BOX, 'marginLeft', 'attr.data-tone'] }),
+      syncFixture('reading-offset-' + variant.state, (m, width, id) => syncBlock(variant, (name) => m(name + '-' + variant.state), width, id), { props: [...SYNC_BOX, ...SYNC_TEXT, 'alignItems', 'attr.data-tone'] }),
     ]),
     ...['ratio', 'offset', 'drift', 'out'].flatMap((key) =>
       Object.entries({
@@ -797,7 +828,7 @@ const SYNC_BLOCK = {
         number: SYNC_TEXT,
         ...(key === 'out' ? {} : { unit: SYNC_TEXT }),
         note: [...SYNC_TEXT, 'overflow', 'textOverflow'],
-      }).map(([name, props]) => inst(name + '-' + key, (m) => syncBlock(SYNC_STATES[2], m), { props })),
+      }).map(([name, props]) => syncFixture(name + '-' + key, (m, width, id) => syncBlock(SYNC_STATES[2], m, width, id), { props })),
     ),
   ],
 };
@@ -806,12 +837,16 @@ const OFFSET_STRIPS = {
   name: 'offset-strips',
   parts: [
     ...Object.entries({
-      strips: [...BOX, 'display', 'overflow'],
+      strips: [...BOX, 'display', 'overflow', 'attr.viewBox', 'attr.data-compact'],
       caption: SYNC_TEXT_PAINT, 'caption-jp': SYNC_TEXT_PAINT, unit: SYNC_TEXT_PAINT,
-      band: ['fill', ...BOX], zero: SYNC_STROKE, edge: SYNC_STROKE, now: SYNC_STROKE,
-      history: [...SYNC_STROKE, 'strokeLinejoin', 'strokeLinecap'],
-      'history-out': [...SYNC_STROKE, 'strokeLinejoin', 'strokeLinecap'],
-      tick: SYNC_STROKE, time: SYNC_TEXT_PAINT, 'time-now': SYNC_TEXT_PAINT,
+      band: ['fill', ...BOX], zero: SYNC_STROKE, now: SYNC_STROKE,
+      edge: [...SYNC_STROKE, 'attr.x1', 'attr.x2', 'attr.y1', 'attr.y2'],
+      'edge-bottom': [...SYNC_STROKE, 'attr.x1', 'attr.x2', 'attr.y1', 'attr.y2'],
+      'clip-in': ['attr.x', 'attr.y', 'attr.width', 'attr.height'],
+      'clip-out': ['attr.d'],
+      history: [...SYNC_STROKE, 'strokeLinejoin', 'strokeLinecap', 'clipPath', 'attr.d'],
+      'history-out': [...SYNC_STROKE, 'strokeLinejoin', 'strokeLinecap', 'clipPath', 'attr.d'],
+      tick: SYNC_STROKE, 'tick-now': [...SYNC_STROKE, 'attr.data-zero'], time: SYNC_TEXT_PAINT, 'time-now': SYNC_TEXT_PAINT,
       ...Object.fromEntries(SYNC_STATES.flatMap(({ state }) => [
         ['row-' + state, ['display']],
         ['label-' + state, SYNC_TEXT_PAINT],
@@ -822,15 +857,9 @@ const OFFSET_STRIPS = {
         ['tag-text-' + state, SYNC_TEXT_PAINT],
         ['tag-jp-' + state, SYNC_TEXT_PAINT],
       ])),
-    }).map(([name, props]) => inst(name, strips, { props })),
-    ...Object.entries({
-      strips: [...BOX, 'maxWidth'],
-      'strip-out': [...BOX, ...SYNC_STROKE],
-      'tag-frame-out': [...BOX, ...SYNC_STROKE],
-      'tag-text-out': SYNC_TEXT_PAINT,
-    }).map(([name, props]) =>
-      inst('compact-' + name, (m) => strips((key) => m('compact-' + key), { compact: true }), { props }),
-    ),
+    }).map(([name, props]) => syncFixture(name, (m, width, id) =>
+      `<div style="max-width: min(716px, calc(100vw - 48px))">${strips(m, width === null ? null : 342, id)}</div>`,
+    { props, desktopOnly: name === 'caption-jp' || name.startsWith('tag-jp-') })),
   ],
 };
 

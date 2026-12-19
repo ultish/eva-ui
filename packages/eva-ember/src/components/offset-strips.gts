@@ -307,7 +307,7 @@ export default class EvaOffsetStrips extends Component<Signature> {
       {{/each}}
       {{#each this.ticks key="x" as |tick|}}
         <g>
-          <line class="eu-sync-tick" x1={{tick.x}} x2={{tick.x}} y1={{tick.y}} y2={{tick.y2}}></line>
+          <line class="eu-sync-tick" data-zero={{if tick.zero ""}} x1={{tick.x}} x2={{tick.x}} y1={{tick.y}} y2={{tick.y2}}></line>
           <text class="eu-sync-num" data-zero={{if tick.zero ""}} x={{tick.x}} y={{tick.textY}} text-anchor={{tick.anchor}}>{{tick.label}}</text>
         </g>
       {{/each}}

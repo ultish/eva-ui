@@ -73,7 +73,7 @@ For the sync instruments, run the gallery, rendering and model tests together:
 EVA_TEST_FILTER='/^(?:Acceptance \| instruments|Integration \| sync|Unit \| sync model)/i' pnpm --dir demo-app test
 ```
 
-Expect `# fail  0`, `# ok` and `progress: ok`. The gallery test drives Scenario in Sync Block and Offset Strips. The rendering test shares a model between the two, switches Original, Modern and Mono in place, and checks that an explicit offset change redraws the history once under reduced motion.
+Expect `# fail  0`, `# ok` and `progress: ok`. The gallery test drives Scenario in Sync Block and Offset Strips. The rendering tests share a model between the two, switch Original, Modern and Mono in place, and check that an explicit offset change redraws the history once under reduced motion. They also check that changes to scenario and spread move the rendered NOW point to the new reading within and across a 50ms sample boundary.
 
 A scoped style check does not read the other components' oracle files, so a change that breaks another component's style is not seen. That is the price of scoping; `--all` reads everything. Use `--all` when the change touches theme variables or shared code (the plan already does), when a scoped run is green but the page looks wrong, and before the last hand-off.
 
