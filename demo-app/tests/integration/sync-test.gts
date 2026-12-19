@@ -124,7 +124,7 @@ module('Integration | sync', function (hooks) {
       now += 1;
       for (const [theme, stroke] of [
         ['eva-original', 'rgb(243, 215, 106)'],
-        ['eva-modern', 'rgb(130, 107, 58)'],
+        ['eva-modern', 'rgb(138, 115, 63)'],
         ['eva-mono', 'rgb(95, 95, 95)'],
       ] as const) {
         root.dataset['theme'] = theme;
