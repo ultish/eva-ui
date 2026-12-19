@@ -391,7 +391,7 @@ export class SyncModel {
     if (!this.#observed.size) this.#attach();
     this.#observed.set(el, (this.#observed.get(el) ?? 0) + 1);
     this.#io!.observe(el);
-    this.#dirty = true;
+    this.#dirty ||= !this.#last;
     this.#start();
     return () => {
       const count = this.#observed.get(el)! - 1;

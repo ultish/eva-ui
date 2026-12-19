@@ -169,9 +169,8 @@ module('Integration | sync', function (hooks) {
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
       });
-      assert.strictEqual(
-        trace.getAttribute('d'),
-        updatedPath,
+      assert.true(
+        trace.getAttribute('d') === updatedPath,
         'the clock stays still',
       );
       assert.strictEqual(find('.eu-sync + .eu-sync-strips'), strips);
