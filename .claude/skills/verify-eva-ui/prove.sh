@@ -81,7 +81,7 @@ fi
 
 popups() {
   # shellcheck disable=SC2086
-  node scripts/popups.mjs $POPUPS_ARGS --no-shots --out "$out/popups" | tee "$out/popups.txt"
+  EVA_DEMO_PREVIEW=$RUN_TESTS node scripts/popups.mjs $POPUPS_ARGS --no-shots --out "$out/popups" | tee "$out/popups.txt"
   [ "$(tail -n 1 "$out/popups.txt")" = 'popups: ok' ] || return 1
   # only check lines, step lines, the output directory and the verdict
   other=$(grep -v -e '^ok ' -e '^step: ' -e '^popups: ok$' "$out/popups.txt" || true)
@@ -99,7 +99,7 @@ done
 
 if [ "$RUN_PHONE" = 1 ]; then
   # shellcheck disable=SC2086
-  step phone node scripts/phone.mjs $PHONE_ARGS
+  step phone env EVA_DEMO_PREVIEW="$RUN_TESTS" node scripts/phone.mjs $PHONE_ARGS
 else
   echo "== skipped phone width"
 fi

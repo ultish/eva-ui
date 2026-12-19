@@ -16,7 +16,7 @@ A fresh checkout installs, passes its tests, types and token contract, matches t
 
 ## Driving it with prove.sh
 
-Preconditions: Chrome. No access to `www.ff.bio`. No server needs to be running, and one that is running is left alone. The script holds its own extra dev server up while popups run, to prove that.
+Preconditions: Chrome. No access to `www.ff.bio`. No server needs to be running, and one that is running is left alone. The script holds its own extra dev server up while popups run, to prove that. When the demo tests build the app, the popup and phone checks each serve that build on a separate local port. Standalone browser checks start a dev server.
 
 ```sh
 sh .claude/skills/verify-eva-ui/prove.sh

@@ -1,4 +1,4 @@
-// Starts this checkout's demo dev server on a free port, so a browser check
+// Serves this checkout's demo on a free port, so a browser check
 // never talks to a server another checkout is running.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
@@ -17,17 +17,18 @@ const freePort = () =>
 
 export async function startDemo() {
   const port = await freePort();
+  const preview = process.env.EVA_DEMO_PREVIEW === '1';
   const server = spawn(
     'node_modules/.bin/vite',
     // --bypass-lock: vite otherwise refuses to start while another dev server of
     // this project is running, such as one left up by `pnpm start`.
     [
+      ...(preview ? ['preview'] : ['--bypass-lock']),
       '--host',
       '127.0.0.1',
       '--port',
       String(port),
       '--strictPort',
-      '--bypass-lock',
     ],
     { cwd: DEMO, env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' } },
   );
