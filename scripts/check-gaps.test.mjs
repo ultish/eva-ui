@@ -52,3 +52,18 @@ test('a documented gap passes', () => {
 test('a missing section is an error', () => {
   assert.match(documented('# nothing').error, /no section/);
 });
+
+test('section G requires current instrument reasons even when section H lists the same gap', () => {
+  const markdown = [
+    '## G. Local style check',
+    '| meter | `width` | stale |',
+    '## H. Local style check: instruments',
+    '| meter | `lineHeight` | wrong section |',
+  ].join('\n');
+  const { rows } = documented(markdown, 'G');
+  const gaps = new Set(['meter lineHeight']);
+  assert.deepEqual(compare(gaps, rows, ['meter'], 'G'), [
+    'gap with no row in COVERAGE.md section G: meter lineHeight',
+    'row for a gap that no longer exists: meter width',
+  ]);
+});
