@@ -817,7 +817,8 @@ const SYNC_BLOCK = {
     }).map(([name, props]) => syncFixture(name, (m, width, id) => syncBlock(SYNC_STATES[0], m, width, id), { props })),
     ...SYNC_STATES.flatMap((variant) => [
       syncFixture('plate-' + variant.state, (m, width, id) => syncBlock(variant, m, width, id), { props: [...SYNC_BOX, 'marginLeft', 'attr.data-tone'] }),
-      syncFixture('reading-offset-' + variant.state, (m, width, id) => syncBlock(variant, (name) => m(name + '-' + variant.state), width, id), { props: [...SYNC_BOX, ...SYNC_TEXT, 'alignItems', 'attr.data-tone'] }),
+      syncFixture('tile-offset-' + variant.state, (m, width, id) => syncBlock(variant, (name) => m(name + '-' + variant.state), width, id), { props: [...SYNC_BOX, 'attr.data-tone'] }),
+      syncFixture('reading-offset-' + variant.state, (m, width, id) => syncBlock(variant, (name) => m(name + '-' + variant.state), width, id), { props: [...SYNC_BOX, ...SYNC_TEXT, 'alignItems'] }),
     ]),
     ...['ratio', 'offset', 'drift', 'out'].flatMap((key) =>
       Object.entries({

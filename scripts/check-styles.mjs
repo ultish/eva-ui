@@ -70,6 +70,7 @@ if (unknown.length || !(Number(values.deadline) > 0)) {
 const selected = COMPONENTS.filter((c) => names.includes(c.name));
 
 function normalize(prop, value) {
+  if (prop.startsWith('attr.')) return value;
   let text = String(value).trim().replace(/\s+/g, ' ');
   if (prop === 'fontFamily') {
     const parts = text
