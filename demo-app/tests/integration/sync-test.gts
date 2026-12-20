@@ -1,4 +1,5 @@
 import { find, render, rerender, waitUntil } from '@ember/test-helpers';
+import { htmlSafe } from '@ember/template';
 import { tracked } from '@glimmer/tracking';
 import {
   EvaOffsetStrips,
@@ -233,7 +234,7 @@ module('Integration | sync', function (hooks) {
     [716, 1000, 98, 736],
     [342, 342, 58, 218],
   ] as const) {
-    const containerStyle = `width: ${width}px`;
+    const containerStyle = htmlSafe(`width: ${width}px`);
     test(`offset strips paint the threshold edges and clip each history stroke at ${width}px`, async function (assert) {
       const offsets = { a: 45, b: -45 };
       await render(
@@ -318,7 +319,9 @@ module('Integration | sync', function (hooks) {
       );
       const label = find('.eu-sync-num[data-zero]')!;
       const nowTick = label.previousElementSibling!;
-      const pastTick = find('.eu-sync-tick')!;
+      const pastTick = find(
+        '.eu-sync-tick:has(+ .eu-sync-num:not([data-zero]))',
+      )!;
       assert.dom(label).hasText('NOW');
       assert.notStrictEqual(nowTick, pastTick);
 
