@@ -833,16 +833,20 @@ const HEX_FIELD = {
 };
 
 // ---- Waveform (the canvas is drawn by script; only its box is read)
-const wfDoc = ({ alert = false, chrome = true } = {}) => (m) =>
-  `<div class="eu-wf"${chrome ? ' data-chrome=""' : ''}${alert ? ' data-alert="true"' : ''}${m('root')}><div class="eu-wf-head"${m('head')}><div class="eu-wf-titles"${m('titles')}><div class="eu-wf-title"${m('title')}>Harmonics</div><div class="eu-wf-sub"${m('sub')}>pattern blue trace</div></div><div class="eu-wf-readout" aria-live="polite"${m('readout')}><span class="eu-wf-readout-lbl"${m('readout-lbl')}>SYNC</span><span class="eu-wf-readout-val"${m('readout-val')}>41.3<small${m('readout-unit')}>%</small></span></div></div><div class="eu-wf-plot" style="height: 200px"${m('plot')}><canvas class="eu-wf-canvas" role="img" aria-label="wave"${m('canvas')}></canvas></div><div class="eu-wf-legend"${m('legend')}><span${m('legend-item')}><i style="background: currentColor"${m('swatch')}></i>MAIN</span><span><i style="background: currentColor"></i>REF</span></div></div>`;
+const wfPlot = (m) =>
+  `<div class="eu-wf-plot"${m('plot')}><canvas class="eu-wf-canvas" role="img" aria-label="wave"${m('canvas')}></canvas></div>`;
+const wfDoc = ({ alert = false } = {}) => (m) =>
+  `<div class="eu-wf" data-chrome=""${alert ? ' data-alert="true"' : ''}${m('root')}><div class="eu-wf-head"${m('head')}><div class="eu-wf-titles"${m('titles')}><div class="eu-wf-title"${m('title')}>Harmonics</div><div class="eu-wf-sub"${m('sub')}>pattern blue trace</div></div><div class="eu-wf-readout" aria-live="polite"${m('readout')}><span class="eu-wf-readout-lbl"${m('readout-lbl')}>SYNC</span><span class="eu-wf-readout-val"${m('readout-val')}>41.3<small${m('readout-unit')}>%</small></span></div></div>${wfPlot(m)}<div class="eu-wf-legend"${m('legend')}><span${m('legend-item')}><i style="background: currentColor"${m('swatch')}></i>MAIN</span><span><i style="background: currentColor"></i>REF</span></div></div>`;
 const wf = (name, props, opts, target) => fx(name, 480, wfDoc(opts), props, {}, target);
+const wfBare = (name, props, target) =>
+  fx(name, 480, (m) => `<div style="height: 240px"><div class="eu-wf"${m('root')}>${wfPlot(m)}</div></div>`, props, {}, target);
 const WF_ROOT = ['display', 'flexDirection', 'width', 'color', 'rowGap', 'boxHeight', 'minWidth', ...BOXED];
 const WF_READOUT = ['borderTopColor', 'borderTopWidth'];
 const WAVEFORM = {
   name: 'waveform',
   parts: [
     wf('root', WF_ROOT),
-    wf('root-bare', ['display', 'width', 'boxHeight', 'rowGap', 'paddingTop', 'borderTopWidth', 'backgroundColor'], { chrome: false }, 'root'),
+    wfBare('root-bare', ['display', 'width', 'boxHeight', 'rowGap', 'paddingTop', 'borderTopWidth', 'backgroundColor'], 'root'),
     wf('head', ['display', 'justifyContent', 'alignItems', 'columnGap', 'flexWrap']),
     wf('titles', ['minWidth']),
     wf('title', TEXT),
@@ -854,7 +858,7 @@ const WAVEFORM = {
     wf('readout-alert', [...WF_READOUT, 'borderRadius'], { alert: true }, 'readout'),
     wf('readout-val-alert', ['color'], { alert: true }, 'readout-val'),
     wf('plot', ['position', 'flexGrow', 'flexShrink', 'minHeight', 'width', 'boxHeight', 'overflow']),
-    wf('plot-bare', ['flexGrow', 'flexShrink', 'boxHeight'], { chrome: false }, 'plot'),
+    wfBare('plot-bare', ['flexGrow', 'flexShrink', 'boxHeight'], 'plot'),
     wf('canvas', ['position', 'inset', 'display', 'width', 'height']),
     wf('legend', ['display', 'justifyContent', 'columnGap', 'rowGap', 'flexWrap', ...TEXT]),
     wf('legend-item', ['display', 'alignItems', 'columnGap']),
