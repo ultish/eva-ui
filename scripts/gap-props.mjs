@@ -11,7 +11,7 @@ export const GAP_PROPS = new Set([
 export const EXTRA = new Set([
   'width', 'height', 'minWidth', 'display', 'touchAction', 'transform', 'backgroundImage', 'boxHeight', 'webkitTapHighlightColor', 'press', 'pressReduced',
   // the instruments: positioning, grid, animation, SVG paint and masks
-  'position', 'inset', 'zIndex', 'overflow', 'containerType', 'gridTemplateRows', 'gridTemplateColumns', 'gridRow', 'alignItems',
+  'position', 'inset', 'zIndex', 'overflow', 'containerType', 'gridAutoFlow', 'gridAutoColumns', 'gridTemplateRows', 'gridTemplateColumns', 'gridRow', 'alignItems',
   'alignSelf', 'justifyContent', 'flexDirection', 'pointerEvents', 'animationName', 'animationDuration', 'animationTimingFunction',
   'animationIterationCount', 'animationDelay', 'animationFillMode', 'animationDirection', 'fill', 'mixBlendMode', 'maskImage',
   'maskSize', 'maskPosition', 'maskRepeat', 'clipPath', 'aspectRatio', 'overscrollBehaviorX', 'scrollbarWidth', 'scrollbarColor',

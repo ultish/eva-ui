@@ -713,6 +713,7 @@ const mtrDoc = ({ tone = 'mint', size = 'md', cells = 0, indeterminate = false, 
 };
 const mt = (name, props, opts, extra, target) => fx(name, 360, mtrDoc(opts), props, extra, target);
 const TRACK = ['position', 'width', 'boxHeight', 'borderTopWidth', 'borderTopColor', 'backgroundColor', 'overflow', 'borderRadius', 'boxShadow'];
+const GRID = ['display', 'gridAutoFlow', 'gridAutoColumns', 'gridTemplateColumns', 'gridTemplateRows', 'columnGap', 'rowGap'];
 const METER = {
   name: 'meter',
   parts: [
@@ -731,7 +732,7 @@ const METER = {
     mt('tick', ['position', 'width', 'boxHeight', 'backgroundColor']),
     mt('tick-major', ['boxHeight']),
     mt('tick-last', ['transform']),
-    ...['sm', 'md', 'lg'].map((size) => mt(`cells-${size}`, ['display', 'columnGap', 'rowGap', 'width', 'boxHeight'], { size, cells: 8 }, {}, 'cells')),
+    ...['sm', 'md', 'lg'].map((size) => mt(`cells-${size}`, [...GRID, 'width', 'boxHeight'], { size, cells: 8 }, {}, 'cells')),
     mt('cell', ['backgroundColor', 'borderTopWidth', 'borderTopColor'], { cells: 8 }),
     mt('cell-lit', ['backgroundColor', 'borderTopWidth', 'borderTopColor'], { cells: 8 }),
     mt('cell-lit-red', ['backgroundColor', 'borderTopColor'], { cells: 8, tone: 'red' }, {}, 'cell-lit'),
@@ -739,8 +740,26 @@ const METER = {
 };
 
 // ---- Level Bars
-const lbDoc = () => (m) =>
-  `<div class="eu-mtr eu-mtr-lb eu-life-box eu-mtr-box" role="group"${m('root')}><div class="eu-life-head"${m('head')}><span>INTEGRITY</span><span class="eu-txt-alert"${m('alert')}>MIN 55%</span></div><div class="eu-mtr-lb-plot"${m('plot')}><div class="eu-safety-line" style="bottom: 55%"${m('line')}></div><div class="eu-life-segs" role="meter"${m('segs')}>${[['true', 'false', 'seg-lit'], ['true', 'false', 'seg-lit-even'], ['false', 'false', 'seg-off'], ['true', 'true', 'seg-bad']].map(([lit, bad, key]) => `<span class="eu-life-seg" data-lit="${lit}" data-bad="${bad}"${m(key)}></span>`).join('')}<span class="eu-life-seg" data-lit="true" data-bad="false" data-tone="amber"${m('seg-amber')}></span></div><div class="eu-life-segs"><span class="eu-life-seg" data-lit="false" data-bad="false"></span></div></div><div class="eu-mtr-lb-labels"${m('labels')}><span class="eu-life-lbl" data-bad="false"${m('lbl')}>A</span><span class="eu-life-lbl" data-bad="true"${m('lbl-bad')}>B</span><span class="eu-life-lbl" data-bad="false" data-tone="amber"${m('lbl-amber')}>C</span></div></div>`;
+const lbColumns = [
+  { label: 'A', lit: 6, bad: false, marks: { 0: 'seg-off', 2: 'seg-lit', 3: 'seg-lit-even' }, labelPart: 'lbl' },
+  { label: 'B', lit: 3, bad: true, marks: { 5: 'seg-bad' }, labelPart: 'lbl-bad' },
+  { label: 'C', lit: 5, bad: false, tone: 'amber', marks: { 3: 'seg-amber' }, labelPart: 'lbl-amber' },
+];
+const lbDoc = () => (m) => {
+  const count = 8;
+  const toneAttr = ({ tone }) => tone ? ` data-tone="${tone}"` : '';
+  const stateAttrs = (column) => ` data-bad="${column.bad}"${toneAttr(column)}`;
+  const columns = lbColumns.map((column, i) => {
+    const cells = Array.from({ length: count }, (_, j) =>
+      `<span class="eu-life-seg" data-lit="${count - j <= column.lit}"${stateAttrs(column)}${m(column.marks[j])}></span>`,
+    ).join('');
+    return `<div class="eu-life-segs" role="meter" aria-label="${column.label}"${toneAttr(column)}${i === 0 ? m('segs') : ''}>${cells}</div>`;
+  }).join('');
+  const labels = lbColumns.map((column) =>
+    `<span class="eu-life-lbl"${stateAttrs(column)}${m(column.labelPart)}>${column.label}</span>`,
+  ).join('');
+  return `<div class="eu-mtr eu-mtr-lb eu-life-box eu-mtr-box" role="group"${m('root')}><div class="eu-life-head"${m('head')}><span>INTEGRITY</span><span class="eu-txt-alert"${m('alert')}>MIN 55%</span></div><div class="eu-mtr-lb-plot"${m('plot')}><div class="eu-safety-line" style="bottom: 55%" aria-hidden="true"${m('line')}></div>${columns}</div><div class="eu-mtr-lb-labels" aria-hidden="true"${m('labels')}>${labels}</div></div>`;
+};
 const lb = (name, props, extra, target) => fx(name, 360, lbDoc(), props, extra, target);
 const SEG = ['backgroundColor', 'boxHeight', 'borderTopWidth', 'borderTopColor', 'borderRadius', 'boxShadow'];
 const LEVEL_BARS = {
@@ -749,15 +768,15 @@ const LEVEL_BARS = {
     lb('root', ['display', 'flexDirection', 'width', ...BOXED]),
     lb('head', ['display', 'justifyContent', 'columnGap', 'marginBottom', ...TEXT]),
     lb('alert', ['color']),
-    lb('plot', ['position', 'display', 'columnGap', 'rowGap']),
+    lb('plot', ['position', ...GRID]),
     lb('line', ['position', 'inset', 'top', 'transform', 'pointerEvents', 'boxHeight', 'backgroundColor', 'boxShadow']),
-    lb('segs', ['display', 'rowGap', 'width']),
+    lb('segs', [...GRID, 'width']),
     lb('seg-lit', SEG),
     lb('seg-lit-even', SEG),
     lb('seg-bad', [...SEG, 'backgroundImage']),
     lb('seg-off', SEG),
     lb('seg-amber', SEG),
-    lb('labels', ['display', 'columnGap', 'marginTop', 'textAlign']),
+    lb('labels', [...GRID, 'marginTop', 'textAlign']),
     lb('lbl', TEXT),
     lb('lbl-bad', ['color']),
     lb('lbl-amber', ['color']),
@@ -836,8 +855,16 @@ const HEX_FIELD = {
 const wfPlot = (m) =>
   `<div class="eu-wf-plot"${m('plot')}><canvas class="eu-wf-canvas" role="img" aria-label="wave"${m('canvas')}></canvas></div>`;
 const wfDoc = ({ alert = false } = {}) => (m) =>
-  `<div class="eu-wf" data-chrome=""${alert ? ' data-alert="true"' : ''}${m('root')}><div class="eu-wf-head"${m('head')}><div class="eu-wf-titles"${m('titles')}><div class="eu-wf-title"${m('title')}>Harmonics</div><div class="eu-wf-sub"${m('sub')}>pattern blue trace</div></div><div class="eu-wf-readout" aria-live="polite"${m('readout')}><span class="eu-wf-readout-lbl"${m('readout-lbl')}>SYNC</span><span class="eu-wf-readout-val"${m('readout-val')}>41.3<small${m('readout-unit')}>%</small></span></div></div>${wfPlot(m)}<div class="eu-wf-legend"${m('legend')}><span${m('legend-item')}><i style="background: currentColor"${m('swatch')}></i>MAIN</span><span><i style="background: currentColor"></i>REF</span></div></div>`;
+  `<div class="eu-wf" data-chrome=""${alert ? ' data-alert="true"' : ''}${m('root')}><div class="eu-wf-head"${m('head')}><div class="eu-wf-titles"${m('titles')}><div class="eu-wf-title"${m('title')}>Harmonics</div><div class="eu-wf-sub"${m('sub')}>pattern blue trace</div></div><div class="eu-wf-readout" aria-live="polite"${m('readout')}><span class="eu-wf-readout-lbl"${m('readout-lbl')}>SYNC</span><span class="eu-wf-readout-val"${m('readout-val')}>41.3<small${m('readout-unit')}>%</small></span></div></div>${wfPlot(m)}<div class="eu-wf-legend"${m('legend')}><span${m('legend-item')}><i style="background: var(--wf-main-2, var(--wf-skin-main-2))" aria-hidden="true"${m('swatch')}></i>MAIN</span><span><i style="background: var(--wf-ref-1, var(--wf-skin-ref-1))" aria-hidden="true"${m('swatch-ref')}></i>REF</span></div></div>`;
 const wf = (name, props, opts, target) => fx(name, 480, wfDoc(opts), props, {}, target);
+// HARMONICS_SKIN fallbacks from reference/evangelion-react/theme.tsx.
+const wfSwatch = (name, token, fallbacks) => {
+  const sample = wf(name, ['display', 'width', 'height', 'borderRadius', 'backgroundColor']);
+  const skin = THEMES.map(({ reference }, i) =>
+    `.eu-shell[data-theme="${reference}"] { --wf-skin-${token}: ${fallbacks[i]}; }`,
+  ).join('');
+  return { ...sample, reference: `<style>${skin}</style>${sample.reference}` };
+};
 const wfBare = (name, props, target) =>
   fx(name, 480, (m) => `<div style="height: 240px"><div class="eu-wf"${m('root')}>${wfPlot(m)}</div></div>`, props, {}, target);
 const WF_ROOT = ['display', 'flexDirection', 'width', 'color', 'rowGap', 'boxHeight', 'minWidth', ...BOXED];
@@ -862,7 +889,8 @@ const WAVEFORM = {
     wf('canvas', ['position', 'inset', 'display', 'width', 'height']),
     wf('legend', ['display', 'justifyContent', 'columnGap', 'rowGap', 'flexWrap', ...TEXT]),
     wf('legend-item', ['display', 'alignItems', 'columnGap']),
-    wf('swatch', ['display', 'width', 'height', 'borderRadius']),
+    wfSwatch('swatch', 'main-2', ['rgba(216, 78, 180, 0.9)', 'rgba(232, 68, 31, 0.8)', 'rgba(170, 170, 170, 0.85)']),
+    wfSwatch('swatch-ref', 'ref-1', ['rgba(94, 227, 155, 0.92)', 'rgba(158, 156, 150, 0.85)', 'rgba(140, 140, 140, 0.85)']),
   ],
 };
 
