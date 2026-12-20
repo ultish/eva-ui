@@ -19,7 +19,7 @@ import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
 import { eachTheme } from './themes.mjs';
 import { GAP_PROPS, EXTRA } from './gap-props.mjs';
-import { COMPONENTS, THEMES } from '../fixtures/style/parts.mjs';
+import { COMPONENTS, THEMES, fixtureHtml } from '../fixtures/style/parts.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DEMO = path.join(ROOT, 'demo-app');
@@ -182,7 +182,7 @@ function documents(cssName) {
     selected
       .map(
         (component) =>
-          `<div data-component="${component.name}">${component.parts.map((part) => part[side] ?? '').join('')}</div>`,
+          `<div data-component="${component.name}">${fixtureHtml(component, side)}</div>`,
       )
       .join('');
   const shell = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`;
@@ -244,22 +244,25 @@ function stylesOf(props) {
     const view = frames[side].contentWindow;
     for (const el of doc(side).querySelectorAll('[data-part]')) {
       const component = el.closest('[data-component]').dataset.component;
-      const { pseudo, props: extra = [], referenceFrom } = SPEC.meta[component][el.dataset.part];
-      const style = view.getComputedStyle(el, pseudo?.[side]);
-      const inner = side === 'reference' && referenceFrom;
-      const styleFor = (prop) => inner && inner.props.includes(prop)
-        ? view.getComputedStyle(el.querySelector(inner.selector))
-        : style;
-      out[component] ??= {};
-      out[component][el.dataset.part] ??= {};
-      out[component][el.dataset.part][side] = Object.fromEntries(
-        [...props, ...extra].map((prop) => [
-          prop,
-          // the border box: the reference pages have no box-sizing reset
-          prop.startsWith('attr.') ? el.getAttribute(prop.slice(5)) :
-            prop === 'boxHeight' ? el.offsetHeight + 'px' : styleFor(prop)[prop],
-        ]),
-      );
+      for (const part of el.dataset.part.split(' ')) {
+        const { pseudo, props: extra = [], referenceFrom } = SPEC.meta[component][part];
+        const style = view.getComputedStyle(el, pseudo?.[side]);
+        const inner = side === 'reference' && referenceFrom;
+        const styleFor = (prop) => inner && inner.props.includes(prop)
+          ? view.getComputedStyle(el.querySelector(inner.selector))
+          : style;
+        out[component] ??= {};
+        out[component][part] ??= {};
+        if (out[component][part][side]) throw new Error('duplicate marker: ' + component + ' ' + part + ' ' + side);
+        out[component][part][side] = Object.fromEntries(
+          [...props, ...extra].map((prop) => [
+            prop,
+            // the border box: the reference pages have no box-sizing reset
+            prop.startsWith('attr.') ? el.getAttribute(prop.slice(5)) :
+              prop === 'boxHeight' ? el.offsetHeight + 'px' : styleFor(prop)[prop],
+          ]),
+        );
+      }
     }
   }
   return out;
@@ -312,7 +315,7 @@ function only(side, component) {
   }
 }
 function centre(side, component, part) {
-  const el = doc(side).querySelector('[data-component="' + component + '"] [data-part="' + part + '"]');
+  const el = doc(side).querySelector('[data-component="' + component + '"] [data-part~="' + part + '"]');
   frames[side].scrollIntoView();
   el.scrollIntoView({ block: 'center' });
   // an open popup of another component must not take the mouse from this part
@@ -322,7 +325,7 @@ function centre(side, component, part) {
   return { x: frame.left + rect.left + rect.width / 2, y: frame.top + rect.top + rect.height / 2 };
 }
 function scaleOf(side, component, part) {
-  const el = doc(side).querySelector('[data-component="' + component + '"] [data-part="' + part + '"]');
+  const el = doc(side).querySelector('[data-component="' + component + '"] [data-part~="' + part + '"]');
   const scale = el.matches(':active') ? frames[side].contentWindow.getComputedStyle(el).scale : 'not active';
   only(side);
   return scale;
@@ -520,10 +523,11 @@ function readingFrom(raw, focus, reduced, press, stillPress, width) {
     for (const part of component.parts) {
       if (part.desktopOnly && width === '390') continue;
       const got = raw[component.name]?.[part.part];
-      if (!got?.demo || (part.reference && !got.reference)) {
+      const hasReference = component.specimens?.reference || part.reference;
+      if (!got?.demo || (hasReference && !got.reference)) {
         throw new Error(`missing ${component.name} ${part.part}`);
       }
-      const sides = part.reference ? ['demo', 'reference'] : ['demo'];
+      const sides = hasReference ? ['demo', 'reference'] : ['demo'];
       const bySide = (read) => Object.fromEntries(sides.map((side) => [side, read(side)]));
       const entry = bySide((side) => normSide(got[side]));
       if (part.focus) {

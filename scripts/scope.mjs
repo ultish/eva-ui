@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { COMPONENTS } from '../fixtures/style/parts.mjs';
+import { COMPONENTS, fixtureHtml } from '../fixtures/style/parts.mjs';
 import { POPUP_COMPONENT, ROOT, TEST_ALWAYS, componentPages, modulesFor, pageRoutes, testFilter, testModules } from './scope-map.mjs';
 
 // ---- CSS: which rules changed -------------------------------------------------
@@ -116,7 +116,7 @@ function stripNot(sel) {
 export function classIndex() {
   const index = new Map();
   for (const c of COMPONENTS) {
-    const html = c.parts.flatMap((p) => [p.reference, p.demo]).filter(Boolean).join(' ');
+    const html = fixtureHtml(c, 'reference') + fixtureHtml(c, 'demo');
     for (const m of html.matchAll(/class="([^"]*)"/g)) {
       for (const cls of m[1].split(/\s+/).filter(Boolean)) {
         if (!index.has(cls)) index.set(cls, new Set());
