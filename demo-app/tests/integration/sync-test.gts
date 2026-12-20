@@ -227,9 +227,117 @@ module('Integration | sync', function (hooks) {
     assert.dom('.eu-sync-strips').hasAttribute('viewBox', /^0 0 3\d\d 142$/);
     assert.deepEqual(texts('.eu-sync-tag text'), ['OUT', 'LOCK']);
     assert.strictEqual(text('.eu-sync-strips .eu-sync-num[data-zero]'), 'NOW');
-    assert
-      .dom('.eu-sync-tick:has(+ .eu-sync-num[data-zero])')
-      .hasAttribute('data-zero', '');
-    assert.dom('.eu-sync-strips .eu-sync-tick[data-zero]').exists({ count: 1 });
+  });
+
+  for (const [width, viewBoxWidth, left, right] of [
+    [716, 1000, 98, 736],
+    [342, 342, 58, 218],
+  ] as const) {
+    const containerStyle = `width: ${width}px`;
+    test(`offset strips paint the threshold edges and clip each history stroke at ${width}px`, async function (assert) {
+      const offsets = { a: 45, b: -45 };
+      await render(
+        <template>
+          <div style={{containerStyle}}>
+            <EvaOffsetStrips @channels={{CHANNELS}} @offsets={{offsets}} />
+          </div>
+        </template>,
+      );
+
+      const svg = find('.eu-sync-strips') as SVGSVGElement;
+      await waitUntil(
+        () =>
+          svg.viewBox.baseVal.width === viewBoxWidth &&
+          attr('[data-sync-hist-in]', 'd'),
+      );
+      const rows = [...svg.querySelectorAll('.eu-sync-row')];
+      assert.strictEqual(rows.length, 2);
+      for (const [index, row] of rows.entries()) {
+        const center = index === 0 ? 42 : 88;
+        const edges = [
+          ...row.querySelectorAll<SVGLineElement>('.eu-sync-edge'),
+        ];
+        assert.deepEqual(
+          edges.map((edge) => [
+            edge.x1.baseVal.value,
+            edge.x2.baseVal.value,
+            edge.y1.baseVal.value,
+            edge.y2.baseVal.value,
+          ]),
+          [
+            [left, right, center - 6, center - 6],
+            [left, right, center + 6, center + 6],
+          ],
+          `channel ${index + 1} draws both ±30° edges`,
+        );
+
+        const x = (left + right) / 2;
+        const samples = [
+          new DOMPoint(x, center - 7),
+          new DOMPoint(x, center - 5),
+          new DOMPoint(x, center + 5),
+          new DOMPoint(x, center + 7),
+          new DOMPoint(left - 1, center),
+          new DOMPoint(right + 1, center),
+        ];
+        for (const [name, expected] of [
+          ['in', [false, true, true, false, false, false]],
+          ['out', [true, false, false, true, false, false]],
+        ] as const) {
+          const stroke = row.querySelector(`[data-sync-hist-${name}]`)!;
+          const clipId =
+            getComputedStyle(stroke).clipPath.match(/^url\("#([^"]+)"\)$/)?.[1];
+          const clip = clipId && document.getElementById(clipId);
+          assert.true(
+            clip instanceof SVGClipPathElement && svg.contains(clip),
+            `channel ${index + 1} resolves its ${name} clip`,
+          );
+          const shapes =
+            clip instanceof SVGClipPathElement
+              ? [...clip.querySelectorAll<SVGGeometryElement>('path, rect')]
+              : [];
+          assert.deepEqual(
+            samples.map((point) =>
+              shapes.some((shape) => shape.isPointInFill(point)),
+            ),
+            [...expected],
+            `channel ${index + 1} clips the ${name} stroke at both thresholds`,
+          );
+        }
+      }
+    });
+  }
+
+  test('the NOW label uses emphasis and its tick uses the time-axis stroke', async function (assert) {
+    const root = document.documentElement;
+    const previousTheme = root.dataset['theme'];
+
+    try {
+      await render(
+        <template><EvaOffsetStrips @channels={{CHANNELS}} /></template>,
+      );
+      const label = find('.eu-sync-num[data-zero]')!;
+      const nowTick = label.previousElementSibling!;
+      const pastTick = find('.eu-sync-tick')!;
+      assert.dom(label).hasText('NOW');
+      assert.notStrictEqual(nowTick, pastTick);
+
+      for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) {
+        root.dataset['theme'] = theme;
+        assert.strictEqual(
+          getComputedStyle(nowTick).stroke,
+          getComputedStyle(pastTick).stroke,
+          `${theme} tick color`,
+        );
+        assert.strictEqual(
+          getComputedStyle(nowTick).strokeWidth,
+          getComputedStyle(pastTick).strokeWidth,
+          `${theme} tick weight`,
+        );
+      }
+    } finally {
+      if (previousTheme === undefined) delete root.dataset['theme'];
+      else root.dataset['theme'] = previousTheme;
+    }
   });
 });
