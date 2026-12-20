@@ -45,7 +45,7 @@ Badge differs only in `rowGap` and `columnGap`: `normal` in the reference, `8px`
 
 The form parts also read pseudo-elements, the range's shadow-tree track and thumb (through DevTools), fixed box sizes, and `scale` while the mouse holds a pressable part (`press`, `pressReduced`).
 
-The sync fixtures read a two-column plot grid at 1440px and a one-column grid with an 18px row gap at 390px. The standalone strips are 716px wide in the desktop pass and 342px wide in the compact pass. Both passes record the thresholds, clipping regions, paired history strokes and the NOW tick.
+The sync fixtures read a two-column plot grid at 1440px and a one-column grid with an 18px row gap at 390px. The standalone strips are 716px wide in the desktop pass and 342px wide in the compact pass. Both passes record the paint of the threshold edges, paired history strokes, and NOW tick and label. The [rendering tests](eva-ui.md) check the geometry and clip bindings in the Ember component.
 
 ## Driving the manual live comparison
 

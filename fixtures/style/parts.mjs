@@ -734,8 +734,8 @@ function strips(m, compactWidth, id, nested = false) {
     <defs>
       ${SYNC_STATES.map(({ state }, i) => {
         const y = 24 + i * 46;
-        return `<clipPath id="${id}-${state}-in"><rect x="${x0}" y="${y + 12}" width="${x1 - x0}" height="12"${i === 0 ? m('clip-in') : ''}></rect></clipPath>
-          <clipPath id="${id}-${state}-out"><path d="M${x0} ${y - 2}H${x1}V${y + 12}H${x0}Z M${x0} ${y + 24}H${x1}V${y + 38}H${x0}Z"${i === 0 ? m('clip-out') : ''}></path></clipPath>`;
+        return `<clipPath id="${id}-${state}-in"><rect x="${x0}" y="${y + 12}" width="${x1 - x0}" height="12"></rect></clipPath>
+          <clipPath id="${id}-${state}-out"><path d="M${x0} ${y - 2}H${x1}V${y + 12}H${x0}Z M${x0} ${y + 24}H${x1}V${y + 38}H${x0}Z"></path></clipPath>`;
       }).join('')}
     </defs>
     <text class="eu-sync-cap" x="0" y="12"${m('caption')}>OFFSET HISTORY${compact ? '' : ` <tspan class="eu-sync-cap-jp"${m('caption-jp')}>位相偏差履歴</tspan>`}</text>
@@ -760,10 +760,15 @@ function strips(m, compactWidth, id, nested = false) {
         </g>
       </g>`;
     }).join('')}
-    <line class="eu-sync-tick" x1="${x0}" x2="${x0}" y1="156" y2="161"${m('tick')}></line>
-    <line class="eu-sync-tick" x1="${x1}" x2="${x1}" y1="156" y2="161" data-zero${m('tick-now')}></line>
-    <text class="eu-sync-num" x="${x0}" y="174"${m('time')}>−12 s</text>
-    <text class="eu-sync-num" x="${x1}" y="174" text-anchor="end" data-zero${m('time-now')}>NOW</text>
+    ${(compact ? [0, 6, 12] : [0, 3, 6, 9, 12]).map((seconds) => {
+      const x = x1 - (seconds / 12) * (x1 - x0);
+      const isNow = seconds === 0;
+      const anchor = isNow ? 'end' : seconds === 12 ? 'start' : 'middle';
+      return `<g>
+        <line class="eu-sync-tick" x1="${x}" x2="${x}" y1="156" y2="161"${isNow ? m('tick-now') : seconds === 12 ? m('tick') : ''}></line>
+        <text class="eu-sync-num" x="${x}" y="174" text-anchor="${anchor}"${isNow ? ' data-zero' + m('time-now') : seconds === 12 ? m('time') : ''}>${isNow ? 'NOW' : `−${seconds} s`}</text>
+      </g>`;
+    }).join('')}
   </svg>`;
 }
 
@@ -841,13 +846,11 @@ const OFFSET_STRIPS = {
       strips: [...BOX, 'display', 'overflow', 'attr.viewBox', 'attr.data-compact'],
       caption: SYNC_TEXT_PAINT, 'caption-jp': SYNC_TEXT_PAINT, unit: SYNC_TEXT_PAINT,
       band: ['fill', ...BOX], zero: SYNC_STROKE, now: SYNC_STROKE,
-      edge: [...SYNC_STROKE, 'attr.x1', 'attr.x2', 'attr.y1', 'attr.y2'],
-      'edge-bottom': [...SYNC_STROKE, 'attr.x1', 'attr.x2', 'attr.y1', 'attr.y2'],
-      'clip-in': ['attr.x', 'attr.y', 'attr.width', 'attr.height'],
-      'clip-out': ['attr.d'],
-      history: [...SYNC_STROKE, 'strokeLinejoin', 'strokeLinecap', 'clipPath', 'attr.d'],
-      'history-out': [...SYNC_STROKE, 'strokeLinejoin', 'strokeLinecap', 'clipPath', 'attr.d'],
-      tick: SYNC_STROKE, 'tick-now': [...SYNC_STROKE, 'attr.data-zero'], time: SYNC_TEXT_PAINT, 'time-now': SYNC_TEXT_PAINT,
+      edge: SYNC_STROKE, 'edge-bottom': SYNC_STROKE,
+      history: [...SYNC_STROKE, 'strokeLinejoin', 'strokeLinecap'],
+      'history-out': [...SYNC_STROKE, 'strokeLinejoin', 'strokeLinecap'],
+      tick: SYNC_STROKE, 'tick-now': [...SYNC_STROKE, 'attr.data-zero'], time: SYNC_TEXT_PAINT,
+      'time-now': [...SYNC_TEXT_PAINT, 'attr.data-zero'],
       ...Object.fromEntries(SYNC_STATES.flatMap(({ state }) => [
         ['row-' + state, ['display']],
         ['label-' + state, SYNC_TEXT_PAINT],
