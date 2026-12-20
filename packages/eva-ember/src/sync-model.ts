@@ -282,6 +282,7 @@ export class SyncModel {
   #raf = 0;
   /** a change is waiting to be drawn, even if the loop may not run */
   #dirty = false;
+  #refreshLatest = false;
 
   constructor(
     channels: SyncChannel[],
@@ -328,6 +329,10 @@ export class SyncModel {
     this.#options = options;
     const scenario = options.scenario ?? 'locked';
     const changedScenario = scenario !== (before.scenario ?? 'locked');
+    this.#refreshLatest ||=
+      changedScenario ||
+      options.offsets !== before.offsets ||
+      options.spread !== before.spread;
     if (changedScenario) {
       const t = this.#now();
       const { s, l, e } = levels(this.#seg, t);
@@ -344,12 +349,7 @@ export class SyncModel {
         w0: this.channels.map((c, k) => slipAt(this.#seg, c, k, t, e)),
       };
     }
-    if (
-      changedScenario ||
-      options.offsets !== before.offsets ||
-      options.paused !== before.paused ||
-      options.spread !== before.spread
-    ) {
+    if (this.#refreshLatest || options.paused !== before.paused) {
       this.#dirty = true;
       this.#start();
     }
@@ -360,6 +360,12 @@ export class SyncModel {
     const t = this.#now();
     this.#advance(t);
     const { frame, changed } = this.#step(t);
+    if (this.#refreshLatest) {
+      this.#refreshLatest = false;
+      this.#hist.forEach((samples, k) => {
+        samples[samples.length - 1] = frame.offsets[k]!;
+      });
+    }
     this.#last = frame;
     for (const fn of this.#listeners) fn(frame);
     if (
@@ -389,7 +395,7 @@ export class SyncModel {
     if (!this.#observed.size) this.#attach();
     this.#observed.set(el, (this.#observed.get(el) ?? 0) + 1);
     this.#io!.observe(el);
-    this.#dirty = true;
+    this.#dirty ||= !this.#last;
     this.#start();
     return () => {
       const count = this.#observed.get(el)! - 1;
@@ -466,7 +472,7 @@ export class SyncModel {
 
   #advance(t: number) {
     const target = Math.floor(t / SYNC_STEP) * SYNC_STEP;
-    let steps = Math.round((target - this.#lastT) / SYNC_STEP);
+    const steps = Math.round((target - this.#lastT) / SYNC_STEP);
     if (steps <= 0) return;
     this.#hist.forEach((h, k) => {
       const n = Math.min(steps, h.length);

@@ -19,7 +19,7 @@ import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
 import { eachTheme } from './themes.mjs';
 import { GAP_PROPS, EXTRA } from './gap-props.mjs';
-import { COMPONENTS, THEMES } from '../fixtures/style/parts.mjs';
+import { COMPONENTS, THEMES, fixtureHtml } from '../fixtures/style/parts.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DEMO = path.join(ROOT, 'demo-app');
@@ -70,6 +70,7 @@ if (unknown.length || !(Number(values.deadline) > 0)) {
 const selected = COMPONENTS.filter((c) => names.includes(c.name));
 
 function normalize(prop, value) {
+  if (prop.startsWith('attr.')) return value;
   let text = String(value).trim().replace(/\s+/g, ' ');
   if (prop === 'fontFamily') {
     const parts = text
@@ -173,12 +174,15 @@ function documents(cssName) {
       ),
     ]),
   );
+  const syncCSS = selected.some(({ name }) => name === 'sync-block' || name === 'offset-strips')
+    ? '<link rel="stylesheet" href="/reference/evangelion-sync.css">'
+    : '';
   const spec = JSON.stringify({ themes: THEMES, meta });
   const group = (side) =>
     selected
       .map(
         (component) =>
-          `<div data-component="${component.name}">${component.parts.map((part) => part[side] ?? '').join('')}</div>`,
+          `<div data-component="${component.name}">${fixtureHtml(component, side)}</div>`,
       )
       .join('');
   const shell = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`;
@@ -192,6 +196,7 @@ function documents(cssName) {
 <link rel="stylesheet" href="/reference/evangelion-alert-flash.css">
 <link rel="stylesheet" href="/reference/evangelion-emergency.css">
 <link rel="stylesheet" href="/reference/evangelion-connectors.css">
+${syncCSS}
 <body><div class="eva-root"><div class="eu-shell" id="shell">${group('reference')}</div></div>`,
     demo: `${shell}
 <link rel="stylesheet" href="/assets/${cssName}">
@@ -216,12 +221,22 @@ await Promise.all(Object.values(frames).map((frame) => new Promise((resolve) => 
 await Promise.all(Object.values(frames).map((frame) => frame.contentDocument.fonts.ready));
 const doc = (side) => frames[side].contentDocument;
 
-function applyTheme(id) {
+function applyTheme(id, width) {
   const theme = SPEC.themes.find((item) => item.id === id);
   const shell = doc('reference').getElementById('shell');
   shell.dataset.theme = theme.reference;
   shell.toggleAttribute('data-fui', theme.fui);
   doc('demo').getElementById('theme').dataset.theme = id;
+  for (const side of ['reference', 'demo']) {
+    for (const fixture of doc(side).querySelectorAll('[data-style-layout]')) {
+      const template = [...fixture.querySelectorAll('template')].find((candidate) =>
+        candidate.dataset.styleViewport === width &&
+        (!candidate.dataset.styleThemes || candidate.dataset.styleThemes.split(' ').includes(theme.reference)),
+      );
+      const output = fixture.querySelector('[data-style-output]');
+      output.replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
+    }
+  }
 }
 function stylesOf(props) {
   const out = {};
@@ -229,21 +244,25 @@ function stylesOf(props) {
     const view = frames[side].contentWindow;
     for (const el of doc(side).querySelectorAll('[data-part]')) {
       const component = el.closest('[data-component]').dataset.component;
-      const { pseudo, props: extra = [], referenceFrom } = SPEC.meta[component][el.dataset.part];
-      const style = view.getComputedStyle(el, pseudo?.[side]);
-      const inner = side === 'reference' && referenceFrom;
-      const styleFor = (prop) => inner && inner.props.includes(prop)
-        ? view.getComputedStyle(el.querySelector(inner.selector))
-        : style;
-      out[component] ??= {};
-      out[component][el.dataset.part] ??= {};
-      out[component][el.dataset.part][side] = Object.fromEntries(
-        [...props, ...extra].map((prop) => [
-          prop,
-          // the border box: the reference pages have no box-sizing reset
-          prop === 'boxHeight' ? el.offsetHeight + 'px' : styleFor(prop)[prop],
-        ]),
-      );
+      for (const part of el.dataset.part.split(' ')) {
+        const { pseudo, props: extra = [], referenceFrom } = SPEC.meta[component][part];
+        const style = view.getComputedStyle(el, pseudo?.[side]);
+        const inner = side === 'reference' && referenceFrom;
+        const styleFor = (prop) => inner && inner.props.includes(prop)
+          ? view.getComputedStyle(el.querySelector(inner.selector))
+          : style;
+        out[component] ??= {};
+        out[component][part] ??= {};
+        if (out[component][part][side]) throw new Error('duplicate marker: ' + component + ' ' + part + ' ' + side);
+        out[component][part][side] = Object.fromEntries(
+          [...props, ...extra].map((prop) => [
+            prop,
+            // the border box: the reference pages have no box-sizing reset
+            prop.startsWith('attr.') ? el.getAttribute(prop.slice(5)) :
+              prop === 'boxHeight' ? el.offsetHeight + 'px' : styleFor(prop)[prop],
+          ]),
+        );
+      }
     }
   }
   return out;
@@ -296,7 +315,7 @@ function only(side, component) {
   }
 }
 function centre(side, component, part) {
-  const el = doc(side).querySelector('[data-component="' + component + '"] [data-part="' + part + '"]');
+  const el = doc(side).querySelector('[data-component="' + component + '"] [data-part~="' + part + '"]');
   frames[side].scrollIntoView();
   el.scrollIntoView({ block: 'center' });
   // an open popup of another component must not take the mouse from this part
@@ -306,7 +325,7 @@ function centre(side, component, part) {
   return { x: frame.left + rect.left + rect.width / 2, y: frame.top + rect.top + rect.height / 2 };
 }
 function scaleOf(side, component, part) {
-  const el = doc(side).querySelector('[data-component="' + component + '"] [data-part="' + part + '"]');
+  const el = doc(side).querySelector('[data-component="' + component + '"] [data-part~="' + part + '"]');
   const scale = el.matches(':active') ? frames[side].contentWindow.getComputedStyle(el).scale : 'not active';
   only(side);
   return scale;
@@ -497,16 +516,18 @@ function normSide(raw) {
   );
 }
 
-function readingFrom(raw, focus, reduced, press, stillPress) {
+function readingFrom(raw, focus, reduced, press, stillPress, width) {
   const reading = {};
   for (const component of selected) {
     reading[component.name] = {};
     for (const part of component.parts) {
+      if (part.desktopOnly && width === '390') continue;
       const got = raw[component.name]?.[part.part];
-      if (!got?.demo || (part.reference && !got.reference)) {
+      const hasReference = component.specimens?.reference || part.reference;
+      if (!got?.demo || (hasReference && !got.reference)) {
         throw new Error(`missing ${component.name} ${part.part}`);
       }
-      const sides = part.reference ? ['demo', 'reference'] : ['demo'];
+      const sides = hasReference ? ['demo', 'reference'] : ['demo'];
       const bySide = (read) => Object.fromEntries(sides.map((side) => [side, read(side)]));
       const entry = bySide((side) => normSide(got[side]));
       if (part.focus) {
@@ -586,7 +607,7 @@ try {
       await page.setViewport({ ...viewport, deviceScaleFactor: 1 });
       // Mobile emulation reloads the page and drops the script.
       await page.waitForFunction(() => window.__styleCheck && window.__styleCheck.ready);
-      await page.evaluate((id) => window.__styleCheck.applyTheme(id), theme.id);
+      await page.evaluate((id, width) => window.__styleCheck.applyTheme(id, width), theme.id, viewport.name);
       await page.evaluate(() => window.__styleCheck.settle());
       const media = await page.evaluate(() => window.__styleCheck.media());
       const coarse = viewport.name === '390';
@@ -630,7 +651,7 @@ try {
         await motion('no-preference');
         return { reduced, stillPress };
       });
-      taken[theme.id][viewport.name] = readingFrom(raw, focus, reduced, press, stillPress);
+      taken[theme.id][viewport.name] = readingFrom(raw, focus, reduced, press, stillPress, viewport.name);
     }
   await browser.close();
   });
@@ -682,7 +703,7 @@ try {
             for (const [prop, reference, demo] of pairs) {
               if (reference === demo) continue;
               gaps++;
-              if (GAP_PROPS.has(prop) || EXTRA.has(prop) || prop.startsWith('reduced.')) {
+              if (GAP_PROPS.has(prop) || EXTRA.has(prop) || prop.startsWith('reduced.') || prop.startsWith('attr.')) {
                 console.log(
                   `gap ${component.name} ${theme} ${width} ${part} ${prop}\n  reference ${reference}\n  demo      ${demo}`,
                 );

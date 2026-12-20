@@ -1,7 +1,8 @@
-import { find, visit } from '@ember/test-helpers';
+import { click, find, visit, waitUntil } from '@ember/test-helpers';
 import { module, test } from 'qunit';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
 import emulate from 'demo-app/tests/helpers/emulate';
+import { preferReducedMotion } from 'demo-app/tests/helpers/canvas';
 
 module('Acceptance | instruments', function (hooks) {
   setupApplicationTest(hooks);
@@ -18,6 +19,35 @@ module('Acceptance | instruments', function (hooks) {
       ['line-chart', 'Link monitor'],
     ] as const) {
       assert.dom(`[data-component="${name}"] .eu-ac-title`).includesText(title);
+    }
+  });
+
+  test('sync-block and offset-strips show scenario changes on the instruments page', async function (assert) {
+    const restore = preferReducedMotion(true);
+    try {
+      await visit('/instruments');
+      const block = '[data-component="sync-block"]';
+      const offsets = '[data-component="offset-strips"]';
+      const strips = `${offsets} [aria-label="Scenario"] + div .eu-sync-strips`;
+      assert.dom(`${block} h2`).hasText('Sync Block');
+      assert.dom(`${offsets} h2`).hasText('Offset Strips');
+      assert.dom(`${block} .eu-sync .eu-sync-plate`).includesText('IN PHASE');
+      await click(`${block} [aria-label="Scenario"] [role="radio"]:last-child`);
+      await waitUntil(() =>
+        find(`${block} .eu-sync[data-scenario="lost"][data-state="out"]`),
+      );
+      assert
+        .dom(`${block} .eu-sync .eu-sync-plate`)
+        .includesText('OUT OF PHASE');
+      await click(
+        `${offsets} [aria-label="Scenario"] [role="radio"]:first-child`,
+      );
+      await waitUntil(() => find(`${strips}[data-state="lock"]`));
+      assert
+        .dom(`${strips} .eu-sync-row[data-state="lock"]`)
+        .exists({ count: 3 });
+    } finally {
+      restore();
     }
   });
 

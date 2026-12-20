@@ -67,6 +67,14 @@ Run each step alone, by hand, for names:
 | popups | `node scripts/popups.mjs select modal` | a step (`modal tooltip dropdown select widgets`) or a component that has one (`dialog tooltip dropdown select alert-dialog popover toast choices input`) |
 | phone width | `node scripts/phone.mjs forms actions` | a page (`index actions forms feedback data navigation instruments`) or a component on one |
 
+For the sync instruments, run the gallery, rendering and model tests together:
+
+```sh
+EVA_TEST_FILTER='/^(?:Acceptance \| instruments|Integration \| sync|Unit \| sync model)/i' pnpm --dir demo-app test
+```
+
+Expect `# fail  0`, `# ok` and `progress: ok`. The gallery test drives Scenario in Sync Block and Offset Strips. The rendering tests share a model between the two, switch Original, Modern and Mono in place, and check that an explicit offset change redraws the history once under reduced motion. They also check that changes to scenario and spread move the rendered NOW point within and across a 50ms sample boundary. At 716px and 342px they read both threshold edges in each row and sample each history stroke's computed clip region on either side of both edges. The NOW tick matches the earlier time ticks in all three themes.
+
 A scoped style check does not read the other components' oracle files, so a change that breaks another component's style is not seen. That is the price of scoping; `--all` reads everything. Use `--all` when the change touches theme variables or shared code (the plan already does), when a scoped run is green but the page looks wrong, and before the last hand-off.
 
 ## Parallel themes and `--serial`
