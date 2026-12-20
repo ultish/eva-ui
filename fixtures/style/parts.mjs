@@ -842,7 +842,7 @@ const HEX_FIELD = {
     hx('alarm', ['display', 'flexDirection', 'alignItems', 'marginLeft', 'paddingTop', 'paddingLeft', 'outlineStyle', 'outlineWidth', 'outlineOffset', ...HEX_BOX]),
     hx('alarm-line', [...HEX_TEXT, 'borderBottomWidth', 'paddingBottom']),
     hx('alarm-word', HEX_TEXT),
-    hx('plate-outer', ['position', 'left', 'transform', 'width', 'paddingTop', 'pointerEvents', ...HEX_BOX]),
+    hx('plate-outer', ['position', 'left', 'bottom', 'transform', 'width', 'paddingTop', 'pointerEvents', ...HEX_BOX]),
     hx('plate-inner', ['paddingTop', 'paddingLeft', 'color', 'textShadow', ...HEX_BOX]),
     hx('unit', HEX_TEXT),
     hx('headline', [...HEX_TEXT, 'marginTop']),

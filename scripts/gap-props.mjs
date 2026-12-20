@@ -18,5 +18,5 @@ export const EXTRA = new Set([
   'transformOrigin', 'textAlign', 'filter', 'marginTop', 'marginBottom', 'marginLeft', 'marginRight', 'backgroundSize', 'backgroundPosition',
   'maxWidth',
   'outlineColor', 'fontStretch', 'textShadow', 'writingMode', 'flexGrow', 'flexShrink', 'flexWrap', 'verticalAlign', 'strokeWidth', 'stroke',
-  'content', 'overflowX', 'overflowY', 'left', 'top', 'appearance', 'transitionTimingFunction', 'transition',
+  'content', 'overflowX', 'overflowY', 'left', 'top', 'bottom', 'appearance', 'transitionTimingFunction', 'transition',
 ]);
