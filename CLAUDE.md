@@ -8,6 +8,7 @@ Port of EVA-UI (Evangelion component library, React/shadcn, MIT) to **Ember + Ta
 - `docs/DESIGN-SYSTEM.md`: Eva tokens with values per theme, the Eva-to-daisyUI mapping, a styling cookbook. Read before writing any CSS.
 - `docs/THEME-GUIDE.md`: what each theme (original, modern, mono) looks like, and the widget-by-widget map.
 - `docs/COVERAGE.md`: daisyUI and Eva component matrix (a snapshot, not a task list).
+- [eva-ui verification guide](.claude/skills/verify-eva-ui/SKILL.md)
 - `docs/analysis/*`: exact source values (Original, Modern/Mono, instruments, daisyUI v5). Ground truth; look values up here, don't guess.
 - `reference/evangelion-react/`: read-only copy of the MIT React source. Never edit.
 
