@@ -57,6 +57,25 @@ Expect eight passing tests, `progress: ok`, and the unchecked Logic Flow entry
 in `PLAN.md`. The test layout comes from
 `demo-app/tests/integration/flow-layout.css`.
 
+## Instruments
+
+Run the focused gallery acceptance tests from the built demo in Testem.
+
+```sh
+set -eu
+pnpm install --offline --frozen-lockfile
+log="${YAGURA_EVIDENCE:-$(mktemp -d)}/logic-flow-gallery.tap"
+EVA_TEST_FILTER='Acceptance | flow' pnpm --dir demo-app test >"$log" 2>&1 ||
+  { cat "$log"; exit 1; }
+cat "$log"
+grep -Eq '^# pass +6$' "$log"
+grep -Eq '^# fail +0$' "$log"
+grep -Fxq 'progress: ok' "$log"
+```
+
+Expect six passing tests. They open Instruments and check the two examples,
+cell clicks, the KRsys intrusion, listing identity, PURGE, and FIT.
+
 ## Ownership
 
 - U124 owns the Instruments examples, theme CSS, motion proof and visual oracle.
