@@ -105,3 +105,22 @@ Proof: `node scripts/themes-parallel.mjs phone popups check-styles` runs each sc
 - The demo tests check structure, computed styles and loaded fonts in headless Chrome. They do not compare with the live site and cannot use `:hover` or the select picker. Parts in a browser shadow tree, such as a progress fill, are measured from pixels by `scripts/progress.mjs`.
 - `WARN components.css: literal #0000` above `contract: ok` is expected.
 - `pnpm install` builds `packages/eva-ember`; after editing its source, build it again before a browser check.
+
+## Logic Flow package and harness
+
+Run this check from the repository root. The frozen install and Rollup build
+must exit zero. Both `lint:types` commands must pass, and the last command
+must print the unchecked Logic Flow entry.
+
+```sh
+set -eu
+pnpm install --frozen-lockfile
+pnpm --filter eva-ember-flow build
+pnpm --filter eva-ember-flow lint:types
+pnpm --dir demo-app lint:types
+grep -F -- '- [ ] Logic Flow (' PLAN.md
+```
+
+The [standalone Logic Flow harness](logic-flow.md) covers the exported sample
+and its link geometry. That page lists the behavior, gallery and node interaction
+work and its owners.
