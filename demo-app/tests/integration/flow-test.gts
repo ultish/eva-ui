@@ -1,7 +1,7 @@
 import { click, find, findAll, render, settled, waitUntil } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
-import { EVA_FLOW_SAMPLE, EVA_FLOW_SAMPLE_FIT, EvaFlow } from 'eva-ember-flow';
+import { EVA_FLOW_SAMPLE, EVA_FLOW_SAMPLE_FIT, EvaFlow, type EvaFlowInstance } from 'eva-ember-flow';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
 import './flow-layout.css';
@@ -210,9 +210,15 @@ module('Integration | Component | flow', function (hooks) {
   }
 
   test('background pan and zoom change the camera before FIT restores it', async function (assert) {
+    let flow: EvaFlowInstance | undefined;
+    const onInit = (instance: EvaFlowInstance) => (flow = instance);
     await render(
       <template>
-        <EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{EVA_FLOW_SAMPLE_FIT}} />
+        <EvaFlow
+          @graph={{EVA_FLOW_SAMPLE}}
+          @fitViewOptions={{EVA_FLOW_SAMPLE_FIT}}
+          @onInit={{onInit}}
+        />
       </template>,
     );
     await ready();
@@ -245,5 +251,18 @@ module('Integration | Component | flow', function (hooks) {
     assert.true(Math.abs(restored.a - fitted.a) < 0.001, 'FIT restores scale');
     assert.true(Math.abs(restored.e - fitted.e) < 0.01, 'FIT restores horizontal translation');
     assert.true(Math.abs(restored.f - fitted.f) < 0.01, 'FIT restores vertical translation');
+
+    assert.ok(flow, 'the caller receives the camera once fitted');
+    if (!flow) return;
+    flow.fitView({ nodes: [{ id: 'dma' }] });
+    await settled();
+    const dmaFit = matrix();
+    const viewport = flow.getViewport();
+    assert.true(dmaFit.a > restored.a, 'fitting just DMA enlarges it');
+    assert.true(Math.abs(viewport.zoom - dmaFit.a) < 0.001, 'the camera API reports the rendered scale');
+    const dma = find('.react-flow__node[data-id="dma"]')!.getBoundingClientRect();
+    const bounds = frame.getBoundingClientRect();
+    assert.true(Math.abs(dma.left + dma.width / 2 - bounds.left - bounds.width / 2) < 1, 'FIT centers DMA horizontally');
+    assert.true(Math.abs(dma.top + dma.height / 2 - bounds.top - bounds.height / 2) < 1, 'FIT centers DMA vertically');
   });
 });
