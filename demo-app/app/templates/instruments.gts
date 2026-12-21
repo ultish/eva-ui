@@ -293,7 +293,7 @@ class FlowDemo extends Component {
     this.run.purge();
   };
   ready = (flow: EvaFlowInstance) => (this.flow = flow);
-  fit = () => this.flow?.fitView(EVA_FLOW_SAMPLE_FIT);
+  fit = () => this.flow?.fitView();
 
   <template>
     <div class="eu-flow-demo">

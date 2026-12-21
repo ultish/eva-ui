@@ -19,8 +19,9 @@
     .eu-flow .react-flow__panel { position: absolute; top: 0; right: 0; }
     .eu-flow .react-flow__controls { display: flex; flex-direction: column; }
     .eu-flow .react-flow__controls-button { display: flex; justify-content: center; align-items: center; user-select: none; }
+    .eu-flow .react-flow__controls-button svg { width: 100%; }
     .eu-flow [role="switch"] { cursor: pointer; touch-action: manipulation; }
-    .eu-flow [role="switch"]:focus-visible { outline: 1px solid var(--eu-ink); outline-offset: 2px; }
+    .eu-flow [role="switch"]:focus-visible { outline: 2px solid var(--eu-ink); outline-offset: 2px; }
     .eu-flow[data-interactive] { cursor: grab; }
     .eu-flow.dragging { cursor: grabbing; }
 
@@ -319,7 +320,7 @@
     }
     .eu-flow .eu-flow-label > .react-flow__handle-right,
     .eu-flow .eu-flow-label-anchor > .react-flow__handle-right {
-      right: 1px;
+      right: -3px;
       transform: translate(0, -50%);
     }
     .eu-flow .eu-flow-row > .react-flow__handle-left {
