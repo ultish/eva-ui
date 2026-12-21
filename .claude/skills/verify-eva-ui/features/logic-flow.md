@@ -21,10 +21,12 @@ for name in \
   'cell clicks report breaches without bubbling to node selection' \
   'both tracks edge breaches while listing lines keep their identity' \
   'either tracks edge breaches while listing lines keep their identity' \
-  'background pan and zoom change the camera before FIT restores it'; do
+  'background pan and zoom change the camera before FIT restores it' \
+  'on a narrow screen the first view and FIT frame the leftmost fitted stack' \
+  'the camera controls are icons that stay inside their buttons'; do
   grep -Eq "^ok .*flow.*$name$" "$log"
 done
-grep -Eq '^# pass +8$' "$log"
+grep -Eq '^# pass +10$' "$log"
 grep -Eq '^# fail +0$' "$log"
 grep -Fxq '# ok' "$log"
 grep -Fxq 'progress: ok' "$log"
@@ -36,7 +38,13 @@ The render test checks six nodes, 90 cells, seven SVG links, two listings and th
 stack names, address tags and banner letters. In each theme, the geometry test
 reads the SVG endpoints in screen coordinates and compares them with the named
 cell rows, labels and listing ports. It checks the midpoint of the two strokes
-for the double link. Each endpoint must be within one CSS pixel of its anchor.
+for the double link. Each endpoint must be within one CSS pixel of its anchor. A right-hand anchor
+sits 3 graph pixels past the label, as Eva's `right: -3px` puts it.
+
+At 600px and under, `@phoneFit` (default true) frames only the leftmost stack of
+three or more fitted nodes, with padding 0.1. The narrow test stubs the media
+query and checks the first view, the camera FIT button and a change of width.
+The camera buttons hold 11px SVG icons.
 
 The control tests bind `@breached` and feed the ids from `@onBreachedChange`
 back into the component. Clicking a flippable cell updates its switch and
@@ -53,7 +61,7 @@ scale. The test also uses the camera returned by `@onInit` to fit DMA alone.
 DMA must be centered in the frame, and the reported zoom must match the
 rendered scale.
 
-Expect eight passing tests, `progress: ok`, and the unchecked Logic Flow entry
+Expect ten passing tests, `progress: ok`, and the unchecked Logic Flow entry
 in `PLAN.md`. The rendering tests use the compiled Flow stylesheet.
 
 ## Instruments

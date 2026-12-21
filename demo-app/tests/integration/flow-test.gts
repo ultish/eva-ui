@@ -97,7 +97,9 @@ module('Integration | Component | flow', function (hooks) {
               ? row
               : row?.querySelector('.eu-flow-label, .eu-flow-label-anchor');
           const anchorBox = (anchor ?? cell).getBoundingClientRect();
-          const expectedX = side === 'left' ? anchorBox.left : anchorBox.right;
+          // Eva hangs the right handle 3 graph px past the label (right: -3px).
+          const expectedX =
+            side === 'left' ? anchorBox.left : anchorBox.right + 3 * matrix().a;
           const expectedY = cellBox.top + cellBox.height / 2;
 
           // The two strokes of a double link straddle its centerline.
@@ -265,5 +267,69 @@ module('Integration | Component | flow', function (hooks) {
     const bounds = frame.getBoundingClientRect();
     assert.true(Math.abs(dma.left + dma.width / 2 - bounds.left - bounds.width / 2) < 1, 'FIT centers DMA horizontally');
     assert.true(Math.abs(dma.top + dma.height / 2 - bounds.top - bounds.height / 2) < 1, 'FIT centers DMA vertically');
+  });
+
+  test('on a narrow screen the first view and FIT frame the leftmost fitted stack', async function (assert) {
+    const original = window.matchMedia.bind(window);
+    const query = new EventTarget() as EventTarget & { matches: boolean };
+    query.matches = true;
+    window.matchMedia = (text: string) =>
+      text === '(max-width: 600px)' ? (query as unknown as MediaQueryList) : original(text);
+    try {
+      await render(
+        <template>
+          <div style="width: 340px">
+            <EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{EVA_FLOW_SAMPLE_FIT}} />
+          </div>
+        </template>,
+      );
+      await ready();
+      // How much of the frame the DMA stack fills along its tighter side, and
+      // how far its centre sits from the frame's.
+      const dma = () => {
+        const frame = find('.eu-flow')!.getBoundingClientRect();
+        const node = find('.react-flow__node[data-id="dma"]')!.getBoundingClientRect();
+        return {
+          fill: Math.max(node.width / frame.width, node.height / frame.height),
+          dx: Math.abs(node.left + node.width / 2 - frame.left - frame.width / 2),
+          dy: Math.abs(node.top + node.height / 2 - frame.top - frame.height / 2),
+        };
+      };
+      const framed = (when: string) => {
+        const { fill, dx, dy } = dma();
+        assert.true(dx < 1 && dy < 1, `${when}: DMA is centred`);
+        assert.true(fill > 0.75 && fill < 0.95, `${when}: DMA fills the frame (${fill.toFixed(2)})`);
+      };
+      framed('first view');
+      const first = matrix().toString();
+      await click('.react-flow__controls-zoomin');
+      assert.notStrictEqual(matrix().toString(), first);
+      await click('.react-flow__controls-fitview');
+      assert.strictEqual(matrix().toString(), first, 'FIT returns to the phone view');
+
+      const phoneZoom = matrix().a;
+      query.matches = false;
+      query.dispatchEvent(new Event('change'));
+      await settled();
+      assert.true(matrix().a < phoneZoom * 0.75, 'a wide screen fits all four nodes');
+      query.matches = true;
+      query.dispatchEvent(new Event('change'));
+      await settled();
+      framed('narrowed again');
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
+  test('the camera controls are icons that stay inside their buttons', async function (assert) {
+    await render(<template><EvaFlow @graph={{EVA_FLOW_SAMPLE}} /></template>);
+    await ready();
+    for (const label of ['Zoom In', 'Zoom Out', 'Fit View']) {
+      const button = find(`.eu-flow-controls button[aria-label="${label}"]`) as HTMLElement;
+      assert.strictEqual(button.textContent?.trim(), '', `${label} has no text to spill`);
+      const icon = button.querySelector('svg')!.getBoundingClientRect();
+      assert.true(icon.width > 0 && icon.width <= 11 && icon.height > 0 && icon.height <= 11,
+        `${label} icon is ${icon.width}x${icon.height}`);
+    }
   });
 });
