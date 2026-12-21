@@ -252,7 +252,6 @@ module('Integration | Component | topo map', function (hooks) {
       ['+1,400M', '+1,000M', '+600M', '+200M', '-200M'],
     );
     await waitUntil(() => matrix.querySelector('canvas[data-painted]'));
-    const stage = matrix.querySelector('.eu-tm-stage')!.getBoundingClientRect();
     for (const [label, sample, direction] of [
       ['NORTHEAST HIGH', 'GRID +0.25, -0.25 · VAL 1,400M', 1],
       ['SOUTHWEST LOW', 'GRID -0.25, +0.25 · VAL -200M', -1],
@@ -261,6 +260,7 @@ module('Integration | Component | topo map', function (hooks) {
         (button) => button.getAttribute('aria-label')?.startsWith(label),
       )!;
       const box = marker.getBoundingClientRect();
+      const stage = matrix.querySelector('.eu-tm-stage')!.getBoundingClientRect();
       const dx = box.x + box.width / 2 - (stage.x + stage.width / 2);
       const dy = box.y + box.height / 2 - (stage.y + stage.height / 2);
       assert.true(direction * dx > 0 && Math.abs(dx) < stage.width / 2, `${label} is in the correct column`);
