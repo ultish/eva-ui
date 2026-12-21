@@ -17,10 +17,19 @@ grep -Eq '^ok .*flow.*the sample graph draws its six nodes, 90 cells and seven l
 for theme in eva-original eva-modern eva-mono; do
   grep -Eq "^ok .*flow.*all seven SVG links meet their named endpoints in $theme$" "$log"
 done
-grep -Eq '^# pass +4$' "$log"
+for name in \
+  'cell clicks report breaches without bubbling to node selection' \
+  'both tracks edge breaches while listing lines keep their identity' \
+  'either tracks edge breaches while listing lines keep their identity' \
+  'background pan and zoom change the camera before FIT restores it'; do
+  grep -Eq "^ok .*flow.*$name$" "$log"
+done
+grep -Eq '^# pass +8$' "$log"
 grep -Eq '^# fail +0$' "$log"
 grep -Fxq '# ok' "$log"
 grep -Fxq 'progress: ok' "$log"
+grep -F -- '- [ ] Logic Flow (' PLAN.md
+! grep -Eq '^- \[x\] Logic Flow \(' PLAN.md
 ```
 
 The render test checks six nodes, 90 cells, seven SVG links, two listings and the
@@ -29,11 +38,24 @@ reads the SVG endpoints in screen coordinates and compares them with the named
 cell rows, labels and listing ports. It checks the midpoint of the two strokes
 for the double link. Each endpoint must be within one CSS pixel of its anchor.
 
-Expect four passing tests and `progress: ok`. The rendering tests import
-`demo-app/tests/integration/flow-layout.css` for their layout.
+The control tests bind `@breached` and feed the ids from `@onBreachedChange`
+back into the component. Clicking a flippable cell updates its switch and
+leaves the node unselected. Ordinary node clicks still bubble. For
+`@edgeBreach="both"` an edge requires two breached endpoints. With
+`@edgeBreach="either"` one endpoint is enough. Adding a listing port id
+breaches its listing while preserving the existing line elements. Clearing the
+ids restores Q-prog and leaves the fixed trace listing breached.
+
+The camera test drags the background 45 pixels right and 25 pixels down at
+the fitted scale. Zoom In multiplies the scale by 1.2 and Zoom Out reverses
+the step. After zooming in again, FIT restores the initial translation and
+scale.
+
+Expect eight passing tests, `progress: ok`, and the unchecked Logic Flow entry
+in `PLAN.md`. The test layout comes from
+`demo-app/tests/integration/flow-layout.css`.
 
 ## Ownership
 
-- U144 owns breach updates and camera controls.
 - U124 owns the Instruments examples, theme CSS, motion proof and visual oracle.
 - U54 owns node dragging, selection, deletion, keyboard navigation and the Logic Flow item in `PLAN.md`.

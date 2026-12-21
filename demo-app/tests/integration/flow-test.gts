@@ -192,8 +192,12 @@ module('Integration | Component | flow', function (hooks) {
       assert.dom(port('q0')).hasAttribute('data-state', 'breach');
       assert.dom(edge('kr-q-a') + '[data-state="breach"]').exists({ count: 2 });
       assert.dom(edge('kr-q-b')).hasAttribute('data-state', 'ok');
-      assert.true(lines().every((line, index) => line === originalLines[index]) &&
-        lines().length === originalLines.length, 'both listings retain all their line elements');
+      const updatedLines = lines();
+      assert.strictEqual(updatedLines.length, originalLines.length);
+      assert.true(
+        updatedLines.every((line, index) => line === originalLines[index]),
+        'both listings retain all their line elements',
+      );
 
       state.ids = ['q0'];
       await settled();
