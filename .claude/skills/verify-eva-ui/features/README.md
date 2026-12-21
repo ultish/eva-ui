@@ -8,6 +8,7 @@ Read `../SKILL.md` first, then the page for what you changed.
 | [compare-with-live.md](compare-with-live.md) | local style oracle, then the manual live-page comparison |
 | [popups-and-keyboard.md](popups-and-keyboard.md) | modal, dropdown, tooltip, select, popover, alert dialog, toast, segmented control, toggle group, input clear, keyboard use |
 | [post-layer.md](post-layer.md) | the WebGPU bloom, grain and vignette, its switch, and the page without WebGPU |
+| [logic-flow.md](logic-flow.md) | standalone Ember rendering test for the sample graph |
 
 Rules for every page:
 
