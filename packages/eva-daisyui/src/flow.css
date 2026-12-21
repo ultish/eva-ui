@@ -450,7 +450,8 @@
       .eu-flow-stack:not([data-hot="none"]) .eu-flow-column,
       .eu-flow-listing[data-state="breach"] :is(.eu-flow-listing-box, .eu-flow-lines-roll, .eu-flow-line),
       .eu-flow-listing[data-state="breach"] .eu-flow-lines::after,
-      .eu-flow .eu-flow-packet {
+      .eu-flow .eu-flow-packet,
+      .eu-flow .eu-flow-packet[data-dir="rev"] {
         animation: none;
       }
     }
