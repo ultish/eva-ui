@@ -13,6 +13,12 @@
     transform-origin: 0 0;
   }
 
+  .eu-flow .eu-flow-controls {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
   .eu-flow .react-flow__node {
     position: absolute;
     top: 0;
@@ -40,6 +46,12 @@
   }
   .eu-flow .eu-flow-edge {
     stroke: var(--eu-mint);
+  }
+  .eu-flow .eu-flow-edge[data-state="breach"] {
+    stroke: var(--eu-alert);
+  }
+  .eu-flow .eu-flow-listing[data-state="breach"] {
+    color: var(--eu-alert);
   }
   .eu-flow .eu-flow-stack {
     display: flex;
