@@ -1128,3 +1128,184 @@
   [data-theme="eva-mono"]:is([data-theme]) .eu-sm-result[data-tone="fail"] rect { fill: #cfcfcf; stroke: #ffffff; }
   [data-theme="eva-mono"]:is([data-theme]) :is(.eu-sm-verdict[data-verdict="reject"] text, .eu-sm-result[data-tone="fail"] text) { fill: #0a0a0a; }
 }
+
+/* Logic Flow: Modern and Mono (reference/evangelion-react/styles/evangelion-flow.css section 3) */
+@layer utilities.eva {
+  /* Modern and Mono share the Original markup and geometry; only --fx-* changes.
+     Cells become hairline slots with a faint fill; healthy is grey, breach is
+     red with a yellow tick; edges are hairlines; type is small, wide, tracked. */
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow {
+    --eu-flow-face: var(--eva-wide), "Archivo", sans-serif;
+    background: var(--fx-plate);
+    color: var(--fx-grey);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow::after {
+    display: none;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .react-flow {
+    --xy-selection-background-color: transparent;
+    --xy-selection-border: 1px dashed var(--fx-grey-mid);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme])
+    .eu-flow
+    :is(.eu-flow-gutter, .eu-flow-column, .eu-flow-listing-box) {
+    border-width: 1px;
+    border-color: var(--fx-line-2);
+    box-shadow: none;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-tag {
+    border: 0;
+    border-left: 1px solid var(--fx-grey-mid);
+    box-shadow: none;
+    text-shadow: none;
+    color: var(--fx-grey-mid);
+    font: 600 6.5px/1 var(--eu-flow-face);
+    letter-spacing: 0.03em;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-tag::after {
+    border-top-color: var(--fx-line-2);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-cell {
+    background: var(--fx-off);
+    box-shadow: inset 0 0 0 1px var(--fx-grey-dim);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-row[data-state="breach"] .eu-flow-cell {
+    background: var(--fx-red-fill);
+    box-shadow:
+      inset 0 0 0 1px var(--fx-red),
+      inset 3px 0 0 var(--fx-yellow);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme])
+    .eu-flow
+    :is(.eu-flow-label, .eu-flow-section, .eu-flow-line, .eu-flow-banner-sub) {
+    font-family: var(--eu-flow-face);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-shadow: none;
+    color: var(--fx-grey-mid);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-label {
+    font-size: 6.5px;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-section {
+    font-size: 6px;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-line {
+    font-size: 5.5px;
+    color: var(--fx-grey-dim);
+    opacity: 1;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-row[data-state="breach"] .eu-flow-label {
+    color: var(--fx-yellow);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme])
+    .eu-flow
+    :is(.eu-flow-name, .eu-flow-listing-title, .eu-flow-banner-word) {
+    font-family: var(--eu-flow-face);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-shadow: none;
+    color: var(--fx-white);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow :is(.eu-flow-name, .eu-flow-listing-title) {
+    font-size: 10px;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-banner-word {
+    font-weight: 300;
+    color: var(--fx-grey-mid);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-stack[data-hot="all"] .eu-flow-name {
+    color: var(--fx-red);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme])
+    .eu-flow
+    .eu-flow-listing[data-state="breach"]
+    .eu-flow-listing-box {
+    border-color: var(--fx-frame-mid);
+    box-shadow: none;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-listing[data-state="breach"] .eu-flow-line {
+    color: var(--fx-red-fill);
+    text-shadow: none;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme])
+    .eu-flow
+    .eu-flow-listing[data-state="breach"]
+    .eu-flow-listing-title {
+    color: var(--fx-red);
+  }
+
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .react-flow {
+    --xy-selection-background-color: transparent;
+    --xy-selection-border: 1px dashed var(--fx-grey-mid);
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-edge {
+    stroke: var(--fx-grey-mid);
+    stroke-width: 0.8;
+    filter: none;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-edge[data-weight="2"] {
+    stroke-width: 1;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-edge[data-weight="3"] {
+    stroke-width: 1.3;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-edge[data-state="breach"] {
+    stroke: var(--fx-red);
+    stroke-width: 1.2;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-edge[data-state="breach"][data-weight="3"] {
+    stroke-width: 1.8;
+  }
+
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-controls .react-flow__controls-button {
+    border: 1px solid var(--fx-line-2);
+    border-radius: var(--fx-radius);
+    background: var(--fx-card-2);
+    color: var(--fx-grey);
+    box-shadow: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme])
+      .eu-flow
+      .eu-flow-controls
+      .react-flow__controls-button:hover {
+      background: var(--fx-grey-dim);
+      color: var(--fx-white);
+    }
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow-demo .eu-flow {
+    border: 0;
+    border-radius: var(--fx-radius);
+  }
+
+  /* the packet and the falling listing: Modern and Mono strokes */
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-packet {
+    stroke-width: 2;
+    filter: none;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-packet[data-weight="3"] {
+    stroke-width: 3;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .react-flow__viewport {
+    filter: none;
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-listing[data-state="breach"] .eu-flow-line {
+    animation-name: eu-flow-line-fall-fui;
+  }
+  @keyframes eu-flow-line-fall-fui {
+    from {
+      color: var(--fx-grey-dim);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme])
+      .eu-flow
+      .eu-flow-listing[data-state="breach"]
+      .eu-flow-line {
+      animation: none;
+    }
+  }
+}

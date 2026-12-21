@@ -1,3 +1,4 @@
+import { associateDestroyableChild } from '@ember/destroyable';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { fn, hash } from '@ember/helper';
@@ -32,6 +33,14 @@ import {
   BarChartDemo,
   LineChartDemo,
 } from '../components/chart-demos.gts';
+import {
+  EVA_FLOW_SAMPLE,
+  EVA_FLOW_SAMPLE_FIT,
+  EvaFlow,
+  EvaFlowIntrusion,
+  type EvaFlowGraph,
+  type EvaFlowInstance,
+} from 'eva-ember-flow';
 import Specimen from '../components/specimen.gts';
 import SyncDemos from '../components/sync-demos.gts';
 import SystemMapDemo from '../components/system-map-demo.gts';
@@ -215,6 +224,102 @@ class ConnectorsDemo extends Component {
       @interactive={{false}}
       @labels="codes"
     />
+  </template>
+}
+
+const TWO_STACKS: EvaFlowGraph = {
+  nodes: [
+    {
+      id: 'a',
+      type: 'stack',
+      position: { x: 0, y: 0 },
+      name: 'IOQsys',
+      tags: [
+        { at: 0, label: 'A-1' },
+        { at: 6, label: 'B-1' },
+      ],
+      cells: ['ldwrd', '', 'rdblk', 'close', '', '', 'stbyte', 'header', '', 'xchg'].map(
+        (label, i) => ({ id: `a${i}`, label: label || undefined }),
+      ),
+    },
+    {
+      id: 'b',
+      type: 'stack',
+      position: { x: 250, y: 30 },
+      name: 'RXsys',
+      tags: [{ at: 0, label: 'A-2' }],
+      cells: ['popq', 'popl', '', 'flags', 'rts', '', 'close'].map((label, i) => ({
+        id: `b${i}`,
+        label: label || undefined,
+      })),
+    },
+  ],
+  links: [
+    { id: 'a-b', from: 'a.a3', to: 'b.b0', weight: 2 },
+    { id: 'a-b2', from: 'a.a7', to: 'b.b4', double: true },
+  ],
+};
+const TWO_STACKS_BREACHED = ['a3', 'b0', 'b1'];
+
+class FlowDemo extends Component {
+  run = associateDestroyableChild(
+    this, new EvaFlowIntrusion(EVA_FLOW_SAMPLE, { protect: ['main'], origin: 'kr' }),
+  );
+  @tracked overrides = new Map<string, boolean>();
+  flow?: EvaFlowInstance;
+
+  get breached() {
+    const breached = new Set(this.run.breached);
+    for (const [id, state] of this.overrides) {
+      if (state) breached.add(id);
+      else breached.delete(id);
+    }
+    return [...breached];
+  }
+  change = (next: string[]) => {
+    const current = new Set(this.breached);
+    const changed = new Set(next);
+    const overrides = new Map(this.overrides);
+    for (const id of current) if (!changed.has(id)) overrides.set(id, false);
+    for (const id of changed) if (!current.has(id)) overrides.set(id, true);
+    this.overrides = overrides;
+  };
+  start = () => {
+    this.overrides = new Map();
+    this.run.start();
+  };
+  purge = () => {
+    this.overrides = new Map();
+    this.run.purge();
+  };
+  ready = (flow: EvaFlowInstance) => (this.flow = flow);
+  fit = () => this.flow?.fitView(EVA_FLOW_SAMPLE_FIT);
+
+  <template>
+    <div class="eu-flow-demo">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-sm btn-emergency" data-flow="intrusion" {{on "click" this.start}}>
+          INTRUDE
+        </button>
+        <button type="button" class="btn btn-sm btn-nominal" data-flow="purge" disabled={{if this.breached.length false true}} {{on "click" this.purge}}>
+          PURGE
+        </button>
+        <button type="button" class="btn btn-sm btn-secondary" data-flow="fit" {{on "click" this.fit}}>
+          FIT
+        </button>
+        <span class="eu-flow-demo-meta" role="status" data-flow="meta" data-hot={{if this.breached.length ""}}>
+          {{if this.breached.length "INTRUSION " "LOGIC NOMINAL"}}{{if this.breached.length this.breached.length}}{{if this.breached.length " CELLS"}}
+        </span>
+      </div>
+      <EvaFlow
+        @graph={{EVA_FLOW_SAMPLE}}
+        @fitViewOptions={{EVA_FLOW_SAMPLE_FIT}}
+        @breached={{this.breached}}
+        @onBreachedChange={{this.change}}
+        @onInit={{this.ready}}
+        @height={{600}}
+      />
+    </div>
   </template>
 }
 
@@ -448,6 +553,23 @@ class WaveformDemo extends Component {
 
   <Specimen @name="connectors" @title="Connectors">
     <ConnectorsDemo />
+  </Specimen>
+
+  <Specimen @name="flow" @title="Logic Flow">
+    <FlowDemo />
+    <h3 class="text-sm">Two stacks, one line taken</h3>
+    <p class="text-sm text-base-content/60">
+      Breached cell ids turn the lines that touch them red, and interactive off
+      keeps the graph still.
+    </p>
+    <div class="mx-auto max-w-[560px]" data-flow="still">
+      <EvaFlow
+        @graph={{TWO_STACKS}}
+        @defaultBreached={{TWO_STACKS_BREACHED}}
+        @interactive={{false}}
+        @height={{300}}
+      />
+    </div>
   </Specimen>
 
   <Specimen @name="countdown" @title="Countdown">

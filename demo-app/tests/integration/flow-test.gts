@@ -4,7 +4,6 @@ import { on } from '@ember/modifier';
 import { EVA_FLOW_SAMPLE, EVA_FLOW_SAMPLE_FIT, EvaFlow, type EvaFlowInstance } from 'eva-ember-flow';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
-import './flow-layout.css';
 
 const ready = () =>
   waitUntil(() =>
@@ -178,7 +177,7 @@ module('Integration | Component | flow', function (hooks) {
       );
       await ready();
       const originalLines = lines();
-      assert.strictEqual(originalLines.length, 166);
+      assert.strictEqual(originalLines.length, 190);
       assert.dom(listing).hasAttribute('data-state', 'ok');
 
       await click(cell('k0'));
