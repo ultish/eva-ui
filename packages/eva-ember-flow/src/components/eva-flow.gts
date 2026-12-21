@@ -439,7 +439,7 @@ export default class EvaFlow extends Component<Signature> {
   });
 
   <template>
-    <div class="eu-flow" data-interactive={{if this.interactive ""}} style={{this.frameStyle}} ...attributes {{this.measure @graph @fitViewOptions @fitView this.interactive}}>
+    <div class="eu-flow" data-interactive={{if this.interactive ""}} data-still={{unless this.interactive ""}} style={{this.frameStyle}} ...attributes {{this.measure @graph @fitViewOptions @fitView this.interactive}}>
       <div class="react-flow">
         <div
           class="react-flow__viewport"

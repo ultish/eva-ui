@@ -882,7 +882,114 @@ const OFFSET_STRIPS = {
   })),
 };
 
-const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS];
+const FLOW_PARTS = [];
+const FLOW_FRAME = '<div class="eu-flow-demo"><div class="eu-flow" data-interactive style="height: 240px">';
+const FLOW_REFERENCE_RESET = `<style>
+  [data-component="flow"] { margin-inline: -8px; }
+  [data-component="flow"] *, [data-component="flow"] *::before, [data-component="flow"] *::after { box-sizing: border-box; }
+  @layer xyflow {
+    [data-component="flow"] .react-flow__viewport { position: absolute; inset: 0; }
+    [data-component="flow"] .react-flow__node { position: absolute; user-select: none; }
+    [data-component="flow"] .react-flow__controls-button { display: flex; align-items: center; justify-content: center; user-select: none; }
+  }
+</style>`;
+const flowPart = (name, markup, props, options = {}) => {
+  const html = markup.includes('eu-flow-demo') ? markup : FLOW_FRAME + markup + '</div></div>';
+  FLOW_PARTS.push(part(name,
+    FLOW_REFERENCE_RESET + html,
+    html.replace('class="eu-flow-cell"', 'class="eu-flow-cell" role="switch" tabindex="-1" aria-checked="false"'),
+    { props, ...options },
+  ));
+};
+const FLOW_BOX = [...BOX, ...POS, ...FLEX, 'top', 'bottom', 'left', 'right',
+  'borderTopStyle', 'borderRightStyle', 'borderRightWidth', 'borderRightColor', 'borderLeftWidth', 'borderLeftColor', 'borderLeftStyle', 'marginTop',
+  'marginBottom', 'marginLeft', 'marginRight', 'flexShrink'];
+const FLOW_TEXT = ['textShadow', 'textAlign', 'textDecorationLine',
+  'textDecorationThickness', 'textUnderlineOffset'];
+const FLOW_STROKE = ['stroke', 'strokeWidth', 'strokeLinecap', 'strokeDasharray', 'strokeDashoffset', 'fill', 'filter'];
+flowPart('frame', '<div class="eu-flow-demo"><div class="eu-flow" data-interactive style="height: 240px" %></div></div>',
+  [...FLOW_BOX, 'backgroundImage']);
+flowPart('vignette', '<div class="eu-flow" %></div>',
+  [...POS, 'backgroundImage', 'content', 'display'], { pseudo: { reference: '::after', demo: '::after' } });
+for (const state of ['ok', 'breach']) {
+  const stack = (partName) => {
+    const mark = (name) => partName === name ? ' %' : '';
+    return `<div class="react-flow" style="position:relative;width:100%;height:100%"><div class="react-flow__viewport"><div class="react-flow__node">
+      <div class="eu-flow-stack" data-size="md" data-hot="${state === 'ok' ? 'none' : 'all'}"
+        style="--eu-flow-pitch:17px;--eu-flow-gap:3px;--eu-flow-gutter:38px;--eu-flow-cellw:56px"${mark('stack')}>
+        <div class="eu-flow-body"${mark('body')}>
+          <div class="eu-flow-gutter"${mark('gutter')}><span class="eu-flow-tag" style="top:0"${mark('tag')}>A-1</span></div>
+          <div class="eu-flow-column"${mark('column')}></div>
+          <div class="eu-flow-rows"><div class="eu-flow-row" data-state="${state}"${mark('row')}>
+            <span class="eu-flow-row-gutter"${mark('row-gutter')}></span>
+            <span class="eu-flow-cell"${mark('cell')}></span><span class="eu-flow-label"${mark('label')}>cmpwrd</span>
+          </div></div>
+        </div><div class="eu-flow-name"${mark('name')}>KRsys</div>
+      </div></div></div></div>`;
+  };
+  for (const name of ['stack', 'body', 'gutter', 'tag', 'column', 'row', 'row-gutter', 'cell', 'label', 'name']) {
+    flowPart(`${name}-${state}`, stack(name), [...FLOW_BOX, ...FLOW_TEXT, ...ANIM]);
+  }
+  if (state === 'ok') {
+    flowPart('tag-rule', stack('tag'), [...FLOW_BOX, 'content'], {
+      pseudo: { reference: '::after', demo: '::after' },
+    });
+  }
+  const listing = (partName) => {
+    const mark = (name) => partName === name ? ' %' : '';
+    return `<div class="eu-flow-listing" data-state="${state}" style="--eu-flow-line:10px;--eu-flow-side:120px"${mark('listing')}>
+      <div class="eu-flow-listing-title"${mark('title')}>Q-prog</div>
+      <div class="eu-flow-listing-main"${mark('listing-main')}>
+        <div class="eu-flow-listing-side" style="width:120px;height:30px"${mark('listing-side')}>
+          <div class="eu-flow-section" style="top:0"${mark('section')}>
+            <span class="eu-flow-section-label"${mark('section-label')}>regbl_0a</span>
+            <span class="eu-flow-section-row"${mark('section-row')}>jzpara_k_c</span>
+          </div></div>
+        <div class="eu-flow-listing-box" style="width:222px"${mark('listing-box')}>
+          <div class="eu-flow-lines" style="height:30px;--eu-flow-count:3"${mark('lines')}>
+            <div class="eu-flow-lines-roll"${mark('roll')}>
+              <div class="eu-flow-line" style="--l:1"${mark('line')}>07 1B JMP.A</div>
+            </div></div>
+          <span class="eu-flow-port" style="top:10px"${mark('port')}></span>
+        </div></div></div>`;
+  };
+  const names = state === 'ok'
+    ? ['listing', 'title', 'listing-main', 'listing-side', 'section', 'section-label', 'section-row', 'listing-box', 'lines', 'roll', 'line', 'port']
+    : ['title', 'listing-box', 'roll', 'line'];
+  for (const name of names) {
+    flowPart(`${name}-${state}`, listing(name), [...FLOW_BOX, ...FLOW_TEXT, ...ANIM, 'transform']);
+  }
+  if (state === 'breach') {
+    flowPart('scan', listing('lines'), [...FLOW_BOX, ...ANIM, 'content', 'transform'], {
+      pseudo: { reference: '::after', demo: '::after' },
+    });
+  }
+  for (const weight of [1, 2, 3]) {
+    flowPart(`edge-${state}-${weight}`, `<svg width="200" height="20"><path class="eu-flow-edge"
+      data-state="${state}" data-weight="${weight}" d="M2 10h196" fill="none" %></path></svg>`, FLOW_STROKE);
+  }
+}
+for (const dir of ['fwd', 'rev']) {
+  flowPart(`packet-${dir}`, `<svg width="200" height="20"><path class="eu-flow-packet"
+    style="--eu-flow-travel:200ms" data-dir="${dir}" data-weight="3" d="M2 10h196" pathLength="1" fill="none" %></path></svg>`,
+    [...FLOW_STROKE, ...ANIM]);
+}
+for (const [name, variant, disabled] of [
+  ['intrude', 'emergency', false], ['purge', 'nominal', false], ['purge-disabled', 'nominal', true], ['fit', 'secondary', false],
+]) {
+  const label = name.split('-')[0].toUpperCase();
+  const state = disabled ? 'disabled' : '';
+  FLOW_PARTS.push(part(name,
+    `<button class="eu-btn" data-variant="${variant}" ${state} %>${label}</button>`,
+    `<button class="btn btn-sm btn-${variant}" ${state} %>${label}</button>`,
+    { focus: !disabled, press: !disabled, props: [...FLOW_BOX, 'touchAction', 'webkitTapHighlightColor'] },
+  ));
+}
+flowPart('zoom', '<div class="eu-flow-controls react-flow__controls"><button class="react-flow__controls-button" %>+</button></div>',
+  [...FLOW_BOX, 'transform'], { focus: true, press: true });
+const FLOW = { name: 'flow', parts: FLOW_PARTS };
+
+const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS, FLOW];
 
 const COMPONENTS = [
   {

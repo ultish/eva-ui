@@ -319,7 +319,7 @@
     }
     .eu-flow .eu-flow-label > .react-flow__handle-right,
     .eu-flow .eu-flow-label-anchor > .react-flow__handle-right {
-      right: -3px;
+      right: 1px;
       transform: translate(0, -50%);
     }
     .eu-flow .eu-flow-row > .react-flow__handle-left {
@@ -438,6 +438,11 @@
     }
     .eu-flow-listing[data-state="breach"] .eu-flow-line {
       animation: eu-flow-line-fall 1ms steps(1, end) calc(var(--l) * var(--eu-flow-scan)) both;
+    }
+
+    .eu-flow[data-still] :is(.eu-flow-cell, .eu-flow-column, .eu-flow-listing-box, .eu-flow-lines-roll, .eu-flow-line),
+    .eu-flow[data-still] .eu-flow-lines::after {
+      animation: none;
     }
 
     @media (prefers-reduced-motion: reduce) {

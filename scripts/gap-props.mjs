@@ -20,5 +20,7 @@ export const EXTRA = new Set([
   'borderBottomStyle', 'borderBottomWidth', 'borderLeftColor', 'borderLeftStyle', 'borderLeftWidth',
   'gridColumn', 'textOverflow', 'strokeLinejoin', 'strokeLinecap',
   'outlineColor', 'fontStretch', 'textShadow', 'writingMode', 'flexGrow', 'flexShrink', 'flexWrap', 'verticalAlign', 'strokeWidth', 'stroke',
+  'bottom', 'right', 'borderRightWidth', 'borderRightColor', 'strokeDasharray', 'strokeDashoffset', 'textDecorationLine',
+  'textDecorationThickness', 'textUnderlineOffset',
   'content', 'overflowX', 'overflowY', 'left', 'top', 'appearance', 'transitionTimingFunction', 'transition',
 ]);

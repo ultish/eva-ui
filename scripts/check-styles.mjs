@@ -177,6 +177,9 @@ function documents(cssName) {
   const syncCSS = selected.some(({ name }) => name === 'sync-block' || name === 'offset-strips')
     ? '<link rel="stylesheet" href="/reference/evangelion-sync.css">'
     : '';
+  const flowCSS = selected.some(({ name }) => name === 'flow')
+    ? '<link rel="stylesheet" href="/reference/evangelion-flow.css">'
+    : '';
   const spec = JSON.stringify({ themes: THEMES, meta });
   const group = (side) =>
     selected
@@ -197,6 +200,7 @@ function documents(cssName) {
 <link rel="stylesheet" href="/reference/evangelion-emergency.css">
 <link rel="stylesheet" href="/reference/evangelion-connectors.css">
 ${syncCSS}
+${flowCSS}
 <body><div class="eva-root"><div class="eu-shell" id="shell">${group('reference')}</div></div>`,
     demo: `${shell}
 <link rel="stylesheet" href="/assets/${cssName}">

@@ -47,6 +47,33 @@ The form parts also read pseudo-elements, the range's shadow-tree track and thum
 
 The sync fixtures read a two-column plot grid at 1440px and a one-column grid with an 18px row gap at 390px. The standalone strips are 716px wide in the desktop pass and 342px wide in the compact pass. Both passes record the paint of the threshold edges, paired history strokes, and NOW tick and label. The [rendering tests](eva-ui.md) check the geometry and clip bindings in the Ember component.
 
+### Logic Flow
+
+Run the Flow comparison and regenerate the oracle with the same browser.
+
+```sh
+set -eu
+out=${YAGURA_EVIDENCE:-$(mktemp -d)}
+pnpm check:styles flow --update >"$out/flow-update.log" 2>&1 ||
+  { cat "$out/flow-update.log"; exit 1; }
+test "$(tail -n 1 "$out/flow-update.log")" = 'styles: ok'
+git diff --exit-code -- fixtures/style/oracle/flow.json
+pnpm check:styles flow >"$out/flow-styles.log" 2>&1 ||
+  { cat "$out/flow-styles.log"; exit 1; }
+cat "$out/flow-styles.log"
+test "$(tail -n 1 "$out/flow-styles.log")" = 'styles: ok'
+node scripts/check-gaps.mjs >"$out/flow-gaps.log"
+cat "$out/flow-gaps.log"
+grep -q '^gaps: ok ' "$out/flow-gaps.log"
+```
+
+The fixture waits for finite motion to finish before it reads the breached
+cell. Its settled paint differs from the white strike frame. It compares
+both cell states, the stack frame and tag rule, three weights of each edge
+state, listing paint and timing, and the controls. The gap validator checks
+that each Flow property difference has a reason in `docs/COVERAGE.md` §H and
+that each documented property still differs.
+
 ## Driving the manual live comparison
 
 Preconditions: Chrome and network access to `www.ff.bio`. This is for a person looking. Leave it out of `prove.sh` and out of an agent loop.
@@ -94,7 +121,7 @@ It ends with `canvases: ok` and exit status 0. It checks, in all three themes, t
 
 In Modern and Mono the Waveform card's title is about 4px wider with bundled Geist, so at exactly live's width the demo's readout wraps under the title while live has under 3px to spare; `canvases.mjs` gives the demo card those 4px.
 
-These components have their parts built in (the `PARTS` table in `scripts/screenshots.mjs`): `button`, `area-chart`, `bar-chart`, `line-chart`, `hex-field`, `waveform`, `connectors`, `meter`, `level-bars`, `phase-plot`, `scope`, `offset-strips`, `sync-block`, `system-map`, `topo-map`, `stat-tile` and `status-plate`. Logic Flow is not in the demo yet, so it has no entry; add one to `PARTS` and a note here when it lands. For any other component, name one pair of selectors:
+These components have their parts built in (the `PARTS` table in `scripts/screenshots.mjs`): `button`, `area-chart`, `bar-chart`, `line-chart`, `hex-field`, `waveform`, `connectors`, `meter`, `level-bars`, `phase-plot`, `scope`, `offset-strips`, `sync-block`, `system-map`, `topo-map`, `stat-tile` and `status-plate`. Flow also has an entry for settled cells and edges, stack frames and tags, listings, and the gallery controls. For any other component, name one pair of selectors:
 
 ```sh
 pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge'

@@ -59,12 +59,16 @@ module('Acceptance | flow', function (hooks) {
     const listing = `${section} .eu-flow-demo [data-id="qprog"] .eu-flow-listing`;
     const lines = () => Array.from(document.querySelectorAll(`${listing} .eu-flow-line`));
     assert.dom(listing).hasAttribute('data-state', 'ok');
+    const before = lines();
     await click(`${section} [data-flow="intrusion"]`);
     await waitUntil(() => document.querySelector(`${listing}[data-state="breach"]`), { timeout: 15000 });
     const settled = lines();
-    assert.true(settled.length >= 70);
+    assert.strictEqual(settled.length, 82);
+    assert.true(settled.every((line, i) => line === before[i]), 'each original line survives the breach');
+    const animations = settled.flatMap((line) => line.getAnimations());
     await click(`${section} [data-cell-id="m2"]`);
     assert.true(lines().every((line, index) => line === settled[index]));
+    assert.true(settled.flatMap((line) => line.getAnimations()).every((animation) => animations.includes(animation)), 'unrelated cell changes do not replay listing motion');
     await click(`${section} [data-flow="purge"]`);
     assert.dom(listing).hasAttribute('data-state', 'ok');
     assert.true(lines().every((line, index) => line === settled[index]));

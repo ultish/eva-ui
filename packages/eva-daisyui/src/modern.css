@@ -1291,7 +1291,7 @@
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .react-flow__viewport {
     filter: none;
   }
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .eu-flow-listing[data-state="breach"] .eu-flow-line {
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow:where(:not([data-still])) .eu-flow-listing[data-state="breach"] .eu-flow-line {
     animation-name: eu-flow-line-fall-fui;
   }
   @keyframes eu-flow-line-fall-fui {

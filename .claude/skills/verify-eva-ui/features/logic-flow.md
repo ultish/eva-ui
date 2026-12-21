@@ -8,7 +8,7 @@ Testem, which chooses a free port and stops the server when it finishes.
 
 ```sh
 set -eu
-pnpm install --frozen-lockfile
+pnpm install --offline --frozen-lockfile
 log="${YAGURA_EVIDENCE:-$(mktemp -d)}/logic-flow.tap"
 EVA_TEST_FILTER='Integration | Component | flow' pnpm --dir demo-app test >"$log" 2>&1 ||
   { cat "$log"; exit 1; }
@@ -54,8 +54,7 @@ DMA must be centered in the frame, and the reported zoom must match the
 rendered scale.
 
 Expect eight passing tests, `progress: ok`, and the unchecked Logic Flow entry
-in `PLAN.md`. The test layout comes from
-`demo-app/tests/integration/flow-layout.css`.
+in `PLAN.md`. The rendering tests use the compiled Flow stylesheet.
 
 ## Instruments
 
@@ -75,6 +74,40 @@ grep -Fxq 'progress: ok' "$log"
 
 Expect six passing tests. They open Instruments and check the two examples,
 cell clicks, the KRsys intrusion, listing identity, PURGE, and FIT.
+
+## Built motion
+
+Build the production demo and serve it on a free loopback port.
+
+```sh
+set -eu
+pnpm --dir demo-app build
+out=${YAGURA_EVIDENCE:-$(mktemp -d)}
+port=$(node -e "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")
+(cd demo-app && exec node_modules/.bin/vite preview --host 127.0.0.1 --port "$port" --strictPort) >"$out/flow-preview.log" 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT
+url="http://127.0.0.1:$port"
+for i in $(seq 30); do
+  if curl -fsS "$url/instruments" >"$out/flow-index.html" 2>/dev/null; then break; fi
+  kill -0 "$server"
+  sleep 1
+done
+grep -Fq '<title>DemoApp</title>' "$out/flow-index.html"
+grep -Eq '/assets/[^"]+\.css"' "$out/flow-index.html"
+node scripts/flow-motion.mjs "$url" >"$out/flow-motion.log" 2>&1 ||
+  { cat "$out/flow-motion.log"; exit 1; }
+cat "$out/flow-motion.log"
+test "$(grep -c '^ok eva-' "$out/flow-motion.log")" -eq 12
+test "$(tail -n 1 "$out/flow-motion.log")" = 'flow motion: ok'
+```
+
+Expect one passing line per theme, width, and motion preference. Chrome checks
+both examples at 1440px and 390px with touch, then raises INTRUDE. The check
+requires actual CSS animation events for the packet, strike, scan, and
+line-fall. It checks the strike colour and confirms that Q-prog retains its
+line elements. With reduced motion, Q-prog still breaches and all four
+animations are disabled.
 
 ## Ownership
 
