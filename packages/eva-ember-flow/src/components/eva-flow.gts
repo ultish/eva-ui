@@ -33,6 +33,13 @@ export interface EvaFlowFitOptions {
   nodes?: { id: string }[];
 }
 
+export interface EvaFlowInstance {
+  zoomIn(): void;
+  zoomOut(): void;
+  fitView(options?: EvaFlowFitOptions): void;
+  getViewport(): Viewport;
+}
+
 interface Signature {
   Element: HTMLDivElement;
   Args: {
@@ -49,6 +56,8 @@ interface Signature {
     height?: number | string;
     fitView?: boolean;
     fitViewOptions?: EvaFlowFitOptions;
+    /** Receives the camera after the first measurement. */
+    onInit?: (flow: EvaFlowInstance) => void;
   };
 }
 
@@ -94,6 +103,7 @@ export default class EvaFlow extends Component<Signature> {
 
   @tracked private innerBreaches: readonly string[] = this.args.defaultBreached ?? [];
   private panZoom?: PanZoomInstance;
+  private frame?: HTMLDivElement;
   private fittedViewport?: Viewport;
 
   get interactive() {
@@ -136,6 +146,20 @@ export default class EvaFlow extends Component<Signature> {
   zoomOut = () => void this.panZoom?.scaleBy(1 / ZOOM_STEP);
   fitCamera = () => {
     if (this.fittedViewport) this.setViewport(this.fittedViewport);
+  };
+
+  private camera: EvaFlowInstance = {
+    zoomIn: this.zoomIn,
+    zoomOut: this.zoomOut,
+    fitView: (options) => {
+      if (!options) {
+        this.fitCamera();
+      } else if (this.frame && this.ready) {
+        const viewport = this.viewportForFit(this.frame, this.measuredNodes, options);
+        if (viewport) this.setViewport(viewport);
+      }
+    },
+    getViewport: () => ({ ...this.viewport }),
   };
 
   get cannotZoomIn() {
@@ -284,6 +308,24 @@ export default class EvaFlow extends Component<Signature> {
     return out;
   }
 
+  private viewportForFit(
+    frame: HTMLDivElement,
+    nodes: Map<string, InternalNodeBase>,
+    options?: EvaFlowFitOptions,
+  ) {
+    const ids = options?.nodes?.length ? new Set(options.nodes.map(({ id }) => id)) : undefined;
+    const fittedNodes = ids ? new Map([...nodes].filter(([id]) => ids.has(id))) : nodes;
+    if (!fittedNodes.size || !frame.clientWidth || !frame.clientHeight) return undefined;
+    return getViewportForBounds(
+      getInternalNodesBounds(fittedNodes),
+      frame.clientWidth,
+      frame.clientHeight,
+      MIN_ZOOM,
+      MAX_ZOOM,
+      options?.padding ?? DEFAULT_PADDING,
+    );
+  }
+
   measure = modifier((
     root: HTMLDivElement,
     [graph, fit, fitView, interactive]: [
@@ -317,6 +359,7 @@ export default class EvaFlow extends Component<Signature> {
       onTransformChange: ([x, y, zoom]) => (this.viewport = { x, y, zoom }),
     });
     this.panZoom = panZoom;
+    this.frame = root;
     const elements = new Map(
       [...root.querySelectorAll<HTMLDivElement>('.react-flow__node[data-id]')].map((el) => [
         el.dataset['id']!,
@@ -330,8 +373,6 @@ export default class EvaFlow extends Component<Signature> {
       if (!scale || !root.clientWidth || !root.clientHeight) return;
 
       const measuredNodes = new Map<string, InternalNodeBase>();
-      const fitNodes = new Map<string, InternalNodeBase>();
-      const ids = fit?.nodes?.length ? new Set(fit.nodes.map(({ id }) => id)) : undefined;
       for (const node of graph.nodes) {
         const el = elements.get(node.id);
         if (!el) continue;
@@ -352,28 +393,21 @@ export default class EvaFlow extends Component<Signature> {
           },
         };
         measuredNodes.set(node.id, measured);
-        if (!ids || ids.has(node.id)) fitNodes.set(node.id, measured);
       }
 
       this.measuredNodes = measuredNodes;
       const wasFitted = this.viewport === this.fittedViewport;
-      this.fittedViewport = fitNodes.size
-        ? getViewportForBounds(
-            getInternalNodesBounds(fitNodes),
-            root.clientWidth,
-            root.clientHeight,
-            MIN_ZOOM,
-            MAX_ZOOM,
-            fit?.padding ?? DEFAULT_PADDING,
-          )
-        : INITIAL_VIEW;
+      this.fittedViewport = this.viewportForFit(root, measuredNodes, fit) ?? INITIAL_VIEW;
       if (initialMeasure) {
         this.setViewport(fitView === false ? INITIAL_VIEW : this.fittedViewport);
       } else if (wasFitted) {
         this.setViewport(this.fittedViewport);
       }
       initialMeasure = false;
-      this.ready = true;
+      if (!this.ready) {
+        this.ready = true;
+        this.args.onInit?.(this.camera);
+      }
     };
 
     const sizes = new ResizeObserver(measure);
@@ -385,6 +419,7 @@ export default class EvaFlow extends Component<Signature> {
     return () => {
       panZoom.destroy();
       this.panZoom = undefined;
+      this.frame = undefined;
       sizes.disconnect();
       themes.disconnect();
       document.fonts.removeEventListener('loadingdone', measure);

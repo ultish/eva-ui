@@ -1,4 +1,4 @@
-export { default as EvaFlow, type EvaFlowFitOptions } from './components/eva-flow.gts';
+export { default as EvaFlow, type EvaFlowFitOptions, type EvaFlowInstance } from './components/eva-flow.gts';
 export {
   EVA_FLOW_SAMPLE,
   EVA_FLOW_SAMPLE_FIT,

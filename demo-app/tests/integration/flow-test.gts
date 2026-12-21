@@ -211,7 +211,9 @@ module('Integration | Component | flow', function (hooks) {
 
   test('background pan and zoom change the camera before FIT restores it', async function (assert) {
     let flow: EvaFlowInstance | undefined;
-    const onInit = (instance: EvaFlowInstance) => (flow = instance);
+    const onInit = (instance: EvaFlowInstance) => {
+      flow = instance;
+    };
     await render(
       <template>
         <EvaFlow
@@ -253,7 +255,7 @@ module('Integration | Component | flow', function (hooks) {
     assert.true(Math.abs(restored.f - fitted.f) < 0.01, 'FIT restores vertical translation');
 
     assert.ok(flow, 'the caller receives the camera once fitted');
-    if (!flow) return;
+    if (!flow) throw new Error('EvaFlow did not initialize its camera');
     flow.fitView({ nodes: [{ id: 'dma' }] });
     await settled();
     const dmaFit = matrix();

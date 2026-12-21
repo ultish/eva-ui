@@ -49,7 +49,9 @@ ids restores Q-prog and leaves the fixed trace listing breached.
 The camera test drags the background 45 pixels right and 25 pixels down at
 the fitted scale. Zoom In multiplies the scale by 1.2 and Zoom Out reverses
 the step. After zooming in again, FIT restores the initial translation and
-scale.
+scale. The test also uses the camera returned by `@onInit` to fit DMA alone.
+DMA must be centered in the frame, and the reported zoom must match the
+rendered scale.
 
 Expect eight passing tests, `progress: ok`, and the unchecked Logic Flow entry
 in `PLAN.md`. The test layout comes from
