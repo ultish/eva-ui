@@ -11,10 +11,10 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GAP_PROPS, EXTRA } from './gap-props.mjs';
+import { reportsGap } from './gap-props.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-export const CHECKED = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips'];
+export const CHECKED = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'topo-map'];
 const SECTION = /^## H\. /m;
 
 /** Set of "component prop" for every printed property where reference and demo differ. */
@@ -35,7 +35,7 @@ export function gapsOf(component, oracle) {
         for (const [prop, reference, demo] of pairs) {
           if (reference === demo) continue;
           const base = prop.replace(/^reduced\./, '');
-          if (GAP_PROPS.has(base) || EXTRA.has(base) || prop.startsWith('reduced.') || prop.startsWith('attr.')) out.add(`${component} ${base}`);
+          if (reportsGap(component, prop)) out.add(`${component} ${base}`);
         }
       }
     }

@@ -22,3 +22,8 @@ export const EXTRA = new Set([
   'outlineColor', 'fontStretch', 'textShadow', 'writingMode', 'flexGrow', 'flexShrink', 'flexWrap', 'verticalAlign', 'strokeWidth', 'stroke',
   'content', 'overflowX', 'overflowY', 'left', 'top', 'appearance', 'transitionTimingFunction', 'transition',
 ]);
+
+export function reportsGap(component, prop) {
+  return component === 'topo-map' || GAP_PROPS.has(prop) || EXTRA.has(prop) ||
+    prop.startsWith('reduced.') || prop.startsWith('attr.');
+}

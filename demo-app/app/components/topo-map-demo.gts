@@ -1,5 +1,5 @@
 import { hash } from '@ember/helper';
-import { EvaTopoMap, type EvaTopoMarker, type EvaTopoSpike, type TopoSurface } from 'eva-ember-topo';
+import { EvaTopoMap, type EvaTopoMarker, type EvaTopoSpike, type TopoGridSurface, type TopoSurface } from 'eva-ember-topo';
 import Specimen from './specimen.gts';
 
 const TERRAIN: TopoSurface = {
@@ -27,6 +27,26 @@ const READOUTS = [
   { label: 'SIG', value: '0.94', progress: 0.94, tone: 'mint' as const },
 ];
 
+const MATRIX: TopoGridSurface = {
+  type: 'grid',
+  data: [
+    [420, 450, 500, 560, 640, 730, 800, 760, 690],
+    [380, 420, 480, 570, 710, 900, 980, 860, 740],
+    [330, 380, 440, 540, 780, 1110, 1160, 970, 770],
+    [240, 300, 370, 480, 890, 1400, 1230, 990, 750],
+    [130, 160, 210, 310, 560, 860, 940, 760, 620],
+    [30, -70, -150, -200, 240, 480, 600, 580, 510],
+    [-20, -80, -130, -140, 80, 270, 420, 470, 450],
+    [10, -40, -70, -60, 40, 170, 310, 390, 410],
+    [40, 20, 0, 20, 60, 120, 240, 330, 370],
+  ],
+};
+
+const MATRIX_MARKERS: EvaTopoMarker[] = [
+  { id: 'high', label: 'NORTHEAST HIGH', x: 0.25, z: -0.25, tone: 'amber' },
+  { id: 'low', label: 'SOUTHWEST LOW', x: -0.25, z: 0.25, tone: 'mint' },
+];
+
 <template>
   <Specimen @name="topo-map" @title="Topo Map">
     <div class="w-full flex flex-col gap-2">
@@ -42,6 +62,20 @@ const READOUTS = [
         @elevationRuler={{true}}
         @header={{hash title="TOPOLOGY" jp="地形図" subtitle="GEOFRONT SECTOR 07" badge="LIVE" badgeTone="red"}}
         @footer="CONTOUR INTERVAL 150M · DATUM MSL"
+      />
+    </div>
+    <div class="w-full flex flex-col gap-2">
+      <h3 class="text-xs uppercase tracking-widest text-base-content/60">
+        Local elevation matrix · Northeast high, southwest low
+      </h3>
+      <EvaTopoMap
+        @ariaLabel="Local elevation matrix"
+        @surface={{MATRIX}}
+        @markers={{MATRIX_MARKERS}}
+        @defaultView="top"
+        @relief={{0.35}}
+        @height={{320}}
+        @elevationRuler={{true}}
       />
     </div>
     <div class="w-full flex flex-col gap-2">

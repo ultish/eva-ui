@@ -31,6 +31,7 @@ export {
   type EvaTopoMarker,
   type EvaTopoReadout,
   type EvaTopoSpike,
+  type TopoGridSurface,
   type TopoSurface,
   type TopoTone,
   type TopoViewPreset,
