@@ -30,17 +30,21 @@ const READOUTS = [
 const MATRIX: TopoGridSurface = {
   type: 'grid',
   data: [
-    [420, 520, 760, 1120, 920],
-    [350, 460, 920, 1400, 1180],
-    [180, 240, 510, 880, 710],
-    [-80, -200, 100, 340, 480],
-    [0, -120, 60, 180, 300],
+    [420, 450, 500, 560, 640, 730, 800, 760, 690],
+    [380, 420, 480, 570, 710, 900, 980, 860, 740],
+    [330, 380, 440, 540, 780, 1110, 1160, 970, 770],
+    [240, 300, 370, 480, 890, 1400, 1230, 990, 750],
+    [130, 160, 210, 310, 560, 860, 940, 760, 620],
+    [30, -70, -150, -200, 240, 480, 600, 580, 510],
+    [-20, -80, -130, -140, 80, 270, 420, 470, 450],
+    [10, -40, -70, -60, 40, 170, 310, 390, 410],
+    [40, 20, 0, 20, 60, 120, 240, 330, 370],
   ],
 };
 
 const MATRIX_MARKERS: EvaTopoMarker[] = [
-  { id: 'high', label: 'NORTHEAST HIGH', x: 0.5, z: -0.5, tone: 'amber' },
-  { id: 'low', label: 'SOUTHWEST LOW', x: -0.5, z: 0.5, tone: 'mint' },
+  { id: 'high', label: 'NORTHEAST HIGH', x: 0.25, z: -0.25, tone: 'amber' },
+  { id: 'low', label: 'SOUTHWEST LOW', x: -0.25, z: 0.25, tone: 'mint' },
 ];
 
 <template>
@@ -68,6 +72,8 @@ const MATRIX_MARKERS: EvaTopoMarker[] = [
         @ariaLabel="Local elevation matrix"
         @surface={{MATRIX}}
         @markers={{MATRIX_MARKERS}}
+        @defaultView="top"
+        @relief={{0.35}}
         @height={{320}}
         @elevationRuler={{true}}
       />

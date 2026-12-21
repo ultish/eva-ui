@@ -242,7 +242,7 @@ module('Integration | Component | topo map', function (hooks) {
   });
 
   test('the local matrix shows its high northeast and low southwest elevations', async function (assert) {
-    await render(<template><TopoMapDemo /></template>);
+    await render(<template><div style="width: 342px"><TopoMapDemo /></div></template>);
     const matrix = find('[aria-label="Local elevation matrix"]');
     assert.ok(matrix, 'the gallery offers a local matrix');
     if (!matrix) return;
@@ -251,13 +251,20 @@ module('Integration | Component | topo map', function (hooks) {
       Array.from(matrix.querySelectorAll('.eu-tm-ruler-val'), (tick) => tick.textContent!.trim()),
       ['+1,400M', '+1,000M', '+600M', '+200M', '-200M'],
     );
-    for (const [label, sample] of [
-      ['NORTHEAST HIGH', 'GRID +0.50, -0.50 · VAL 1,400M'],
-      ['SOUTHWEST LOW', 'GRID -0.50, +0.50 · VAL -200M'],
-    ]) {
+    await waitUntil(() => matrix.querySelector('canvas[data-painted]'));
+    const stage = matrix.querySelector('.eu-tm-stage')!.getBoundingClientRect();
+    for (const [label, sample, direction] of [
+      ['NORTHEAST HIGH', 'GRID +0.25, -0.25 · VAL 1,400M', 1],
+      ['SOUTHWEST LOW', 'GRID -0.25, +0.25 · VAL -200M', -1],
+    ] as const) {
       const marker = Array.from(matrix.querySelectorAll('.eu-tm-hotspot')).find(
         (button) => button.getAttribute('aria-label')?.startsWith(label),
       )!;
+      const box = marker.getBoundingClientRect();
+      const dx = box.x + box.width / 2 - (stage.x + stage.width / 2);
+      const dy = box.y + box.height / 2 - (stage.y + stage.height / 2);
+      assert.true(direction * dx > 0 && Math.abs(dx) < stage.width / 2, `${label} is in the correct column`);
+      assert.true(direction * dy < 0 && Math.abs(dy) < stage.height / 2, `${label} is in the correct row`);
       await click(marker);
       assert.dom('.eu-tm-callout-meta', matrix).hasText(sample);
     }

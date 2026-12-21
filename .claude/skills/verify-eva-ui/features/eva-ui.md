@@ -81,7 +81,7 @@ For Topo Map, run the browser tests for the local elevation matrix and the flat 
 EVA_TEST_FILTER='Integration | Component | topo map' pnpm --dir demo-app test
 ```
 
-Expect `# fail  0`, `# ok`, and `progress: ok`. The matrix's Northeast High and Southwest Low callouts report +0.50, -0.50 at 1,400M and -0.50, +0.50 at -200M. The ruler spans those two elevations. The flat datum test checks the marker-derived range, the default range, and the explicit range override.
+Expect `# fail  0`, `# ok`, and `progress: ok`. The matrix's Northeast High and Southwest Low callouts report +0.25, -0.25 at 1,400M and -0.25, +0.25 at -200M. The ruler spans those two elevations. The flat datum test checks the marker-derived range, the default range, and the explicit range override.
 
 A scoped style check does not read the other components' oracle files, so a change that breaks another component's style is not seen. That is the price of scoping; `--all` reads everything. Use `--all` when the change touches theme variables or shared code (the plan already does), when a scoped run is green but the page looks wrong, and before the last hand-off.
 

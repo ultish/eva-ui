@@ -891,8 +891,8 @@ function topoSpecimen(name, height) {
   const mark = (part) => ` data-part="${name}-${part}"`;
   const elevationTicks = ['+1,400M', '+1,000M', '+600M', '+200M', '-200M'];
   const buttons = ['3D', 'TOP', 'LOW', '−', '+'].map((text, i) => {
-    const state = ['selected', 'top', 'low', 'zoom-out', 'zoom-in'][i];
-    const attrs = i < 3 ? `aria-pressed="${i === 0}"` : 'style="padding: 6px 8px"';
+    const state = ['3d', 'top', 'low', 'zoom-out', 'zoom-in'][i];
+    const attrs = i < 3 ? `aria-pressed="${i === (matrix ? 1 : 0)}"` : 'style="padding: 6px 8px"';
     return `<button class="eu-tm-view-btn" type="button" ${attrs}${mark(state)}>${text}</button>`;
   }).join('');
   return `<div class="eu-tm" data-interactive${mark('root')}>
@@ -912,7 +912,7 @@ function topoSpecimen(name, height) {
             <span class="eu-tm-callout-name"${mark('callout-name')}>NORTHEAST HIGH</span>
             <span class="eu-tm-callout-tag"${mark('callout-tag')}>PINNED</span>
           </div>
-          <div class="eu-tm-callout-meta"${mark('callout-meta')}>GRID +0.50, -0.50 · VAL 1,400M</div>
+          <div class="eu-tm-callout-meta"${mark('callout-meta')}>GRID +0.25, -0.25 · VAL 1,400M</div>
         </div>
         <div class="eu-tm-ruler" aria-hidden="true"${mark('ruler')}>${elevationTicks.map((tick, i) => {
           const read = i === 0 ? mark : () => '';
@@ -942,7 +942,7 @@ const TOPO_MAP = {
         'leader-path': ['fill', 'stroke', 'strokeWidth', 'transitionTimingFunction'],
         callout: [...TOPO_BOX, ...TOPO_POSITION, 'minWidth', 'maxWidth', 'pointerEvents', 'willChange', 'transform', 'transitionTimingFunction'],
       }).map(([part, props]) => ({ part: name + '-' + part, props })),
-      ...['selected', 'top', 'low', 'zoom-out', 'zoom-in'].map((part) => ({
+      ...['3d', 'top', 'low', 'zoom-out', 'zoom-in'].map((part) => ({
         part: name + '-' + part, props: TOPO_BUTTON, focus: true, press: true,
       })),
     ]),
