@@ -1,4 +1,6 @@
 import Component from '@glimmer/component';
+import { fn } from '@ember/helper';
+import { on } from '@ember/modifier';
 import type { TOC } from '@ember/component/template-only';
 import { tracked } from '@glimmer/tracking';
 import { htmlSafe } from '@ember/template';
@@ -8,7 +10,10 @@ import {
   getHandlePosition,
   getInternalNodesBounds,
   getViewportForBounds,
+  PanOnScrollMode,
+  XYPanZoom,
   type InternalNodeBase,
+  type PanZoomInstance,
   type Viewport,
 } from '@xyflow/system';
 import {
@@ -28,24 +33,50 @@ export interface EvaFlowFitOptions {
   nodes?: { id: string }[];
 }
 
+export interface EvaFlowInstance {
+  zoomIn(): void;
+  zoomOut(): void;
+  fitView(options?: EvaFlowFitOptions): void;
+  getViewport(): Viewport;
+}
+
 interface Signature {
   Element: HTMLDivElement;
   Args: {
     graph: EvaFlowGraph;
+    /** Controlled breach ids. Fixed cell and listing states still apply. */
+    breached?: readonly string[];
+    /** Initial ids when the breach set is uncontrolled. */
+    defaultBreached?: readonly string[];
+    onBreachedChange?: (ids: string[]) => void;
+    edgeBreach?: 'both' | 'either' | 'source';
+    interactive?: boolean;
+    controls?: boolean;
     /** Frame height. Default 560. */
     height?: number | string;
     fitView?: boolean;
     fitViewOptions?: EvaFlowFitOptions;
+    /** Receives the camera after the first measurement. */
+    onInit?: (flow: EvaFlowInstance) => void;
   };
 }
 
 const DEFAULT_PADDING = 0.06;
+const MIN_ZOOM = 0.2;
+const MAX_ZOOM = 4;
+const ZOOM_STEP = 1.2;
+const INITIAL_VIEW: Viewport = { x: 0, y: 0, zoom: 1 };
+const NO_EXTENT: [[number, number], [number, number]] = [
+  [-Infinity, -Infinity],
+  [Infinity, Infinity],
+];
 
 interface EdgeView {
   id: string;
   d: string;
   d2: string | undefined;
   weight: 1 | 2 | 3;
+  breach: boolean;
 }
 
 const CellHandles = <template>
@@ -66,9 +97,83 @@ const CellHandles = <template>
 }>;
 
 export default class EvaFlow extends Component<Signature> {
-  @tracked private viewport: Viewport = { x: 0, y: 0, zoom: 1 };
+  @tracked private viewport = INITIAL_VIEW;
   @tracked private measuredNodes = new Map<string, InternalNodeBase>();
   @tracked private ready = false;
+
+  @tracked private innerBreaches: readonly string[] = this.args.defaultBreached ?? [];
+  private panZoom?: PanZoomInstance;
+  private frame?: HTMLDivElement;
+  private fittedViewport?: Viewport;
+
+  get interactive() {
+    return this.args.interactive ?? true;
+  }
+
+  get showControls() {
+    return this.args.controls ?? this.interactive;
+  }
+
+  get toggleable() {
+    return this.interactive && !!this.args.onBreachedChange;
+  }
+
+  get breachIds() {
+    return this.args.breached ?? this.innerBreaches;
+  }
+
+  private toggleCell(id: string) {
+    const ids = this.breachIds;
+    const next = ids.includes(id) ? ids.filter((current) => current !== id) : [...ids, id];
+    if (this.args.breached === undefined) this.innerBreaches = next;
+    this.args.onBreachedChange?.(next);
+  }
+
+  cellClick = (id: string, event: MouseEvent) => {
+    if (!this.toggleable) return;
+    event.stopPropagation();
+    this.toggleCell(id);
+  };
+
+  cellKey = (id: string, event: KeyboardEvent) => {
+    if (!this.toggleable || (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.toggleCell(id);
+  };
+
+  zoomIn = () => void this.panZoom?.scaleBy(ZOOM_STEP);
+  zoomOut = () => void this.panZoom?.scaleBy(1 / ZOOM_STEP);
+  fitCamera = () => {
+    if (this.fittedViewport) this.setViewport(this.fittedViewport);
+  };
+
+  private camera: EvaFlowInstance = {
+    zoomIn: this.zoomIn,
+    zoomOut: this.zoomOut,
+    fitView: (options) => {
+      if (!options) {
+        this.fitCamera();
+      } else if (this.frame && this.ready) {
+        const viewport = this.viewportForFit(this.frame, this.measuredNodes, options);
+        if (viewport) this.setViewport(viewport);
+      }
+    },
+    getViewport: () => ({ ...this.viewport }),
+  };
+
+  get cannotZoomIn() {
+    return !this.ready || this.viewport.zoom >= MAX_ZOOM;
+  }
+
+  get cannotZoomOut() {
+    return !this.ready || this.viewport.zoom <= MIN_ZOOM;
+  }
+
+  private setViewport(viewport: Viewport) {
+    this.viewport = viewport;
+    this.panZoom?.syncViewport(viewport);
+  }
 
   get frameStyle() {
     const h = this.args.height ?? 560;
@@ -85,6 +190,7 @@ export default class EvaFlow extends Component<Signature> {
     htmlSafe(`transform: translate(${x}px, ${y}px)`);
 
   get stacks() {
+    const breached = new Set(this.breachIds);
     return this.args.graph.nodes
       .filter((n): n is EvaFlowStackNode => n.type === 'stack')
       .map((spec) => {
@@ -92,7 +198,11 @@ export default class EvaFlow extends Component<Signature> {
         const g = GEOMETRY[size];
         const gutter = spec.gutterWidth ?? g.gutter;
         const cellW = spec.cellWidth ?? g.cell;
-        const hot = spec.cells.filter((c) => c.state === 'breach').length;
+        const rows = spec.cells.map((cell, index) => {
+          const breach = cell.state === 'breach' || breached.has(cell.id);
+          return { cell, index, breach, label: `${cell.label ?? cell.id}: ${breach ? 'breach' : 'ok'}` };
+        });
+        const hot = rows.filter((row) => row.breach).length;
         return {
           spec,
           size,
@@ -106,14 +216,7 @@ export default class EvaFlow extends Component<Signature> {
             label: t.label,
             style: htmlSafe(`top: ${t.at * g.pitch}px`),
           })),
-          rows: spec.cells.map((cell, index) => {
-            const breach = cell.state === 'breach';
-            return {
-              cell,
-              index,
-              breach,
-            };
-          }),
+          rows,
           banner: spec.banner && {
             letters: Array.from(spec.banner.text),
             sub: spec.banner.sub ?? [],
@@ -123,12 +226,13 @@ export default class EvaFlow extends Component<Signature> {
   }
 
   get listings() {
+    const breached = new Set(this.breachIds);
     return this.args.graph.nodes
       .filter((n): n is EvaFlowListingNode => n.type === 'listing')
       .map((spec) => {
         const count = spec.lines ?? 64;
         const side = spec.sideWidth ?? 96;
-        const breach = spec.state === 'breach';
+        const breach = spec.state === 'breach' || spec.ports?.some((port) => breached.has(port.id));
         return {
           spec,
           side,
@@ -146,6 +250,7 @@ export default class EvaFlow extends Component<Signature> {
           lines: makeListing(spec.seed ?? 11, count),
           ports: (spec.ports ?? []).map((p) => ({
             id: p.id,
+            breach: breached.has(p.id),
             style: htmlSafe(`top: ${p.at * LISTING_LINE}px`),
           })),
         };
@@ -173,6 +278,8 @@ export default class EvaFlow extends Component<Signature> {
 
   get edges(): EdgeView[] {
     const out: EdgeView[] = [];
+    const breached = new Set(this.breachIds);
+    const rule = this.args.edgeBreach ?? 'both';
     for (const l of this.args.graph.links) {
       const [s, sc] = splitRef(l.from);
       const [t, tc] = splitRef(l.to);
@@ -193,12 +300,66 @@ export default class EvaFlow extends Component<Signature> {
         d = `M ${a.x + nx} ${a.y + ny} L ${b.x + nx} ${b.y + ny}`;
         d2 = `M ${a.x - nx} ${a.y - ny} L ${b.x - nx} ${b.y - ny}`;
       }
-      out.push({ id: l.id, d, d2, weight });
+      const source = breached.has(sc);
+      const target = breached.has(tc);
+      const breach = rule === 'source' ? source : rule === 'either' ? source || target : source && target;
+      out.push({ id: l.id, d, d2, weight, breach });
     }
     return out;
   }
 
-  measure = modifier((root: HTMLDivElement, [graph, fit, fitView]: [EvaFlowGraph, EvaFlowFitOptions | undefined, boolean | undefined]) => {
+  private viewportForFit(
+    frame: HTMLDivElement,
+    nodes: Map<string, InternalNodeBase>,
+    options?: EvaFlowFitOptions,
+  ) {
+    const ids = options?.nodes?.length ? new Set(options.nodes.map(({ id }) => id)) : undefined;
+    const fittedNodes = ids ? new Map([...nodes].filter(([id]) => ids.has(id))) : nodes;
+    if (!fittedNodes.size || !frame.clientWidth || !frame.clientHeight) return undefined;
+    return getViewportForBounds(
+      getInternalNodesBounds(fittedNodes),
+      frame.clientWidth,
+      frame.clientHeight,
+      MIN_ZOOM,
+      MAX_ZOOM,
+      options?.padding ?? DEFAULT_PADDING,
+    );
+  }
+
+  measure = modifier((
+    root: HTMLDivElement,
+    [graph, fit, fitView, interactive]: [
+      EvaFlowGraph, EvaFlowFitOptions | undefined, boolean | undefined, boolean,
+    ],
+  ) => {
+    const panZoom = XYPanZoom({
+      domNode: root,
+      viewport: INITIAL_VIEW,
+      minZoom: MIN_ZOOM,
+      maxZoom: MAX_ZOOM,
+      translateExtent: NO_EXTENT,
+      onDraggingChange: (dragging) => root.classList.toggle('dragging', dragging),
+    });
+    panZoom.update({
+      lib: 'react',
+      noPanClassName: 'nopan',
+      noWheelClassName: 'nowheel',
+      preventScrolling: false,
+      panOnDrag: interactive ? [0, 1] : false,
+      panOnScroll: false,
+      panOnScrollMode: PanOnScrollMode.Free,
+      panOnScrollSpeed: 0.5,
+      userSelectionActive: false,
+      zoomOnPinch: interactive,
+      zoomOnScroll: interactive,
+      zoomOnDoubleClick: interactive,
+      zoomActivationKeyPressed: false,
+      connectionInProgress: false,
+      paneDragThreshold: 1,
+      onTransformChange: ([x, y, zoom]) => (this.viewport = { x, y, zoom }),
+    });
+    this.panZoom = panZoom;
+    this.frame = root;
     const elements = new Map(
       [...root.querySelectorAll<HTMLDivElement>('.react-flow__node[data-id]')].map((el) => [
         el.dataset['id']!,
@@ -206,13 +367,12 @@ export default class EvaFlow extends Component<Signature> {
       ]),
     );
     const svg = root.querySelector<SVGSVGElement>('.react-flow__edges');
+    let initialMeasure = true;
     const measure = () => {
       const scale = svg?.getScreenCTM()?.a;
       if (!scale || !root.clientWidth || !root.clientHeight) return;
 
       const measuredNodes = new Map<string, InternalNodeBase>();
-      const fitNodes = new Map<string, InternalNodeBase>();
-      const ids = fit?.nodes?.length ? new Set(fit.nodes.map(({ id }) => id)) : undefined;
       for (const node of graph.nodes) {
         const el = elements.get(node.id);
         if (!el) continue;
@@ -233,21 +393,21 @@ export default class EvaFlow extends Component<Signature> {
           },
         };
         measuredNodes.set(node.id, measured);
-        if (!ids || ids.has(node.id)) fitNodes.set(node.id, measured);
       }
 
       this.measuredNodes = measuredNodes;
-      this.viewport = (fitView ?? true) && fitNodes.size
-        ? getViewportForBounds(
-            getInternalNodesBounds(fitNodes),
-            root.clientWidth,
-            root.clientHeight,
-            0.2,
-            4,
-            fit?.padding ?? DEFAULT_PADDING,
-          )
-        : { x: 0, y: 0, zoom: 1 };
-      this.ready = true;
+      const wasFitted = this.viewport === this.fittedViewport;
+      this.fittedViewport = this.viewportForFit(root, measuredNodes, fit) ?? INITIAL_VIEW;
+      if (initialMeasure) {
+        this.setViewport(fitView === false ? INITIAL_VIEW : this.fittedViewport);
+      } else if (wasFitted) {
+        this.setViewport(this.fittedViewport);
+      }
+      initialMeasure = false;
+      if (!this.ready) {
+        this.ready = true;
+        this.args.onInit?.(this.camera);
+      }
     };
 
     const sizes = new ResizeObserver(measure);
@@ -257,6 +417,9 @@ export default class EvaFlow extends Component<Signature> {
     const themes = new MutationObserver(measure);
     themes.observe(document.documentElement, { attributeFilter: ['data-theme'] });
     return () => {
+      panZoom.destroy();
+      this.panZoom = undefined;
+      this.frame = undefined;
       sizes.disconnect();
       themes.disconnect();
       document.fonts.removeEventListener('loadingdone', measure);
@@ -264,7 +427,7 @@ export default class EvaFlow extends Component<Signature> {
   });
 
   <template>
-    <div class="eu-flow" style={{this.frameStyle}} ...attributes {{this.measure @graph @fitViewOptions @fitView}}>
+    <div class="eu-flow" style={{this.frameStyle}} ...attributes {{this.measure @graph @fitViewOptions @fitView this.interactive}}>
       <div
         class="react-flow__viewport"
         style={{this.viewportStyle}}
@@ -273,9 +436,9 @@ export default class EvaFlow extends Component<Signature> {
         <svg class="react-flow__edges" aria-hidden="true">
           {{#each this.edges key="id" as |e|}}
             <g class="react-flow__edge" data-id={{e.id}}>
-              <path class="react-flow__edge-path eu-flow-edge" d={{e.d}} fill="none" data-weight={{e.weight}}></path>
+              <path class="react-flow__edge-path eu-flow-edge" d={{e.d}} fill="none" data-weight={{e.weight}} data-state={{if e.breach "breach" "ok"}}></path>
               {{#if e.d2}}
-                <path class="react-flow__edge-path eu-flow-edge" d={{e.d2}} fill="none" data-weight={{e.weight}}></path>
+                <path class="react-flow__edge-path eu-flow-edge" d={{e.d2}} fill="none" data-weight={{e.weight}} data-state={{if e.breach "breach" "ok"}}></path>
               {{/if}}
             </g>
           {{/each}}
@@ -283,7 +446,7 @@ export default class EvaFlow extends Component<Signature> {
         <div class="react-flow__nodes">
           {{#each this.nodes key="id" as |n|}}
             <div
-              class="react-flow__node react-flow__node-{{if n.stack "evaStack" "evaListing"}}"
+              class="react-flow__node nopan react-flow__node-{{if n.stack "evaStack" "evaListing"}}"
               data-id={{n.id}}
               style={{this.nodeStyle n.spec.position}}
               role="group"
@@ -319,6 +482,12 @@ export default class EvaFlow extends Component<Signature> {
                               class="eu-flow-cell"
                               data-bloom
                               data-cell-id={{r.cell.id}}
+                              role={{if this.toggleable "switch"}}
+                              tabindex={{if this.toggleable "0"}}
+                              aria-checked={{if this.toggleable (if r.breach "true" "false")}}
+                              aria-label={{if this.toggleable r.label}}
+                              {{on "click" (fn this.cellClick r.cell.id)}}
+                              {{on "keydown" (fn this.cellKey r.cell.id)}}
                             ></span>
                             {{#if r.cell.label}}
                               <span class="eu-flow-label">{{r.cell.label}}<CellHandles
@@ -373,14 +542,15 @@ export default class EvaFlow extends Component<Signature> {
                       {{/if}}
                       <div class="eu-flow-listing-box" style={{l.boxStyle}}>
                         <div class="eu-flow-lines" style={{l.linesStyle}}>
-                              {{#each l.lines as |line|}}
-                              <div class="eu-flow-line">{{line}}</div>
-                            {{/each}}
+                          {{#each l.lines key="@index" as |line|}}
+                            <div class="eu-flow-line">{{line}}</div>
+                          {{/each}}
                         </div>
                         {{#each l.ports key="id" as |p|}}
                           <span
                             class="eu-flow-port"
                             data-cell-id={{p.id}}
+                            data-state={{if p.breach "breach" "ok"}}
                             style={{p.style}}
                           >
                             <CellHandles @id={{p.id}} @node={{n.id}} @left={{true}} />
@@ -396,6 +566,20 @@ export default class EvaFlow extends Component<Signature> {
           {{/each}}
         </div>
       </div>
+      {{#if this.showControls}}
+        <div
+          class="react-flow__panel react-flow__controls eu-flow-controls vertical top right nopan nowheel"
+          role="group"
+          aria-label="Control Panel"
+        >
+          <button type="button" class="react-flow__controls-button react-flow__controls-zoomin"
+            aria-label="Zoom In" disabled={{this.cannotZoomIn}} {{on "click" this.zoomIn}}>+</button>
+          <button type="button" class="react-flow__controls-button react-flow__controls-zoomout"
+            aria-label="Zoom Out" disabled={{this.cannotZoomOut}} {{on "click" this.zoomOut}}>−</button>
+          <button type="button" class="react-flow__controls-button react-flow__controls-fitview"
+            aria-label="Fit View" disabled={{if this.ready false true}} {{on "click" this.fitCamera}}>FIT</button>
+        </div>
+      {{/if}}
     </div>
   </template>
 }
