@@ -107,7 +107,8 @@ both examples at 1440px and 390px with touch, then raises INTRUDE. The check
 requires actual CSS animation events for the packet, strike, scan, and
 line-fall. It checks the strike colour and confirms that Q-prog retains its
 line elements. With reduced motion, Q-prog still breaches and all four
-animations are disabled.
+animations are disabled. With `YAGURA_EVIDENCE` set, the check saves the
+settled gallery section for each theme and width.
 
 ## Ownership
 

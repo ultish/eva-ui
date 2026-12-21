@@ -2142,12 +2142,12 @@
           "reference": "solid 1px rgb(213, 180, 101) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -2988,12 +2988,12 @@
           "reference": "solid 1px rgb(213, 180, 101) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -6474,12 +6474,12 @@
           "reference": "solid 1px rgb(213, 180, 101) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -10840,12 +10840,12 @@
           "reference": "solid 1px rgb(213, 180, 101) +2px"
         },
         "press": {
-          "demo": "none",
-          "reference": "none"
+          "demo": "0.940",
+          "reference": "0.940"
         },
         "pressReduced": {
-          "demo": "none",
-          "reference": "none"
+          "demo": "0.940",
+          "reference": "0.940"
         },
         "reduced": {
           "demo": {
@@ -13118,12 +13118,12 @@
           "reference": "solid 1px rgb(213, 180, 101) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -13964,12 +13964,12 @@
           "reference": "solid 1px rgb(213, 180, 101) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -17450,12 +17450,12 @@
           "reference": "solid 1px rgb(213, 180, 101) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -21816,12 +21816,12 @@
           "reference": "solid 1px rgb(213, 180, 101) +2px"
         },
         "press": {
-          "demo": "none",
-          "reference": "none"
+          "demo": "0.940",
+          "reference": "0.940"
         },
         "pressReduced": {
-          "demo": "none",
-          "reference": "none"
+          "demo": "0.940",
+          "reference": "0.940"
         },
         "reduced": {
           "demo": {
@@ -24096,12 +24096,12 @@
           "reference": "solid 1px rgb(233, 233, 233) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -24942,12 +24942,12 @@
           "reference": "solid 1px rgb(233, 233, 233) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -28428,12 +28428,12 @@
           "reference": "solid 1px rgb(233, 233, 233) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -32794,12 +32794,12 @@
           "reference": "solid 1px rgb(233, 233, 233) +2px"
         },
         "press": {
-          "demo": "none",
-          "reference": "none"
+          "demo": "0.940",
+          "reference": "0.940"
         },
         "pressReduced": {
-          "demo": "none",
-          "reference": "none"
+          "demo": "0.940",
+          "reference": "0.940"
         },
         "reduced": {
           "demo": {
@@ -35072,12 +35072,12 @@
           "reference": "solid 1px rgb(233, 233, 233) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -35918,12 +35918,12 @@
           "reference": "solid 1px rgb(233, 233, 233) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -39404,12 +39404,12 @@
           "reference": "solid 1px rgb(233, 233, 233) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -43770,12 +43770,12 @@
           "reference": "solid 1px rgb(233, 233, 233) +2px"
         },
         "press": {
-          "demo": "none",
-          "reference": "none"
+          "demo": "0.940",
+          "reference": "0.940"
         },
         "pressReduced": {
-          "demo": "none",
-          "reference": "none"
+          "demo": "0.940",
+          "reference": "0.940"
         },
         "reduced": {
           "demo": {
@@ -46050,12 +46050,12 @@
           "reference": "solid 2px rgb(244, 232, 220) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -46896,12 +46896,12 @@
           "reference": "solid 2px rgb(244, 232, 220) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -50382,12 +50382,12 @@
           "reference": "solid 2px rgb(244, 232, 220) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -54748,12 +54748,12 @@
           "reference": "solid 2px rgb(244, 232, 220) +2px"
         },
         "press": {
-          "demo": "none",
-          "reference": "none"
+          "demo": "0.940",
+          "reference": "0.940"
         },
         "pressReduced": {
-          "demo": "none",
-          "reference": "none"
+          "demo": "0.940",
+          "reference": "0.940"
         },
         "reduced": {
           "demo": {
@@ -57026,12 +57026,12 @@
           "reference": "solid 2px rgb(244, 232, 220) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -57872,12 +57872,12 @@
           "reference": "solid 2px rgb(244, 232, 220) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -61358,12 +61358,12 @@
           "reference": "solid 2px rgb(244, 232, 220) +2px"
         },
         "press": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "pressReduced": {
-          "demo": "0.97",
-          "reference": "none"
+          "demo": "0.970",
+          "reference": "0.970"
         },
         "reduced": {
           "demo": {
@@ -65724,12 +65724,12 @@
           "reference": "solid 2px rgb(244, 232, 220) +2px"
         },
         "press": {
-          "demo": "none",
-          "reference": "none"
+          "demo": "0.940",
+          "reference": "0.940"
         },
         "pressReduced": {
-          "demo": "none",
-          "reference": "none"
+          "demo": "0.940",
+          "reference": "0.940"
         },
         "reduced": {
           "demo": {

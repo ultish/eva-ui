@@ -330,9 +330,16 @@ function centre(side, component, part) {
 }
 function scaleOf(side, component, part) {
   const el = doc(side).querySelector('[data-component="' + component + '"] [data-part~="' + part + '"]');
-  const scale = el.matches(':active') ? frames[side].contentWindow.getComputedStyle(el).scale : 'not active';
   only(side);
-  return scale;
+  if (!el.matches(':active')) return 'not active';
+  const view = frames[side].contentWindow;
+  const style = view.getComputedStyle(el);
+  if (component === 'flow') {
+    const scale = style.scale === 'none' ? 1 : parseFloat(style.scale);
+    const matrix = new view.DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
+    return (scale * Math.hypot(matrix.a, matrix.b)).toFixed(3);
+  }
+  return style.scale;
 }
 window.__styleCheck = { centre, scaleOf, applyTheme, stylesOf, focused, media, settle, ready: true };
 } catch (error) {

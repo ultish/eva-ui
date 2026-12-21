@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 
 const url = new URL('/instruments', process.argv[2]);
@@ -12,6 +13,7 @@ const browser = await puppeteer.launch(
 try {
   const page = await browser.newPage();
   page.setDefaultTimeout(8000);
+  await page.setCacheEnabled(false);
   for (const width of [1440, 390]) {
     await page.setViewport({ width, height: 900, isMobile: width === 390, hasTouch: width === 390 });
     for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) {
@@ -48,7 +50,9 @@ try {
           window.flowProof = { events, lines };
         }, demo, listing);
 
-        await page.click('[data-flow="intrusion"]');
+        const intrude = '[data-flow="intrusion"]';
+        if (width === 390) await page.tap(intrude);
+        else await page.click(intrude);
         await page.waitForSelector(`${listing} .eu-flow-listing[data-state="breach"]`);
         if (preference === 'no-preference') {
           await page.waitForFunction(() => window.flowProof.events.some(({ name }) =>
@@ -78,6 +82,10 @@ try {
             getComputedStyle(document.querySelector('.eu-flow-demo [aria-checked="true"]')).animationName,
           ]);
           assert.deepEqual(names, ['none', 'none', 'none']);
+          if (process.env.YAGURA_EVIDENCE) {
+            const section = await page.$('[data-component="flow"]');
+            await section.screenshot({ path: path.join(process.env.YAGURA_EVIDENCE, `${theme}-${width}-flow.png`) });
+          }
         } else {
           assert.ok(evidence.names.some((name) => /^eu-flow-packet(-rev)?$/.test(name)));
           assert.ok(evidence.names.includes('eu-flow-strike'));
