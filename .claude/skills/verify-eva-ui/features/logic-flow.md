@@ -114,7 +114,8 @@ Expect one passing line per theme, width, and motion preference. Chrome checks
 both examples at 1440px and 390px with touch, then raises INTRUDE. The check
 requires actual CSS animation events for the packet, strike, scan, and
 line-fall. It checks the strike colour and confirms that Q-prog retains its
-line elements. With reduced motion, Q-prog still breaches and all four
+line elements. At 390px it also checks that `sync` is framed on the first view and that both
+FIT buttons return to it. With reduced motion, Q-prog still breaches and all four
 animations are disabled. With `YAGURA_EVIDENCE` set, the check saves the
 settled gallery section for each theme and width.
 

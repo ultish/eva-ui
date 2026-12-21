@@ -78,6 +78,14 @@ const NO_EXTENT: [[number, number], [number, number]] = [
   [Infinity, Infinity],
 ];
 
+/**
+ * React Flow reads a padding number as a fraction of the frame. This version of
+ * @xyflow/system reads it as pixels, so hand it React Flow's pixels.
+ */
+function paddingPx(fraction: number, size: number): `${number}px` {
+  return `${Math.floor((size - size / (1 + fraction)) * 0.5)}px`;
+}
+
 /** Eva's phoneFit: with three or more candidates, only the leftmost stack. */
 function phoneFitOptions(
   graph: EvaFlowGraph,
@@ -348,13 +356,14 @@ export default class EvaFlow extends Component<Signature> {
     const ids = options?.nodes?.length ? new Set(options.nodes.map(({ id }) => id)) : undefined;
     const fittedNodes = ids ? new Map([...nodes].filter(([id]) => ids.has(id))) : nodes;
     if (!fittedNodes.size || !frame.clientWidth || !frame.clientHeight) return undefined;
+    const padding = options?.padding ?? DEFAULT_PADDING;
     return getViewportForBounds(
       getInternalNodesBounds(fittedNodes),
       frame.clientWidth,
       frame.clientHeight,
       MIN_ZOOM,
       MAX_ZOOM,
-      options?.padding ?? DEFAULT_PADDING,
+      { x: paddingPx(padding, frame.clientWidth), y: paddingPx(padding, frame.clientHeight) },
     );
   }
 

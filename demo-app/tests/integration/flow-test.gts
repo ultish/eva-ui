@@ -65,6 +65,9 @@ module('Integration | Component | flow', function (hooks) {
       );
       await ready();
       assert.strictEqual(EVA_FLOW_SAMPLE.links.length, 7);
+      // screen px per graph px: the camera zoom, shrunk again by #ember-testing
+      const frame = find('.eu-flow') as HTMLElement;
+      const graphPx = (matrix().a * frame.getBoundingClientRect().width) / frame.offsetWidth;
 
       for (const link of EVA_FLOW_SAMPLE.links) {
         const paths = findAll(
@@ -99,7 +102,7 @@ module('Integration | Component | flow', function (hooks) {
           const anchorBox = (anchor ?? cell).getBoundingClientRect();
           // Eva hangs the right handle 3 graph px past the label (right: -3px).
           const expectedX =
-            side === 'left' ? anchorBox.left : anchorBox.right + 3 * matrix().a;
+            side === 'left' ? anchorBox.left : anchorBox.right + 3 * graphPx;
           const expectedY = cellBox.top + cellBox.height / 2;
 
           // The two strokes of a double link straddle its centerline.
@@ -284,11 +287,12 @@ module('Integration | Component | flow', function (hooks) {
         </template>,
       );
       await ready();
-      // How much of the frame the DMA stack fills along its tighter side, and
-      // how far its centre sits from the frame's.
-      const dma = () => {
+      // sync (x 172) is the leftmost stack of the fitted nodes; dma is at x 236.
+      // How much of the frame it fills along its tighter side, and how far its
+      // centre sits from the frame's.
+      const sync = () => {
         const frame = find('.eu-flow')!.getBoundingClientRect();
-        const node = find('.react-flow__node[data-id="dma"]')!.getBoundingClientRect();
+        const node = find('.react-flow__node[data-id="sync"]')!.getBoundingClientRect();
         return {
           fill: Math.max(node.width / frame.width, node.height / frame.height),
           dx: Math.abs(node.left + node.width / 2 - frame.left - frame.width / 2),
@@ -296,9 +300,9 @@ module('Integration | Component | flow', function (hooks) {
         };
       };
       const framed = (when: string) => {
-        const { fill, dx, dy } = dma();
-        assert.true(dx < 1 && dy < 1, `${when}: DMA is centred`);
-        assert.true(fill > 0.75 && fill < 0.95, `${when}: DMA fills the frame (${fill.toFixed(2)})`);
+        const { fill, dx, dy } = sync();
+        assert.true(dx < 1 && dy < 1, `${when}: SYNC is centred (${dx.toFixed(2)}, ${dy.toFixed(2)})`);
+        assert.true(fill > 0.75 && fill < 0.95, `${when}: SYNC fills the frame (${fill.toFixed(2)})`);
       };
       framed('first view');
       const first = matrix().toString();

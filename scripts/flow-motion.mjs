@@ -2,6 +2,36 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 
+/** On a phone the first view frames the leftmost fitted stack, and both FIT buttons return to it. */
+async function checkPhoneFit(page, theme) {
+  const demo = '[data-component="flow"] .eu-flow-demo';
+  const view = () => page.$eval(`${demo} .react-flow__viewport`, (el) => el.style.transform);
+  const framed = await page.$eval(demo, (root) => {
+    const frame = root.querySelector('.eu-flow').getBoundingClientRect();
+    const node = root.querySelector('.react-flow__node[data-id="sync"]').getBoundingClientRect();
+    const label = root.querySelector('[data-id="sync"] .eu-flow-label');
+    return {
+      off: Math.max(
+        Math.abs(node.left + node.width / 2 - frame.left - frame.width / 2),
+        Math.abs(node.top + node.height / 2 - frame.top - frame.height / 2)),
+      fill: Math.max(node.width / frame.width, node.height / frame.height),
+      label: label.getBoundingClientRect().height / label.offsetHeight,
+    };
+  });
+  assert.ok(framed.off < 1, `${theme}: sync is ${framed.off}px off centre`);
+  assert.ok(framed.fill > 0.75 && framed.fill < 0.95, `${theme}: sync fills ${framed.fill} of the frame`);
+  assert.ok(framed.label > 1, `${theme}: labels are scaled to ${framed.label}`);
+  const first = await view();
+  for (const fit of ['[data-flow="fit"]', '.react-flow__controls-fitview']) {
+    await page.click(`${demo} .react-flow__controls-zoomin`);
+    await page.waitForFunction((demo, first) =>
+      document.querySelector(demo + ' .react-flow__viewport').style.transform !== first, {}, demo, first);
+    await page.click(fit.startsWith('.') ? `${demo} ${fit}` : `[data-component="flow"] ${fit}`);
+    await page.waitForFunction((demo, first) =>
+      document.querySelector(demo + ' .react-flow__viewport').style.transform === first, {}, demo, first);
+  }
+}
+
 const url = new URL('/instruments', process.argv[2]);
 url.searchParams.set('post', '0');
 const browser = await puppeteer.launch(
@@ -32,6 +62,8 @@ try {
           examples.map((example) => ['stack', 'cell', 'edge', 'listing', 'tag'].map((part) =>
             example.querySelectorAll('.eu-flow-' + part).length)));
         assert.deepEqual(shapes, [[4, 90, 8, 2, 17], [2, 17, 3, 0, 3]]);
+
+        if (width === 390) await checkPhoneFit(page, theme);
 
         const demo = '.eu-flow-demo';
         const listing = `${demo} [data-id="qprog"]`;

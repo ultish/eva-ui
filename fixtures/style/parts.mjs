@@ -891,6 +891,10 @@ const FLOW_REFERENCE_RESET = `<style>
     [data-component="flow"] .react-flow__viewport { position: absolute; inset: 0; }
     [data-component="flow"] .react-flow__node { position: absolute; user-select: none; }
     [data-component="flow"] .react-flow__controls-button { display: flex; align-items: center; justify-content: center; user-select: none; }
+    [data-component="flow"] .react-flow__controls-button svg { width: 100%; }
+    [data-component="flow"] .react-flow__handle { position: absolute; }
+    [data-component="flow"] .react-flow__handle-left { top: 50%; left: 0; }
+    [data-component="flow"] .react-flow__handle-right { top: 50%; right: 0; }
   }
 </style>`;
 const flowPart = (name, markup, props, options = {}) => {
@@ -985,8 +989,23 @@ for (const [name, variant, disabled] of [
     { focus: !disabled, press: !disabled, props: [...FLOW_BOX, 'touchAction', 'webkitTapHighlightColor'] },
   ));
 }
-flowPart('zoom', '<div class="eu-flow-controls react-flow__controls"><button class="react-flow__controls-button" %>+</button></div>',
-  [...FLOW_BOX, 'transform'], { focus: true, press: true });
+// Links leave from the handles, so their offsets are where each line starts.
+const FLOW_HANDLE = [...POS, 'top', 'right', 'bottom', 'left', 'width', 'boxHeight', 'transform', 'opacity'];
+for (const [name, markup] of [
+  ['handle-right', '<div class="eu-flow-row" style="--eu-flow-pitch:17px;--eu-flow-gap:3px"><span class="eu-flow-label">cmpwrd<span class="react-flow__handle react-flow__handle-right eu-flow-handle" %></span></span></div>'],
+  ['handle-left', '<div class="eu-flow-row" style="--eu-flow-pitch:17px;--eu-flow-gap:3px"><span class="react-flow__handle react-flow__handle-left eu-flow-handle" %></span></div>'],
+  ['handle-port', '<span class="eu-flow-port" style="top:10px"><span class="react-flow__handle react-flow__handle-left eu-flow-handle" %></span></span>'],
+]) flowPart(name, markup, FLOW_HANDLE);
+// A cell the keyboard can reach: the same switch on both sides.
+const focusCell = FLOW_FRAME +
+  '<div style="--eu-flow-pitch:17px;--eu-flow-gap:3px;--eu-flow-cellw:56px"><span class="eu-flow-cell" role="switch" tabindex="0" aria-checked="false" style="display:block" %></span></div></div></div>';
+FLOW_PARTS.push(part('cell-focus', FLOW_REFERENCE_RESET + focusCell, focusCell,
+  { focus: true, props: [...FLOW_BOX, 'touchAction', 'webkitTapHighlightColor'] }));
+const cameraButton = (inner, button = '') =>
+  `<div class="eu-flow-controls react-flow__controls"><button class="react-flow__controls-button" aria-label="Camera"${button}>${inner}</button></div>`;
+const cameraIcon = (mark = '') => `<svg viewBox="0 0 32 30"${mark}><path d="M0 0h32v30H0z"></path></svg>`;
+flowPart('zoom', cameraButton(cameraIcon(), ' %'), [...FLOW_BOX, 'transform'], { focus: true, press: true });
+flowPart('zoom-icon', cameraButton(cameraIcon(' %')), [...FLOW_BOX, 'maxWidth', 'maxHeight', 'fill']);
 const FLOW = { name: 'flow', parts: FLOW_PARTS };
 
 const TOPO_BOX = [...BOX, 'display'];
