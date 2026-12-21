@@ -1,4 +1,6 @@
-import { find, findAll, render, waitUntil } from '@ember/test-helpers';
+import { click, find, findAll, render, settled, waitUntil } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
+import { on } from '@ember/modifier';
 import { EVA_FLOW_SAMPLE, EVA_FLOW_SAMPLE_FIT, EvaFlow } from 'eva-ember-flow';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
@@ -8,6 +10,17 @@ const ready = () =>
   waitUntil(() =>
     document.querySelector('.react-flow__viewport[data-ready="true"]'),
   );
+
+const cell = (id: string) => `.eu-flow-cell[data-cell-id="${id}"]`;
+const port = (id: string) => `.eu-flow-port[data-cell-id="${id}"]`;
+const edge = (id: string) => `.react-flow__edge[data-id="${id}"] .eu-flow-edge`;
+const listing = '.react-flow__node[data-id="qprog"] .eu-flow-listing';
+const matrix = () =>
+  new DOMMatrix(getComputedStyle(find('.react-flow__viewport')!).transform);
+
+class Breached {
+  @tracked ids: string[] = [];
+}
 
 module('Integration | Component | flow', function (hooks) {
   setupRenderingTest(hooks);
@@ -106,4 +119,127 @@ module('Integration | Component | flow', function (hooks) {
       }
     });
   }
+
+  test('cell clicks report breaches without bubbling to node selection', async function (assert) {
+    const state = new Breached();
+    const change = (ids: string[]) => (state.ids = ids);
+    const ancestorClicks: EventTarget[] = [];
+    const recordClick = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest('.react-flow__node')) {
+        ancestorClicks.push(event.target);
+      }
+    };
+
+    await render(
+      <template>
+        <EvaFlow
+          @graph={{EVA_FLOW_SAMPLE}}
+          @fitViewOptions={{EVA_FLOW_SAMPLE_FIT}}
+          @breached={{state.ids}}
+          @onBreachedChange={{change}}
+          {{on "click" recordClick}}
+        />
+      </template>,
+    );
+    await ready();
+    await click('.react-flow__node[data-id="dma"] .eu-flow-name');
+    assert.strictEqual(ancestorClicks.length, 1, 'ordinary node clicks bubble');
+    await click(cell('d8'));
+    assert.deepEqual(state.ids, ['d8']);
+    assert.dom(cell('d8')).hasAttribute('aria-checked', 'true');
+    assert.dom(edge('dma-kr')).hasAttribute('data-state', 'ok');
+    await click(cell('k1'));
+    assert.deepEqual(state.ids, ['d8', 'k1']);
+    assert.dom(edge('dma-kr')).hasAttribute('data-state', 'breach');
+    assert.dom(edge('main-dma-a')).hasAttribute('data-state', 'ok');
+    await click(cell('d8'));
+    assert.deepEqual(state.ids, ['k1']);
+    assert.dom(cell('d8')).hasAttribute('aria-checked', 'false');
+    assert.dom(edge('dma-kr')).hasAttribute('data-state', 'ok');
+    assert.strictEqual(ancestorClicks.length, 1, 'flips leave ancestor click handlers alone');
+    assert.dom('.react-flow__node.selected').doesNotExist();
+  });
+
+  for (const rule of ['both', 'either'] as const) {
+    test(`${rule} tracks edge breaches while listing lines keep their identity`, async function (assert) {
+      const state = new Breached();
+      const change = (ids: string[]) => (state.ids = ids);
+      const lines = () => findAll('.eu-flow-line');
+      await render(
+        <template>
+          <EvaFlow
+            @graph={{EVA_FLOW_SAMPLE}}
+            @fitViewOptions={{EVA_FLOW_SAMPLE_FIT}}
+            @breached={{state.ids}}
+            @onBreachedChange={{change}}
+            @edgeBreach={{rule}}
+          />
+        </template>,
+      );
+      await ready();
+      const originalLines = lines();
+      assert.strictEqual(originalLines.length, 166);
+      assert.dom(listing).hasAttribute('data-state', 'ok');
+
+      await click(cell('k0'));
+      assert.deepEqual(state.ids, ['k0']);
+      assert.dom(edge('kr-q-a')).hasAttribute('data-state', rule === 'either' ? 'breach' : 'ok');
+      assert.dom(listing).hasAttribute('data-state', 'ok');
+
+      state.ids = ['k0', 'q0'];
+      await settled();
+      assert.dom(listing).hasAttribute('data-state', 'breach');
+      assert.dom(port('q0')).hasAttribute('data-state', 'breach');
+      assert.dom(edge('kr-q-a') + '[data-state="breach"]').exists({ count: 2 });
+      assert.dom(edge('kr-q-b')).hasAttribute('data-state', 'ok');
+      assert.true(lines().every((line, index) => line === originalLines[index]) &&
+        lines().length === originalLines.length, 'both listings retain all their line elements');
+
+      state.ids = ['q0'];
+      await settled();
+      assert.dom(edge('kr-q-a')).hasAttribute('data-state', rule === 'either' ? 'breach' : 'ok');
+      state.ids = [];
+      await settled();
+      assert.dom(listing).hasAttribute('data-state', 'ok');
+      assert.dom('.react-flow__node[data-id="trace"] .eu-flow-listing').hasAttribute('data-state', 'breach');
+    });
+  }
+
+  test('background pan and zoom change the camera before FIT restores it', async function (assert) {
+    await render(
+      <template>
+        <EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{EVA_FLOW_SAMPLE_FIT}} />
+      </template>,
+    );
+    await ready();
+    const fitted = matrix();
+    const frame = find('.eu-flow')!;
+    const { left, top } = frame.getBoundingClientRect();
+    const start = { clientX: left + 8, clientY: top + 8 };
+    const end = { clientX: start.clientX + 45, clientY: start.clientY + 25 };
+    const dispatch = (target: EventTarget, type: string, point: typeof start, buttons: number) =>
+      target.dispatchEvent(new MouseEvent(type, { ...point, buttons, bubbles: true, view: window }));
+
+    dispatch(frame, 'mousedown', start, 1);
+    dispatch(window, 'mousemove', end, 1);
+    dispatch(window, 'mouseup', end, 0);
+    await settled();
+    const panned = matrix();
+    assert.true(Math.abs(panned.e - fitted.e - 45) < 0.01, 'pan moves 45 pixels right');
+    assert.true(Math.abs(panned.f - fitted.f - 25) < 0.01, 'pan moves 25 pixels down');
+    assert.strictEqual(panned.a, fitted.a, 'pan preserves scale');
+
+    const zoomIn = '.react-flow__controls-zoomin';
+    await click(zoomIn);
+    const zoomed = matrix();
+    assert.true(Math.abs(zoomed.a / fitted.a - 1.2) < 0.001, 'zoom in scales by 1.2');
+    await click('.react-flow__controls-zoomout');
+    assert.true(Math.abs(matrix().a - fitted.a) < 0.001, 'zoom out restores the scale');
+    await click(zoomIn);
+    await click('.react-flow__controls-fitview');
+    const restored = matrix();
+    assert.true(Math.abs(restored.a - fitted.a) < 0.001, 'FIT restores scale');
+    assert.true(Math.abs(restored.e - fitted.e) < 0.01, 'FIT restores horizontal translation');
+    assert.true(Math.abs(restored.f - fitted.f) < 0.01, 'FIT restores vertical translation');
+  });
 });
