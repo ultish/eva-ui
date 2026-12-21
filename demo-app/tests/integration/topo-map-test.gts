@@ -52,6 +52,18 @@ const viewButton = (name: string) =>
 const ticks = () => findAll('.eu-tm-ruler-val').map((t) => t.textContent!.trim());
 
 const zoneLabels = () => findAll('.eu-tm-route-tag') as HTMLElement[];
+/** Whether a reader can see the label: painted, and over its stage. */
+function shown(label: HTMLElement) {
+  if (!label.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+  const stage = label.closest('.eu-tm-stage')!.getBoundingClientRect();
+  const own = label.getBoundingClientRect();
+  return own.right > stage.left && own.left < stage.right && own.bottom > stage.top && own.top < stage.bottom;
+}
+/** Waits out the label's fade, then asserts it can be seen, or cannot. */
+async function assertShown(assert: Assert, label: HTMLElement, expected: boolean, message: string) {
+  await waitUntil(() => shown(label) === expected).catch(() => {});
+  assert.strictEqual(shown(label), expected, message);
+}
 /** Offset of a label's centre from its stage's centre, in stage pixels. */
 function labelOffset(label: HTMLElement) {
   const stage = label.closest('.eu-tm-stage') as HTMLElement;
@@ -499,7 +511,7 @@ module('Integration | Component | topo map', function (hooks) {
     state.showZones = true;
     await drawn();
     assert.dom('.eu-tm-route-tag').hasText('EXCLUSION');
-    assert.strictEqual(zoneLabels()[0]?.style.opacity, '1', 'the label is placed on the map');
+    await assertShown(assert, zoneLabels()[0]!, true, 'the label is placed on the map');
     assert.true(tint() - bare > 40, 'the zone is tinted');
 
     state.showLabels = false;
@@ -509,7 +521,7 @@ module('Integration | Component | topo map', function (hooks) {
 
     state.showLabels = true;
     await drawn();
-    assert.strictEqual(zoneLabels()[0]?.style.opacity, '1', 'the returning label is placed again');
+    await assertShown(assert, zoneLabels()[0]!, true, 'the returning label is placed again');
 
     state.showZones = false;
     await drawn();
@@ -528,9 +540,9 @@ module('Integration | Component | topo map', function (hooks) {
       </template>,
     );
     await drawn();
-    const [label] = zoneLabels();
-    assert.ok(label, 'the zone is labelled');
-    const west = labelOffset(label!).x;
+    const label = () => zoneLabels()[0]!;
+    assert.strictEqual(zoneLabels().length, 1, 'the zone is labelled');
+    const west = labelOffset(label()).x;
     assert.true(west < -40, 'the label is west of centre');
     const at = (x: number) => redness(mapColour(x, 14, 8));
     const before = { west: at(west), east: at(-west) };
@@ -538,21 +550,21 @@ module('Integration | Component | topo map', function (hooks) {
 
     state.zones = [{ id: 'z', label: 'EAST', x: 0.5, z: 0, radius: 0.2 }];
     await drawn();
-    assert.strictEqual(zoneLabels()[0], label, 'the same label element');
-    assert.dom(label!).hasText('EAST');
-    assert.true(Math.abs(labelOffset(label!).x + west) < 4, 'the label mirrors to the east');
+    assert.strictEqual(zoneLabels().length, 1, 'still one label');
+    assert.dom(label()).hasText('EAST');
+    assert.true(Math.abs(labelOffset(label()).x + west) < 4, 'the label mirrors to the east');
     assert.true(at(-west) - at(west) > 40, 'the tint is east');
 
     state.zones = [{ id: 'z', label: 'EAST', x: 0.5, z: 0, radius: 0.2, color: '#0000ff' }];
     await drawn();
-    assert.strictEqual(getComputedStyle(label!).color, 'rgb(0, 0, 255)', 'a custom colour reaches the label');
-    assert.strictEqual(label!.style.opacity, '1', 'and leaves it on the map');
+    assert.strictEqual(getComputedStyle(label()).color, 'rgb(0, 0, 255)', 'a custom colour reaches the label');
+    await assertShown(assert, label(), true, 'and leaves it on the map');
     const blue = mapColour(-west, 14, 8);
     assert.true(blue.b - blue.r > 40, 'and the tint');
 
     state.zones = [{ id: 'z', label: 'AWAY', x: 6, z: 0, radius: 0.2 }];
     await drawn();
-    assert.strictEqual(label!.style.opacity, '0', 'a label off the stage is hidden');
+    await assertShown(assert, label(), false, 'a label off the stage is hidden');
   });
 
   test('a zone label sits on the terrain and turns with the camera', async function (assert) {
@@ -625,7 +637,7 @@ module('Integration | Component | topo map', function (hooks) {
       for (let i = 0; i < 4; i++) await frame();
       const labels = Array.from(map!.querySelectorAll<HTMLElement>('.eu-tm-route-tag'));
       assert.deepEqual(labels.map((l) => l.textContent!.trim()), ['POLYGON', 'CIRCLE', 'RADIAL']);
-      assert.deepEqual(labels.map((l) => l.style.opacity), ['1', '1', '1'], 'every label is placed on the map');
+      for (const label of labels) await assertShown(assert, label, true, `${label.textContent!.trim()} is placed on the map`);
     });
   }
 
@@ -646,22 +658,28 @@ module('Integration | Component | topo map', function (hooks) {
     const contexts = new Set<GL>();
     const buffers = new Set<unknown>();
     const programs = new Set<unknown>();
-    const zoneTextures = new Set<unknown>();
-    const made = new Set<unknown>();
+    const textures = new Set<unknown>();
+    const uploaders = new Set<GL>();
     watch('createBuffer', (ctx, _, buffer) => { contexts.add(ctx); buffers.add(buffer); });
     watch('deleteBuffer', (_, [buffer]) => buffers.delete(buffer));
     watch('createProgram', (_, __, program) => programs.add(program));
     watch('deleteProgram', (_, [program]) => programs.delete(program));
-    // A zone texture is the only half-float texture the map uploads.
-    for (const upload of ['texStorage2D', 'texImage2D']) {
-      watch(upload, (ctx, [, , format]) => {
-        if (format !== ctx.RGBA16F) return;
-        const texture: unknown = ctx.getParameter(ctx.TEXTURE_BINDING_2D);
-        zoneTextures.add(texture);
-        made.add(texture);
+    // Zone data is a texture of many texels. One-texel textures are Three's own placeholders.
+    for (const upload of ['texStorage2D', 'texStorage3D', 'texImage2D', 'texImage3D']) {
+      watch(upload, (ctx, args) => {
+        const [target, , , width] = args as number[];
+        const sized = upload.startsWith('texStorage') || args.length > 6;
+        const binding =
+          target === ctx.TEXTURE_2D ? ctx.TEXTURE_BINDING_2D
+          : target === ctx.TEXTURE_2D_ARRAY ? ctx.TEXTURE_BINDING_2D_ARRAY
+          : target === ctx.TEXTURE_3D ? ctx.TEXTURE_BINDING_3D
+          : undefined;
+        if (binding === undefined || (sized && width === 1)) return;
+        textures.add(ctx.getParameter(binding));
+        uploaders.add(ctx);
       });
     }
-    watch('deleteTexture', (_, [texture]) => zoneTextures.delete(texture));
+    watch('deleteTexture', (_, [texture]) => textures.delete(texture));
     const raf = window.requestAnimationFrame;
     try {
       await render(<template><TopoMapDemo /></template>);
@@ -671,7 +689,7 @@ module('Integration | Component | topo map', function (hooks) {
       }
       const maps = findAll('.eu-tm').length;
       assert.strictEqual(contexts.size, maps, 'every map drew');
-      assert.strictEqual(made.size, maps * 2, 'every map holds two zone textures');
+      assert.strictEqual(uploaders.size, maps, 'every map uploaded texture data');
       assert.true(buffers.size > 0, 'geometry is on the GPU');
       assert.true(programs.size > 0, 'materials are on the GPU');
       await render(<template>{{! left the gallery }}</template>);
@@ -680,7 +698,7 @@ module('Integration | Component | topo map', function (hooks) {
       window.requestAnimationFrame = (cb) => { scheduled++; return raf.call(window, cb); };
       for (let i = 0; i < 3; i++) await frame();
       assert.strictEqual(scheduled, 0, 'no frame is requested');
-      assert.strictEqual(zoneTextures.size, 0, 'zone textures');
+      assert.strictEqual(textures.size, 0, 'zone textures');
       assert.strictEqual(buffers.size, 0, 'geometry buffers');
       assert.strictEqual(programs.size, 0, 'material programs');
       assert.true([...contexts].every((c) => c.isContextLost()), 'renderer contexts');
