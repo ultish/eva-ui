@@ -29,7 +29,7 @@ grep -Eq '^# fail +0$' "$log"
 grep -Fxq '# ok' "$log"
 grep -Fxq 'progress: ok' "$log"
 grep -F -- '- [ ] Logic Flow (' PLAN.md
-! grep -Eq '^- \[x\] Logic Flow \(' PLAN.md
+test "$(grep -Ec '^- \[x\] Logic Flow \(' PLAN.md)" -eq 0
 ```
 
 The render test checks six nodes, 90 cells, seven SVG links, two listings and the
