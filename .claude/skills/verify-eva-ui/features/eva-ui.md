@@ -75,6 +75,14 @@ EVA_TEST_FILTER='/^(?:Acceptance \| instruments|Integration \| sync|Unit \| sync
 
 Expect `# fail  0`, `# ok` and `progress: ok`. The gallery test drives Scenario in Sync Block and Offset Strips. The rendering tests share a model between the two, switch Original, Modern and Mono in place, and check that an explicit offset change redraws the history once under reduced motion. They also check that changes to scenario and spread move the rendered NOW point within and across a 50ms sample boundary. At 716px and 342px they read both threshold edges in each row and sample each history stroke's computed clip region on either side of both edges. The NOW tick matches the earlier time ticks in all three themes.
 
+For Topo Map, run the browser tests for the local elevation matrix and the flat datum ruler:
+
+```sh
+EVA_TEST_FILTER='Integration | Component | topo map' pnpm --dir demo-app test
+```
+
+Expect `# fail  0`, `# ok`, and `progress: ok`. The matrix's Northeast High and Southwest Low callouts report +0.50, -0.50 at 1,400M and -0.50, +0.50 at -200M. The ruler spans those two elevations. The flat datum test checks the marker-derived range, the default range, and the explicit range override.
+
 A scoped style check does not read the other components' oracle files, so a change that breaks another component's style is not seen. That is the price of scoping; `--all` reads everything. Use `--all` when the change touches theme variables or shared code (the plan already does), when a scoped run is green but the page looks wrong, and before the last hand-off.
 
 ## Parallel themes and `--serial`

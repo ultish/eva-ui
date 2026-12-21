@@ -2,5 +2,5 @@ export { default as EvaSystemMap, type EvaSystemMapSignature, } from './componen
 export { default as SystemMapCascade, type SystemMapCascadeOptions, } from './system-map-cascade.ts';
 export { SYSTEM_MAP_STEP_MS, systemMapFail, systemMapFleet, systemMapKubernetes, systemMapTriad, type EvaSystemMapData, type SystemMapAlert, type SystemMapGroup, type SystemMapLayout, type SystemMapLink, type SystemMapNode, type SystemMapPlate, type SystemMapStatus, type SystemMapVerdict, } from './system-map-model.ts';
 export { default as EvaTopoMap, type EvaTopoMapSignature, } from './components/topo-map';
-export { generateCustomElevation, type EvaTopoMarker, type EvaTopoReadout, type EvaTopoSpike, type TopoSurface, type TopoTone, type TopoViewPreset, } from './topo-map-core.ts';
+export { generateCustomElevation, type EvaTopoMarker, type EvaTopoReadout, type EvaTopoSpike, type TopoGridSurface, type TopoSurface, type TopoTone, type TopoViewPreset, } from './topo-map-core.ts';
 //# sourceMappingURL=index.d.ts.map
