@@ -1,5 +1,5 @@
 import { hash } from '@ember/helper';
-import { EvaTopoMap, type EvaTopoMarker, type EvaTopoSpike, type TopoSurface } from 'eva-ember-topo';
+import { EvaTopoMap, type EvaTopoMarker, type EvaTopoSpike, type TopoGridSurface, type TopoSurface } from 'eva-ember-topo';
 import Specimen from './specimen.gts';
 
 const TERRAIN: TopoSurface = {
@@ -27,6 +27,22 @@ const READOUTS = [
   { label: 'SIG', value: '0.94', progress: 0.94, tone: 'mint' as const },
 ];
 
+const MATRIX: TopoGridSurface = {
+  type: 'grid',
+  data: [
+    [420, 520, 760, 1120, 920],
+    [350, 460, 920, 1400, 1180],
+    [180, 240, 510, 880, 710],
+    [-80, -200, 100, 340, 480],
+    [0, -120, 60, 180, 300],
+  ],
+};
+
+const MATRIX_MARKERS: EvaTopoMarker[] = [
+  { id: 'high', label: 'NORTHEAST HIGH', x: 0.5, z: -0.5, tone: 'amber' },
+  { id: 'low', label: 'SOUTHWEST LOW', x: -0.5, z: 0.5, tone: 'mint' },
+];
+
 <template>
   <Specimen @name="topo-map" @title="Topo Map">
     <div class="w-full flex flex-col gap-2">
@@ -42,6 +58,18 @@ const READOUTS = [
         @elevationRuler={{true}}
         @header={{hash title="TOPOLOGY" jp="地形図" subtitle="GEOFRONT SECTOR 07" badge="LIVE" badgeTone="red"}}
         @footer="CONTOUR INTERVAL 150M · DATUM MSL"
+      />
+    </div>
+    <div class="w-full flex flex-col gap-2">
+      <h3 class="text-xs uppercase tracking-widest text-base-content/60">
+        Local elevation matrix · Northeast high, southwest low
+      </h3>
+      <EvaTopoMap
+        @ariaLabel="Local elevation matrix"
+        @surface={{MATRIX}}
+        @markers={{MATRIX_MARKERS}}
+        @height={{320}}
+        @elevationRuler={{true}}
       />
     </div>
     <div class="w-full flex flex-col gap-2">
