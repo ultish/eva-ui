@@ -10,10 +10,12 @@ import {
   MAX_SPIKES,
   planeHalfDims,
   resolveSyncSurface,
+  resolveZones,
   type EvaTopoHeader,
   type EvaTopoMarker,
   type EvaTopoReadout,
   type EvaTopoSpike,
+  type EvaTopoZone,
   type NormalizedSpike,
   type TopoSurface,
   type TopoTone,
@@ -35,6 +37,12 @@ export interface EvaTopoMapSignature {
     spikes?: EvaTopoSpike[];
     markers?: EvaTopoMarker[];
     showMarkers?: boolean;
+    /** Up to 8 polygon, circle or radial zones draped on the terrain, in plane space [-1..1] */
+    zones?: EvaTopoZone[];
+    /** Draws the zones and their labels (default true) */
+    showZones?: boolean;
+    /** Shows the zone labels (default true) */
+    showLabels?: boolean;
     tooltip?: 'hover' | 'click' | false;
     selectedMarkerId?: string | null;
     defaultSelectedMarkerId?: string | null;
@@ -106,6 +114,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
 
   private engine: TopoEngine | null = null;
   private buttons = new Map<string, HTMLElement>();
+  private zoneLabels = new Map<string, HTMLElement>();
 
   get activeView(): TopoViewPreset {
     return this.args.view ?? this.internalView;
@@ -125,6 +134,9 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
   }
   get showMarkers() {
     return this.args.showMarkers ?? true;
+  }
+  get showLabels() {
+    return this.args.showLabels ?? true;
   }
   get tooltip() {
     return this.args.tooltip ?? 'hover';
@@ -215,6 +227,10 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     }));
   }
 
+  @cached get zones() {
+    return (this.args.showZones ?? true) ? resolveZones(this.args.zones ?? [], this.args.surface) : [];
+  }
+
   @cached get scene(): EngineScene {
     const [halfW, halfD] = planeHalfDims(this.surface.aspect);
     const [min] = this.surface.range;
@@ -237,6 +253,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
       spikes: this.spikes,
       markers: this.markers,
       showMarkers: this.showMarkers,
+      zones: this.zones,
       autoRotate: this.args.autoRotate ?? false,
       yaw: this.args.yaw ?? 22,
       pitch: this.args.pitch,
@@ -255,6 +272,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
       callout: () => stage.querySelector<HTMLElement>('.eu-tm-callout'),
       leader: () => stage.querySelector<SVGPathElement>('.eu-tm-leader-path'),
       markerButtons: () => this.buttons,
+      zoneLabels: () => this.zoneLabels,
       tipId: () => this.displayedId,
       pinnedId: () => this.pinnedId,
       hasTopRight: () => this.hasTopRight,
@@ -275,6 +293,14 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     this.buttons.set(id, el);
     this.engine?.markDirty();
     return () => this.buttons.delete(id);
+  });
+
+  /** The engine writes opacity and transform on the label, so its colour is set here, not in a style attribute. */
+  zoneLabel = modifier((el: HTMLElement, [key, color]: [string, string | undefined]) => {
+    el.style.color = color ?? '';
+    this.zoneLabels.set(key, el);
+    this.engine?.markDirty();
+    return () => this.zoneLabels.delete(key);
   });
 
   pickView = (view: TopoViewPreset) => {
@@ -426,6 +452,19 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
           <svg class="eu-tm-leader-svg" aria-hidden="true">
             <path class="eu-tm-leader-path" data-tone={{this.displayedTone}} style="opacity: 0"></path>
           </svg>
+
+          {{#if this.showLabels}}
+            {{#each this.zones key="key" as |z|}}
+              {{#if z.label}}
+                <span
+                  class="eu-tm-route-tag"
+                  data-tone={{if z.tone z.tone "red"}}
+                  style="opacity: 0"
+                  {{this.zoneLabel z.key z.color}}
+                >{{z.label}}</span>
+              {{/if}}
+            {{/each}}
+          {{/if}}
 
           {{#if this.showMarkers}}
             {{#each this.markers key="id" as |m|}}

@@ -49,7 +49,7 @@ The form parts also read pseudo-elements, the range's shadow-tree track and thum
 
 The sync fixtures read a two-column plot grid at 1440px and a one-column grid with an 18px row gap at 390px. The standalone strips are 716px wide in the desktop pass and 342px wide in the compact pass. Both passes record the paint of the threshold edges, paired history strokes, and NOW tick and label. The [rendering tests](eva-ui.md) check the geometry and clip bindings in the Ember component.
 
-The Topo Map oracle reads the matrix and flat datum at both widths in all three themes. The matrix fixture includes the pinned callout and right-edge ruler. The flat fixture includes the canvas box over which WebGL draws the level grid and frame. After updating the oracle, run `node scripts/check-gaps.mjs`. It ends with `gaps: ok` when every emitted gap has a reason in §H of `docs/COVERAGE.md` and every row still matches a gap.
+The Topo Map oracle reads the matrix, flat datum and zone labels at both widths in all three themes. The matrix fixture includes the pinned callout and right-edge ruler. The flat fixture includes the canvas box over which WebGL draws the level grid and frame. The zones fixture reads a label in each of the five tones; the [rendering tests](eva-ui.md) read the zone tint itself. After updating the oracle, run `node scripts/check-gaps.mjs`. It ends with `gaps: ok` when every emitted gap has a reason in §H of `docs/COVERAGE.md` and every row still matches a gap.
 
 ## Driving the manual live comparison
 

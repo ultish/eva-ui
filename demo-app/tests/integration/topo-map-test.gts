@@ -432,7 +432,9 @@ module('Integration | Component | topo map', function (hooks) {
     state.showZones = false;
     await render(
       <template>
-        <EvaTopoMap @surface={{SURFACE}} @relief={{0.1}} @view="top" @zones={{state.zones}} @showZones={{state.showZones}} @height={{480}} />
+        <div style="width: 480px">
+          <EvaTopoMap @surface={{SURFACE}} @relief={{0.1}} @view="top" @zones={{state.zones}} @showZones={{state.showZones}} @height={{480}} />
+        </div>
       </template>,
     );
     await drawn();
@@ -451,7 +453,6 @@ module('Integration | Component | topo map', function (hooks) {
     state.showZones = true;
     await drawn();
     assert.strictEqual(zoneLabels().length, 1, 'the labelled zone has its label');
-    if (!zoneLabels()[0]) return;
     const unit = labelOffset(zoneLabels()[0]!).x / 0.5;
     assert.true(unit > 50, 'the map is large enough to sample');
     const read = () =>
@@ -470,7 +471,8 @@ module('Integration | Component | topo map', function (hooks) {
       assert.false(tinted(name).includes(true), `${name} is bare terrain`);
     }
     const steps = tinted('radial, steps');
-    assert.true(steps.includes(true) && steps.includes(false), 'the radial edge steps in and out by sector');
+    assert.true(steps.includes(true), 'some radial sectors reach out');
+    assert.true(steps.includes(false), 'and some stop short');
   });
 
   test('zones and their labels have separate settings', async function (assert) {
@@ -520,14 +522,15 @@ module('Integration | Component | topo map', function (hooks) {
     state.zones = [{ id: 'z', label: 'WEST', x: -0.5, z: 0, radius: 0.2 }];
     await render(
       <template>
-        <EvaTopoMap @surface={{SURFACE}} @view="top" @zones={{state.zones}} @height={{320}} />
+        <div style="width: 480px">
+          <EvaTopoMap @surface={{SURFACE}} @relief={{0.1}} @view="top" @zones={{state.zones}} @height={{480}} />
+        </div>
       </template>,
     );
     await drawn();
     const [label] = zoneLabels();
     assert.ok(label, 'the zone is labelled');
-    if (!label) return;
-    const west = labelOffset(label).x;
+    const west = labelOffset(label!).x;
     assert.true(west < -40, 'the label is west of centre');
     const at = (x: number) => redness(mapColour(x, 14, 8));
     const before = { west: at(west), east: at(-west) };
@@ -536,20 +539,20 @@ module('Integration | Component | topo map', function (hooks) {
     state.zones = [{ id: 'z', label: 'EAST', x: 0.5, z: 0, radius: 0.2 }];
     await drawn();
     assert.strictEqual(zoneLabels()[0], label, 'the same label element');
-    assert.dom(label).hasText('EAST');
-    assert.true(Math.abs(labelOffset(label).x + west) < 4, 'the label mirrors to the east');
+    assert.dom(label!).hasText('EAST');
+    assert.true(Math.abs(labelOffset(label!).x + west) < 4, 'the label mirrors to the east');
     assert.true(at(-west) - at(west) > 40, 'the tint is east');
 
     state.zones = [{ id: 'z', label: 'EAST', x: 0.5, z: 0, radius: 0.2, color: '#0000ff' }];
     await drawn();
-    assert.strictEqual(getComputedStyle(label).color, 'rgb(0, 0, 255)', 'a custom colour reaches the label');
-    assert.strictEqual(label.style.opacity, '1', 'and leaves it on the map');
+    assert.strictEqual(getComputedStyle(label!).color, 'rgb(0, 0, 255)', 'a custom colour reaches the label');
+    assert.strictEqual(label!.style.opacity, '1', 'and leaves it on the map');
     const blue = mapColour(-west, 14, 8);
     assert.true(blue.b - blue.r > 40, 'and the tint');
 
     state.zones = [{ id: 'z', label: 'AWAY', x: 6, z: 0, radius: 0.2 }];
     await drawn();
-    assert.strictEqual(label.style.opacity, '0', 'a label off the stage is hidden');
+    assert.strictEqual(label!.style.opacity, '0', 'a label off the stage is hidden');
   });
 
   test('a zone label sits on the terrain and turns with the camera', async function (assert) {
@@ -581,71 +584,84 @@ module('Integration | Component | topo map', function (hooks) {
     const state = new State();
     state.zones = [{ id: 'z', label: 'ZONE', x: 0, z: 0, radius: 0.5, tone: 'red' }];
     await render(
-      <template><EvaTopoMap @surface={{SURFACE}} @view="top" @zones={{state.zones}} @showZones={{state.showZones}} @height={{320}} /></template>,
+      <template>
+        <div style="width: 480px">
+          <EvaTopoMap @surface={{SURFACE}} @relief={{0.1}} @view="top" @zones={{state.zones}} @showZones={{state.showZones}} @height={{480}} />
+        </div>
+      </template>,
     );
-    for (const [theme, bed, colour, hue] of [
-      ['eva-original', '#020503', 'rgb(227, 28, 24)', true],
-      ['eva-modern', '#121215', 'rgb(232, 65, 37)', true],
-      ['eva-mono', '#121212', 'rgb(255, 255, 255)', false],
+    // Half of the 240px from the centre to the map's edge.
+    const edge = () => mapColour(0, 120);
+    for (const [theme, bed, colour, expected] of [
+      ['eva-original', '#020503', 'rgb(227, 28, 24)', 'red'],
+      ['eva-modern', '#121215', 'rgb(232, 65, 37)', 'red'],
+      ['eva-mono', '#121212', 'rgb(255, 255, 255)', 'grey'],
     ] as const) {
       document.documentElement.dataset.theme = theme;
       await waitUntil(() => canvasOf().dataset['skin'] === bed, { timeout: 4000 });
       state.showZones = true;
       await drawn();
       assert.dom('.eu-tm-route-tag').exists();
-      if (!zoneLabels()[0]) return;
       assert.strictEqual(getComputedStyle(zoneLabels()[0]!).color, colour, `${theme} label`);
-      const on = mapColour(0, 60);
+      const on = edge();
       state.showZones = false;
       await drawn();
-      const off = mapColour(0, 60);
-      assert.true(on.r - off.r > 20, `${theme}: the zone lights the terrain`);
-      assert.strictEqual(redness(on) > 40, hue, `${theme}: ${hue ? 'red' : 'grey'} tint`);
+      const off = edge();
+      assert.true(on.r - off.r > 15, `${theme}: the zone's edge lights the terrain`);
+      const spread = Math.max(on.r, on.g, on.b) - Math.min(on.r, on.g, on.b);
+      const tint = redness(on) - redness(off) > 30 ? 'red' : spread < 3 ? 'grey' : 'other';
+      assert.strictEqual(tint, expected, `${theme} tint`);
     }
   });
 
-  test('the gallery drapes a polygon, a circle and a radial zone', async function (assert) {
-    await render(<template><div style="width: 716px"><TopoMapDemo /></div></template>);
-    const map = find('[aria-label="Draped zones"]');
-    assert.ok(map, 'the gallery offers a zoned map');
-    if (!map) return;
-    map.scrollIntoView();
-    await waitUntil(() => map.querySelector('canvas[data-painted]'), { timeout: 4000 });
-    await frame();
-    const labels = Array.from(map.querySelectorAll<HTMLElement>('.eu-tm-route-tag'));
-    assert.deepEqual(labels.map((l) => l.textContent!.trim()), ['POLYGON', 'CIRCLE', 'RADIAL']);
-    assert.deepEqual(labels.map((l) => l.style.opacity), ['1', '1', '1'], 'every label is placed on the map');
-  });
+  for (const width of [716, 342]) {
+    test(`the gallery drapes a polygon, a circle and a radial zone at ${width}px`, async function (assert) {
+      const box = `width: ${width}px`;
+      await render(<template><div style={{box}}><TopoMapDemo /></div></template>);
+      const map = find('[aria-label="Draped zones"]');
+      assert.ok(map, 'the gallery offers a zoned map');
+      map!.scrollIntoView();
+      await waitUntil(() => map!.querySelector('canvas[data-painted]'), { timeout: 4000 });
+      for (let i = 0; i < 4; i++) await frame();
+      const labels = Array.from(map!.querySelectorAll<HTMLElement>('.eu-tm-route-tag'));
+      assert.deepEqual(labels.map((l) => l.textContent!.trim()), ['POLYGON', 'CIRCLE', 'RADIAL']);
+      assert.deepEqual(labels.map((l) => l.style.opacity), ['1', '1', '1'], 'every label is placed on the map');
+    });
+  }
 
   test('leaving the gallery deletes every zone texture, buffer and program it made', async function (assert) {
-    const gl = WebGL2RenderingContext.prototype;
-    const native = {
-      createBuffer: gl.createBuffer, deleteBuffer: gl.deleteBuffer,
-      createProgram: gl.createProgram, deleteProgram: gl.deleteProgram,
-      texImage2D: gl.texImage2D, texStorage2D: gl.texStorage2D, deleteTexture: gl.deleteTexture,
+    type GL = WebGL2RenderingContext;
+    const proto = WebGL2RenderingContext.prototype as unknown as Record<string, (this: GL, ...args: unknown[]) => unknown>;
+    const native = new Map<string, (typeof proto)[string]>();
+    /** Report each call of a GL method, with its arguments and result. */
+    const watch = (name: string, seen: (ctx: GL, args: unknown[], result: unknown) => void) => {
+      const call = proto[name]!;
+      native.set(name, call);
+      proto[name] = function (...args) {
+        const result = call.apply(this, args);
+        seen(this, args, result);
+        return result;
+      };
     };
-    const contexts = new Set<WebGL2RenderingContext>();
-    const buffers = new Set<WebGLBuffer>();
-    const programs = new Set<WebGLProgram>();
-    const zoneTextures = new Set<WebGLTexture>();
-    let zoneTexturesMade = 0;
+    const contexts = new Set<GL>();
+    const buffers = new Set<unknown>();
+    const programs = new Set<unknown>();
+    const zoneTextures = new Set<unknown>();
+    const made = new Set<unknown>();
+    watch('createBuffer', (ctx, _, buffer) => { contexts.add(ctx); buffers.add(buffer); });
+    watch('deleteBuffer', (_, [buffer]) => buffers.delete(buffer));
+    watch('createProgram', (_, __, program) => programs.add(program));
+    watch('deleteProgram', (_, [program]) => programs.delete(program));
     // A zone texture is the only half-float texture the map uploads.
-    const upload = (ctx: WebGL2RenderingContext, format: number) => {
-      const texture = ctx.getParameter(ctx.TEXTURE_BINDING_2D) as WebGLTexture | null;
-      if (format !== ctx.RGBA16F || !texture || zoneTextures.has(texture)) return;
-      zoneTextures.add(texture);
-      zoneTexturesMade++;
-    };
-    gl.createBuffer = function () { const b = native.createBuffer.call(this); contexts.add(this); buffers.add(b); return b; };
-    gl.deleteBuffer = function (b) { if (b) buffers.delete(b); native.deleteBuffer.call(this, b); };
-    gl.createProgram = function () { const p = native.createProgram.call(this); programs.add(p); return p; };
-    gl.deleteProgram = function (p) { if (p) programs.delete(p); native.deleteProgram.call(this, p); };
-    gl.texStorage2D = function (...args) { upload(this, args[2]); native.texStorage2D.apply(this, args); };
-    gl.texImage2D = function (this: WebGL2RenderingContext, ...args: unknown[]) {
-      upload(this, args[2] as number);
-      (native.texImage2D as (...a: unknown[]) => void).apply(this, args);
-    } as typeof gl.texImage2D;
-    gl.deleteTexture = function (t) { if (t) zoneTextures.delete(t); native.deleteTexture.call(this, t); };
+    for (const upload of ['texStorage2D', 'texImage2D']) {
+      watch(upload, (ctx, [, , format]) => {
+        if (format !== ctx.RGBA16F) return;
+        const texture: unknown = ctx.getParameter(ctx.TEXTURE_BINDING_2D);
+        zoneTextures.add(texture);
+        made.add(texture);
+      });
+    }
+    watch('deleteTexture', (_, [texture]) => zoneTextures.delete(texture));
     const raf = window.requestAnimationFrame;
     try {
       await render(<template><TopoMapDemo /></template>);
@@ -655,8 +671,9 @@ module('Integration | Component | topo map', function (hooks) {
       }
       const maps = findAll('.eu-tm').length;
       assert.strictEqual(contexts.size, maps, 'every map drew');
-      assert.strictEqual(zoneTexturesMade, maps * 2, 'every map holds two zone textures');
-      assert.true(buffers.size > 0 && programs.size > 0, 'geometry and materials are on the GPU');
+      assert.strictEqual(made.size, maps * 2, 'every map holds two zone textures');
+      assert.true(buffers.size > 0, 'geometry is on the GPU');
+      assert.true(programs.size > 0, 'materials are on the GPU');
       await render(<template>{{! left the gallery }}</template>);
       await frame();
       let scheduled = 0;
@@ -669,7 +686,7 @@ module('Integration | Component | topo map', function (hooks) {
       assert.true([...contexts].every((c) => c.isContextLost()), 'renderer contexts');
     } finally {
       window.requestAnimationFrame = raf;
-      Object.assign(gl, native);
+      for (const [name, call] of native) proto[name] = call;
     }
   });
 });
