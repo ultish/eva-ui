@@ -24,7 +24,6 @@ export default {
       'template-registry.js',
     ]),
 
-    // Re-exported into the app tree, so `@service theme` resolves.
     addon.appReexports([
       'components/**/*.js',
       'helpers/**/*.js',

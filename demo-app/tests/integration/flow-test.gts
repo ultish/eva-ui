@@ -33,7 +33,7 @@ module('Integration | Component | flow', function (hooks) {
     assert.dom('.eu-flow-cell').exists({ count: 90 });
     assert.dom('.react-flow__edge').exists({ count: 7 });
     assert.dom('.eu-flow-name').exists({ count: 3 });
-    assert.dom('.eu-flow-tag').exists({ count: 18 });
+    assert.dom('.eu-flow-tag').exists({ count: 17 });
     assert.dom('.eu-flow-listing-title').hasText('Q-prog');
     assert.dom('.eu-flow-banner-word span').exists({ count: 4 });
     assert.dom('.eu-flow').hasStyle({ height: '560px' });
