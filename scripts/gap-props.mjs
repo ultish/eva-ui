@@ -24,3 +24,8 @@ export const EXTRA = new Set([
   'textDecorationThickness', 'textUnderlineOffset',
   'content', 'overflowX', 'overflowY', 'left', 'top', 'appearance', 'transitionTimingFunction', 'transition',
 ]);
+
+export function reportsGap(component, prop) {
+  return component === 'topo-map' || GAP_PROPS.has(prop) || EXTRA.has(prop) ||
+    prop.startsWith('reduced.') || prop.startsWith('attr.');
+}

@@ -18,7 +18,7 @@ import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
 import { eachTheme } from './themes.mjs';
-import { GAP_PROPS, EXTRA } from './gap-props.mjs';
+import { reportsGap } from './gap-props.mjs';
 import { COMPONENTS, THEMES, fixtureHtml } from '../fixtures/style/parts.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -177,6 +177,9 @@ function documents(cssName) {
   const syncCSS = selected.some(({ name }) => name === 'sync-block' || name === 'offset-strips')
     ? '<link rel="stylesheet" href="/reference/evangelion-sync.css">'
     : '';
+  const topoCSS = selected.some(({ name }) => name === 'topo-map')
+    ? '<link rel="stylesheet" href="/reference/evangelion-topo-map.css">'
+    : '';
   const flowCSS = selected.some(({ name }) => name === 'flow')
     ? '<link rel="stylesheet" href="/reference/evangelion-flow.css">'
     : '';
@@ -200,6 +203,7 @@ function documents(cssName) {
 <link rel="stylesheet" href="/reference/evangelion-emergency.css">
 <link rel="stylesheet" href="/reference/evangelion-connectors.css">
 ${syncCSS}
+${topoCSS}
 ${flowCSS}
 <body><div class="eva-root"><div class="eu-shell" id="shell">${group('reference')}</div></div>`,
     demo: `${shell}
@@ -275,7 +279,7 @@ function focused() {
   const frame = document.activeElement;
   if (!frame || !frame.contentDocument) return null;
   const el = frame.contentDocument.activeElement;
-  const name = el && el.dataset && (el.dataset.part || el.dataset.focusPart);
+  const name = el && el.dataset && (el.dataset.focusPart || el.dataset.part);
   if (!name) return null;
   // only parts that ask for a ring count towards the Tab loop's target
   const component = el.closest('[data-component]').dataset.component;
@@ -634,8 +638,9 @@ try {
       });
       const focus = {};
       const want = selected
-        .flatMap((component) => component.parts.filter((part) => part.focus))
-        .reduce((count, part) => count + (part.reference ? 2 : 1), 0);
+        .flatMap((component) => component.parts.filter((part) => part.focus && !(part.desktopOnly && viewport.name === '390'))
+          .map((part) => component.specimens?.reference || part.reference ? 2 : 1))
+        .reduce((total, count) => total + count, 0);
       const seen = () => {
         let count = 0;
         for (const parts of Object.values(focus)) {
@@ -714,7 +719,7 @@ try {
             for (const [prop, reference, demo] of pairs) {
               if (reference === demo) continue;
               gaps++;
-              if (GAP_PROPS.has(prop) || EXTRA.has(prop) || prop.startsWith('reduced.') || prop.startsWith('attr.')) {
+              if (reportsGap(component.name, prop)) {
                 console.log(
                   `gap ${component.name} ${theme} ${width} ${part} ${prop}\n  reference ${reference}\n  demo      ${demo}`,
                 );

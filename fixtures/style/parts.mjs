@@ -490,7 +490,7 @@ const SURFACES = [
 // Only the marked element may take Tab: the loop in check-styles has a fixed budget.
 const quiet = (html) =>
   html.replace(/<button\b[^>]*>|<[^>]*tabindex="0"[^>]*>/g, (tag) => (tag.includes(' %') ? tag : tag.replace(/ tabindex="0"/, '').replace(/^<(\w+)/, '<$1 tabindex="-1"')));
-const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips'].map((n) => `[data-component="${n}"]`).join(', ');
+const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'topo-map'].map((n) => `[data-component="${n}"]`).join(', ');
 // Scoped to these components, so the other oracles read what they read before.
 // The page's reset: border-box, buttons inherit type. The reference page also has the
 // browser's 8px body margin, which the demo's reset removes; undo it there so a width in
@@ -989,7 +989,96 @@ flowPart('zoom', '<div class="eu-flow-controls react-flow__controls"><button cla
   [...FLOW_BOX, 'transform'], { focus: true, press: true });
 const FLOW = { name: 'flow', parts: FLOW_PARTS };
 
-const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS, FLOW];
+const TOPO_BOX = [...BOX, 'display'];
+const TOPO_POSITION = ['position', 'top', 'right', 'bottom', 'left'];
+const TOPO_BUTTON = [...TOPO_BOX, 'appearance', 'transitionTimingFunction', 'webkitTapHighlightColor', 'attr.aria-pressed'];
+
+function topoSpecimen(name, height) {
+  const matrix = name === 'matrix';
+  const mark = (part) => ` data-part="${name}-${part}"`;
+  const elevationTicks = ['+1,400M', '+1,000M', '+600M', '+200M', '-200M'];
+  const buttons = ['3D', 'TOP', 'LOW', '−', '+'].map((text, i) => {
+    const state = ['3d', 'top', 'low', 'zoom-out', 'zoom-in'][i];
+    const attrs = i < 3 ? `aria-pressed="${i === (matrix ? 1 : 0)}"` : 'style="padding: 6px 8px"';
+    return `<button class="eu-tm-view-btn" type="button" ${attrs}${mark(state)}>${text}</button>`;
+  }).join('');
+  return `<div class="eu-tm" data-interactive${mark('root')}>
+    <div class="eu-tm-stage" style="height: ${height}px"${mark('stage')}>
+      <canvas class="eu-tm-canvas" data-bloom aria-hidden="true"${mark('canvas')}></canvas>
+      <div class="eu-tm-floating-views" role="group" aria-label="Viewport controls"${mark('views')}>${buttons}</div>
+      <div class="eu-tm-hud" data-has-top-right${mark('hud')}>
+        <svg class="eu-tm-leader-svg" aria-hidden="true"${mark('leader')}>
+          <path class="eu-tm-leader-path" data-tone="${matrix ? 'amber' : 'red'}" style="opacity: ${matrix ? 1 : 0}"${mark('leader-path')}></path>
+        </svg>
+        ${matrix ? `<button class="eu-tm-hotspot" type="button" data-tone="amber" aria-label="NORTHEAST HIGH" aria-pressed="true" data-locked style="transform: translate(50px, 85px)"${mark('high')}>
+          <span class="eu-tm-brackets" aria-hidden="true"${mark('brackets')}></span>
+        </button>
+        <button class="eu-tm-hotspot" type="button" data-tone="mint" aria-label="SOUTHWEST LOW" aria-pressed="false" style="transform: translate(50px, 210px)" data-part="matrix-low-marker matrix-marker-ring" data-focus-part="matrix-low-marker"></button>
+        <div class="eu-tm-callout" data-tone="amber" data-pinned role="status" style="opacity: 1; transform: translate(90px, 85px)"${mark('callout')}>
+          <div class="eu-tm-callout-head"${mark('callout-head')}>
+            <span class="eu-tm-callout-name"${mark('callout-name')}>NORTHEAST HIGH</span>
+            <span class="eu-tm-callout-tag"${mark('callout-tag')}>PINNED</span>
+          </div>
+          <div class="eu-tm-callout-meta"${mark('callout-meta')}>GRID +0.25, -0.25 · VAL 1,400M</div>
+        </div>
+        <div class="eu-tm-ruler" aria-hidden="true"${mark('ruler')}>${elevationTicks.map((tick, i) => {
+          const read = i === 0 ? mark : () => '';
+          return `<div class="eu-tm-ruler-tick"${read('tick')}><span class="eu-tm-ruler-bar"${read('bar')}></span><span class="eu-tm-ruler-val"${read('value')}>${tick}</span></div>`;
+        }).join('')}</div>` : `<div class="eu-tm-callout" data-tone="red" role="status" style="opacity: 0"${mark('callout')}></div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+const TOPO_MARKUP = topoSpecimen('matrix', 320) + topoSpecimen('flat', 260);
+const TOPO_MAP = {
+  name: 'topo-map',
+  specimens: {
+    reference: PAUSE_REFERENCE + TOPO_MARKUP,
+    demo: PAUSE + TOPO_MARKUP,
+  },
+  parts: [
+    ...['matrix', 'flat'].flatMap((name) => [
+      ...Object.entries({
+        root: [...TOPO_BOX, 'position', 'minWidth', 'flexDirection', 'overflow'],
+        stage: [...TOPO_BOX, 'position', 'overflow', 'attr.style'],
+        canvas: TOPO_BOX,
+        views: [...TOPO_BOX, ...TOPO_POSITION, 'zIndex'],
+        hud: [...TOPO_BOX, 'position', 'inset', 'zIndex', 'pointerEvents', 'attr.data-has-top-right'],
+        leader: [...TOPO_BOX, 'position', 'inset', 'overflow'],
+        'leader-path': ['fill', 'stroke', 'strokeWidth', 'transitionTimingFunction'],
+        callout: [...TOPO_BOX, ...TOPO_POSITION, 'minWidth', 'maxWidth', 'pointerEvents', 'willChange', 'transform', 'transitionTimingFunction'],
+      }).map(([part, props]) => ({ part: name + '-' + part, props })),
+      ...['3d', 'top', 'low', 'zoom-out', 'zoom-in'].map((part) => ({
+        part: name + '-' + part, props: TOPO_BUTTON, focus: true, press: true,
+      })),
+    ]),
+    ...Object.entries({
+      brackets: [...TOPO_BOX, 'position', 'inset', 'backgroundImage', 'backgroundPosition', 'backgroundRepeat', 'backgroundSize'],
+      'callout-head': [...TOPO_BOX, 'alignItems', 'justifyContent', 'marginBottom'],
+      'callout-name': TOPO_BOX,
+      'callout-tag': TOPO_BOX,
+      'callout-meta': [...TOPO_BOX, 'fontVariantNumeric'],
+      ruler: [...TOPO_BOX, ...TOPO_POSITION, 'flexDirection', 'alignItems', 'justifyContent'],
+      tick: [...TOPO_BOX, 'alignItems'],
+      bar: TOPO_BOX,
+      value: [...TOPO_BOX, 'fontVariantNumeric'],
+    }).map(([part, props]) => ({ part: 'matrix-' + part, props })),
+    ...['high', 'low-marker'].map((part) => ({
+      part: 'matrix-' + part,
+      props: [...TOPO_BUTTON, ...TOPO_POSITION, 'pointerEvents', 'transform'],
+      focus: true,
+      press: true,
+    })),
+    {
+      part: 'matrix-marker-ring',
+      pseudo: { reference: '::after', demo: '::after' },
+      props: [...TOPO_BOX, 'content', 'position', 'inset', 'transitionTimingFunction'],
+    },
+  ],
+};
+
+const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS, TOPO_MAP, FLOW];
 
 const COMPONENTS = [
   {

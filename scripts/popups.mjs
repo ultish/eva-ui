@@ -486,4 +486,4 @@ if (failures.length) {
   console.error(`popups: ${failures.length} failed: ${failures.join(', ')}`);
   process.exit(1);
 }
-console.log('popups: ok');
+process.stdout.write('popups: ok\n', () => process.exit(0));

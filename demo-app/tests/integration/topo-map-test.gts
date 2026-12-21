@@ -3,6 +3,7 @@ import { click, find, findAll, render, settled, triggerEvent, waitUntil } from '
 import { EvaTopoMap, type EvaTopoMarker } from 'eva-ember-topo';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
+import TopoMapDemo from 'demo-app/components/topo-map-demo.gts';
 
 const MARKERS: EvaTopoMarker[] = [
   { id: 'a', label: 'ALPHA', detail: 'first site', x: -0.3, z: 0.2, tone: 'red', altitude: 100 },
@@ -238,6 +239,35 @@ module('Integration | Component | topo map', function (hooks) {
     const rows = findAll('.eu-tm-readout-row');
     assert.dom('.eu-tm-readout-bar', rows[0]).exists();
     assert.dom('.eu-tm-readout-bar', rows[1]).doesNotExist();
+  });
+
+  test('the local matrix shows its high northeast and low southwest elevations', async function (assert) {
+    await render(<template><div style="width: 342px"><TopoMapDemo /></div></template>);
+    const matrix = find('[aria-label="Local elevation matrix"]');
+    assert.ok(matrix, 'the gallery offers a local matrix');
+    if (!matrix) return;
+
+    assert.deepEqual(
+      Array.from(matrix.querySelectorAll('.eu-tm-ruler-val'), (tick) => tick.textContent!.trim()),
+      ['+1,400M', '+1,000M', '+600M', '+200M', '-200M'],
+    );
+    await waitUntil(() => matrix.querySelector('canvas[data-painted]'));
+    for (const [label, sample, direction] of [
+      ['NORTHEAST HIGH', 'GRID +0.25, -0.25 · VAL 1,400M', 1],
+      ['SOUTHWEST LOW', 'GRID -0.25, +0.25 · VAL -200M', -1],
+    ] as const) {
+      const marker = Array.from(matrix.querySelectorAll('.eu-tm-hotspot')).find(
+        (button) => button.getAttribute('aria-label')?.startsWith(label),
+      )!;
+      const box = marker.getBoundingClientRect();
+      const stage = matrix.querySelector('.eu-tm-stage')!.getBoundingClientRect();
+      const dx = box.x + box.width / 2 - (stage.x + stage.width / 2);
+      const dy = box.y + box.height / 2 - (stage.y + stage.height / 2);
+      assert.true(direction * dx > 0 && Math.abs(dx) < stage.width / 2, `${label} is in the correct column`);
+      assert.true(direction * dy < 0 && Math.abs(dy) < stage.height / 2, `${label} is in the correct row`);
+      await click(marker);
+      assert.dom('.eu-tm-callout-meta', matrix).hasText(sample);
+    }
   });
 
   test('a flat map scales its ruler to the marker altitudes', async function (assert) {
