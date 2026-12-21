@@ -3,6 +3,7 @@ import { click, find, findAll, render, settled, triggerEvent, waitUntil } from '
 import { EvaTopoMap, type EvaTopoMarker } from 'eva-ember-topo';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
+import TopoMapDemo from 'demo-app/components/topo-map-demo.gts';
 
 const MARKERS: EvaTopoMarker[] = [
   { id: 'a', label: 'ALPHA', detail: 'first site', x: -0.3, z: 0.2, tone: 'red', altitude: 100 },
@@ -238,6 +239,28 @@ module('Integration | Component | topo map', function (hooks) {
     const rows = findAll('.eu-tm-readout-row');
     assert.dom('.eu-tm-readout-bar', rows[0]).exists();
     assert.dom('.eu-tm-readout-bar', rows[1]).doesNotExist();
+  });
+
+  test('the local matrix shows its high northeast and low southwest elevations', async function (assert) {
+    await render(<template><TopoMapDemo /></template>);
+    const matrix = find('[aria-label="Local elevation matrix"]');
+    assert.ok(matrix, 'the gallery offers a local matrix');
+    if (!matrix) return;
+
+    assert.deepEqual(
+      Array.from(matrix.querySelectorAll('.eu-tm-ruler-val'), (tick) => tick.textContent!.trim()),
+      ['+1,400M', '+1,000M', '+600M', '+200M', '-200M'],
+    );
+    for (const [label, sample] of [
+      ['NORTHEAST HIGH', 'GRID +0.50, -0.50 · VAL 1,400M'],
+      ['SOUTHWEST LOW', 'GRID -0.50, +0.50 · VAL -200M'],
+    ]) {
+      const marker = Array.from(matrix.querySelectorAll('.eu-tm-hotspot')).find(
+        (button) => button.getAttribute('aria-label')?.startsWith(label),
+      )!;
+      await click(marker);
+      assert.dom('.eu-tm-callout-meta', matrix).hasText(sample);
+    }
   });
 
   test('a flat map scales its ruler to the marker altitudes', async function (assert) {
