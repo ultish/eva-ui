@@ -5,6 +5,7 @@ Read `../SKILL.md` first, then the page for what you changed.
 | page | covers |
 |---|---|
 | [eva-ui.md](eva-ui.md) | the whole repo from a fresh checkout |
+| [ci.md](ci.md) | the GitHub workflow: its steps pass, and each fails when its check does |
 | [compare-with-live.md](compare-with-live.md) | local style oracle, then the manual live-page comparison |
 | [popups-and-keyboard.md](popups-and-keyboard.md) | modal, dropdown, tooltip, select, popover, alert dialog, toast, segmented control, toggle group, input clear, Topo Map fullscreen dialog and region controls, keyboard use, theme switcher focus ring |
 | [post-layer.md](post-layer.md) | the WebGPU bloom, grain and vignette, its switch, and the page without WebGPU |

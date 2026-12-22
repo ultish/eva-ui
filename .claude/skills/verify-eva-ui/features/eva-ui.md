@@ -11,6 +11,18 @@ A fresh checkout installs, passes its tests, lint, types and token contract, mat
 - `phone` no demo page is wider than a 390px touch screen.
 - `serial` the three browser scripts run the themes in parallel; `--serial` runs them one at a time (see below).
 
+- `fresh-clone` a new clone installs from the lockfile, serves the demo with `pnpm start` and passes `pnpm test`.
+
+## Driving a fresh clone
+
+It clones `HEAD`, so commit first, and installs with an empty pnpm store.
+
+```sh
+sh .claude/skills/verify-eva-ui/ci.sh clone
+```
+
+Expect `ok` lines for the removed `demo-app/.github` and the two ticked PLAN.md entries, `pnpm install --frozen-lockfile`, `pnpm start serves the demo`, the test counts with `# skip  0` and `# fail  0`, `ok   pnpm test`, then `ci clone: ok` and exit 0.
+
 ## How to get to it (user POV)
 
 - Open the demo (`SKILL.md`, Launch) and go to Actions for the buttons.

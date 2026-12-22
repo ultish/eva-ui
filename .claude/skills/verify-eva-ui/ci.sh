@@ -1,0 +1,120 @@
+#!/bin/sh
+# Drives .github/workflows/ci.yml from a throwaway clone of HEAD. See features/ci.md.
+#   ci.sh pass     every step's own command exits 0
+#   ci.sh breaks   each check's command exits non-zero when its check fails
+#   ci.sh clone    a fresh clone installs, serves with `pnpm start` and passes `pnpm test`
+set -eu
+mode=${1:?usage: ci.sh pass|breaks|clone}
+root=$(cd "$(dirname "$0")/../../.." && pwd)
+tmp=$(mktemp -d)
+server=
+cleanup() {
+  [ -z "$server" ] || kill -- "-$server" 2>/dev/null || true
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
+fail() { echo "FAIL $*"; exit 1; }
+
+git clone -q "$root" "$tmp/repo"
+cd "$tmp/repo"
+wf=.github/workflows/ci.yml
+
+# the command of the workflow step with this name, so the drive cannot drift from CI
+step() {
+  cmd=$(awk -v want="- name: $1" '
+    index($0, want) && substr($0, index($0, want)) == want { found = 1; next }
+    found && $1 == "run:" { sub(/^ *run: */, ""); print; exit }
+  ' "$wf")
+  [ -n "$cmd" ] || fail "$wf has no step '$1' with a run line"
+  printf '%s' "$cmd"
+}
+
+install() {
+  # an empty store: nothing from earlier installs on this machine
+  pnpm install --frozen-lockfile --store-dir "$tmp/store" >"$tmp/install.log" 2>&1 ||
+    { cat "$tmp/install.log"; fail 'pnpm install --frozen-lockfile'; }
+  echo 'ok   pnpm install --frozen-lockfile'
+}
+
+CHECKS='Lint|Types|Token contract|Gap check|Demo tests'
+
+case $mode in
+pass)
+  [ -f "$wf" ] || fail "no $wf"
+  [ ! -e demo-app/.github ] || fail 'demo-app/.github is still there'
+  grep -Eq '^  pull_request:' "$wf" || fail 'no pull_request trigger'
+  grep -Eq '^    branches: \[main\]' "$wf" || fail 'no push trigger for main'
+  grep -q 'pnpm/action-setup' "$wf" || fail 'pnpm is not set up'
+  ! grep -Eq '^ +version:' "$wf" || fail 'a pnpm version is pinned beside packageManager'
+  echo 'ok   one root workflow, on pull requests and main, pnpm from packageManager'
+  c=$(step Install); sh -ec "$c" >"$tmp/out" 2>&1 || { cat "$tmp/out"; fail "$c"; }
+  echo "ok   Install: $c"
+  IFS='|'; for name in $CHECKS; do
+    unset IFS
+    c=$(step "$name")
+    sh -ec "$c" >"$tmp/out" 2>&1 || { tail -60 "$tmp/out"; fail "$name: $c"; }
+    echo "ok   $name: $c"
+  done
+  echo 'ci pass: ok'
+  ;;
+breaks)
+  install
+  # expect_fail <step> <text the output must hold, so it failed for this reason>
+  expect_fail() {
+    c=$(step "$1")
+    if sh -ec "$c" >"$tmp/out" 2>&1; then fail "$1 exited 0 on a broken tree: $c"; else code=$?; fi
+    grep -q -- "$2" "$tmp/out" || { tail -40 "$tmp/out"; fail "$1 failed without '$2'"; }
+    echo "ok   $1 exits $code: $(grep -m1 -- "$2" "$tmp/out" | sed 's/^[[:space:]]*//' | cut -c1-110)"
+    git checkout -q . && git clean -fdq
+  }
+  echo 'const ciBreakUnused = 1;' >demo-app/app/ci-break.js
+  expect_fail Lint no-unused-vars
+  echo "export const ciBreak: number = 'x';" >packages/eva-ember/src/ci-break.ts
+  expect_fail Types TS2322
+  cat >demo-app/tests/unit/ci-break-test.ts <<'TEST'
+import { module, test } from 'qunit';
+
+module('ci-break', function () {
+  test('fails', function (assert) {
+    assert.strictEqual(1, 2, 'ci-break assertion');
+  });
+});
+TEST
+  export EVA_TEST_FILTER=ci-break
+  expect_fail 'Demo tests' 'not ok .*ci-break'
+  unset EVA_TEST_FILTER
+  themes=packages/eva-daisyui/src/themes.css
+  sed 's/--color-primary: var(--eu-[a-z0-9-]*);/--color-primary: #123456;/' "$themes" >"$tmp/themes" && cp "$tmp/themes" "$themes"
+  expect_fail 'Token contract' 'contract: FAILED'
+  awk '/^## H\. / { h = 1 } h && !gone && /^\| [a-z]/ && !/^\| component/ { gone = 1; next } 1' docs/COVERAGE.md >"$tmp/coverage" && cp "$tmp/coverage" docs/COVERAGE.md
+  expect_fail 'Gap check' 'gap with no row'
+  echo 'ci breaks: ok'
+  ;;
+clone)
+  [ ! -e demo-app/.github ] || fail 'demo-app/.github is still there'
+  grep -q '^- \[x\] Ember tests for components; contract check in CI' PLAN.md || fail 'PLAN.md: CI entry not ticked'
+  grep -q '^- \[x\] Clean-clone check' PLAN.md || fail 'PLAN.md: clean clone entry not ticked'
+  echo 'ok   demo-app/.github is gone and PLAN.md ticks both entries'
+  install
+  port=$(node -e "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")
+  set -m
+  (cd demo-app && exec pnpm start --host 127.0.0.1 --port "$port" --strictPort) >"$tmp/start.log" 2>&1 &
+  server=$!
+  set +m
+  until curl -fsS "http://127.0.0.1:$port/" >"$tmp/index.html" 2>/dev/null; do
+    kill -0 "$server" 2>/dev/null || { cat "$tmp/start.log"; fail 'pnpm start exited'; }
+    sleep 1
+  done
+  grep -Fq '<title>DemoApp</title>' "$tmp/index.html" || fail 'pnpm start served something else'
+  curl -fsS "http://127.0.0.1:$port/app/app.ts" >/dev/null || fail 'the app entry does not compile'
+  echo 'ok   pnpm start serves the demo'
+  kill -- "-$server"; server=
+  (cd demo-app && pnpm test) >"$tmp/test.log" 2>&1 || { tail -60 "$tmp/test.log"; fail 'pnpm test'; }
+  grep -E '^# (tests|pass|skip|fail) ' "$tmp/test.log"
+  grep -q '^# skip  0' "$tmp/test.log" || fail 'tests were skipped'
+  tail -n 1 "$tmp/test.log" | grep -qx 'progress: ok' || fail 'no progress: ok'
+  echo 'ok   pnpm test'
+  echo 'ci clone: ok'
+  ;;
+*) fail "unknown mode $mode" ;;
+esac
