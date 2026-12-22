@@ -744,7 +744,9 @@ try {
         return count;
       };
       await timed(key, 'Tab focus', async () => {
-        for (let i = 0; i < 200 && seen() < want; i++) {
+        // Both frames' marked parts share one Tab order, so the limit follows the
+        // readings wanted: a fixed one left the last components reading 'missing'.
+        for (let i = 0; i < 2 * want + 50 && seen() < want; i++) {
           await page.keyboard.press('Tab');
           const hit = await page.evaluate(() => window.__styleCheck.focused());
           if (!hit) continue;
