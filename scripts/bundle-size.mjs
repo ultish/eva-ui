@@ -72,8 +72,8 @@ const browser = await puppeteer.launch(
     : { channel: 'chrome' },
 );
 const downloads = [
-  '| page | theme | Shippori chunks | KiB downloaded |',
-  '|---|---|---|---|',
+  '| page | theme | Shippori chunks downloaded | KiB downloaded | faces loaded |',
+  '|---|---|---|---|---|',
 ];
 try {
   for (const name of PAGES) {
@@ -92,7 +92,14 @@ try {
       await page.evaluate(() => document.fonts.ready.then(() => {}));
       await page.waitForNetworkIdle({ idleTime: 500 });
       const bytes = [...fetched].reduce((n, p) => n + statSync(join(DIST, p)).size, 0);
-      downloads.push(`| /${name} | ${theme} | ${fetched.size} | ${kb(bytes)} |`);
+      // counts a chunk Vite inlined into the CSS too, which makes no request
+      const faces = await page.evaluate(
+        () =>
+          [...document.fonts].filter(
+            (f) => f.family.includes('Shippori') && f.status === 'loaded',
+          ).length,
+      );
+      downloads.push(`| /${name} | ${theme} | ${fetched.size} | ${kb(bytes)} | ${faces} |`);
       await context.close();
     }
   }
@@ -117,7 +124,7 @@ if (at !== -1) {
     const isDownload = now[0].startsWith('/');
     const key = (cells) => (isDownload ? `${cells[0]} ${cells[1]}` : cells[0]);
     const was = recorded.find((cells) => key(cells) === key(now));
-    const counts = isDownload ? [2] : [1];
+    const counts = isDownload ? [2, 4] : [1];
     const bytes = isDownload ? [3] : [2, 3];
     if (!was) failures.push(`not recorded: ${key(now)}`);
     else if (
