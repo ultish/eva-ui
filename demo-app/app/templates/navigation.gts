@@ -113,7 +113,8 @@ const namesDialog = modifier((title: Element) => {
         </:trigger>
         <:content>
           <div class="eva-pop-jp" aria-hidden="true">胸部核隔壁</div>
-          <h3 class="eva-pop-title" id="sector-title" {{namesDialog}}>K4-05 · Sternal bio-core</h3>
+          <h3 class="eva-pop-title" id="sector-title" {{namesDialog}}>K4-05 ·
+            Sternal bio-core</h3>
           <p class="eva-pop-desc">Core containment integrity at 41%. Recommend
             immediate coolant flood.</p>
         </:content>
