@@ -754,12 +754,15 @@ try {
   run.done();
 }
 
+// The verdict ends the process: a handle left open somewhere must not keep it
+// alive. Exit from the write callbacks, so piped output is flushed first.
+const finish = (stream, text, code) =>
+  process.stdout.write('', () => stream.write(text, () => process.exit(code)));
+
 if (failures.length) {
   const shown = failures.slice(0, 40);
-  console.error(`styles: failed\n${shown.join('\n')}`);
-  if (failures.length > shown.length) {
-    console.error(`and ${failures.length - shown.length} more`);
-  }
-  process.exit(1);
+  if (failures.length > shown.length) shown.push(`and ${failures.length - shown.length} more`);
+  finish(process.stderr, `styles: failed\n${shown.join('\n')}\n`, 1);
+} else {
+  finish(process.stdout, 'styles: ok\n', 0);
 }
-console.log('styles: ok');
