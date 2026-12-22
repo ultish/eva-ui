@@ -178,7 +178,7 @@ function documents(cssName) {
       ),
     ]),
   );
-  const syncCSS = selected.some(({ name }) => ['sync-block', 'offset-strips', 'scope', 'phase-plot'].includes(name))
+  const syncCSS = selected.some(({ name }) => ['sync-block', 'offset-strips', 'scope', 'phase-plot', 'stat-tile', 'status-plate'].includes(name))
     ? '<link rel="stylesheet" href="/reference/evangelion-sync.css">'
     : '';
   const topoCSS = selected.some(({ name }) => name === 'topo-map')
@@ -186,6 +186,12 @@ function documents(cssName) {
     : '';
   const flowCSS = selected.some(({ name }) => name === 'flow')
     ? '<link rel="stylesheet" href="/reference/evangelion-flow.css">'
+    : '';
+  const hexCSS = selected.some(({ name }) => name === 'hex-field')
+    ? '<link rel="stylesheet" href="/reference/evangelion-hex-field.css">'
+    : '';
+  const waveCSS = selected.some(({ name }) => name === 'waveform')
+    ? '<link rel="stylesheet" href="/reference/evangelion-waveform.css">'
     : '';
   const spec = JSON.stringify({ themes: THEMES, meta });
   const group = (side) =>
@@ -209,6 +215,8 @@ function documents(cssName) {
 ${syncCSS}
 ${topoCSS}
 ${flowCSS}
+${hexCSS}
+${waveCSS}
 <body><div class="eva-root"><div class="eu-shell" id="shell">${group('reference')}</div></div>`,
     demo: `${shell}
 <link rel="stylesheet" href="/assets/${cssName}">
@@ -230,10 +238,9 @@ await Promise.all(Object.values(frames).map((frame) => new Promise((resolve) => 
   frame.addEventListener('load', ready);
   ready();
 })));
-await Promise.all(Object.values(frames).map((frame) => frame.contentDocument.fonts.ready));
 const doc = (side) => frames[side].contentDocument;
 
-function applyTheme(id, width) {
+async function applyTheme(id, width) {
   const theme = SPEC.themes.find((item) => item.id === id);
   const shell = doc('reference').getElementById('shell');
   shell.dataset.theme = theme.reference;
@@ -249,6 +256,12 @@ function applyTheme(id, width) {
       output.replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
     }
   }
+  await Promise.all(['reference', 'demo'].map((side) => {
+    const document = doc(side);
+    // Lay out the themed fixture so fonts.ready includes newly used faces.
+    document.body.getBoundingClientRect();
+    return document.fonts.ready;
+  }));
 }
 function stylesOf(props) {
   const out = {};
