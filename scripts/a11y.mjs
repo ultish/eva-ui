@@ -220,6 +220,8 @@ try {
     // a still page, so that only the ring differs between the two pixel reads
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     page.setDefaultTimeout(20_000);
+    // a cold dev server optimises dependencies on the first visit
+    page.setDefaultNavigationTimeout(90_000);
     const cdp = await page.createCDPSession();
     const fail = (line) => {
       log(`FAIL ${theme} ${line}`);
