@@ -4,7 +4,7 @@
 #   prove.sh --all               run every step in full
 #   prove.sh --components a,b    run those components, ignoring the diff
 #   prove.sh --base <ref>        diff against that ref instead of origin/main
-# Install, the scope test, the gap tests, types, the contract check and the gap
+# Install, the scope test, the gap tests, lint, types, the contract check and the gap
 # check always run. The plan, with the reason for every skipped step, is printed
 # after install, before every other step; every step prints its time.
 set -eu
@@ -47,6 +47,7 @@ if [ "$RUN_TESTS" = 1 ]; then
 else
   echo "== skipped demo tests"
 fi
+step lint pnpm --dir demo-app lint
 step types pnpm --dir demo-app lint:types
 step contract node packages/eva-daisyui/scripts/check-contract.mjs
 # every gap the style oracle records for the instruments has a reason in docs/COVERAGE.md, and the reverse

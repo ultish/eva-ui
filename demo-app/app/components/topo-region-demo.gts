@@ -14,12 +14,20 @@ import {
 } from 'eva-ember-topo';
 
 // The DEM tiles the demo serves (scripts/make-dem-assets.mjs): zoom 11, three by two.
-const BUNDLED = new Set([1817, 1818, 1819].flatMap((x) => [808, 809].map((y) => `11/${x}/${y}`)));
+const BUNDLED = new Set(
+  [1817, 1818, 1819].flatMap((x) => [808, 809].map((y) => `11/${x}/${y}`)),
+);
 
 const patch = (lat: number, lng: number): TopoGeoSurface => ({
-  type: 'geo', lat, lng, radiusKm: 5, zoom: 11, tileUrl: '/topo/dem/{z}/{x}/{y}.png',
+  type: 'geo',
+  lat,
+  lng,
+  radiusKm: 5,
+  zoom: 11,
+  tileUrl: '/topo/dem/{z}/{x}/{y}.png',
 });
-const covered = (surface: TopoGeoSurface) => geoTiles(surface).every((t) => BUNDLED.has(`${t.z}/${t.x}/${t.y}`));
+const covered = (surface: TopoGeoSurface) =>
+  geoTiles(surface).every((t) => BUNDLED.has(`${t.z}/${t.x}/${t.y}`));
 
 const HEAT = [
   [1, 2, 3, 4, 5],
@@ -31,16 +39,56 @@ const HEAT = [
 
 /** Each region's centre, heat sheet and overlays. Overlays are placed by lat/lng only. */
 const REGIONS = [
-  { id: 'crater', name: 'GEOFRONT CRATER', lat: 35.34, lng: 139.649, heat: HEAT, names: ['CRATER POST', 'CRATER RIM', 'EXCLUSION', 'PERIMETER'] },
-  { id: 'ridge', name: 'EASTERN RIDGE', lat: 35.25, lng: 139.825, heat: HEAT.map((row) => row.toReversed()), names: ['RIDGE POST', 'RIDGE RELAY', 'LANDING', 'WATCH'] },
-  { id: 'highland', name: 'WESTERN HIGHLAND', lat: 35.39, lng: 139.465, heat: HEAT.toReversed(), names: ['HIGHLAND POST', 'HIGHLAND MAST', 'BUNKER', 'CORDON'] },
+  {
+    id: 'crater',
+    name: 'GEOFRONT CRATER',
+    lat: 35.34,
+    lng: 139.649,
+    heat: HEAT,
+    names: ['CRATER POST', 'CRATER RIM', 'EXCLUSION', 'PERIMETER'],
+  },
+  {
+    id: 'ridge',
+    name: 'EASTERN RIDGE',
+    lat: 35.25,
+    lng: 139.825,
+    heat: HEAT.map((row) => row.toReversed()),
+    names: ['RIDGE POST', 'RIDGE RELAY', 'LANDING', 'WATCH'],
+  },
+  {
+    id: 'highland',
+    name: 'WESTERN HIGHLAND',
+    lat: 35.39,
+    lng: 139.465,
+    heat: HEAT.toReversed(),
+    names: ['HIGHLAND POST', 'HIGHLAND MAST', 'BUNKER', 'CORDON'],
+  },
 ] as const;
 
 const MARKERS: EvaTopoMarker[] = REGIONS.flatMap(({ id, lat, lng, names }) => [
-  { id: `${id}-post`, label: names[0], lat, lng, tone: 'red', altitude: 250, locked: true },
-  { id: `${id}-second`, label: names[1], lat: lat + 0.016, lng: lng + 0.018, tone: 'mint', shape: 'diamond' },
+  {
+    id: `${id}-post`,
+    label: names[0],
+    lat,
+    lng,
+    tone: 'red',
+    altitude: 250,
+    locked: true,
+  },
+  {
+    id: `${id}-second`,
+    label: names[1],
+    lat: lat + 0.016,
+    lng: lng + 0.018,
+    tone: 'mint',
+    shape: 'diamond',
+  },
 ]);
-const SPIKES: EvaTopoSpike[] = REGIONS.map(({ lat, lng }) => ({ lat: lat - 0.012, lng: lng + 0.014, tone: 'red' }));
+const SPIKES: EvaTopoSpike[] = REGIONS.map(({ lat, lng }) => ({
+  lat: lat - 0.012,
+  lng: lng + 0.014,
+  tone: 'red',
+}));
 const ZONES: EvaTopoZone[] = REGIONS.flatMap(({ id, lat, lng, names }) => [
   {
     id: `${id}-area`,
@@ -55,7 +103,14 @@ const ZONES: EvaTopoZone[] = REGIONS.flatMap(({ id, lat, lng, names }) => [
       { lat: lat - 0.002, lng: lng - 0.034 },
     ],
   },
-  { id: `${id}-ring`, label: names[3], tone: 'blue', lat: lat - 0.02, lng: lng - 0.006, radiusKm: 1.2 },
+  {
+    id: `${id}-ring`,
+    label: names[3],
+    tone: 'blue',
+    lat: lat - 0.02,
+    lng: lng - 0.006,
+    radiusKm: 1.2,
+  },
 ]);
 
 const OVERLAYS = [
@@ -80,7 +135,9 @@ export default class TopoRegionDemo extends Component {
   /** The overlays whose anchor lies on the current patch, so a recentred map keeps them in place. */
   onPatch<T extends { lat?: number; lng?: number }>(items: T[]) {
     const projection = geoProjection(this.surface)!;
-    return items.filter(({ lat, lng }) => projection.toPlaneXZ(lat!, lng!).every((v) => Math.abs(v) <= 1));
+    return items.filter(({ lat, lng }) =>
+      projection.toPlaneXZ(lat!, lng!).every((v) => Math.abs(v) <= 1),
+    );
   }
 
   @cached get markers() {
@@ -93,7 +150,9 @@ export default class TopoRegionDemo extends Component {
     return this.onPatch(ZONES);
   }
   @cached get layers(): EvaTopoLayer[] {
-    const heat = (REGIONS.find((r) => r.id === this.region) ?? REGIONS[0]).heat.map((row) => [...row]);
+    const heat = (
+      REGIONS.find((r) => r.id === this.region) ?? REGIONS[0]
+    ).heat.map((row) => [...row]);
     return LAYERS.map(({ id, label, kind, tone }) => ({
       id,
       kind,
@@ -115,7 +174,9 @@ export default class TopoRegionDemo extends Component {
   };
 
   pickRegion = (event: Event) => {
-    const region = REGIONS.find((r) => r.id === (event.target as HTMLSelectElement).value);
+    const region = REGIONS.find(
+      (r) => r.id === (event.target as HTMLSelectElement).value,
+    );
     if (!region) return;
     this.region = region.id;
     this.surface = patch(region.lat, region.lng);
@@ -124,8 +185,10 @@ export default class TopoRegionDemo extends Component {
     this.error = '';
   };
 
-  typeLat = (event: Event) => (this.lat = (event.target as HTMLInputElement).value);
-  typeLng = (event: Event) => (this.lng = (event.target as HTMLInputElement).value);
+  typeLat = (event: Event) =>
+    (this.lat = (event.target as HTMLInputElement).value);
+  typeLng = (event: Event) =>
+    (this.lng = (event.target as HTMLInputElement).value);
 
   submit = (event: Event) => {
     event.preventDefault();
@@ -136,7 +199,8 @@ export default class TopoRegionDemo extends Component {
     } else if (!(Math.abs(lng) <= 180)) {
       this.error = 'Longitude must be a number from -180 to 180.';
     } else if (!covered(patch(lat, lng))) {
-      this.error = 'Not covered by the bundled elevation data: try latitude 35.22 to 35.41, longitude 139.48 to 139.86.';
+      this.error =
+        'Not covered by the bundled elevation data: try latitude 35.22 to 35.41, longitude 139.48 to 139.86.';
     } else {
       this.error = '';
       this.region = 'custom';
@@ -152,11 +216,19 @@ export default class TopoRegionDemo extends Component {
       <div class="flex flex-wrap items-end gap-4">
         <fieldset class="fieldset">
           <label class="fieldset-legend" for="topo-region">Region</label>
-          <select id="topo-region" class="select" {{on "change" this.pickRegion}}>
+          <select
+            id="topo-region"
+            class="select"
+            {{on "change" this.pickRegion}}
+          >
             {{#each REGIONS as |r|}}
-              <option value={{r.id}} selected={{this.is r.id}}>{{r.name}}</option>
+              <option
+                value={{r.id}}
+                selected={{this.is r.id}}
+              >{{r.name}}</option>
             {{/each}}
-            <option value="custom" selected={{this.is "custom"}} disabled>CUSTOM COORDINATES</option>
+            <option value="custom" selected={{this.is "custom"}} disabled>CUSTOM
+              COORDINATES</option>
           </select>
         </fieldset>
         <fieldset class="fieldset">
@@ -164,7 +236,12 @@ export default class TopoRegionDemo extends Component {
           <div class="flex flex-wrap gap-3">
             {{#each OVERLAYS as |o|}}
               <label class="label">
-                <input type="checkbox" class="checkbox" checked={{this.shown o.id}} {{on "change" (fn this.toggle o.id)}} />
+                <input
+                  type="checkbox"
+                  class="checkbox"
+                  checked={{this.shown o.id}}
+                  {{on "change" (fn this.toggle o.id)}}
+                />
                 {{o.label}}
               </label>
             {{/each}}
@@ -175,21 +252,44 @@ export default class TopoRegionDemo extends Component {
           <div class="flex flex-wrap gap-3">
             {{#each LAYERS as |l|}}
               <label class="label">
-                <input type="checkbox" class="checkbox" checked={{this.shown l.id}} {{on "change" (fn this.toggle l.id)}} />
+                <input
+                  type="checkbox"
+                  class="checkbox"
+                  checked={{this.shown l.id}}
+                  {{on "change" (fn this.toggle l.id)}}
+                />
                 {{l.label}}
               </label>
             {{/each}}
           </div>
         </fieldset>
       </div>
-      <form class="flex flex-wrap items-end gap-2" novalidate {{on "submit" this.submit}}>
+      <form
+        class="flex flex-wrap items-end gap-2"
+        novalidate
+        {{on "submit" this.submit}}
+      >
         <fieldset class="fieldset">
           <label class="fieldset-legend" for="topo-lat">Latitude</label>
-          <input id="topo-lat" class="input w-36" inputmode="decimal" autocomplete="off" value={{this.lat}} {{on "input" this.typeLat}} />
+          <input
+            id="topo-lat"
+            class="input w-36"
+            inputmode="decimal"
+            autocomplete="off"
+            value={{this.lat}}
+            {{on "input" this.typeLat}}
+          />
         </fieldset>
         <fieldset class="fieldset">
           <label class="fieldset-legend" for="topo-lng">Longitude</label>
-          <input id="topo-lng" class="input w-36" inputmode="decimal" autocomplete="off" value={{this.lng}} {{on "input" this.typeLng}} />
+          <input
+            id="topo-lng"
+            class="input w-36"
+            inputmode="decimal"
+            autocomplete="off"
+            value={{this.lng}}
+            {{on "input" this.typeLng}}
+          />
         </fieldset>
         <button type="submit" class="btn my-1">Recentre</button>
       </form>

@@ -1,7 +1,19 @@
-import { click, find, findAll, render, settled, waitUntil } from '@ember/test-helpers';
+import {
+  click,
+  find,
+  findAll,
+  render,
+  settled,
+  waitUntil,
+} from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
-import { EVA_FLOW_SAMPLE, EVA_FLOW_SAMPLE_FIT, EvaFlow, type EvaFlowInstance } from 'eva-ember-flow';
+import {
+  EVA_FLOW_SAMPLE,
+  EVA_FLOW_SAMPLE_FIT,
+  EvaFlow,
+  type EvaFlowInstance,
+} from 'eva-ember-flow';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
 
@@ -67,7 +79,8 @@ module('Integration | Component | flow', function (hooks) {
       assert.strictEqual(EVA_FLOW_SAMPLE.links.length, 7);
       // screen px per graph px: the camera zoom, shrunk again by #ember-testing
       const frame = find('.eu-flow') as HTMLElement;
-      const graphPx = (matrix().a * frame.getBoundingClientRect().width) / frame.offsetWidth;
+      const graphPx =
+        (matrix().a * frame.getBoundingClientRect().width) / frame.offsetWidth;
 
       for (const link of EVA_FLOW_SAMPLE.links) {
         const paths = findAll(
@@ -129,7 +142,10 @@ module('Integration | Component | flow', function (hooks) {
     const change = (ids: string[]) => (state.ids = ids);
     const ancestorClicks: EventTarget[] = [];
     const recordClick = (event: MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest('.react-flow__node')) {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('.react-flow__node')
+      ) {
         ancestorClicks.push(event.target);
       }
     };
@@ -160,9 +176,15 @@ module('Integration | Component | flow', function (hooks) {
     assert.deepEqual(state.ids, ['k1']);
     assert.dom(cell('d8')).hasAttribute('aria-checked', 'false');
     assert.dom(edge('dma-kr')).hasAttribute('data-state', 'ok');
-    assert.strictEqual(ancestorClicks.length, 1, 'flips leave ancestor click handlers alone');
+    assert.strictEqual(
+      ancestorClicks.length,
+      1,
+      'flips leave ancestor click handlers alone',
+    );
     assert.deepEqual(
-      findAll('.react-flow__node.selected').map((node) => node.getAttribute('data-id')),
+      findAll('.react-flow__node.selected').map((node) =>
+        node.getAttribute('data-id'),
+      ),
       ['dma'],
       'only the ordinary click selected',
     );
@@ -191,7 +213,9 @@ module('Integration | Component | flow', function (hooks) {
 
       await click(cell('k0'));
       assert.deepEqual(state.ids, ['k0']);
-      assert.dom(edge('kr-q-a')).hasAttribute('data-state', rule === 'either' ? 'breach' : 'ok');
+      assert
+        .dom(edge('kr-q-a'))
+        .hasAttribute('data-state', rule === 'either' ? 'breach' : 'ok');
       assert.dom(listing).hasAttribute('data-state', 'ok');
 
       state.ids = ['k0', 'q0'];
@@ -209,11 +233,15 @@ module('Integration | Component | flow', function (hooks) {
 
       state.ids = ['q0'];
       await settled();
-      assert.dom(edge('kr-q-a')).hasAttribute('data-state', rule === 'either' ? 'breach' : 'ok');
+      assert
+        .dom(edge('kr-q-a'))
+        .hasAttribute('data-state', rule === 'either' ? 'breach' : 'ok');
       state.ids = [];
       await settled();
       assert.dom(listing).hasAttribute('data-state', 'ok');
-      assert.dom('.react-flow__node[data-id="trace"] .eu-flow-listing').hasAttribute('data-state', 'breach');
+      assert
+        .dom('.react-flow__node[data-id="trace"] .eu-flow-listing')
+        .hasAttribute('data-state', 'breach');
     });
   }
 
@@ -237,30 +265,60 @@ module('Integration | Component | flow', function (hooks) {
     const { left, top } = frame.getBoundingClientRect();
     const start = { clientX: left + 8, clientY: top + 8 };
     const end = { clientX: start.clientX + 45, clientY: start.clientY + 25 };
-    const dispatch = (target: EventTarget, type: string, point: typeof start, buttons: number) =>
-      target.dispatchEvent(new MouseEvent(type, { ...point, buttons, bubbles: true, view: window }));
+    const dispatch = (
+      target: EventTarget,
+      type: string,
+      point: typeof start,
+      buttons: number,
+    ) =>
+      target.dispatchEvent(
+        new MouseEvent(type, {
+          ...point,
+          buttons,
+          bubbles: true,
+          view: window,
+        }),
+      );
 
     dispatch(frame, 'mousedown', start, 1);
     dispatch(window, 'mousemove', end, 1);
     dispatch(window, 'mouseup', end, 0);
     await settled();
     const panned = matrix();
-    assert.true(Math.abs(panned.e - fitted.e - 45) < 0.01, 'pan moves 45 pixels right');
-    assert.true(Math.abs(panned.f - fitted.f - 25) < 0.01, 'pan moves 25 pixels down');
+    assert.true(
+      Math.abs(panned.e - fitted.e - 45) < 0.01,
+      'pan moves 45 pixels right',
+    );
+    assert.true(
+      Math.abs(panned.f - fitted.f - 25) < 0.01,
+      'pan moves 25 pixels down',
+    );
     assert.strictEqual(panned.a, fitted.a, 'pan preserves scale');
 
     const zoomIn = '.react-flow__controls-zoomin';
     await click(zoomIn);
     const zoomed = matrix();
-    assert.true(Math.abs(zoomed.a / fitted.a - 1.2) < 0.001, 'zoom in scales by 1.2');
+    assert.true(
+      Math.abs(zoomed.a / fitted.a - 1.2) < 0.001,
+      'zoom in scales by 1.2',
+    );
     await click('.react-flow__controls-zoomout');
-    assert.true(Math.abs(matrix().a - fitted.a) < 0.001, 'zoom out restores the scale');
+    assert.true(
+      Math.abs(matrix().a - fitted.a) < 0.001,
+      'zoom out restores the scale',
+    );
     await click(zoomIn);
     await click('.react-flow__controls-fitview');
     const restored = matrix();
     assert.true(Math.abs(restored.a - fitted.a) < 0.001, 'FIT restores scale');
-    assert.true(Math.abs(restored.e - fitted.e) < 0.01, 'FIT restores horizontal translation');
-    assert.true(Math.abs(restored.f - fitted.f) < 0.01, 'FIT restores vertical translation');
+    assert.true(
+      Math.abs(restored.e - fitted.e) < 0.01,
+      'FIT restores horizontal translation',
+    );
+    assert.true(
+      Math.abs(restored.f - fitted.f) < 0.01,
+      'FIT restores vertical translation',
+    );
 
     assert.ok(flow, 'the caller receives the camera once fitted');
     if (!flow) throw new Error('EvaFlow did not initialize its camera');
@@ -269,11 +327,22 @@ module('Integration | Component | flow', function (hooks) {
     const dmaFit = matrix();
     const viewport = flow.getViewport();
     assert.true(dmaFit.a > restored.a, 'fitting just DMA enlarges it');
-    assert.true(Math.abs(viewport.zoom - dmaFit.a) < 0.001, 'the camera API reports the rendered scale');
-    const dma = find('.react-flow__node[data-id="dma"]')!.getBoundingClientRect();
+    assert.true(
+      Math.abs(viewport.zoom - dmaFit.a) < 0.001,
+      'the camera API reports the rendered scale',
+    );
+    const dma = find(
+      '.react-flow__node[data-id="dma"]',
+    )!.getBoundingClientRect();
     const bounds = frame.getBoundingClientRect();
-    assert.true(Math.abs(dma.left + dma.width / 2 - bounds.left - bounds.width / 2) < 1, 'FIT centers DMA horizontally');
-    assert.true(Math.abs(dma.top + dma.height / 2 - bounds.top - bounds.height / 2) < 1, 'FIT centers DMA vertically');
+    assert.true(
+      Math.abs(dma.left + dma.width / 2 - bounds.left - bounds.width / 2) < 1,
+      'FIT centers DMA horizontally',
+    );
+    assert.true(
+      Math.abs(dma.top + dma.height / 2 - bounds.top - bounds.height / 2) < 1,
+      'FIT centers DMA vertically',
+    );
   });
 
   test('on a narrow screen the first view and FIT frame the leftmost fitted stack', async function (assert) {
@@ -281,12 +350,17 @@ module('Integration | Component | flow', function (hooks) {
     const query = new EventTarget() as EventTarget & { matches: boolean };
     query.matches = true;
     window.matchMedia = (text: string) =>
-      text === '(max-width: 600px)' ? (query as unknown as MediaQueryList) : original(text);
+      text === '(max-width: 600px)'
+        ? (query as unknown as MediaQueryList)
+        : original(text);
     try {
       await render(
         <template>
           <div style="width: 340px">
-            <EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{EVA_FLOW_SAMPLE_FIT}} />
+            <EvaFlow
+              @graph={{EVA_FLOW_SAMPLE}}
+              @fitViewOptions={{EVA_FLOW_SAMPLE_FIT}}
+            />
           </div>
         </template>,
       );
@@ -296,30 +370,57 @@ module('Integration | Component | flow', function (hooks) {
       // centre sits from the frame's.
       const sync = () => {
         const frame = find('.eu-flow')!.getBoundingClientRect();
-        const node = find('.react-flow__node[data-id="sync"]')!.getBoundingClientRect();
+        const node = find(
+          '.react-flow__node[data-id="sync"]',
+        )!.getBoundingClientRect();
         return {
           fill: Math.max(node.width / frame.width, node.height / frame.height),
-          dx: Math.abs(node.left + node.width / 2 - frame.left - frame.width / 2),
-          dy: Math.abs(node.top + node.height / 2 - frame.top - frame.height / 2),
+          dx: Math.abs(
+            node.left + node.width / 2 - frame.left - frame.width / 2,
+          ),
+          dy: Math.abs(
+            node.top + node.height / 2 - frame.top - frame.height / 2,
+          ),
         };
       };
       const framed = (when: string) => {
         const { fill, dx, dy } = sync();
-        assert.true(dx < 1 && dy < 1, `${when}: SYNC is centred (${dx.toFixed(2)}, ${dy.toFixed(2)})`);
-        assert.true(fill > 0.75 && fill < 0.95, `${when}: SYNC fills the frame (${fill.toFixed(2)})`);
+        assert.true(
+          dx < 1,
+          `${when}: SYNC is centred (${dx.toFixed(2)}, ${dy.toFixed(2)})`,
+        );
+        assert.true(
+          dy < 1,
+          `${when}: SYNC is centred (${dx.toFixed(2)}, ${dy.toFixed(2)})`,
+        );
+        assert.true(
+          fill > 0.75,
+          `${when}: SYNC fills the frame (${fill.toFixed(2)})`,
+        );
+        assert.true(
+          fill < 0.95,
+          `${when}: SYNC fills the frame (${fill.toFixed(2)})`,
+        );
       };
       framed('first view');
       const first = matrix().toString();
       await click('.react-flow__controls-zoomin');
       assert.notStrictEqual(matrix().toString(), first);
       await click('.react-flow__controls-fitview');
-      assert.strictEqual(matrix().toString(), first, 'FIT returns to the phone view');
+      assert.strictEqual(
+        matrix().toString(),
+        first,
+        'FIT returns to the phone view',
+      );
 
       const phoneZoom = matrix().a;
       query.matches = false;
       query.dispatchEvent(new Event('change'));
       await settled();
-      assert.true(matrix().a < phoneZoom * 0.75, 'a wide screen fits all four nodes');
+      assert.true(
+        matrix().a < phoneZoom * 0.75,
+        'a wide screen fits all four nodes',
+      );
       query.matches = true;
       query.dispatchEvent(new Event('change'));
       await settled();
@@ -333,11 +434,31 @@ module('Integration | Component | flow', function (hooks) {
     await render(<template><EvaFlow @graph={{EVA_FLOW_SAMPLE}} /></template>);
     await ready();
     for (const label of ['Zoom In', 'Zoom Out', 'Fit View']) {
-      const button = find(`.eu-flow-controls button[aria-label="${label}"]`) as HTMLElement;
-      assert.strictEqual(button.textContent?.trim(), '', `${label} has no text to spill`);
+      const button = find(
+        `.eu-flow-controls button[aria-label="${label}"]`,
+      ) as HTMLElement;
+      assert.strictEqual(
+        button.textContent?.trim(),
+        '',
+        `${label} has no text to spill`,
+      );
       const icon = button.querySelector('svg')!.getBoundingClientRect();
-      assert.true(icon.width > 0 && icon.width <= 11 && icon.height > 0 && icon.height <= 11,
-        `${label} icon is ${icon.width}x${icon.height}`);
+      assert.true(
+        icon.width > 0,
+        `${label} icon is ${icon.width}x${icon.height}`,
+      );
+      assert.true(
+        icon.width <= 11,
+        `${label} icon is ${icon.width}x${icon.height}`,
+      );
+      assert.true(
+        icon.height > 0,
+        `${label} icon is ${icon.width}x${icon.height}`,
+      );
+      assert.true(
+        icon.height <= 11,
+        `${label} icon is ${icon.width}x${icon.height}`,
+      );
     }
   });
 });

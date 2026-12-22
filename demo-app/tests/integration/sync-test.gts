@@ -202,8 +202,9 @@ module('Integration | sync', function (hooks) {
         'the block plots the same offset',
       );
       const updatedPath = trace.getAttribute('d');
-      assert.true(
-        updatedPath !== path,
+      assert.notStrictEqual(
+        updatedPath,
+        path,
         'an explicit update redraws the still frame',
       );
 
@@ -211,8 +212,9 @@ module('Integration | sync', function (hooks) {
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
       });
-      assert.true(
-        trace.getAttribute('d') === updatedPath,
+      assert.strictEqual(
+        trace.getAttribute('d'),
+        updatedPath,
         'the clock stays still',
       );
       assert.strictEqual(find('.eu-sync + .eu-sync-strips'), strips);
@@ -299,7 +301,11 @@ module('Integration | sync', function (hooks) {
             getComputedStyle(stroke).clipPath.match(/^url\("#([^"]+)"\)$/)?.[1];
           const clip = clipId && document.getElementById(clipId);
           assert.true(
-            clip instanceof SVGClipPathElement && svg.contains(clip),
+            clip instanceof SVGClipPathElement,
+            `channel ${index + 1} resolves its ${name} clip`,
+          );
+          assert.true(
+            svg.contains(clip || null),
             `channel ${index + 1} resolves its ${name} clip`,
           );
           const shapes =
@@ -526,8 +532,7 @@ module('Integration | sync', function (hooks) {
         assert.strictEqual(leads(svg).length, degrees.length);
         degrees.forEach((deg, k) => {
           const d = leads(svg)[k]!.getAttribute('d')!;
-          const [, from, x] =
-            d.match(/^M(\d+) [\d.]+H\d+L([\d.]+) 226$/) ?? [];
+          const [, from, x] = d.match(/^M(\d+) [\d.]+H\d+L([\d.]+) 226$/) ?? [];
           assert.strictEqual(Number(from), start, `lead ${k + 1} starts`);
           assert.true(
             Math.abs(Number(x) - (243 + (deg / 90) * 227)) <= 4.1,

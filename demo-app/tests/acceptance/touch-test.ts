@@ -84,7 +84,7 @@ module('Acceptance | touch behaviour', function (hooks) {
           assert.strictEqual(getComputedStyle(range).touchAction, 'none');
         }
         for (const field of document.querySelectorAll(
-          '#ember-testing :is(input.input, textarea.textarea)',
+          '#ember-testing input.input, #ember-testing textarea.textarea',
         )) {
           seen.fields++;
           assert.strictEqual(getComputedStyle(field).touchAction, 'auto');

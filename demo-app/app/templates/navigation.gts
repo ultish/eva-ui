@@ -73,11 +73,15 @@ import Specimen from '../components/specimen.gts';
   </Specimen>
 
   <Specimen @name="menu" @title="Menu">
+    {{! The items only show menu styling and go nowhere: an href would add }}
+    {{! tab stops and a pointer cursor to a still specimen. }}
+    {{! template-lint-disable link-href-attributes }}
     <ul class="menu bg-base-200 w-56">
       <li><a class="menu-active">Dashboard</a></li>
       <li><a>Telemetry</a></li>
       <li><a>Archive</a></li>
     </ul>
+    {{! template-lint-enable link-href-attributes }}
   </Specimen>
 
   <Specimen @name="dropdown" @title="Dropdown">

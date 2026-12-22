@@ -20,11 +20,11 @@ async function frames(n: number) {
 }
 /** Animation frames the page asks for over the next few. */
 async function requested() {
-  const raf = window.requestAnimationFrame;
+  const raf = window.requestAnimationFrame.bind(window);
   let count = 0;
   window.requestAnimationFrame = (cb) => {
     count++;
-    return raf.call(window, cb);
+    return raf(cb);
   };
   try {
     await frames(5);
@@ -46,7 +46,7 @@ const INSTRUMENTS = [
     observed: () => find('.eu-tm-stage')!,
     canvas: () => find('.eu-tm-canvas') as HTMLCanvasElement,
     change: (state: State) => (state.yaw += 40),
-    async still(state: State) {
+    still: async (state: State) => {
       await render(
         <template>
           <EvaTopoMap @surface={{SURFACE}} @yaw={{state.yaw}} @height={{240}} />
@@ -54,7 +54,7 @@ const INSTRUMENTS = [
       );
       await waitUntil(() => find('canvas[data-painted]'), { timeout: 4000 });
     },
-    async moving() {
+    moving: async () => {
       await render(
         <template>
           <EvaTopoMap
@@ -72,7 +72,7 @@ const INSTRUMENTS = [
     observed: () => find('.eu-wf canvas')!.parentElement!,
     canvas: () => find('.eu-wf canvas') as HTMLCanvasElement,
     change: (state: State) => (state.phase = -31),
-    async still(state: State) {
+    still: async (state: State) => {
       await render(
         <template>
           <div style="width: 600px; height: 240px"><EvaWaveform
@@ -82,7 +82,7 @@ const INSTRUMENTS = [
         </template>,
       );
     },
-    async moving() {
+    moving: async () => {
       await render(
         <template>
           <div style="width: 600px; height: 240px"><EvaWaveform /></div>
@@ -119,7 +119,11 @@ module('Integration | visibility batch', function (hooks) {
       change(state);
       await rerender();
       await frames(20);
-      assert.false(canvas().toDataURL() === before, 'the change was painted');
+      assert.notStrictEqual(
+        canvas().toDataURL(),
+        before,
+        'the change was painted',
+      );
     });
 
     test(`${name}: [visible, hidden] in one batch stops it`, async function (assert) {
@@ -141,7 +145,7 @@ module('Integration | visibility batch', function (hooks) {
       change(state);
       await rerender();
       assert.strictEqual(await requested(), 0, 'the change requests no frame');
-      assert.true(canvas().toDataURL() === before, 'and is not painted');
+      assert.strictEqual(canvas().toDataURL(), before, 'and is not painted');
     });
   }
 

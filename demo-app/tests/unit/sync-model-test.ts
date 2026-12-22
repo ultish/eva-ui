@@ -106,11 +106,11 @@ module('Unit | sync model', function () {
     const time = clock();
     const model = new SyncModel(CHANNELS, { offsets: { a: 0 } }, time.now);
     let history: Float32Array | undefined;
-    const stop = model.subscribe((f) => (history = f.history[0]));
+    const unsubscribe = model.subscribe((f) => (history = f.history[0]));
     model.update({ offsets: { a: 45 } });
     time.t += 1;
     model.frame();
-    stop();
+    unsubscribe();
     assert.strictEqual(history?.length, 240);
     assert.strictEqual(history?.[239], 45);
     assert.strictEqual(history?.[0], 0);

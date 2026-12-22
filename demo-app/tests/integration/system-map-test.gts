@@ -28,9 +28,23 @@ const MAP = {
   center: 'gw',
   nodes: [
     { id: 'gw', label: 'GATEWAY' },
-    { id: 'db', label: 'DB', code: '1', group: 'data', hub: true, value: 'PRIMARY' },
+    {
+      id: 'db',
+      label: 'DB',
+      code: '1',
+      group: 'data',
+      hub: true,
+      value: 'PRIMARY',
+    },
     { id: 'db2', label: 'DB', code: '2', group: 'data', value: 'REPLICA' },
-    { id: 'api', label: 'API', code: '1', group: 'app', status: 'warn', value: 'P99 480MS' },
+    {
+      id: 'api',
+      label: 'API',
+      code: '1',
+      group: 'app',
+      status: 'warn',
+      value: 'P99 480MS',
+    },
     { id: 'api2', label: 'API', code: '2', group: 'app', status: 'fail' },
   ] satisfies SystemMapNode[],
   links: [
@@ -65,8 +79,16 @@ module('Integration | Component | system map', function (hooks) {
     assert.dom('.eu-sysmap').hasAttribute('data-layout', 'triad');
     assert.dom('.eu-sm-slab').exists({ count: 3 });
     assert.dom('.eu-sm-core').exists({ count: 1 });
-    assert.deepEqual(texts('.eu-sm-slab-label'), ['THALAMUS·1', 'CORTEX·2', 'MEDULLA·3']);
-    assert.deepEqual(texts('.eu-sm-slab-value'), ['LOAD 48%', 'LOAD 41%', 'LOAD 57%']);
+    assert.deepEqual(texts('.eu-sm-slab-label'), [
+      'THALAMUS·1',
+      'CORTEX·2',
+      'MEDULLA·3',
+    ]);
+    assert.deepEqual(texts('.eu-sm-slab-value'), [
+      'LOAD 48%',
+      'LOAD 41%',
+      'LOAD 57%',
+    ]);
     assert.dom('.eu-sm-core-label').hasText('TRIAD');
     assert.deepEqual(texts('.eu-sm-file text'), [
       'CODE : 204',
@@ -99,11 +121,12 @@ module('Integration | Component | system map', function (hooks) {
         />
       </template>,
     );
-    assert.dom('.eu-sm-slab[aria-label^="MEDULLA"]').hasAttribute('data-status', 'fail');
-    assert.dom('.eu-sm-slab[aria-label^="MEDULLA"]').hasAttribute(
-      'aria-label',
-      'MEDULLA·3, failed, reject, NO CARRIER',
-    );
+    assert
+      .dom('.eu-sm-slab[aria-label^="MEDULLA"]')
+      .hasAttribute('data-status', 'fail');
+    assert
+      .dom('.eu-sm-slab[aria-label^="MEDULLA"]')
+      .hasAttribute('aria-label', 'MEDULLA·3, failed, reject, NO CARRIER');
     assert.dom('.eu-sm-verdict[data-verdict="reject"] text').hasText('否');
     assert.dom('.eu-sm-result').hasAttribute('data-tone', 'fail');
     assert.dom('.eu-sm-result text').hasText('否決 1/3');
@@ -111,7 +134,10 @@ module('Integration | Component | system map', function (hooks) {
     assert.dom('.eu-sm-bar[data-state="ok"]').exists({ count: 2 });
     assert.dom('.eu-sm-breach rect').exists({ count: 9 });
     assert.dom('.eu-sm-file text:first-child').hasText('CODE : 204');
-    assert.deepEqual(texts('.eu-sm-file text').slice(3), ['EX_MODE : ON', 'PRIORITY : AAA']);
+    assert.deepEqual(texts('.eu-sm-file text').slice(3), [
+      'EX_MODE : ON',
+      'PRIORITY : AAA',
+    ]);
   });
 
   test('clusters: a dashed frame per group, link labels, offline traces, verdict-less slabs', async function (assert) {
@@ -134,8 +160,12 @@ module('Integration | Component | system map', function (hooks) {
     // api2 failed: the api → api2 bar severs, nothing else does
     assert.dom('.eu-sm-bar[data-state="severed"]').exists({ count: 1 });
     // a hub is bigger than a member and its value shows
-    assert.dom('.eu-sm-slab[aria-label^="DB·1"] .eu-sm-slab-value').hasText('PRIMARY');
-    assert.dom('.eu-sm-slab[aria-label^="API·2"] .eu-sm-slab-value').doesNotExist();
+    assert
+      .dom('.eu-sm-slab[aria-label^="DB·1"] .eu-sm-slab-value')
+      .hasText('PRIMARY');
+    assert
+      .dom('.eu-sm-slab[aria-label^="API·2"] .eu-sm-slab-value')
+      .doesNotExist();
     assert.dom('.eu-sm-breach').doesNotExist();
     assert.dom('.eu-sm-file text').hasText('CODE : SYS-01');
   });
@@ -184,10 +214,16 @@ module('Integration | Component | system map', function (hooks) {
       </template>,
     );
     const cortex = '.eu-sm-slab[aria-label^="CORTEX"]';
-    assert.dom(cortex).hasAttribute('aria-pressed', 'false').hasAttribute('tabindex', '0');
+    assert
+      .dom(cortex)
+      .hasAttribute('aria-pressed', 'false')
+      .hasAttribute('tabindex', '0');
     assert.dom(cortex).hasAttribute('role', 'button');
     await click(cortex);
-    assert.dom(cortex).hasAttribute('aria-pressed', 'true').hasAttribute('data-selected');
+    assert
+      .dom(cortex)
+      .hasAttribute('aria-pressed', 'true')
+      .hasAttribute('data-selected');
     assert.deepEqual(texts('.eu-sm-file text'), [
       'NODE : CORTEX·2',
       'KIND : CHAMBER',
@@ -230,11 +266,15 @@ module('Integration | Component | system map', function (hooks) {
         />
       </template>,
     );
-    assert.dom('.eu-sm-slab[aria-label^="THALAMUS"]').hasAttribute('aria-pressed', 'true');
+    assert
+      .dom('.eu-sm-slab[aria-label^="THALAMUS"]')
+      .hasAttribute('aria-pressed', 'true');
     assert.dom('.eu-sm-file text:first-child').hasText('NODE : THALAMUS·1');
     await click('.eu-sm-slab[aria-label^="MEDULLA"]');
     assert.strictEqual(state.id, 'medulla');
-    assert.dom('.eu-sm-slab[aria-label^="THALAMUS"]').hasAttribute('aria-pressed', 'false');
+    assert
+      .dom('.eu-sm-slab[aria-label^="THALAMUS"]')
+      .hasAttribute('aria-pressed', 'false');
     state.id = null;
     await settled();
     assert.dom('.eu-sm-slab[aria-pressed="true"]').doesNotExist();
@@ -246,7 +286,9 @@ module('Integration | Component | system map', function (hooks) {
       { id: 'b', label: 'B' },
       { id: 'c', label: 'C' },
     ];
-    await render(<template><EvaSystemMap @nodes={{nodes}} @animate={{false}} /></template>);
+    await render(
+      <template><EvaSystemMap @nodes={{nodes}} @animate={{false}} /></template>,
+    );
     // 720 * 0.28 - 12 = 189.6 wide at 24px and 0.5 per em: 15 characters
     assert.dom('.eu-sm-slab-label').hasText('ABCDEFGHIJKLMN…');
   });
@@ -265,7 +307,9 @@ module('Integration | Component | system map', function (hooks) {
     );
     assert.dom('.eu-sm-packet').doesNotExist();
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
     await render(
       <template>
         <div style="height: 500px">
@@ -277,13 +321,11 @@ module('Integration | Component | system map', function (hooks) {
         </div>
       </template>,
     );
-    if (reduced) {
-      assert.dom('.eu-sm-packet').doesNotExist();
-    } else {
-      await waitUntil(() => find('.eu-sm-packet'), { timeout: 3000 });
-      assert.ok(findAll('.eu-sm-packet').length >= 1);
-      assert.ok(findAll('.eu-sm-packet').length <= 3);
-    }
+    // with reduced motion no packet is ever drawn; otherwise one to three fly
+    await waitUntil(() => reduced || find('.eu-sm-packet'), { timeout: 3000 });
+    const packets = findAll('.eu-sm-packet').length;
+    assert.true(packets >= (reduced ? 0 : 1), `${packets} packets`);
+    assert.true(packets <= (reduced ? 0 : 3), `${packets} packets`);
   });
 
   test('compact: a shorter frame', async function (assert) {
@@ -348,7 +390,10 @@ module('Integration | Component | system map', function (hooks) {
 
   test('cascade: the wave turns every node amber then red, then reports done; reset restores', async function (assert) {
     const base = systemMapFleet();
-    const cascade = new SystemMapCascade(() => base, { duration: 400, stage: 100 });
+    const cascade = new SystemMapCascade(() => base, {
+      duration: 400,
+      stage: 100,
+    });
     assert.strictEqual(cascade.data, base);
     assert.false(cascade.running);
     cascade.start();

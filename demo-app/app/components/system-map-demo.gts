@@ -50,7 +50,9 @@ class MapDemo extends Component {
   }
 
   get failed() {
-    return pad(this.cascade.data.nodes.filter((n) => n.status === 'fail').length);
+    return pad(
+      this.cascade.data.nodes.filter((n) => n.status === 'fail').length,
+    );
   }
 
   <template>
