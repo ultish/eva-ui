@@ -37,7 +37,7 @@ const sync = 41.3; // percent
     <Specimen @name="select" @title="Select">
       <fieldset class="fieldset">
         <legend class="fieldset-legend">Sector</legend>
-        <select class="select w-full">
+        <select class="select w-full" aria-label="Sector">
           <option>Geofront</option>
           <option>Tokyo-3</option>
         </select>

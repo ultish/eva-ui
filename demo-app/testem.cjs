@@ -5,7 +5,9 @@ if (typeof module !== 'undefined') {
     // EVA_TEST_FILTER: a QUnit filter, set by prove.sh to run some modules only
     test_page:
       'tests/index.html?hidepassed' +
-      (process.env.EVA_TEST_FILTER ? `&filter=${encodeURIComponent(process.env.EVA_TEST_FILTER)}` : ''),
+      (process.env.EVA_TEST_FILTER
+        ? `&filter=${encodeURIComponent(process.env.EVA_TEST_FILTER)}`
+        : ''),
     cwd: 'dist',
     disable_watching: true,
     launch_in_ci: ['Chrome'],

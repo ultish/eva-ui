@@ -11,11 +11,17 @@ module('Acceptance | connectors', function (hooks) {
     await visit('/instruments');
     assert.dom(`${section} .eu-cb[data-variant="slab"]`).exists();
     assert.dom(`${section} .eu-cb[data-variant="coupling"]`).exists();
-    assert.dom(`${section} .eu-cb[data-variant="slab"]`).hasAttribute('data-seated', '62/95');
+    assert
+      .dom(`${section} .eu-cb[data-variant="slab"]`)
+      .hasAttribute('data-seated', '62/95');
 
     await click(`${section} [data-level="standby"]`);
-    assert.dom(`${section} .eu-cb[data-variant="slab"]`).hasAttribute('data-seated', '95/95');
+    assert
+      .dom(`${section} .eu-cb[data-variant="slab"]`)
+      .hasAttribute('data-seated', '95/95');
     await click(`${section} [data-level="berserk"]`);
-    assert.dom(`${section} .eu-cb[data-variant="slab"]`).hasAttribute('data-seated', '32/95');
+    assert
+      .dom(`${section} .eu-cb[data-variant="slab"]`)
+      .hasAttribute('data-seated', '32/95');
   });
 });

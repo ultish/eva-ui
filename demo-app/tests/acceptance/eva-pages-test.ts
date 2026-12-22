@@ -209,11 +209,9 @@ module('Acceptance | Eva page parity', function (hooks) {
       const toggle = () => find(`${title} .btn`) as HTMLElement;
       assert.strictEqual(style(title).fontSize, eva.titleSize, 'open');
       assert.strictEqual(toggle().offsetHeight, eva.buttonHeight);
-      if ('headHeight' in eva) {
-        assert.strictEqual(
-          (find(title) as HTMLElement).offsetHeight,
-          eva.headHeight,
-        );
+      // only themes with a measured head height are held to it
+      for (const height of 'headHeight' in eva ? [eva.headHeight] : []) {
+        assert.strictEqual((find(title) as HTMLElement).offsetHeight, height);
       }
       await click(`${panel} input`);
       assert.dom(`${panel} .eva-when-closed`).isVisible();
