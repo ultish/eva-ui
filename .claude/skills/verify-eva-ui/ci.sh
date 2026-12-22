@@ -3,9 +3,10 @@
 #   ci.sh pass     every step's own command exits 0
 #   ci.sh breaks   each check's command exits non-zero when its check fails
 #   ci.sh nogpu    the demo tests pass with Chrome denied the GPU, as on the runner
+#   ci.sh grey     progress.mjs allows 1 per channel on Original's translucent grey, no more
 #   ci.sh clone    a fresh clone installs, serves with `pnpm start` and passes `pnpm test`
 set -eu
-mode=${1:?usage: ci.sh pass|breaks|clone|nogpu}
+mode=${1:?usage: ci.sh pass|breaks|clone|nogpu|grey}
 root=$(cd "$(dirname "$0")/../../.." && pwd)
 tmp=$(mktemp -d)
 server=
@@ -117,15 +118,47 @@ clone)
   echo 'ok   pnpm test'
   echo 'ci clone: ok'
   ;;
+grey)
+  install
+  # painted <label> <pass|fail> <theme> [colour]: run progress.mjs, with the grey it
+  # reads in that theme replaced by the colour when one is given
+  painted() {
+    if [ -n "${4:-}" ]; then
+      sed "s/bar\.colour,/(theme === '$3' ? '$4' : bar.colour),/" scripts/progress.mjs >"$tmp/progress" && cp "$tmp/progress" scripts/progress.mjs
+      grep -q -- "'$4'" scripts/progress.mjs || fail 'the colour was not injected into progress.mjs'
+    fi
+    if node scripts/progress.mjs >"$tmp/out" 2>&1; then got=pass; code=0; else code=$?; got=fail; fi
+    line=$(grep "$3 grey fill" "$tmp/out") || { cat "$tmp/out"; fail "$1: no grey fill line"; }
+    [ "$got" = "$2" ] || { cat "$tmp/out"; fail "$1: expected $2, progress.mjs exited $code"; }
+    # a failing run must fail on this grey and nothing else
+    [ "$got" = pass ] || grep -qx "progress: 1 failed: $3 grey fill" "$tmp/out" || { cat "$tmp/out"; fail "$1: failed for another reason"; }
+    echo "ok   $1: exit $code, $line"
+    git checkout -q .
+  }
+  painted 'as committed' pass eva-original
+  vars=packages/eva-daisyui/src/vars.css
+  sed 's/--eu-muted: rgba(244, 232, 220, 0\.62)/--eu-muted: rgba(244, 232, 220, 0.60)/' "$vars" >"$tmp/vars" && cp "$tmp/vars" "$vars"
+  ! git diff --quiet "$vars" || fail 'the alpha in vars.css was not changed'
+  painted 'alpha 0.62 changed to 0.60' fail eva-original
+  painted 'Original 1 off, as on Linux' pass eva-original 153,145,137
+  painted 'Original 2 off' fail eva-original 153,145,136
+  painted 'Modern 1 off' fail eva-modern 113,113,122
+  painted 'Mono 1 off' fail eva-mono 74,74,73
+  echo 'ci grey: ok'
+  ;;
 nogpu)
   install
   sed "s/'--headless',/'--headless', '--disable-gpu',/" demo-app/testem.cjs >"$tmp/testem" && cp "$tmp/testem" demo-app/testem.cjs
   grep -q -- "--disable-gpu" demo-app/testem.cjs || fail 'the flag was not added to testem.cjs'
+  # progress.mjs launches its own browser, after testem
+  sed "s/{ channel: 'chrome' }/{ channel: 'chrome', args: ['--disable-gpu'] }/" scripts/progress.mjs >"$tmp/progress" && cp "$tmp/progress" scripts/progress.mjs
+  grep -q -- "--disable-gpu" scripts/progress.mjs || fail 'the flag was not added to progress.mjs'
   (cd demo-app && CI=true pnpm test) >"$tmp/test.log" 2>&1 ||
     { grep -A8 '^not ok' "$tmp/test.log" | head -60; tail -20 "$tmp/test.log"; fail 'pnpm test without a GPU'; }
   grep -E '^# (tests|pass|skip|fail) ' "$tmp/test.log"
   grep -q '^# skip  0' "$tmp/test.log" || fail 'tests were skipped'
   tail -n 1 "$tmp/test.log" | grep -qx 'progress: ok' || fail 'no progress: ok'
+  grep -E 'grey fill' "$tmp/test.log"
   echo 'ci nogpu: ok'
   ;;
 *) fail "unknown mode $mode" ;;

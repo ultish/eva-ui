@@ -8,6 +8,7 @@
 
 - `pass` the workflow exists with both triggers and no second pnpm pin, `demo-app/.github` is gone, and each step's command passes.
 - `breaks` each step's command exits non-zero when its check fails.
+- `grey` `scripts/progress.mjs` allows 1 per channel on Original's translucent grey fill, and nothing on Modern's and Mono's opaque ones.
 
 ## Driving it
 
@@ -29,7 +30,13 @@ Expect, after the install line, one line per check with a non-zero exit code and
 sh .claude/skills/verify-eva-ui/ci.sh nogpu
 ```
 
-Expect the install line, the test counts with `# skip  0` and `# fail  0`, then `ci nogpu: ok`. `progress: ok` is required too.
+Expect the install line, the test counts with `# skip  0` and `# fail  0`, the three `grey fill` lines of `progress.mjs`, then `ci nogpu: ok`. `progress: ok` is required too. Both browsers are denied the GPU: testem's and the one `progress.mjs` launches.
+
+```sh
+sh .claude/skills/verify-eva-ui/ci.sh grey
+```
+
+Original's grey is `--eu-muted`, 62% over the page background, so the painted byte depends on how the rasteriser rounds (the Linux runner paints `153,145,137`, macOS `153,145,138`). Expect the install line, then one `ok` line each: as committed passes, alpha 0.62 changed to 0.60 fails, `153,145,137` passes, `153,145,136` fails, and 1 off in Modern or in Mono fails; then `ci grey: ok`.
 
 ## On GitHub
 
