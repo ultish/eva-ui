@@ -94,6 +94,8 @@ popups() {
   [ "$other" = "$out/popups" ] || { echo "popups printed: $other"; return 1; }
 }
 if [ "$RUN_POPUPS" = 1 ]; then step popups popups; else echo "== skipped popups"; fi
+# hover and the open states popups.mjs does not drive; runs whenever popups does
+if [ "$RUN_POPUPS" = 1 ]; then step states node scripts/states.mjs; else echo "== skipped states"; fi
 
 # SKILL.md lists every gallery page
 routes=$(sed -n "s/.*route: '\([a-z-]*\)'.*/\1/p" demo-app/app/pages.ts)

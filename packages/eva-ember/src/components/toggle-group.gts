@@ -62,7 +62,7 @@ export default class EvaToggleGroup extends Component<Signature> {
 
   <template>
     <div
-      class="flex flex-wrap gap-1.5"
+      class="eva-toggle-group"
       role="group"
       aria-label={{@label}}
       ...attributes

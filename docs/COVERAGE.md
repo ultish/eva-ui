@@ -33,6 +33,56 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 
 ## B. Eva components (42) and where each lives
 
+### Final audit (2026-12-23)
+
+One row per component. **Style** is the local style check (`pnpm check:styles <oracle>`): ✅ means the theme's computed styles match the reference CSS at 1440px and 390px touch, apart from the differences explained in §F, §G and §H. It is not a comparison with the live page. **Demo** lists the open and hover states driven with a real mouse or keys in all three themes: P = `node scripts/popups.mjs`, S = `node scripts/states.mjs`, K = keyboard tests in `demo-app/tests`. Native controls (radios, checkboxes) keep the browser's own keys. A dash means the component has no open state and no hover rule or pointer handler to drive. The port's names come to 43: Segmented Control is listed without a number, as the shared control it is in Eva's stylesheet, and Textarea is part of Input.
+
+| # | component | oracle | Original | Modern | Mono | open / hover in the demo |
+|---|---|---|---|---|---|---|
+| 1 | Accordion | `accordion` | ✅ | ✅ | ✅ | S open |
+| 2 | Alert | `alert` | ✅ | ✅ | ✅ | — |
+| 3 | Alert Dialog | `alert-dialog` | ✅ | ✅ | ✅ | P open, Escape |
+| 4 | Alert Flash | `alert-flash` | ✅ | ✅ | ✅ | — |
+| 5 | Area Chart | `area-chart` | ✅ | ✅ | ✅ | S tooltip on hover |
+| 6 | Badge | `badge` | ✅ | ✅ | ✅ | — |
+| 7 | Bar Chart | `bar-chart` | ✅ | ✅ | ✅ | S tooltip on hover |
+| 8 | Button | `button` | ✅ | ✅ | ✅ | S hover brightens |
+| 9 | Card | `card` | ✅ | ✅ | ✅ | — |
+| 10 | Checkbox | `checkbox` | ✅ | ✅ | ✅ | — |
+| 11 | Collapsible | `collapsible` | ✅ | ✅ | ✅ | S open |
+| 12 | Connectors | `connectors` | ✅ | ✅ | ✅ | S bar hover brightens |
+| 13 | Countdown | `countdown` | ✅ | ✅ | ✅ | — |
+| 14 | Dialog | `dialog` | ✅ | ✅ | ✅ | P open by mouse and keys |
+| 15 | Emergency | `emergency` | ✅ | ✅ | ✅ | S open and acknowledge |
+| 16 | Emergency Hex | `emergency-hex` | ✅ | ✅ | ✅ | — |
+| 17 | Hex Field | `hex-field` | ✅ | ✅ | ✅ | S pointer glow on hover |
+| 18 | Input (and Textarea) | `input` | ✅ | ✅ | ✅ | P clear button by keys |
+| 19 | Level Bars | `level-bars` | ✅ | ✅ | ✅ | — |
+| 20 | Line Chart | `line-chart` | ✅ | ✅ | ✅ | S tooltip on hover |
+| 21 | Logic Flow | `flow` | ✅ | ✅ | ✅ | S control hover, K |
+| 22 | Meter | `meter` | ✅ | ✅ | ✅ | — |
+| 23 | Offset Strips | `offset-strips` | ✅ | ✅ | ✅ | — |
+| 24 | Phase Plot | `phase-plot` | ✅ | ✅ | ✅ | — |
+| 25 | Popover | `popover` | ✅ | ✅ | ✅ | P open, Escape |
+| 26 | Progress | `progress` | ✅ | ✅ | ✅ | — |
+| 27 | Radio Group | `radio` | ✅ | ✅ | ✅ | — |
+| 28 | Scope | `scope` | ✅ | ✅ | ✅ | — |
+| 29 | Select | `select` | ✅ | ✅ | ✅ | P list open, option hover, keys |
+| 30 | Slider | `slider` | ✅ | ✅ | ✅ | — |
+| 31 | Stat Tile | `stat-tile` | ✅ | ✅ | ✅ | — |
+| 32 | Status Plate | `status-plate` | ✅ | ✅ | ✅ | — |
+| 33 | Switch | `switch` | ✅ | ✅ | ✅ | — |
+| 34 | Sync Block | `sync-block` | ✅ | ✅ | ✅ | — |
+| 35 | System Map | `system-map` | ✅ | ✅ | ✅ | S slab and core hover (stroke changes in Original only, as in the reference), K |
+| 36 | Table | `table` | ✅ | ✅ | ✅ | — |
+| 37 | Tabs | `tabs` | ✅ | ✅ | ✅ | S hover changes nothing |
+| 38 | Toast | `toast` | ✅ | ✅ | ✅ | P add and dismiss |
+| 39 | Toggle Group | `toggle-group` | ✅ | ✅ | ✅ | S hover changes nothing, P keys and press |
+| 40 | Tooltip | `tooltip` | ✅ | ✅ | ✅ | P on hover |
+| 41 | Topo Map | `topo-map` | ✅ | ✅ | ✅ | S view, fullscreen-button and marker hover, fullscreen, P region controls by keys |
+| 42 | Waveform | `waveform` | ✅ | ✅ | ✅ | — |
+| | Segmented Control | `join` | ✅ | ✅ | ✅ | S hover changes nothing, P keys and press |
+
 **Built from daisyUI parts (CSS in `eva-daisyui`)**
 
 | Eva component | Via | Status |
@@ -148,7 +198,7 @@ Button and dialog motion (`node scripts/motion.mjs`): both dialogs animate for 1
 
 The rows for `button` and `badge` are here because this check's added properties print them too.
 
-`pnpm check:styles join input select checkbox radio switch slider file-input fieldset` compares the reference CSS with the theme in all three themes at 1440 and 390 touch.
+`pnpm check:styles join toggle-group input select checkbox radio switch slider file-input fieldset` compares the reference CSS with the theme in all three themes at 1440 and 390 touch.
 
 **No counterpart in the reference styles.** Their readings are frozen or borrowed, not proof of parity:
 
@@ -196,6 +246,8 @@ browser check covers the transient strike separately.
 | fieldset frame | `display` flex / grid, `fontSize` | daisyUI's fieldset is a one-column grid; every child sets its own type. |
 | fieldset legend | `minHeight` 0 / `auto` | Neither gives the legend a minimum height. |
 | segmented item | `pressReduced` 0.97 / none | We drop the press movement under reduced motion, which the reference's comment intends and `demo-app` tests assert. Its computed style keeps 0.97, because the press rule outranks the reduced one. Checkbox, switch and select trigger follow the computed style. |
+| toggle group (`toggle-group`) | `pressReduced` 0.97 / none; `userSelect` `auto` / `none` | As the segmented item and the button. |
+| toggle group | `minHeight` `auto` / `0` (Modern, Mono at 1440px); the group's `lineHeight` `normal` / 24px and `border*Style` `none` / `solid` | Neither paints or moves anything: the buttons fill a one-line row, the group holds no text and its borders are 0 wide (preflight). |
 | button, join item | `transitionProperty`, `transitionDuration` (without reduced motion; under it both read `0s`) | The button's own transition, recorded in `verify-eva-ui` (compare-with-live). |
 
 The check does not open the select list or hover an option (`node scripts/popups.mjs` covers the highlight), and it does not read the slider's Firefox pseudo-elements.

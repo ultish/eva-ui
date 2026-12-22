@@ -330,7 +330,7 @@ function stateOf(side, component, part) {
   const states = SPEC.meta[component][part].states;
   if (!states) return null;
   const el = doc(side).querySelector('[data-component="' + component + '"] [data-part~="' + part + '"]');
-  const style = frames[side].contentWindow.getComputedStyle(el.querySelector(states.target));
+  const style = frames[side].contentWindow.getComputedStyle(states.target ? el.querySelector(states.target) : el);
   return Object.fromEntries(states.props.map((prop) => [prop, style[prop]]));
 }
 function media() {

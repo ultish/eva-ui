@@ -70,10 +70,13 @@
       font-size: 12px;
       letter-spacing: 0.06em;
       text-transform: none;
+      white-space: normal;
+      gap: normal;
       --btn-bg: var(--color-base-200);
       --btn-fg: var(--eu-accent);
       --btn-border: var(--eu-border);
     }
+    .eva-toggle-group { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
     /* hover: buttons only (fine pointer), as in the source */
     @media (hover: hover) and (pointer: fine) {
       .btn:not(:disabled, .btn-disabled, [aria-pressed]):hover { filter: brightness(1.12); }
