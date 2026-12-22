@@ -1058,7 +1058,20 @@ const TOPO_ZONES = `<div class="eu-tm">
   </div>
 </div>`;
 
-const TOPO_MARKUP = topoSpecimen('matrix', 320) + topoSpecimen('flat', 260) + TOPO_ZONES;
+// The legend's swatch colour comes from the item's tone, mint when it has none.
+const TOPO_LEGEND_TONES = ['mint', 'amber', 'yellow', 'red', 'blue'];
+const TOPO_LEGEND = `<div class="eu-tm">
+  <div class="eu-tm-stage" style="height: 220px">
+    <div class="eu-tm-hud">
+      <div class="eu-tm-layer-legend" role="group" aria-label="Active layers" data-part="legend">${TOPO_LEGEND_TONES.map((tone) =>
+        `<div class="eu-tm-layer-item" data-tone="${tone}" data-part="legend-item-${tone}"><span class="eu-tm-layer-swatch" aria-hidden="true" data-part="legend-swatch-${tone}"></span><span data-part="legend-label-${tone}">${tone} layer</span></div>`,
+      ).join('')}</div>
+    </div>
+  </div>
+</div>`;
+const TOPO_LEGEND_TEXT = ['color', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform', 'whiteSpace', 'userSelect', 'cursor'];
+
+const TOPO_MARKUP = topoSpecimen('matrix', 320) + topoSpecimen('flat', 260) + TOPO_ZONES + TOPO_LEGEND;
 const TOPO_MAP = {
   name: 'topo-map',
   specimens: {
@@ -1103,6 +1116,15 @@ const TOPO_MAP = {
       pseudo: { reference: '::after', demo: '::after' },
       props: [...TOPO_BOX, 'content', 'position', 'inset', 'transitionTimingFunction'],
     },
+    {
+      part: 'legend',
+      props: [...TOPO_BOX, ...TOPO_POSITION, 'flexDirection', 'alignItems', 'rowGap', 'backgroundColor', 'pointerEvents'],
+    },
+    ...TOPO_LEGEND_TONES.flatMap((tone) => [
+      { part: 'legend-item-' + tone, props: [...TOPO_BOX, ...TOPO_LEGEND_TEXT, 'alignItems', 'columnGap'] },
+      { part: 'legend-swatch-' + tone, props: [...TOPO_BOX, 'backgroundColor', 'flexShrink'] },
+      { part: 'legend-label-' + tone, props: [...TOPO_BOX, ...TOPO_LEGEND_TEXT] },
+    ]),
     ...TOPO_ZONE_TONES.map((tone) => ({
       part: 'zones-label-' + tone,
       props: [...TOPO_BOX, ...TOPO_POSITION, 'fontStyle', 'textShadow', 'pointerEvents', 'transform', 'transitionTimingFunction'],

@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
 import Modifier from 'ember-modifier';
-import { type EvaTopoHeader, type EvaTopoMarker, type EvaTopoReadout, type EvaTopoSpike, type EvaTopoZone, type NormalizedSpike, type TopoSurface, type TopoTone, type TopoViewPreset } from '../topo-map-core.ts';
+import { type EvaTopoHeader, type EvaTopoLayer, type EvaTopoMarker, type EvaTopoReadout, type EvaTopoSpike, type EvaTopoZone, type NormalizedSpike, type TopoSurface, type TopoTone, type TopoViewPreset } from '../topo-map-core.ts';
 import { TopoEngine, type EngineHost, type EngineScene } from '../topo-map-engine.ts';
 export interface EvaTopoMapSignature {
     Element: HTMLDivElement;
@@ -18,9 +18,13 @@ export interface EvaTopoMapSignature {
         showMarkers?: boolean;
         /** Up to 8 polygon, circle or radial zones draped on the terrain, in plane space [-1..1] */
         zones?: EvaTopoZone[];
+        /** Spatial data planes stacked above the terrain, bottom first; `visible: false` hides one */
+        layers?: EvaTopoLayer[];
+        /** Least vertical spacing between layers, in world units (default 1.45) */
+        layerGap?: number;
         /** Draws the zones and their labels (default true) */
         showZones?: boolean;
-        /** Shows the zone labels (default true) */
+        /** Shows the zone labels and the layer legend (default true) */
         showLabels?: boolean;
         tooltip?: 'hover' | 'click' | false;
         selectedMarkerId?: string | null;
@@ -101,6 +105,16 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
         id: TopoViewPreset;
         label: string;
     }[];
+    get stack(): import("../topo-map-core.ts").LayerStack;
+    /** The labelled layers, top of the stack first. */
+    get legend(): {
+        id: string;
+        label: string | undefined;
+        tone: TopoTone;
+        swatch: import("@ember/template").TrustedHTML | undefined;
+    }[];
+    /** The base surface counts as one. */
+    get layerCount(): number;
     get surface(): import("../topo-map-core.ts").ResolvedSurface;
     get elevSpan(): number;
     get elevMax(): number;

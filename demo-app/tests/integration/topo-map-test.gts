@@ -1,6 +1,6 @@
 import { tracked } from '@glimmer/tracking';
 import { click, find, findAll, render, settled, triggerEvent, waitUntil } from '@ember/test-helpers';
-import { EvaTopoMap, type EvaTopoMarker, type EvaTopoZone } from 'eva-ember-topo';
+import { EvaTopoMap, type EvaTopoLayer, type EvaTopoMarker, type EvaTopoZone } from 'eva-ember-topo';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
 import TopoMapDemo from 'demo-app/components/topo-map-demo.gts';
@@ -24,6 +24,7 @@ class State {
   @tracked zones: EvaTopoZone[] = [];
   @tracked showZones = true;
   @tracked showLabels = true;
+  @tracked layers: EvaTopoLayer[] = [];
 }
 
 const telemetry = () => find('.eu-tm-telemetry span')!.textContent!.trim();
@@ -96,6 +97,85 @@ async function drawn() {
   await waitUntil(() => canvasOf().dataset['painted'] !== undefined, { timeout: 4000 });
   for (let i = 0; i < 4; i++) await frame();
 }
+
+/** Follows the GL resources made and deleted from now on; `restore` undoes the patching. */
+function trackGL() {
+  type GL = WebGL2RenderingContext;
+  const proto = WebGL2RenderingContext.prototype as unknown as Record<string, (this: GL, ...args: unknown[]) => unknown>;
+  const native = new Map<string, (typeof proto)[string]>();
+  /** Report each call of a GL method, with its arguments and result. */
+  const watch = (name: string, seen: (ctx: GL, args: unknown[], result: unknown) => void) => {
+    const call = proto[name]!;
+    native.set(name, call);
+    proto[name] = function (...args) {
+      const result = call.apply(this, args);
+      seen(this, args, result);
+      return result;
+    };
+  };
+  const contexts = new Set<GL>();
+  const buffers = new Set<unknown>();
+  const programs = new Set<unknown>();
+  const textures = new Set<unknown>();
+  const uploaders = new Set<GL>();
+  watch('createBuffer', (ctx, _, buffer) => { contexts.add(ctx); buffers.add(buffer); });
+  watch('deleteBuffer', (_, [buffer]) => buffers.delete(buffer));
+  watch('createProgram', (_, __, program) => programs.add(program));
+  watch('deleteProgram', (_, [program]) => programs.delete(program));
+  // Zone data is a texture of many texels. One-texel textures are Three's own placeholders.
+  for (const upload of ['texStorage2D', 'texStorage3D', 'texImage2D', 'texImage3D']) {
+    watch(upload, (ctx, args) => {
+      const [target, , , width] = args as number[];
+      const sized = upload.startsWith('texStorage') || args.length > 6;
+      const binding =
+        target === ctx.TEXTURE_2D ? ctx.TEXTURE_BINDING_2D
+        : target === ctx.TEXTURE_2D_ARRAY ? ctx.TEXTURE_BINDING_2D_ARRAY
+        : target === ctx.TEXTURE_3D ? ctx.TEXTURE_BINDING_3D
+        : undefined;
+      if (binding === undefined || (sized && width === 1)) return;
+      textures.add(ctx.getParameter(binding));
+      uploaders.add(ctx);
+    });
+  }
+  watch('deleteTexture', (_, [texture]) => textures.delete(texture));
+  const restore = () => {
+    for (const [name, call] of native) proto[name] = call;
+  };
+  return { contexts, buffers, programs, textures, uploaders, restore };
+}
+
+/** Where each pure hue shows on the map: pixel count and topmost and bottom rows. */
+function hues() {
+  const canvas = canvasOf();
+  const copy = document.createElement('canvas');
+  copy.width = canvas.clientWidth;
+  copy.height = canvas.clientHeight;
+  const ctx = copy.getContext('2d')!;
+  ctx.drawImage(canvas, 0, 0, copy.width, copy.height);
+  const { data } = ctx.getImageData(0, 0, copy.width, copy.height);
+  const seen = () => ({ count: 0, top: Infinity, bottom: -1 });
+  const out = { red: seen(), green: seen(), blue: seen(), height: copy.height };
+  for (let i = 0; i < data.length; i += 4) {
+    const rgb = [data[i]!, data[i + 1]!, data[i + 2]!];
+    (['red', 'green', 'blue'] as const).forEach((name, c) => {
+      if (rgb[c]! < 70 || rgb.some((v, k) => k !== c && v * 1.8 > rgb[c]!)) return;
+      const row = Math.floor(i / 4 / copy.width);
+      out[name].count++;
+      out[name].top = Math.min(out[name].top, row);
+      out[name].bottom = Math.max(out[name].bottom, row);
+    });
+  }
+  return out;
+}
+
+const RAMP = Array.from({ length: 9 }, (_, r) => Array.from({ length: 9 }, (_, c) => r + c));
+/** One layer of each kind, bottom to top, in hues the Mono terrain never draws. */
+const LAYERS: EvaTopoLayer[] = [
+  { id: 'heat', kind: 'heatmap', label: 'HEAT', color: '#ff0000', surface: RAMP, opacity: 1 },
+  { id: 'iso', kind: 'contours', label: 'ISO', color: '#00ff00', surface: RAMP, opacity: 1 },
+  { id: 'mesh', kind: 'grid', label: 'MESH', color: '#0000ff', tone: 'blue', opacity: 1 },
+];
+const legend = () => findAll('.eu-tm-layer-item').map((el) => el.textContent!.trim());
 
 module('Integration | Component | topo map', function (hooks) {
   setupRenderingTest(hooks);
@@ -642,44 +722,7 @@ module('Integration | Component | topo map', function (hooks) {
   }
 
   test('leaving the gallery deletes every zone texture, buffer and program it made', async function (assert) {
-    type GL = WebGL2RenderingContext;
-    const proto = WebGL2RenderingContext.prototype as unknown as Record<string, (this: GL, ...args: unknown[]) => unknown>;
-    const native = new Map<string, (typeof proto)[string]>();
-    /** Report each call of a GL method, with its arguments and result. */
-    const watch = (name: string, seen: (ctx: GL, args: unknown[], result: unknown) => void) => {
-      const call = proto[name]!;
-      native.set(name, call);
-      proto[name] = function (...args) {
-        const result = call.apply(this, args);
-        seen(this, args, result);
-        return result;
-      };
-    };
-    const contexts = new Set<GL>();
-    const buffers = new Set<unknown>();
-    const programs = new Set<unknown>();
-    const textures = new Set<unknown>();
-    const uploaders = new Set<GL>();
-    watch('createBuffer', (ctx, _, buffer) => { contexts.add(ctx); buffers.add(buffer); });
-    watch('deleteBuffer', (_, [buffer]) => buffers.delete(buffer));
-    watch('createProgram', (_, __, program) => programs.add(program));
-    watch('deleteProgram', (_, [program]) => programs.delete(program));
-    // Zone data is a texture of many texels. One-texel textures are Three's own placeholders.
-    for (const upload of ['texStorage2D', 'texStorage3D', 'texImage2D', 'texImage3D']) {
-      watch(upload, (ctx, args) => {
-        const [target, , , width] = args as number[];
-        const sized = upload.startsWith('texStorage') || args.length > 6;
-        const binding =
-          target === ctx.TEXTURE_2D ? ctx.TEXTURE_BINDING_2D
-          : target === ctx.TEXTURE_2D_ARRAY ? ctx.TEXTURE_BINDING_2D_ARRAY
-          : target === ctx.TEXTURE_3D ? ctx.TEXTURE_BINDING_3D
-          : undefined;
-        if (binding === undefined || (sized && width === 1)) return;
-        textures.add(ctx.getParameter(binding));
-        uploaders.add(ctx);
-      });
-    }
-    watch('deleteTexture', (_, [texture]) => textures.delete(texture));
+    const { contexts, buffers, programs, textures, uploaders, restore } = trackGL();
     const raf = window.requestAnimationFrame;
     try {
       await render(<template><TopoMapDemo /></template>);
@@ -704,7 +747,136 @@ module('Integration | Component | topo map', function (hooks) {
       assert.true([...contexts].every((c) => c.isContextLost()), 'renderer contexts');
     } finally {
       window.requestAnimationFrame = raf;
-      for (const [name, call] of native) proto[name] = call;
+      restore();
     }
   });
+
+  test('layers stack above the terrain and the stack view frames them', async function (assert) {
+    document.documentElement.dataset.theme = 'eva-mono';
+    await render(
+      <template>
+        <div style="width: 640px">
+          <EvaTopoMap @surface={{SURFACE}} @layers={{LAYERS}} @defaultView="stack" @telemetry={{true}} @height={{480}} />
+        </div>
+      </template>,
+    );
+    assert.strictEqual(await settledCamera(), 'AZM 022° · ELV 24°');
+    assert.deepEqual(legend(), ['MESH', 'ISO', 'HEAT'], 'the legend reads from the top of the stack down');
+    assert.dom('.eu-tm-telemetry').includesText('4 LAYERS');
+    assert.dom(viewButton('STACK')).hasAttribute('aria-pressed', 'true');
+    const seen = hues();
+    for (const hue of ['red', 'green', 'blue'] as const) assert.true(seen[hue].count > 200, `${hue} layer is drawn`);
+    assert.true(seen.blue.top < seen.green.top, 'the grid is above the contours');
+    assert.true(seen.green.top < seen.red.top, 'the contours are above the heatmap');
+    assert.true(seen.blue.top > 2, 'the top of the stack is inside the view');
+
+    await click(viewButton('3D'));
+    assert.strictEqual(await settledCamera(), 'AZM 022° · ELV 26°', '3D lowers its pitch for a stack');
+  });
+
+  test('layer visibility and the label setting update the stack and the legend', async function (assert) {
+    document.documentElement.dataset.theme = 'eva-mono';
+    const state = new State();
+    state.layers = LAYERS;
+    await render(
+      <template>
+        <div style="width: 640px">
+          <EvaTopoMap @surface={{SURFACE}} @layers={{state.layers}} @showLabels={{state.showLabels}} @telemetry={{true}} @height={{480}} />
+        </div>
+      </template>,
+    );
+    await settledCamera();
+    assert.true(hues().green.count > 200, 'contours drawn');
+
+    state.layers = LAYERS.map((l) => ({ ...l, visible: l.id !== 'iso' }));
+    await settled();
+    await settledCamera();
+    assert.deepEqual(legend(), ['MESH', 'HEAT']);
+    assert.strictEqual(hues().green.count, 0, 'the hidden layer is not drawn');
+    assert.true(hues().red.count > 200 && hues().blue.count > 200, 'the others are');
+    assert.dom('.eu-tm-telemetry').includesText('3 LAYERS');
+
+    state.showLabels = false;
+    await settled();
+    await settledCamera();
+    assert.dom('.eu-tm-layer-legend').doesNotExist('labels off');
+    assert.true(hues().red.count > 200 && hues().blue.count > 200, 'the layers stay');
+
+    state.showLabels = true;
+    state.layers = LAYERS.map((l) => ({ ...l, visible: false }));
+    await settled();
+    assert.strictEqual(await settledCamera(), 'AZM 022° · ELV 38°', 'no layers: the single-surface framing');
+    assert.dom('.eu-tm-layer-legend').doesNotExist();
+    assert.dom(findAll('.eu-tm-view-btn').find((b) => b.textContent!.trim() === 'STACK') ?? null).doesNotExist();
+    assert.strictEqual(hues().red.count + hues().blue.count, 0);
+
+    state.layers = LAYERS;
+    await settled();
+    await settledCamera();
+    assert.deepEqual(legend(), ['MESH', 'ISO', 'HEAT']);
+    assert.true(hues().green.count > 200, 'shown again');
+  });
+
+  test('an untoned heatmap takes its colours from the theme', async function (assert) {
+    const layers: EvaTopoLayer[] = [{ id: 'h', kind: 'heatmap', surface: [[1, 1], [1, 1]], opacity: 1 }];
+    const range: [number, number] = [0, 1];
+    await render(<template><EvaTopoMap @surface="flat" @elevationRange={{range}} @layers={{layers}} @view="top" @height={{320}} /></template>);
+    await drawn();
+    const warm = mapColour(20, 20);
+    assert.true(warm.r > warm.g && warm.g > warm.b && warm.r - warm.b > 50, `amber in Original: ${JSON.stringify(warm)}`);
+    assert.dom('.eu-tm-layer-legend').doesNotExist('an unlabelled layer has no legend');
+    document.documentElement.dataset.theme = 'eva-mono';
+    await waitUntil(() => canvasOf().dataset['skin'] === '#121212', { timeout: 4000 });
+    await drawn();
+    const grey = mapColour(20, 20);
+    assert.true(Math.max(grey.r, grey.g, grey.b) - Math.min(grey.r, grey.g, grey.b) < 6, `grey in Mono: ${JSON.stringify(grey)}`);
+  });
+
+  test('replaced layers free their GPU resources, and so does leaving', async function (assert) {
+    const gl = trackGL();
+    try {
+      const state = new State();
+      await render(<template><EvaTopoMap @surface={{SURFACE}} @layers={{state.layers}} @telemetry={{true}} @height={{300}} /></template>);
+      await drawn();
+      const bare = { buffers: gl.buffers.size, programs: gl.programs.size };
+      state.layers = LAYERS;
+      await drawn();
+      await settledCamera();
+      const stacked = { buffers: gl.buffers.size, programs: gl.programs.size };
+      assert.true(stacked.buffers > bare.buffers, 'layers are on the GPU');
+      for (let i = 0; i < 3; i++) {
+        state.layers = LAYERS.map((l) => ({ ...l, id: `${l.id}-${i}`, density: 6 + i }));
+        await drawn();
+      }
+      assert.deepEqual({ buffers: gl.buffers.size, programs: gl.programs.size }, stacked, 'superseded layers are gone');
+      state.layers = [];
+      await drawn();
+      assert.deepEqual({ buffers: gl.buffers.size, programs: gl.programs.size }, bare, 'and all of them when removed');
+      state.layers = LAYERS;
+      await drawn();
+      await render(<template>{{! left the page }}</template>);
+      await frame();
+      assert.strictEqual(gl.buffers.size, 0, 'geometry buffers');
+      assert.strictEqual(gl.programs.size, 0, 'material programs');
+    } finally {
+      gl.restore();
+    }
+  });
+
+  for (const width of [716, 342]) {
+    test(`the gallery stacks a heatmap, contours and a grid at ${width}px`, async function (assert) {
+      const box = `width: ${width}px`;
+      await render(<template><div style={{box}}><TopoMapDemo /></div></template>);
+      const map = find('[aria-label="Stacked layers"]');
+      assert.ok(map, 'the gallery offers a layered map');
+      if (!map) return;
+      map.scrollIntoView();
+      await waitUntil(() => map.querySelector('canvas[data-painted]'), { timeout: 4000 });
+      assert.deepEqual(
+        Array.from(map.querySelectorAll<HTMLElement>('.eu-tm-layer-item'), (el) => [el.textContent!.trim(), el.dataset['tone']]),
+        [['INDEX GRID', 'yellow'], ['ISOLINES', 'mint'], ['THERMAL', 'amber']],
+      );
+      assert.dom('.eu-tm-view-btn[aria-pressed="true"]', map).hasText('STACK');
+    });
+  }
 });

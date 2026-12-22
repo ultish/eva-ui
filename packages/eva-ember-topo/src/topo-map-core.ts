@@ -1492,6 +1492,90 @@ export const SURFACE_FRAG = /* glsl */ `
     gl_FragColor = vec4(col, uAlpha);
   }
 `;
+// Stacked Layer Shader
+export const LAYER_VERT = /* glsl */ `
+  attribute float aNormH;
+  varying vec2 vUv;
+  varying float vNormH;
+  varying vec3 vLocalPos;
+
+  void main() {
+    vUv = uv;
+    vNormH = aNormH;
+    vLocalPos = position;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+export const LAYER_FRAG = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+  varying float vNormH;
+  varying vec3 vLocalPos;
+
+  uniform int uLayerKind; // 0 = heatmap, 1 = grid, 2 = contours
+  uniform vec3 uColLow;
+  uniform vec3 uColMid;
+  uniform vec3 uColHigh;
+  uniform float uDensity;
+  uniform float uOpacity;
+
+  void main() {
+    vec2 edgeD = min(vUv, 1.0 - vUv);
+    float minEdge = min(edgeD.x, edgeD.y);
+    float ef = max(fwidth(minEdge), 0.0005);
+    float border = 1.0 - smoothstep(0.0, ef * 1.8, minEdge);
+
+    if (uLayerKind == 0) {
+      float h = clamp(vNormH, 0.0, 1.0);
+      vec3 c = mix(uColLow, uColMid, smoothstep(0.05, 0.52, h));
+      c = mix(c, uColHigh, smoothstep(0.48, 0.96, h));
+
+      float bands = h * uDensity;
+      float bf = max(fwidth(bands), 0.001);
+      float bDist = abs(fract(bands - 0.5) - 0.5) / bf;
+      float bLine = 1.0 - min(bDist / 1.2, 1.0);
+      c = mix(c, uColHigh * 1.15, bLine * 0.52);
+      c = mix(c, uColHigh, border * 0.85);
+
+      float alpha = clamp((0.36 + 0.56 * h + bLine * 0.25 + border * 0.5) * uOpacity, 0.0, 0.94);
+      gl_FragColor = vec4(c, alpha);
+      return;
+    }
+
+    if (uLayerKind == 1) {
+      vec2 gCoord = vUv * uDensity;
+      vec2 gF = max(fwidth(gCoord), vec2(0.0006));
+      vec2 gDist = abs(fract(gCoord - 0.5) - 0.5) / gF;
+      float line = 1.0 - min(min(gDist.x, gDist.y), 1.0);
+
+      vec2 mFrac = abs(fract(gCoord - 0.5) - 0.5);
+      float crossH = (1.0 - min(gDist.y / 1.05, 1.0)) * step(mFrac.x, 0.048);
+      float crossV = (1.0 - min(gDist.x / 1.05, 1.0)) * step(mFrac.y, 0.048);
+      float tick = max(crossH, crossV);
+
+      float mask = clamp(line * 0.72 + tick * 0.85 + border * 0.95, 0.0, 1.0);
+      float plate = 0.045;
+      float alpha = clamp((plate + mask) * uOpacity, 0.0, 0.95);
+      if (alpha < 0.01) discard;
+      vec3 c = mix(uColMid, uColHigh, clamp(tick + border, 0.0, 1.0));
+      gl_FragColor = vec4(c, alpha);
+      return;
+    }
+
+    float h = clamp(vNormH, 0.0, 1.0);
+    float bands = h * uDensity;
+    float bf = max(fwidth(bands), 0.001);
+    float bDist = abs(fract(bands - 0.5) - 0.5) / bf;
+    float bLine = 1.0 - min(bDist / 1.25, 1.0);
+    float mask = clamp(bLine * 0.88 + border * 0.78, 0.0, 1.0);
+    float alpha = clamp((0.05 + mask) * uOpacity, 0.0, 0.92);
+    if (alpha < 0.01) discard;
+    gl_FragColor = vec4(mix(uColMid, uColHigh, h), alpha);
+  }
+`;
+
 // ---------------------------------------------------------------------------
 // Geometry & formatting helpers
 // ---------------------------------------------------------------------------
@@ -1737,4 +1821,62 @@ export function resolveZones(zones: EvaTopoZone[], surface: TopoSurface): Resolv
       seed: idx + 1,
     };
   });
+}
+
+export interface StackedLayer {
+  layer: EvaTopoLayer;
+  surface: ResolvedSurface;
+  /** height of the plane above the datum, in world units */
+  y: number;
+}
+
+export interface LayerStack {
+  /** visible layers, bottom first */
+  layers: StackedLayer[];
+  /** highest point any layer reaches, which the camera frames */
+  ceiling: number;
+}
+
+/** Spaces the visible layers above the terrain peaks and spikes, clear of each layer's relief and tilt. */
+export function stackLayers(
+  base: ResolvedSurface,
+  relief: number,
+  spikes: NormalizedSpike[],
+  layers: EvaTopoLayer[],
+  layerGap: number,
+): LayerStack {
+  const visible = layers.filter((l) => l.visible !== false);
+  if (!visible.length) return { layers: [], ceiling: 0 };
+  const [halfW, halfD] = planeHalfDims(base.aspect);
+  let maxNorm = 0;
+  if (!base.isFlat) {
+    const steps = 28;
+    for (let r = 0; r <= steps; r++) {
+      for (let c = 0; c <= steps; c++) {
+        maxNorm = Math.max(maxNorm, base.normAt((c / steps) * 2 - 1, (r / steps) * 2 - 1));
+      }
+    }
+  }
+  const terrainPeak = maxNorm * RELIEF_UNIT * relief;
+  let ceiling = terrainPeak;
+  for (const sp of spikes) {
+    const ground = base.normAt(sp.wx / halfW, sp.wz / halfD) * RELIEF_UNIT * relief;
+    ceiling = Math.max(ceiling, ground + evalSpikesAt(sp.wx, sp.wz, [sp], 1) + (sp.gauge ? 0.14 : 0));
+  }
+  const baseGap = Math.max(0.9, 0.78 + terrainPeak * 0.42);
+  const interGap = Math.max(layerGap, 1.15 + terrainPeak * 0.36);
+  let top = ceiling;
+  const stacked = visible.map((layer, i) => {
+    const scale = layer.scale ?? (layer.kind === "grid" ? 0.9 : 1.0);
+    const tiltHalfSpan = HALF * scale * Math.sin(Math.abs(layer.tilt ?? 0) * DEG);
+    const reliefHeight =
+      (layer.relief ?? 0) > 0 && !base.isFlat ? Math.max(0.35, terrainPeak) * (layer.relief ?? 0) : 0;
+    // the dipped edge of a tilted plane still has to clear the layer below
+    const lowest = top + (i === 0 ? baseGap : interGap) + tiltHalfSpan;
+    const y = layer.offsetY !== undefined ? Math.max(layer.offsetY, lowest) : lowest;
+    top = y + Math.max(tiltHalfSpan * 0.65, reliefHeight);
+    ceiling = Math.max(ceiling, top);
+    return { layer, surface: layer.surface ? resolveSyncSurface(layer.surface) : base, y };
+  });
+  return { layers: stacked, ceiling };
 }

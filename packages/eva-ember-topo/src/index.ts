@@ -28,12 +28,14 @@ export {
 } from './components/topo-map.gts';
 export {
   generateCustomElevation,
+  type EvaTopoLayer,
   type EvaTopoMarker,
   type EvaTopoReadout,
   type EvaTopoSpike,
   type EvaTopoZone,
   type EvaTopoZoneVertex,
   type TopoGridSurface,
+  type TopoLayerKind,
   type TopoSurface,
   type TopoTone,
   type TopoViewPreset,
