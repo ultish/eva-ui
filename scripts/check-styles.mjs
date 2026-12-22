@@ -238,9 +238,10 @@ await Promise.all(Object.values(frames).map((frame) => new Promise((resolve) => 
   frame.addEventListener('load', ready);
   ready();
 })));
+await Promise.all(Object.values(frames).map((frame) => frame.contentDocument.fonts.ready));
 const doc = (side) => frames[side].contentDocument;
 
-async function applyTheme(id, width) {
+function applyTheme(id, width) {
   const theme = SPEC.themes.find((item) => item.id === id);
   const shell = doc('reference').getElementById('shell');
   shell.dataset.theme = theme.reference;
@@ -256,12 +257,6 @@ async function applyTheme(id, width) {
       output.replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
     }
   }
-  await Promise.all(['reference', 'demo'].map((side) => {
-    const document = doc(side);
-    // Lay out the themed fixture so fonts.ready includes newly used faces.
-    document.body.getBoundingClientRect();
-    return document.fonts.ready;
-  }));
 }
 function stylesOf(props) {
   const out = {};
@@ -343,11 +338,15 @@ function centre(side, component, part) {
   const el = doc(side).querySelector('[data-component="' + component + '"] [data-part~="' + part + '"]');
   frames[side].scrollIntoView();
   el.scrollIntoView({ block: 'center' });
-  // an open popup of another component must not take the mouse from this part
-  only(side, component);
   const rect = el.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  // An open popup of another component must not take the mouse from this part.
+  // Hide the others only then: the toggle restyles the whole page, which takes
+  // seconds a press once the fixtures are large.
+  if (!el.contains(doc(side).elementFromPoint(x, y))) only(side, component);
   const frame = frames[side].getBoundingClientRect();
-  return { x: frame.left + rect.left + rect.width / 2, y: frame.top + rect.top + rect.height / 2 };
+  return { x: frame.left + x, y: frame.top + y };
 }
 function scaleOf(side, component, part) {
   const el = doc(side).querySelector('[data-component="' + component + '"] [data-part~="' + part + '"]');
