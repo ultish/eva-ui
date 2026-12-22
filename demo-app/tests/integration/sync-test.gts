@@ -505,4 +505,205 @@ module('Integration | sync', function (hooks) {
       restoreMotion();
     }
   });
+
+  test('the gallery phase plot draws each lead and endpoint at its signed offset', async function (assert) {
+    const restoreMotion = preferReducedMotion(true);
+    try {
+      await render(<template><SyncDemos /></template>);
+      const specimen = find('[data-component="phase-plot"]')!;
+      const [plot, bare] = specimen.querySelectorAll('.eu-sync-phase');
+      const leads = (svg: Element) => [
+        ...svg.querySelectorAll('[data-sync-fan]'),
+      ];
+      await waitUntil(() =>
+        leads(plot!).every((lead) => lead.hasAttribute('d')),
+      );
+
+      // The critical preset drifts to these degrees, each with up to 1.6° of
+      // noise. The scale puts ±0 at x 243 and ±90° 227 either side of it.
+      const assertAt = (svg: Element, degrees: number[], start: number) => {
+        const ends = svg.querySelectorAll('[data-sync-end]');
+        assert.strictEqual(leads(svg).length, degrees.length);
+        degrees.forEach((deg, k) => {
+          const d = leads(svg)[k]!.getAttribute('d')!;
+          const [, from, x] =
+            d.match(/^M(\d+) [\d.]+H\d+L([\d.]+) 226$/) ?? [];
+          assert.strictEqual(Number(from), start, `lead ${k + 1} starts`);
+          assert.true(
+            Math.abs(Number(x) - (243 + (deg / 90) * 227)) <= 4.1,
+            `lead ${k + 1} bends to ${deg}° (x ${x})`,
+          );
+          const end = ends[k] as SVGRectElement;
+          assert.true(
+            Math.abs(end.x.baseVal.value + 3.5 - Number(x)) <= 0.11,
+            `endpoint ${k + 1} is centred on its lead`,
+          );
+        });
+      };
+      const states = () =>
+        [...plot!.querySelectorAll('.eu-sync-fan-row')].map((row) =>
+          row.getAttribute('data-state'),
+        );
+
+      assertAt(plot!, [9, -17, 47, -24, 36, 13], 84);
+      assertAt(bare!, [9, -17, 47, -24, 36, 13], 16);
+      assert.deepEqual(states(), [
+        'lock',
+        'drift',
+        'out',
+        'drift',
+        'out',
+        'lock',
+      ]);
+
+      const locked = [...specimen.querySelectorAll('button')].find(
+        (button) => button.textContent?.trim() === 'LOCKED',
+      )!;
+      await click(locked);
+      await waitUntil(() => states().every((state) => state === 'lock'));
+      await twoFrames();
+      assertAt(plot!, [0, 0, 0, 0, 0, 0], 84);
+    } finally {
+      restoreMotion();
+    }
+  });
+
+  test('a mounted phase plot is recoloured by each theme', async function (assert) {
+    const root = document.documentElement;
+    const previousTheme = root.dataset['theme'];
+    const channels = [
+      { id: 'a', label: 'LINK A', noise: 0 },
+      { id: 'b', label: 'LINK B', noise: 0 },
+      { id: 'c', label: 'LINK C', noise: 0 },
+    ];
+    const offsets = { a: 4, b: -20, c: 45 };
+    root.dataset['theme'] = 'eva-original';
+    try {
+      await render(
+        <template>
+          <EvaPhasePlot @channels={{channels}} @offsets={{offsets}} />
+        </template>,
+      );
+      const plot = find('.eu-sync-phase')!;
+      await waitUntil(() => plot.getAttribute('data-state') === 'out');
+      const paint = (selector: string, property: 'fill' | 'stroke') =>
+        getComputedStyle(plot.querySelector(selector)!)[property];
+      const row = (state: string) => `.eu-sync-fan-row[data-state="${state}"]`;
+      // the reference stylesheet's colours (fixtures/style/oracle/phase-plot.json):
+      // axis, limit, band, lock / drift / out lead, out endpoint, label, number
+      const original = [
+        'rgb(240, 135, 36)',
+        'rgba(94, 227, 155, 0.55)',
+        'rgba(94, 227, 155, 0.1)',
+        'rgb(243, 215, 106)',
+        'rgb(240, 135, 36)',
+        'rgb(227, 28, 24)',
+        'rgb(227, 28, 24)',
+        'rgb(244, 232, 220)',
+        'rgba(244, 232, 220, 0.58)',
+      ];
+      for (const [theme, expected] of [
+        ['eva-original', original],
+        [
+          'eva-modern',
+          [
+            'rgb(113, 113, 123)',
+            'rgb(113, 113, 123)',
+            'rgb(31, 31, 35)',
+            'rgb(138, 115, 63)',
+            'rgb(213, 180, 101)',
+            'rgb(224, 54, 28)',
+            'rgb(224, 54, 28)',
+            'rgb(250, 250, 250)',
+            'rgb(113, 113, 123)',
+          ],
+        ],
+        [
+          'eva-mono',
+          [
+            'rgb(95, 95, 95)',
+            'rgb(95, 95, 95)',
+            'rgb(26, 26, 26)',
+            'rgb(95, 95, 95)',
+            'rgb(180, 180, 180)',
+            'rgb(255, 255, 255)',
+            'rgb(255, 255, 255)',
+            'rgb(255, 255, 255)',
+            'rgb(95, 95, 95)',
+          ],
+        ],
+        ['eva-original', original],
+      ] as const) {
+        root.dataset['theme'] = theme;
+        assert.deepEqual(
+          [
+            paint('.eu-sync-axis', 'stroke'),
+            paint('.eu-sync-limit', 'stroke'),
+            paint('.eu-sync-band', 'fill'),
+            paint(`${row('lock')} .eu-sync-fan`, 'stroke'),
+            paint(`${row('drift')} .eu-sync-fan`, 'stroke'),
+            paint(`${row('out')} .eu-sync-fan`, 'stroke'),
+            paint(`${row('out')} .eu-sync-end`, 'fill'),
+            paint(`${row('lock')} .eu-sync-lbl`, 'fill'),
+            paint('.eu-sync-num:not([data-zero])', 'fill'),
+          ],
+          expected,
+          theme,
+        );
+      }
+      assert.strictEqual(find('.eu-sync-phase'), plot, 'never remounted');
+    } finally {
+      if (previousTheme === undefined) delete root.dataset['theme'];
+      else root.dataset['theme'] = previousTheme;
+    }
+  });
+
+  const renderPhasePlot = async (now: () => number) => {
+    const channels = [{ id: 'a', label: 'LINK A', noise: 2, drift: 20 }];
+    const model = new SyncModel(channels, { scenario: 'lost' }, now);
+    await render(<template><EvaPhasePlot @model={{model}} /></template>);
+    const lead = find('[data-sync-fan]')!;
+    const end = find('[data-sync-end]')!;
+    await waitUntil(() => lead.hasAttribute('d'));
+    const geometry = () => [lead.getAttribute('d'), end.getAttribute('x')];
+    return { model, geometry };
+  };
+
+  test('phase plot leads and endpoints move as time advances', async function (assert) {
+    const restoreMotion = preferReducedMotion(false);
+    try {
+      let now = 100;
+      const { geometry } = await renderPhasePlot(() => now);
+      const [lead, end] = geometry();
+      now += 1;
+      await waitUntil(() => geometry()[0] !== lead);
+      assert.notStrictEqual(geometry()[0], lead);
+      assert.notStrictEqual(geometry()[1], end);
+    } finally {
+      restoreMotion();
+    }
+  });
+
+  test('phase plot geometry holds still under reduced motion until the offsets change', async function (assert) {
+    const restoreMotion = preferReducedMotion(true);
+    try {
+      let now = 100;
+      const { model, geometry } = await renderPhasePlot(() => now);
+      const first = geometry();
+      now += 5;
+      await twoFrames();
+      assert.deepEqual(geometry(), first);
+
+      // +45 of ±90 is three quarters of the way from x 16 to 470
+      model.update({ scenario: 'lost', offsets: { a: 45 } });
+      await waitUntil(() => geometry()[1] === '353.0');
+      const redrawn = ['M84 38.0H150L356.5 226', '353.0'];
+      assert.deepEqual(geometry(), redrawn);
+      now += 5;
+      await twoFrames();
+      assert.deepEqual(geometry(), redrawn);
+    } finally {
+      restoreMotion();
+    }
+  });
 });
