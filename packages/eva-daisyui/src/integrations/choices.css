@@ -128,12 +128,19 @@
       background-color: var(--eu-accent);
       color: var(--eu-accent-ink);
     }
-    /* Choices ships a white icon; mask it so it takes the chip's ink */
+    /* Choices ships a white icon; mask it so it takes the chip's ink. The mask is
+       on a pseudo-element: on the button it would hide the focus ring too */
     .choices__list--multiple .choices__item .choices__button {
-      border-left: 1px solid var(--eu-border-soft);
+      position: relative;
       background-image: none;
-      background-color: currentColor;
-      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 0 10 9 9 10 0 1ZM0 9 9 0l1 1-9 9Z'/%3E%3C/svg%3E") right center / 8px no-repeat;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-color: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 0 10 9 9 10 0 1ZM0 9 9 0l1 1-9 9Z'/%3E%3C/svg%3E") right center / 8px no-repeat;
+      }
     }
   }
 

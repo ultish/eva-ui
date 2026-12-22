@@ -3,6 +3,7 @@ import MilkdownEditor from 'milkdown-ember/components/milkdown-editor';
 import Specimen from '../components/specimen.gts';
 import InputDemo from '../components/input-demo.gts';
 import ChoicesDemo from '../components/choices-demo.gts';
+import namePart from '../modifiers/name-part.ts';
 import { rangeFill } from 'eva-ember';
 
 const BRIEFING = `# Operation Yashima
@@ -109,6 +110,8 @@ const sync = 41.3; // percent
   </div>
 
   <Specimen @name="markdown-editor" @title="Markdown editor (milkdown-ember)">
-    <MilkdownEditor @value={{BRIEFING}} />
+    <div {{namePart ".ProseMirror" "Mission briefing"}}>
+      <MilkdownEditor @value={{BRIEFING}} />
+    </div>
   </Specimen>
 </template>
