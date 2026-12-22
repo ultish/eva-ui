@@ -2,9 +2,10 @@
 # Drives .github/workflows/ci.yml from a throwaway clone of HEAD. See features/ci.md.
 #   ci.sh pass     every step's own command exits 0
 #   ci.sh breaks   each check's command exits non-zero when its check fails
+#   ci.sh nogpu    the demo tests pass with Chrome denied the GPU, as on the runner
 #   ci.sh clone    a fresh clone installs, serves with `pnpm start` and passes `pnpm test`
 set -eu
-mode=${1:?usage: ci.sh pass|breaks|clone}
+mode=${1:?usage: ci.sh pass|breaks|clone|nogpu}
 root=$(cd "$(dirname "$0")/../../.." && pwd)
 tmp=$(mktemp -d)
 server=
@@ -115,6 +116,17 @@ clone)
   tail -n 1 "$tmp/test.log" | grep -qx 'progress: ok' || fail 'no progress: ok'
   echo 'ok   pnpm test'
   echo 'ci clone: ok'
+  ;;
+nogpu)
+  install
+  sed "s/'--headless',/'--headless', '--disable-gpu',/" demo-app/testem.cjs >"$tmp/testem" && cp "$tmp/testem" demo-app/testem.cjs
+  grep -q -- "--disable-gpu" demo-app/testem.cjs || fail 'the flag was not added to testem.cjs'
+  (cd demo-app && CI=true pnpm test) >"$tmp/test.log" 2>&1 ||
+    { grep -A8 '^not ok' "$tmp/test.log" | head -60; tail -20 "$tmp/test.log"; fail 'pnpm test without a GPU'; }
+  grep -E '^# (tests|pass|skip|fail) ' "$tmp/test.log"
+  grep -q '^# skip  0' "$tmp/test.log" || fail 'tests were skipped'
+  tail -n 1 "$tmp/test.log" | grep -qx 'progress: ok' || fail 'no progress: ok'
+  echo 'ci nogpu: ok'
   ;;
 *) fail "unknown mode $mode" ;;
 esac

@@ -341,14 +341,22 @@ module('Integration | Component | topo map geo gallery', function (hooks) {
     ])
       await click(control(name));
     await triggerEvent(map().querySelector('.eu-tm-view-btn')!, 'click');
-    await drawn([map()]);
-    const spiked = pixels(map()).data;
     await click(control('Spikes'));
     await drawn([map()]);
     const plain = pixels(map()).data;
+    await click(control('Spikes'));
+    await drawn([map()]);
+    // On this bare, level surface only the spike's gauge shows, and it blinks:
+    // look at frames until a lit one, for a few of its 520 ms periods.
     let differ = 0;
-    for (let i = 0; i < plain.length; i += 4)
-      if (Math.abs(plain[i]! - spiked[i]!) > 40) differ++;
+    const end = performance.now() + 2000;
+    while (differ <= 100 && performance.now() < end) {
+      await frame();
+      const spiked = pixels(map()).data;
+      differ = 0;
+      for (let i = 0; i < plain.length; i += 4)
+        if (Math.abs(plain[i]! - spiked[i]!) > 40) differ++;
+    }
     assert.true(
       differ > 100,
       `the spike toggle changes the drawing (${differ} pixels)`,

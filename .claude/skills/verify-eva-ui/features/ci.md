@@ -25,6 +25,14 @@ sh .claude/skills/verify-eva-ui/ci.sh breaks
 
 Expect, after the install line, one line per check with a non-zero exit code and the reason: `Lint` (`no-unused-vars`, an unused variable added), `Types` (`TS2322` in an addon's source), `Demo tests` (`not ok … ci-break`, a failing test, run alone through `EVA_TEST_FILTER`), `Token contract` (`contract: FAILED`, a literal colour in `themes.css`) and `Gap check` (`gap with no row`, a row removed from `docs/COVERAGE.md`). It ends `ci breaks: ok` and exits 0.
 
+```sh
+sh .claude/skills/verify-eva-ui/ci.sh nogpu
+```
+
+Expect the install line, the test counts with `# skip  0` and `# fail  0`, then `ci nogpu: ok`. `progress: ok` is required too.
+
 ## On GitHub
 
 A local run does not show that the Linux runner passes. Read the pull request's checks on GitHub: the job `Lint, types, tests` must be green. Testem's Chrome there has no GPU, so WebGL is SwiftShader's (`--enable-unsafe-swiftshader` in `demo-app/testem.cjs`).
+
+To reproduce a failure of that job on a Mac, add `'--disable-gpu',` after `'--headless',` in `demo-app/testem.cjs`, run `CI=true pnpm test` in `demo-app`, and take the flag out again. `EVA_TEST_FILTER` narrows the run to the failing modules. `sh .claude/skills/verify-eva-ui/ci.sh nogpu` does the whole run that way in a throwaway clone.
