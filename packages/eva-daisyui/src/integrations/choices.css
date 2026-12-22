@@ -132,6 +132,8 @@
        on a pseudo-element: on the button it would hide the focus ring too */
     .choices__list--multiple .choices__item .choices__button {
       position: relative;
+      /* keeps the 1px box and hides choices-ember's divider, which Eva has none of */
+      border-left: 1px solid transparent;
       background-image: none;
 
       &::after {
