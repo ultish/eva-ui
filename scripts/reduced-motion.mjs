@@ -65,6 +65,54 @@ const launch = () =>
     args: ['--disable-gpu-rasterization'],
   });
 
+/**
+ * Animations a component starts on entry or once triggered, which the reading
+ * at rest misses. Each names what must start without the setting; under reduce
+ * nothing may start and, for the triggered ones, the pixels must hold.
+ */
+const ENTRY = {
+  'area-chart': { route: 'data', starts: 'eu-chart-on' },
+  'bar-chart': { route: 'data', starts: 'eu-bc-rise' },
+  'line-chart': { route: 'data', starts: 'eu-lc-draw' },
+};
+const TRIGGERED = {
+  'bar-chart spike': {
+    route: 'data',
+    button: '[data-component="bar-chart"] ::-p-text(SPIKE)',
+    root: '[data-component="bar-chart"] .eu-bc[data-spike]',
+    starts: 'eu-bc-alarm',
+  },
+  'emergency takeover': {
+    route: 'instruments',
+    button: '[data-component="emergency"] [data-raise="default"]',
+    root: '.eu-emg',
+    starts: 'eu-emg-dock',
+  },
+};
+
+/** Runs before the page's own scripts: keeps the name of every CSS animation that starts. */
+function recordStarts() {
+  window.starts = [];
+  addEventListener('animationstart', (event) => {
+    const section = event.target.closest?.('[data-component]')?.dataset.component;
+    window.starts.push({ section, name: event.animationName });
+  }, true);
+}
+
+/** How many of five reads of `shoot` differ from the one before. */
+async function changes(reader, shoot) {
+  const frames = [];
+  for (let i = 0; i < 5; i++) {
+    frames.push(await shoot());
+    await sleep(430);
+  }
+  let count = 0;
+  for (let i = 1; i < frames.length; i++) {
+    if (frames[i] !== frames[i - 1] && (await reader.evaluate(changed, frames[i - 1], frames[i])) > 8) count++;
+  }
+  return count;
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const run = deadline('reduced-motion', Number(values.deadline));
 run.step('start the demo server');
@@ -95,8 +143,13 @@ try {
     await page.setViewport({ width: 1440, height: 900 });
     page.setDefaultTimeout(20_000);
     page.setDefaultNavigationTimeout(90_000);
+    await page.evaluateOnNewDocument(recordStarts);
     const moving = {};
     const reader = await browser.newPage();
+    const verdict = (ok, what, without, reduced) => {
+      log(`${ok ? 'ok  ' : 'FAIL'} ${theme} ${what}: ${without} -> reduced: ${reduced}`);
+      if (!ok) failures.push(`${theme} ${what}`);
+    };
     await page.bringToFront();
     for (const preference of ['no-preference', 'reduce']) {
       await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: preference }]);
@@ -136,15 +189,48 @@ try {
           if (changes > 1) how.push('pixels');
           (moving[`${route} ${name}`] ??= {})[preference] = how.join(', ') || 'still';
         }
+        const starts = await page.evaluate(() => window.starts);
+        for (const [name, entry] of Object.entries(ENTRY)) {
+          if (entry.route !== route) continue;
+          const started = [...new Set(starts.filter((s) => s.section === name).map((s) => s.name))].sort();
+          (moving[`${name} entry`] ??= { starts: entry.starts })[preference] = started.join(', ') || 'still';
+        }
+      }
+    }
+    for (const [what, trigger] of Object.entries(TRIGGERED)) {
+      if (!pages.includes(trigger.route)) continue;
+      for (const preference of ['no-preference', 'reduce']) {
+        await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: preference }]);
+        await page.goto(`${demo.url}/${trigger.route}?theme=${theme}&post=0`);
+        const button = await page.waitForSelector(trigger.button);
+        await button.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await sleep(3000);
+        await page.evaluate(() => (window.starts = []));
+        await button.click();
+        const root = await page.waitForSelector(trigger.root);
+        // past the takeover's build-up (--emg-full), where the looping parts begin
+        await sleep(4000);
+        const names = await root.evaluate((el) => {
+          const live = document.getAnimations()
+            .filter((a) => a.playState === 'running' && el.contains(a.effect?.target))
+            .map((a) => a.animationName ?? `transition ${a.transitionProperty}`);
+          return [...new Set([...window.starts.map((s) => s.name), ...live])].sort();
+        });
+        const pixels = await changes(reader, () => root.screenshot({ encoding: 'base64', captureBeyondViewport: false }));
+        if (pixels > 1) names.push('pixels');
+        (moving[what] ??= { starts: trigger.starts, triggered: true })[preference] = names.join(', ') || 'still';
       }
     }
     for (const [key, at] of Object.entries(moving)) {
+      if (at.starts) {
+        const without = at['no-preference'].split(', ');
+        verdict(without.includes(at.starts) && at.reduce === 'still', key, at['no-preference'], at.reduce);
+        continue;
+      }
       const name = key.split(' ')[1];
       const stays = at.reduce !== 'still';
       const blind = MOVES.has(name) && at['no-preference'] === 'still';
-      const ok = !blind && stays === !!EXPECTED[name];
-      log(`${ok ? 'ok  ' : 'FAIL'} ${theme} ${key}: ${at['no-preference']} -> reduced: ${at.reduce}`);
-      if (!ok) failures.push(key);
+      verdict(!blind && stays === !!EXPECTED[name], key, at['no-preference'], at.reduce);
     }
   }, { serial: values.serial });
 } finally {
