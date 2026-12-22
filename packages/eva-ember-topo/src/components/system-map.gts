@@ -190,7 +190,7 @@ export default class EvaSystemMap extends Component<EvaSystemMapSignature> {
         raf = 0;
       };
       const io = new IntersectionObserver((entries) => {
-        onScreen = entries.some((e) => e.isIntersecting);
+        onScreen = entries.at(-1)?.isIntersecting ?? false;
         if (onScreen) schedule();
         else halt();
       });
