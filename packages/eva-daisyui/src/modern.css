@@ -1275,6 +1275,10 @@
       color: var(--fx-white);
     }
   }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .react-flow__node.selected :is(.eu-flow-column, .eu-flow-listing-box),
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow .react-flow__node:focus-visible :is(.eu-flow-column, .eu-flow-listing-box) {
+    outline-color: var(--fx-yellow-mid);
+  }
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-flow-demo .eu-flow {
     border: 0;
     border-radius: var(--fx-radius);

@@ -3,20 +3,20 @@ import { tracked } from '@glimmer/tracking';
 import { EVA_FLOW_SAMPLE, EVA_FLOW_SAMPLE_FIT, EvaFlow, type EvaFlowGraph } from 'eva-ember-flow';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
-  type EvaFlowGraph,
-  evaFlowLinkTravel,
-  evaFlowRng,
-  planEvaFlowIntrusion,
-} from 'eva-ember-flow';
-import { module, test } from 'qunit';
-import { setupRenderingTest } from 'demo-app/tests/helpers';
-
 const frame = () => document.querySelector<HTMLElement>('.eu-flow')!;
 const viewport = () => document.querySelector<HTMLElement>('.react-flow__viewport')!;
 const cell = (id: string) =>
   document.querySelector<HTMLElement>(`[data-cell-id="${id}"]`)!;
 const row = (id: string) => cell(id).closest<HTMLElement>('.eu-flow-row')!;
+const node = (id: string) =>
+  document.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"]`)!;
 const edge = (id: string) =>
+  document.querySelector<SVGPathElement>(`[data-id="${id}"] .eu-flow-edge`)!;
+const matrix = () => new DOMMatrix(getComputedStyle(viewport()).transform);
+const ready = () =>
+  waitUntil(() => document.querySelector('.react-flow__viewport')?.getAttribute('data-ready') === 'true', {
+    timeout: 3000,
+  });
 
 class Breached {
   @tracked ids: string[] = [];
@@ -342,7 +342,7 @@ module('Integration | Component | flow interaction', function (hooks) {
     assert.dom('.react-flow__node[data-id="a"]').exists();
     const ids = Array.from(document.querySelectorAll('.eu-flow [id]'), (e) => e.id);
     assert.strictEqual(new Set(ids).size, ids.length, `ids are unique: ${ids.join(' ')}`);
-    assert.true(ids.length >= 4);
+    assert.strictEqual(ids.length, 2, 'one node description each');
   });
 
   const key = (type: string, k: string, code: string, on: Element = document.body) => {

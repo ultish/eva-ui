@@ -94,7 +94,7 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 
 - [x] System Map (`eva-ember-topo`: `EvaSystemMap`, `SystemMapCascade`, `systemMapTriad` / `Kubernetes` / `Fleet` / `Fail`)
 - [ ] Topo Map (`eva-ember-topo`: `EvaTopoMap`, three.js from npm, skin from `--tms-*` tokens). Left for later: zones, layers, matrix/flat examples (U39); geo/tiles/heightmap, region selector, layer toggles (U42); fullscreen dialog and this tick (U43)
-- [ ] Logic Flow (`eva-ember-flow`, port on `@xyflow/system`)
+- [x] Logic Flow (`eva-ember-flow`, port on `@xyflow/system`)
 
 ## Phase 6: finish
 

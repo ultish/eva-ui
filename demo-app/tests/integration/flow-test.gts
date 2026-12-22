@@ -161,7 +161,11 @@ module('Integration | Component | flow', function (hooks) {
     assert.dom(cell('d8')).hasAttribute('aria-checked', 'false');
     assert.dom(edge('dma-kr')).hasAttribute('data-state', 'ok');
     assert.strictEqual(ancestorClicks.length, 1, 'flips leave ancestor click handlers alone');
-    assert.dom('.react-flow__node.selected').doesNotExist();
+    assert.deepEqual(
+      findAll('.react-flow__node.selected').map((node) => node.getAttribute('data-id')),
+      ['dma'],
+      'only the ordinary click selected',
+    );
   });
 
   for (const rule of ['both', 'either'] as const) {

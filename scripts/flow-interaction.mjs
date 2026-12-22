@@ -73,7 +73,7 @@ async function check(name, width, run) {
     console.log(`ok   ${width} ${name}`);
   } catch (error) {
     failed++;
-    console.log(`FAIL ${width} ${name}: ${error.message.split('\n')[0]}`);
+    console.log(`FAIL ${width} ${name}: ${error.message.replace(/\s+/g, ' ')}`);
   } finally {
     await page?.close();
   }
@@ -102,8 +102,7 @@ await check('click, Meta-click, raise, flip, Shift box, Backspace', 1440, async 
   assert.equal(await page.$eval(`${DEMO} [data-cell-id="k1"]`, (c) => c.ariaChecked), 'true');
   assert.deepEqual(await selected(page), [], 'a flip selects nothing');
   const tap = async (id) => {
-    const at = await grip(page, id);
-    await page.mouse.click(at.x, at.y);
+    await page.click(`${node(id)} .eu-flow-name`);
   };
   await tap('dma');
   assert.deepEqual(await selected(page), ['dma']);
