@@ -3,6 +3,7 @@
 // motion, in all three themes. A component moves when a CSS animation runs in it
 // or its pixels change while nobody touches it. Under reduce, only what EXPECTED
 // lists may still move, as the reference's own component does.
+// It takes about 3.5s per section per preference: 8 minutes for all pages.
 //   node scripts/reduced-motion.mjs [page ...] [--deadline <seconds>] [--serial]
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
@@ -14,7 +15,7 @@ const THEMES = ['eva-original', 'eva-modern', 'eva-mono'];
 const PAGES = ['actions', 'forms', 'feedback', 'data', 'navigation', 'instruments'];
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { deadline: { type: 'string', default: '900' }, serial: { type: 'boolean', default: false } },
+  options: { deadline: { type: 'string', default: '1500' }, serial: { type: 'boolean', default: false } },
 });
 const pages = positionals.length ? positionals : PAGES;
 
@@ -44,6 +45,26 @@ const EXPECTED = {
   countdown: 'a clock keeps counting',
 };
 
+/**
+ * These move without the setting. A run that sees one of them still has gone
+ * blind, and its "still" under reduce would prove nothing.
+ */
+const MOVES = new Set([
+  'alert-flash', 'connectors', 'countdown', 'hex-field', 'offset-strips', 'phase-plot',
+  'scope', 'sync-block', 'system-map', 'topo-map', 'waveform',
+]);
+
+/**
+ * Without the GPU: with it, Chrome now and then anti-aliases the same text and
+ * 1px lines differently between two screenshots, with no animation running and
+ * no DOM change, which reads as movement.
+ */
+const launch = () =>
+  puppeteer.launch({
+    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
+    args: ['--disable-gpu'],
+  });
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const run = deadline('reduced-motion', Number(values.deadline));
 run.step('start the demo server');
@@ -52,11 +73,22 @@ const browsers = [];
 const failures = [];
 
 try {
+  // Vite optimises dependencies on first load and reloads the page under
+  // whoever is watching it. Get that over with before measuring.
+  run.step('warm up the dev server');
+  const first = await launch();
+  run.watch(first);
+  browsers.push(first);
+  const warm = await first.newPage();
+  warm.setDefaultNavigationTimeout(180_000);
+  for (let pass = 0; pass < 2; pass++) {
+    for (const route of pages) await warm.goto(`${demo.url}/${route}?post=0`, { waitUntil: 'networkidle0' });
+  }
+  await first.close();
+
   run.step('watch the gallery');
   await eachTheme(THEMES, async (theme, log) => {
-    const browser = await puppeteer.launch(
-      process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
-    );
+    const browser = await launch();
     run.watch(browser);
     browsers.push(browser);
     const page = await browser.newPage();
@@ -109,7 +141,8 @@ try {
     for (const [key, at] of Object.entries(moving)) {
       const name = key.split(' ')[1];
       const stays = at.reduce !== 'still';
-      const ok = stays === !!EXPECTED[name];
+      const blind = MOVES.has(name) && at['no-preference'] === 'still';
+      const ok = !blind && stays === !!EXPECTED[name];
       log(`${ok ? 'ok  ' : 'FAIL'} ${theme} ${key}: ${at['no-preference']} -> reduced: ${at.reduce}`);
       if (!ok) failures.push(key);
     }
