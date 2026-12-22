@@ -9,6 +9,15 @@
     "xyflow"
   ],
   "license": "MIT",
+  "homepage": "https://github.com/ultish/eva-ui/tree/main/packages/eva-ember-flow#readme",
+  "bugs": {
+    "url": "https://github.com/ultish/eva-ui/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ultish/eva-ui.git",
+    "directory": "packages/eva-ember-flow"
+  },
   "imports": {
     "#src/*": "./src/*"
   },

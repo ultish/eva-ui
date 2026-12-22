@@ -8,6 +8,7 @@ Read `../SKILL.md` first, then the page for what you changed.
 | [ci.md](ci.md) | the GitHub workflow: its steps pass, and each fails when its check does |
 | [compare-with-live.md](compare-with-live.md) | local style oracle, then the manual live-page comparison |
 | [popups-and-keyboard.md](popups-and-keyboard.md) | modal, dropdown, tooltip, select, popover, alert dialog, toast, segmented control, toggle group, input clear, Topo Map fullscreen dialog and region controls, keyboard use, theme switcher focus ring |
+| [packages.md](packages.md) | what `pnpm pack` puts in each of the five packages (README, licence, metadata, examples), and the demo build's sizes |
 | [post-layer.md](post-layer.md) | the WebGPU bloom, grain and vignette, its switch, and the page without WebGPU |
 | [logic-flow.md](logic-flow.md) | standalone Ember tests for sample geometry, breach updates and camera controls; the Instruments gallery tests; motion in the built demo |
 | [logic-flow-interaction.md](logic-flow-interaction.md) | Logic Flow drag, selection, delete, keyboard, Space and zoom limits, by mouse and touch |

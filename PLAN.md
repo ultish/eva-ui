@@ -101,14 +101,15 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 - [x] `eva-ember-post` (WebGPU bloom/grain/vignette; halation off in Mono; "Post FX" switch in the demo)
 - [x] Demo app: one page per component group, theme switcher with `?theme=`, all four of your addons
 - [x] Ember tests for components; contract check in CI (`.github/workflows/ci.yml`; `check:styles` stays a macOS run)
-- [ ] Accessibility pass (keyboard, focus, reduced motion)
-- [ ] READMEs, licence notices (Eva is MIT; credit it), publish setup
-- [ ] Bundle size check (Shippori Mincho kanji chunks)
+- [ ] Accessibility pass (keyboard, focus, reduced motion). Owner: U183
+- [x] READMEs, licence notices (Eva is MIT; credit it)
+- [ ] Publish setup. Open: no registry is set up yet; the developer has to choose one (see the `publish` entry below)
+- [x] Bundle size check (Shippori Mincho kanji chunks): `docs/BUNDLE-SIZE.md`
 
 ## Housekeeping
 
 - [x] Clean-clone check: `git clone`, `pnpm install`, `pnpm start` in `demo-app`, `pnpm test`
-- [ ] Create a yagura project on the `eva-ui` environment, run `yagura env doctor eva-ui`
-- [ ] Fill the `publish` answer in the `eva-ui` yagura environment once packages are ready (and add any internal npm mirror as a value)
-- [ ] Decide whether to keep `reference/` in the repo (licence notice) or move it out
-- [ ] Stop the demo dev server left running on port 4300 when done reviewing
+- [ ] Create a yagura project on the `eva-ui` environment, run `yagura env doctor eva-ui`. Open: the project and environment are in use; the developer has to confirm and close this
+- [ ] Fill the `publish` answer in the `eva-ui` yagura environment once packages are ready (and add any internal npm mirror as a value). Owner: the developer
+- [ ] Decide whether to keep `reference/` in the repo (licence notice) or move it out. Owner: the developer
+- [ ] Stop the demo dev server left running on port 4300 when done reviewing. Owner: the developer

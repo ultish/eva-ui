@@ -3,6 +3,15 @@
   "version": "0.0.1",
   "description": "Evangelion (EVA-UI) themes for daisyUI v5: eva-original, eva-modern, eva-mono. CSS only, fonts bundled (no CDN).",
   "license": "MIT",
+  "homepage": "https://github.com/ultish/eva-ui/tree/main/packages/eva-daisyui#readme",
+  "bugs": {
+    "url": "https://github.com/ultish/eva-ui/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ultish/eva-ui.git",
+    "directory": "packages/eva-daisyui"
+  },
   "type": "module",
   "keywords": [
     "daisyui",
