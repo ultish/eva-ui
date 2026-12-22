@@ -68,6 +68,37 @@ git diff --exit-code -- fixtures/style/oracle/button.json
 - `button` prints `step: time limit 198s`, and `594s` with `--serial`. With `--deadline 0.5` it exits 1 with `check-styles: deadline of 0.5s passed during step: <step>`.
 - With that child open, a drifted oracle still prints `styles: failed` with its differences and exits 1, and `--update` writes the oracle back byte for byte and exits 0.
 
+### Static gauges, Hex Field and Waveform
+
+The six static fixtures pass, their gaps are documented, and moving the Hex Field plate in the compiled CSS fails in every theme and width. The block edits `packages/eva-daisyui/src/instruments.css` and restores it on exit, so run it alone.
+
+```sh
+set -eu
+out=${YAGURA_EVIDENCE:-$(mktemp -d)}
+six='meter level-bars stat-tile status-plate hex-field waveform'
+css=packages/eva-daisyui/src/instruments.css
+pnpm check:styles $six | tee "$out/six.log"
+test "$(tail -n 1 "$out/six.log")" = 'styles: ok'
+node scripts/check-gaps.mjs
+cp "$css" "$out/instruments.css.orig"
+trap 'cp "$out/instruments.css.orig" "$css"' EXIT
+test "$(grep -c 'bottom: 9%;' "$css")" = 1
+sed 's/bottom: 9%;/bottom: 50%;/' "$out/instruments.css.orig" >"$css"
+if pnpm check:styles hex-field >"$out/mutated.log" 2>&1; then echo 'the mutation passed'; exit 1; fi
+cat "$out/mutated.log"
+for theme in original modern mono; do
+  for width in 1440 390; do
+    grep -q "^hex-field\.eva-$theme\.$width\.plate-outer\..*bottom" "$out/mutated.log"
+  done
+done
+cp "$out/instruments.css.orig" "$css"
+pnpm check:styles hex-field | tee "$out/restored.log"
+test "$(tail -n 1 "$out/restored.log")" = 'styles: ok'
+git diff --exit-code -- "$css"
+```
+
+- Ends with `styles: ok` and exit status 0. `gaps: ok` is printed on the way. `mutated.log` holds `styles: failed` with a `hex-field.eva-<theme>.<width>.plate-outer` `bottom` line for all six theme and width pairs.
+
 ### Logic Flow
 
 Run the Flow comparison and regenerate the oracle with the same browser.
