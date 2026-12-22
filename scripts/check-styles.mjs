@@ -509,16 +509,24 @@ async function pressed(page) {
     for (const part of component.parts.filter((p) => p.press)) {
       for (const side of ['reference', 'demo']) {
         const args = [side, component.name, part.part];
-        const at = await page.evaluate((a) => window.__styleCheck.centre(...a), args);
-        await page.mouse.move(at.x, at.y);
-        await page.mouse.down();
-        await page.evaluate(() => window.__styleCheck.settle());
         out[component.name] ??= {};
         out[component.name][part.part] ??= {};
-        out[component.name][part.part][side] = await page.evaluate((a) => window.__styleCheck.scaleOf(...a), args);
-        await page.mouse.move(0, 0);
-        await page.mouse.up();
-        await page.keyboard.press('Escape');
+        // A frame of the full page can scroll after the part is measured, so
+        // the mouse misses it. Measure and press again; a part that cannot be
+        // pressed still reads 'not active'.
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          const at = await page.evaluate((a) => window.__styleCheck.centre(...a), args);
+          await page.mouse.move(at.x, at.y);
+          await page.mouse.down();
+          await page.evaluate(() => window.__styleCheck.settle());
+          const scale = await page.evaluate((a) => window.__styleCheck.scaleOf(...a), args);
+          out[component.name][part.part][side] = scale;
+          await page.mouse.move(0, 0);
+          await page.mouse.up();
+          await page.keyboard.press('Escape');
+          if (scale !== 'not active') break;
+          console.log(`press missed (attempt ${attempt}): ${args.join(' ')}`);
+        }
       }
     }
   }

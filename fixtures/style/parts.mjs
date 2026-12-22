@@ -1094,14 +1094,98 @@ const TOPO_CONTROLS = `<div class="flex flex-wrap items-end gap-4">
 </div>`;
 const TOPO_CONTROL_PROPS = [...BOX, 'display', 'whiteSpace', 'userSelect', 'cursor', 'rowGap', 'columnGap'];
 
+// Header strip, badges, readouts, foot and fallback: the body parts the matrix and flat maps do not draw.
+const TOPO_TONES = ['red', 'amber', 'yellow', 'mint', 'blue'];
+const topoMark = (part) => ` data-part="${part}"`;
+const TOPO_EXPAND = '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 5.5V2H5.5" stroke="currentColor" stroke-width="1.4"></path></svg>';
+const topoFsButton = (part, label) => `<button type="button" class="eu-tm-fs-btn" aria-label="${label}"${topoMark(part)}>${TOPO_EXPAND}</button>`;
+const TOPO_CHROME = `<div class="eu-tm">
+  <div class="eu-tm-head"${topoMark('head')}>
+    <div class="eu-tm-title-wrap"${topoMark('title-wrap')}>
+      <span class="eu-tm-jp"${topoMark('jp')}>地形図</span>
+      <div class="eu-tm-title-stack"${topoMark('title-stack')}>
+        <span class="eu-tm-title"${topoMark('title')}>TOPOLOGY</span>
+        <span class="eu-tm-sub"${topoMark('sub')}>SECTOR 07</span>
+      </div>
+    </div>
+    <div class="eu-tm-head-right"${topoMark('head-right')}>
+      <div class="eu-tm-views" role="group" aria-label="Camera angle"${topoMark('head-views')}>
+        <button type="button" class="eu-tm-view-btn" aria-pressed="true"${topoMark('head-view')}>3D</button>
+      </div>
+      ${topoFsButton('head-fs', 'Open fullscreen')}
+      ${TOPO_TONES.map((tone) => `<span class="eu-tm-badge" data-tone="${tone}"${topoMark('badge-' + tone)}>LIVE</span>`).join('')}
+    </div>
+  </div>
+  <div class="eu-tm-stage" style="height: 300px">
+    <div class="eu-tm-floating-views">${topoFsButton('float-fs', 'Open fullscreen')}</div>
+    <div class="eu-tm-hud">
+      <div class="eu-tm-callout" data-tone="red" style="opacity: 1"><div class="eu-tm-callout-detail"${topoMark('callout-detail')}>detail</div></div>
+      <div class="eu-tm-readouts"${topoMark('readouts')}>${TOPO_TONES.map((tone) =>
+        `<div class="eu-tm-readout-row" data-tone="${tone}"${topoMark('readout-' + tone)}><span class="eu-tm-readout-k"${topoMark('readout-k-' + tone)}>ALT</span><span class="eu-tm-readout-v"${topoMark('readout-v-' + tone)}>0.94</span><span class="eu-tm-readout-bar"${topoMark('readout-bar-' + tone)}><i style="width: 50%"${topoMark('readout-fill-' + tone)}></i></span></div>`,
+      ).join('')}</div>
+    </div>
+  </div>
+  <div class="eu-tm-stage" style="height: 120px"><div class="eu-tm-fallback"${topoMark('fallback')}>WEBGL UNAVAILABLE</div></div>
+  <div class="eu-tm-foot"${topoMark('foot')}>CONTOUR INTERVAL 150M</div>
+</div>`;
+
+// The fullscreen dialog. The transform keeps each fixed dialog inside its own box.
+const topoDialog = (tag, attrs, inner) =>
+  `<div style="position: relative; height: 420px; transform: translateZ(0)"><${tag} class="eu-tm-fs-dialog" ${attrs}>${inner}</${tag}></div>`;
+const topoFullscreen = (side) => {
+  const tag = side === 'demo' ? 'dialog' : 'div';
+  const open = side === 'demo' ? 'open ' : '';
+  const backdrop = side === 'demo'
+    ? `<dialog class="eu-tm-fs-dialog" style="display: none"${topoMark('fs-backdrop')}></dialog>`
+    : `<div class="eu-dialog-backdrop" style="position: static"${topoMark('fs-backdrop')}></div>`;
+  return backdrop + `<div class="eu-tm-placeholder" style="height: 40px"${topoMark('placeholder')}></div>` +
+    topoDialog(tag, `${open}${topoMark('fs-dialog')}`, `<div class="eu-tm eu-tm--fs"${topoMark('fs-root')}>
+      <div class="eu-tm-stage"${topoMark('fs-stage')}><div class="eu-tm-floating-views">${topoFsButton('fs-exit', 'Exit fullscreen')}</div></div>
+      <div class="eu-tm-fs-footer"${topoMark('fs-footer')}>FOOTER</div>
+    </div>`) +
+    topoDialog(tag, `${open}data-ending-style${topoMark('fs-ending')}`, '');
+};
+
+const TOPO_TEXT = ['display', 'color', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform', 'whiteSpace', 'userSelect', 'cursor', 'fontVariantNumeric', 'textAlign'];
+const TOPO_FLEXBOX = ['display', 'position', 'flexDirection', 'flexWrap', 'alignItems', 'justifyContent', 'rowGap', 'columnGap', 'marginLeft', 'marginTop', 'minWidth', 'minHeight', 'flexGrow', 'flexShrink', 'flexBasis', 'overflow', 'userSelect', 'touchAction', 'cursor'];
+const topoPart = (part, props, extra = {}) => ({ part, props: [...new Set([...BOX, ...props])], ...extra });
+const TOPO_EXTRA_PARTS = [
+  ...['head', 'title-wrap', 'title-stack', 'head-right'].map((part) => topoPart(part, TOPO_FLEXBOX)),
+  topoPart('jp', [...TOPO_TEXT, 'transform', 'transformOrigin']),
+  ...['title', 'sub', 'callout-detail', 'foot', 'fs-footer'].map((part) => topoPart(part, [...TOPO_TEXT, 'marginTop', 'flexGrow', 'flexShrink'])),
+  topoPart('head-views', TOPO_FLEXBOX),
+  topoPart('head-view', TOPO_BUTTON, { focus: true, press: true }),
+  ...['head-fs', 'float-fs', 'fs-exit'].map((part) =>
+    topoPart(part, [...TOPO_BUTTON, ...TOPO_FLEXBOX, 'transitionTimingFunction', 'borderLeftWidth', 'borderLeftColor'], { focus: true, press: true })),
+  ...TOPO_TONES.map((tone) => topoPart('badge-' + tone, [...TOPO_TEXT, 'alignItems'])),
+  topoPart('readouts', [...TOPO_FLEXBOX, ...TOPO_POSITION]),
+  ...TOPO_TONES.flatMap((tone) => [
+    topoPart('readout-' + tone, [...TOPO_TEXT, 'alignItems', 'columnGap', 'gridTemplateColumns']),
+    topoPart('readout-k-' + tone, TOPO_TEXT),
+    topoPart('readout-v-' + tone, TOPO_TEXT),
+    topoPart('readout-bar-' + tone, ['display', 'overflow']),
+    topoPart('readout-fill-' + tone, ['display']),
+  ]),
+  topoPart('fallback', [...TOPO_TEXT, 'placeItems']),
+  topoPart('placeholder', ['display']),
+  ...['fs-dialog', 'fs-ending'].map((part) => topoPart(part, [
+    ...TOPO_POSITION, 'display', 'flexDirection', 'zIndex', 'maxWidth', 'maxHeight', 'marginTop', 'marginLeft', 'overflow',
+    'color', 'transform', 'opacity', 'boxShadow', 'transitionProperty', 'transitionDuration', 'transitionTimingFunction',
+  ])),
+  { part: 'fs-backdrop', props: ['backgroundColor'], pseudo: { demo: '::backdrop' } },
+  topoPart('fs-root', TOPO_FLEXBOX),
+  topoPart('fs-stage', TOPO_FLEXBOX),
+];
+
 const TOPO_MARKUP = topoSpecimen('matrix', 320) + topoSpecimen('flat', 260) + TOPO_ZONES + TOPO_LEGEND + TOPO_STATUS;
 const TOPO_MAP = {
   name: 'topo-map',
   specimens: {
-    reference: PAUSE_REFERENCE + TOPO_MARKUP,
-    demo: PAUSE + TOPO_MARKUP + TOPO_CONTROLS,
+    reference: PAUSE_REFERENCE + TOPO_MARKUP + TOPO_CHROME + topoFullscreen('reference'),
+    demo: PAUSE + TOPO_MARKUP + TOPO_CONTROLS + TOPO_CHROME + topoFullscreen('demo'),
   },
   parts: [
+    ...TOPO_EXTRA_PARTS,
     ...['matrix', 'flat'].flatMap((name) => [
       ...Object.entries({
         root: [...TOPO_BOX, 'position', 'minWidth', 'flexDirection', 'overflow'],
