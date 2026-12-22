@@ -5,7 +5,7 @@ description: Prove eva-ui's behaviour (the Ember + daisyUI demo of the Eva compo
 
 # Verify eva-ui
 
-eva-ui is a CSS theme (`packages/eva-daisyui`), an Ember addon (`packages/eva-ember`) and a gallery app (`demo-app`) with three themes: `eva-original`, `eva-modern`, `eva-mono`. Static only; no backend, data or login. Run every command from the repo root unless it says otherwise.
+eva-ui is a CSS theme (`packages/eva-daisyui`), Ember addons (`packages/eva-ember`, `eva-ember-flow`, `eva-ember-topo`, `eva-ember-post`) and a gallery app (`demo-app`) with three themes: `eva-original`, `eva-modern`, `eva-mono`. Static only; no backend, data or login. Run every command from the repo root unless it says otherwise.
 
 Needs: Node 20.19+, pnpm, and Google Chrome (or `CHROME_PATH=/path/to/chrome`). The manual live comparison also needs network access to `www.ff.bio`. `pnpm check:styles` and `prove.sh` do not.
 
@@ -13,13 +13,13 @@ The one-command proof of the whole repo is `sh .claude/skills/verify-eva-ui/prov
 
 ## Launch
 
-The browser scripts (`pnpm screenshots`, `node scripts/popups.mjs`) start their own dev server on a free port and stop it. `pnpm check:styles` starts neither a dev server nor a request to ff.bio. Launch nothing for them.
+The browser scripts that open the demo (`pnpm screenshots`, `node scripts/popups.mjs`, `phone.mjs`, `post.mjs` and the others that import `scripts/demo-server.mjs`) start their own dev server on a free port and stop it. `pnpm check:styles` starts neither a dev server nor a request to ff.bio. Launch nothing for them.
 
 To drive by hand, or for `scripts/controls.mjs`, start your own server:
 
 ```sh
 pnpm install
-pnpm --filter eva-ember build     # again after any edit in packages/eva-ember/src
+pnpm --filter eva-ember build     # install builds all four addons; after editing one's src, build it again by its name
 PORT=$(node -e "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")
 LOG=$(mktemp)
 cd demo-app
@@ -29,7 +29,7 @@ cd ..
 until curl -fsS "http://127.0.0.1:$PORT/" >/dev/null 2>&1; do kill -0 "$SERVER" || { cat "$LOG"; break; }; sleep 1; done
 ```
 
-Never use port 4300 or reuse a server that was already listening: it may serve another checkout, and you would verify someone else's code. `--strictPort` makes vite fail instead of moving to another port. `--bypass-lock` is needed because vite otherwise refuses to start ("Found another Vite dev process for this project") while this checkout already has a dev server up, such as one from `pnpm start`; with it, a second server comes up beside the first. Both browser scripts pass it too, so leave a server you did not start running.
+Never use port 4300 or reuse a server that was already listening: it may serve another checkout, and you would verify someone else's code. `--strictPort` makes vite fail instead of moving to another port. `--bypass-lock` is needed because vite otherwise refuses to start ("Found another Vite dev process for this project") while this checkout already has a dev server up, such as one from `pnpm start`; with it, a second server comes up beside the first. The browser scripts pass it too, so leave a server you did not start running.
 
 ## Doctor
 
@@ -53,7 +53,7 @@ lsof -a -d cwd -Fn -p "$(lsof -t -iTCP:"$PORT" -sTCP:LISTEN)" | sed -n 's/^n//p'
 
 Write screenshot proof outside the checkout: `--out "$DIR"` on `pnpm screenshots` and `node scripts/popups.mjs`, with `DIR="${YAGURA_EVIDENCE:-$(mktemp -d)}"`. `pnpm check:styles` compares against the committed oracle and writes nothing unless you pass `--update`.
 
-`prove.sh` no longer loads ff.bio. The slow step is `scripts/popups.mjs`. `yagura evidence run` stops a command at 300s by default, which can be tight. Under yagura, commit, then run it with a longer limit:
+`prove.sh` no longer loads ff.bio. The slow steps are the demo tests, `pnpm check:styles` and `scripts/popups.mjs`; how long each takes depends on the load on the machine. `yagura evidence run` stops a command at 300s by default, which can be tight. Under yagura, commit, then run it with a longer limit:
 
 ```sh
 yagura evidence run --page eva-ui --timeout 1500 -- sh .claude/skills/verify-eva-ui/prove.sh

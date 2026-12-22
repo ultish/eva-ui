@@ -28,7 +28,7 @@ Expect exit status 0 and, on stdout:
 - one line per check, starting `ok` or `FAIL`, all of them `ok`, including `ok   <theme> select rows: gap 2, list 230` (the open list under a 120px trigger), `ok   <theme> modal keyboard: …` and `ok   <theme> select keyboard: …`;
 - the output directory on its own line, then `popups: ok` last.
 
-Without `--no-shots`, the directory holds `<theme>-page-<route>.png` for every gallery page, and `<theme>-{modal,tooltip,dropdown,select,popover,alert-dialog,toast,segmented,toggle-group,input-group}.png`.
+Without `--no-shots`, the directory holds `<theme>-page-<route>.png` for every gallery page, and `<theme>-{modal,tooltip,dropdown,select,popover,alert-dialog,toast,segmented,toggle-group,input-group,topo-region}.png`.
 
 ## Gotchas
 

@@ -34,7 +34,7 @@ Expect, in order, and exit status 0:
 - `ok   the dev server that was running is still up` (absent if a server you started earlier already held vite's lock);
 - `verify-eva-ui: ok`.
 
-With `--all` on a loaded machine the popups step took 973s (demo tests 83s, style check 18s, phone 25s). Give `yagura evidence run` `--timeout 1500`, as SKILL.md says. prove.sh passes only when popups prints `popups: ok` last, so a step that throws (a puppeteer `Navigation timeout`, say) fails it.
+Step times depend heavily on load: on a busy machine the style check alone takes minutes, and popups can fail with a puppeteer `Navigation timeout` (then rerun with `EVA_SERIAL=1`, below). Give `yagura evidence run` `--timeout 1500`, as SKILL.md says. prove.sh passes only when popups prints `popups: ok` last, so a step that throws (a puppeteer `Navigation timeout`, say) fails it.
 
 The style oracle is `fixtures/style/oracle/*.json`, already in the repo. prove.sh writes the popups log to `$YAGURA_EVIDENCE` (or a new temporary directory, printed at the end).
 
@@ -112,7 +112,7 @@ Proof: `node scripts/themes-parallel.mjs phone popups check-styles` runs each sc
 
 - The demo tests check structure, computed styles and loaded fonts in headless Chrome. They do not compare with the live site and cannot use `:hover` or the select picker. Parts in a browser shadow tree, such as a progress fill, are measured from pixels by `scripts/progress.mjs`.
 - `WARN components.css: literal #0000` above `contract: ok` is expected.
-- `pnpm install` builds `packages/eva-ember`; after editing its source, build it again before a browser check.
+- `pnpm install` builds the four addons (`eva-ember`, `eva-ember-flow`, `eva-ember-topo`, `eva-ember-post`); after editing one's source, build it again before a browser check.
 
 ## Logic Flow package and harness
 
