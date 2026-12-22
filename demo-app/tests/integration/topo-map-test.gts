@@ -475,7 +475,11 @@ module('Integration | Component | topo map', function (hooks) {
     assert.dom('.eu-tm-hud').hasAttribute('data-has-top-right');
     assert.strictEqual(getComputedStyle(find('.eu-tm-ruler')!).top, '56px');
     await render(<template><EvaTopoMap @surface={{SURFACE}} @controls={{false}} /></template>);
+    assert.dom('.eu-tm-hud').hasAttribute('data-has-top-right', '', 'the fullscreen button sits there');
+    assert.dom('.eu-tm-floating-views [aria-label="Open fullscreen"]').exists();
+    await render(<template><EvaTopoMap @surface={{SURFACE}} @controls={{false}} @fullscreen={{false}} /></template>);
     assert.dom('.eu-tm-hud').doesNotHaveAttribute('data-has-top-right');
+    assert.dom('.eu-tm-floating-views').doesNotExist();
   });
 
   test('the orbited camera survives a resize and new data, and follows view and yaw', async function (assert) {
