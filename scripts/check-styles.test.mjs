@@ -72,6 +72,21 @@ for (const [mode, args] of [['default', []], ['--serial', ['--serial']]]) {
   });
 }
 
+test('the run is under the default limit of its mode and component count', async () => {
+  for (const [args, seconds] of [[[], 198], [['--serial'], 594]]) {
+    const run = await check(args);
+    assertOk(run);
+    assert.match(run.stdout, new RegExp(`^step: time limit ${seconds}s$`, 'm'));
+  }
+});
+
+test('a --deadline too short stops the run and names its step', async () => {
+  const run = await check(['--deadline', '0.5']);
+  assert.equal(run.code, 1);
+  assert.match(run.stdout, /^step: time limit 0\.5s$/m);
+  assert.match(run.stderr, /^check-styles: deadline of 0\.5s passed during step: \S.*$/m);
+});
+
 test('a mismatch prints its differences and exits 1; --update writes the oracle and exits 0', async () => {
   const original = readFileSync(ORACLE, 'utf8');
   const drifted = original.replace(/"cursor": "pointer"/g, '"cursor": "drifted"');
