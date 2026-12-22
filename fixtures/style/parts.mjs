@@ -1071,7 +1071,20 @@ const TOPO_LEGEND = `<div class="eu-tm">
 </div>`;
 const TOPO_LEGEND_TEXT = ['color', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform', 'whiteSpace', 'userSelect', 'cursor'];
 
-const TOPO_MARKUP = topoSpecimen('matrix', 320) + topoSpecimen('flat', 260) + TOPO_ZONES + TOPO_LEGEND;
+// The load status shares the telemetry line, or stands alone when telemetry is off.
+const TOPO_STATUS = `<div class="eu-tm">
+  <div class="eu-tm-stage" style="height: 120px">
+    <div class="eu-tm-hud">
+      <div class="eu-tm-telemetry" data-part="status-telemetry"><span>AZM 022° · ELV 38°</span><span data-part="status-telemetry-item"> · LOADING…</span></div>
+    </div>
+  </div>
+  <div class="eu-tm-stage" style="height: 120px">
+    <div class="eu-tm-hud"><div class="eu-tm-telemetry" data-part="status-alone">ELEVATION UNAVAILABLE</div></div>
+  </div>
+</div>`;
+const TOPO_STATUS_TEXT = [...TOPO_BOX, ...TOPO_POSITION, 'fontVariantNumeric', 'textShadow', 'textTransform', 'whiteSpace', 'userSelect', 'cursor'];
+
+const TOPO_MARKUP = topoSpecimen('matrix', 320) + topoSpecimen('flat', 260) + TOPO_ZONES + TOPO_LEGEND + TOPO_STATUS;
 const TOPO_MAP = {
   name: 'topo-map',
   specimens: {
@@ -1111,6 +1124,7 @@ const TOPO_MAP = {
       focus: true,
       press: true,
     })),
+    ...['telemetry', 'telemetry-item', 'alone'].map((part) => ({ part: 'status-' + part, props: TOPO_STATUS_TEXT })),
     {
       part: 'matrix-marker-ring',
       pseudo: { reference: '::after', demo: '::after' },

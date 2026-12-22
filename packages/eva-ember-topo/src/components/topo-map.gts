@@ -8,6 +8,9 @@ import Modifier from 'ember-modifier';
 import { modifier } from 'ember-modifier';
 import {
   MAX_SPIKES,
+  asyncElevation,
+  formatLatLng,
+  resolveLoadedSurface,
   planeHalfDims,
   resolveSyncSurface,
   resolveZones,
@@ -18,8 +21,10 @@ import {
   type EvaTopoReadout,
   type EvaTopoSpike,
   type EvaTopoZone,
+  type LoadedElevation,
   type NormalizedSpike,
   type TopoSurface,
+  type TopoSurfaceMeta,
   type TopoTone,
   type TopoViewPreset,
 } from '../topo-map-core.ts';
@@ -54,6 +59,10 @@ export interface EvaTopoMapSignature {
     defaultSelectedMarkerId?: string | null;
     onSelectMarker?: (id: string | null) => void;
     frame?: boolean;
+    /** Called with each resolved surface: after its images load, or at once for local data */
+    onSurfaceLoad?: (meta: TopoSurfaceMeta) => void;
+    /** Called when a geo, tiles or heightmap surface cannot be loaded */
+    onSurfaceError?: (error: Error) => void;
     view?: TopoViewPreset;
     defaultView?: TopoViewPreset;
     onViewChange?: (view: TopoViewPreset) => void;
@@ -120,6 +129,13 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
   @tracked private hovered: string | null = null;
   @tracked private webglFailed = false;
 
+  /** The last finished image load, and the key of the surface it was for. */
+  @tracked private loaded: (LoadedElevation & { key: string }) | null = null;
+  @tracked private failedKey: string | null = null;
+
+  private requestedKey: string | null = null;
+  private request = 0;
+  private reported: unknown = null;
   private engine: TopoEngine | null = null;
   private buttons = new Map<string, HTMLElement>();
   private zoneLabels = new Map<string, HTMLElement>();
@@ -184,6 +200,59 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     return this.stack.layers.length ? this.stack.layers.length + 1 : 0;
   }
 
+  @cached get source() {
+    return asyncElevation(this.args.surface);
+  }
+  get loadState() {
+    const key = this.source?.key;
+    if (key === undefined || this.loaded?.key === key) return 'idle';
+    return this.failedKey === key ? 'error' : 'loading';
+  }
+  get geoCoords() {
+    const s = this.args.surface;
+    return typeof s === 'object' && 'type' in s && s.type === 'geo' ? formatLatLng(s.lat, s.lng) : null;
+  }
+
+  /** Starts the load a new surface needs. Only the latest request may land or call back. */
+  load = modifier((_: HTMLElement, [key, surface]: [string | undefined, unknown]) => {
+    const wanted = key ?? null;
+    const changed = wanted !== this.requestedKey;
+    if (changed) {
+      this.requestedKey = wanted;
+      this.request++;
+    }
+    const request = this.request;
+    const current = () => request === this.request && !isDestroying(this);
+    // Deferred, so that what is read and written here is not tracked by this modifier.
+    queueMicrotask(() => {
+      if (!current()) return;
+      const source = this.source;
+      if (!source) {
+        if (this.reported === surface) return;
+        this.reported = surface;
+        const [min, max] = this.surface.range;
+        this.args.onSurfaceLoad?.({ min, max, width: 128, height: 128 });
+        return;
+      }
+      this.reported = null;
+      if (!changed) return;
+      this.loaded = null;
+      this.failedKey = null;
+      source.load().then(
+        ({ data, range, aspect }) => {
+          if (!current()) return;
+          this.loaded = { key: source.key, data, range, aspect };
+          this.args.onSurfaceLoad?.({ min: range[0], max: range[1], width: data[0]?.length ?? 0, height: data.length });
+        },
+        (error: unknown) => {
+          if (!current()) return;
+          this.failedKey = source.key;
+          this.args.onSurfaceError?.(error instanceof Error ? error : new Error(String(error)));
+        },
+      );
+    });
+  });
+
   @cached get surface() {
     const { surface, elevationRange } = this.args;
     // A flat datum has no terrain to measure, so its range comes from the marker altitudes.
@@ -191,6 +260,9 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
       const maxAlt = this.markers.reduce((max, m) => Math.max(max, m.altitude ?? 0), 0);
       const top = maxAlt > 0 ? Math.max(100, Math.ceil((maxAlt * 1.4) / 50) * 50) : 500;
       return resolveSyncSurface(surface, [0, top]);
+    }
+    if (this.loaded && this.loaded.key === this.source?.key) {
+      return resolveLoadedSurface(surface, this.loaded, elevationRange);
     }
     return resolveSyncSurface(surface, elevationRange);
   }
@@ -394,6 +466,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
   isActive = (id: string) => id === this.displayedId;
   isHover = (id: string) => id === this.displayedId && id !== this.pinnedId;
   isView = (id: string) => id === this.activeView;
+  isLoad = (state: string) => state === this.loadState;
   pct = (n: number) => htmlSafe(`width: ${Math.max(0, Math.min(100, n * 100))}%`);
   label = (m: { label: string; px: number; pz: number }) =>
     `${m.label}, coordinates ${m.px.toFixed(2)}, ${m.pz.toFixed(2)}`;
@@ -408,6 +481,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
       data-interactive={{if this.interactive ""}}
       role="region"
       aria-label={{if @ariaLabel @ariaLabel "3D topographic elevation map"}}
+      {{this.load this.source.key this.surface}}
       ...attributes
     >
       {{#if this.header}}
@@ -573,8 +647,17 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
           {{#if @telemetry}}
             <div class="eu-tm-telemetry">
               <span>AZM 022° · ELV 38°</span>
-              {{#if this.layerCount}}<span> · {{this.layerCount}} LAYERS</span>{{/if}}
+              {{#if this.geoCoords}}<span> · {{this.geoCoords}}</span>{{/if}}
+              {{#if (this.isLoad "loading")}}<span> · LOADING…</span>{{/if}}
+              {{#if (this.isLoad "error")}}<span> · ELEVATION UNAVAILABLE</span>{{/if}}
+              {{#if (this.isLoad "idle")}}
+                {{#if this.layerCount}}<span> · {{this.layerCount}} LAYERS</span>{{/if}}
+              {{/if}}
             </div>
+          {{else if (this.isLoad "loading")}}
+            <div class="eu-tm-telemetry">LOADING ELEVATION…</div>
+          {{else if (this.isLoad "error")}}
+            <div class="eu-tm-telemetry">ELEVATION UNAVAILABLE</div>
           {{/if}}
         </div>
       </div>

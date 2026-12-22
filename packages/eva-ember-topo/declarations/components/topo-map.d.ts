@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
 import Modifier from 'ember-modifier';
-import { type EvaTopoHeader, type EvaTopoLayer, type EvaTopoMarker, type EvaTopoReadout, type EvaTopoSpike, type EvaTopoZone, type NormalizedSpike, type TopoSurface, type TopoTone, type TopoViewPreset } from '../topo-map-core.ts';
+import { type EvaTopoHeader, type EvaTopoLayer, type EvaTopoMarker, type EvaTopoReadout, type EvaTopoSpike, type EvaTopoZone, type LoadedElevation, type NormalizedSpike, type TopoSurface, type TopoSurfaceMeta, type TopoTone, type TopoViewPreset } from '../topo-map-core.ts';
 import { TopoEngine, type EngineHost, type EngineScene } from '../topo-map-engine.ts';
 export interface EvaTopoMapSignature {
     Element: HTMLDivElement;
@@ -31,6 +31,10 @@ export interface EvaTopoMapSignature {
         defaultSelectedMarkerId?: string | null;
         onSelectMarker?: (id: string | null) => void;
         frame?: boolean;
+        /** Called with each resolved surface: after its images load, or at once for local data */
+        onSurfaceLoad?: (meta: TopoSurfaceMeta) => void;
+        /** Called when a geo, tiles or heightmap surface cannot be loaded */
+        onSurfaceError?: (error: Error) => void;
         view?: TopoViewPreset;
         defaultView?: TopoViewPreset;
         onViewChange?: (view: TopoViewPreset) => void;
@@ -82,6 +86,12 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     private internalSelected;
     private hovered;
     private webglFailed;
+    /** The last finished image load, and the key of the surface it was for. */
+    private loaded;
+    private failedKey;
+    private requestedKey;
+    private request;
+    private reported;
     private engine;
     private buttons;
     private zoneLabels;
@@ -115,6 +125,20 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     }[];
     /** The base surface counts as one. */
     get layerCount(): number;
+    get source(): {
+        key: string;
+        load: () => Promise<LoadedElevation>;
+    } | null;
+    get loadState(): "idle" | "error" | "loading";
+    get geoCoords(): string | null;
+    /** Starts the load a new surface needs. Only the latest request may land or call back. */
+    load: import("ember-modifier").FunctionBasedModifier<{
+        Args: {
+            Positional: [string | undefined, unknown];
+            Named: import("ember-modifier/-private/signature").EmptyObject;
+        };
+        Element: HTMLElement;
+    }>;
     get surface(): import("../topo-map-core.ts").ResolvedSurface;
     get elevSpan(): number;
     get elevMax(): number;
@@ -194,6 +218,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     isActive: (id: string) => boolean;
     isHover: (id: string) => boolean;
     isView: (id: string) => boolean;
+    isLoad: (state: string) => boolean;
     pct: (n: number) => import("@ember/template").TrustedHTML;
     label: (m: {
         label: string;
