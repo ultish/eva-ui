@@ -106,18 +106,16 @@ Expect `# tests 7`, `# fail  0`, `# ok` and `progress: ok`.
 
 `pnpm check:styles`, `node scripts/popups.mjs` and `node scripts/phone.mjs` run the three themes at once, one headless Chrome each; the checks inside a theme stay in order. Each prints its result lines in theme order, so the pass/fail lines are the same however the themes ran. Only the `step:` lines interleave.
 
-On a loaded machine, where three Chromes make timing-based checks flaky, run the themes one at a time. The full style check in serial takes longer than its 480s default deadline (it was still on the third of its six passes when the deadline stopped it), so give it a longer one:
+On a loaded machine, where three Chromes make timing-based checks flaky, run the themes one at a time. The style check gives a serial run a longer limit by itself ([compare-with-live.md](compare-with-live.md)):
 
 ```sh
-pnpm check:styles --serial --deadline 1800
+pnpm check:styles --serial
 node scripts/popups.mjs --no-shots --serial
 node scripts/phone.mjs --serial
-EVA_SERIAL=1 sh .claude/skills/verify-eva-ui/prove.sh   # the same for every script prove.sh runs; see below
+EVA_SERIAL=1 sh .claude/skills/verify-eva-ui/prove.sh   # the same for every script prove.sh runs
 ```
 
-`prove.sh` passes no `--deadline` to the style check, so with `EVA_SERIAL=1` a run that checks every style (`--all`, or a change that selects everything) fails at that step. Use it for scoped runs only.
-
-Proof: `node scripts/themes-parallel.mjs phone popups` runs each script by default and with `--serial`, then expects exit 0 from both, a peak of 3 Chrome browsers by default and 1 with `--serial`, and identical result lines. It ends `themes-parallel: ok`. It takes about as long as both modes together, about four minutes. It also accepts `check-styles`, but passes no `--deadline`, so the serial half of that one stops at 480s and the proof fails.
+Proof: `node scripts/themes-parallel.mjs phone popups` runs each script by default and with `--serial`, then expects exit 0 from both, a peak of 3 Chrome browsers by default and 1 with `--serial`, and identical result lines. It ends `themes-parallel: ok`. It takes about as long as both modes together, about four minutes. It also accepts `check-styles`, but that one prints `time <phase>` lines that differ between the modes, so the proof reports its lines as different.
 
 ## Gotchas
 
