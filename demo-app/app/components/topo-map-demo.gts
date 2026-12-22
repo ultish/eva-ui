@@ -1,5 +1,5 @@
 import { hash } from '@ember/helper';
-import { EvaTopoMap, type EvaTopoMarker, type EvaTopoSpike, type EvaTopoZone, type TopoGridSurface, type TopoSurface } from 'eva-ember-topo';
+import { EvaTopoMap, type EvaTopoLayer, type EvaTopoMarker, type EvaTopoSpike, type EvaTopoZone, type TopoGridSurface, type TopoSurface } from 'eva-ember-topo';
 import Specimen from './specimen.gts';
 
 const TERRAIN: TopoSurface = {
@@ -59,6 +59,13 @@ const ZONES: EvaTopoZone[] = [
   { id: 'radial', label: 'RADIAL', tone: 'yellow', shape: 'radial', x: 0.02, z: 0.22, radius: 0.22, sectors: 14 },
 ];
 
+// Bottom to top; the legend reads the other way.
+const LAYERS: EvaTopoLayer[] = [
+  { id: 'thermal', kind: 'heatmap', label: 'THERMAL', tone: 'amber', surface: MATRIX },
+  { id: 'isolines', kind: 'contours', label: 'ISOLINES', tone: 'mint', relief: 0.3 },
+  { id: 'index', kind: 'grid', label: 'INDEX GRID', tone: 'yellow', tilt: 8 },
+];
+
 <template>
   <Specimen @name="topo-map" @title="Topo Map">
     <div class="w-full flex flex-col gap-2">
@@ -101,6 +108,12 @@ const ZONES: EvaTopoZone[] = [
         Draped zones · Polygon, circle, radial
       </h3>
       <EvaTopoMap @ariaLabel="Draped zones" @surface={{TERRAIN}} @zones={{ZONES}} @height={{420}} />
+    </div>
+    <div class="w-full flex flex-col gap-2">
+      <h3 class="text-xs uppercase tracking-widest text-base-content/60">
+        Stacked layers · Heatmap, contours, index grid
+      </h3>
+      <EvaTopoMap @ariaLabel="Stacked layers" @surface={{TERRAIN}} @layers={{LAYERS}} @defaultView="stack" @telemetry={{true}} />
     </div>
   </Specimen>
 </template>

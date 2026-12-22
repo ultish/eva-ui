@@ -11,7 +11,9 @@ import {
   planeHalfDims,
   resolveSyncSurface,
   resolveZones,
+  stackLayers,
   type EvaTopoHeader,
+  type EvaTopoLayer,
   type EvaTopoMarker,
   type EvaTopoReadout,
   type EvaTopoSpike,
@@ -39,9 +41,13 @@ export interface EvaTopoMapSignature {
     showMarkers?: boolean;
     /** Up to 8 polygon, circle or radial zones draped on the terrain, in plane space [-1..1] */
     zones?: EvaTopoZone[];
+    /** Spatial data planes stacked above the terrain, bottom first; `visible: false` hides one */
+    layers?: EvaTopoLayer[];
+    /** Least vertical spacing between layers, in world units (default 1.45) */
+    layerGap?: number;
     /** Draws the zones and their labels (default true) */
     showZones?: boolean;
-    /** Shows the zone labels (default true) */
+    /** Shows the zone labels and the layer legend (default true) */
     showLabels?: boolean;
     tooltip?: 'hover' | 'click' | false;
     selectedMarkerId?: string | null;
@@ -104,6 +110,8 @@ const VIEWS: { id: TopoViewPreset; label: string }[] = [
   { id: 'low', label: 'LOW' },
 ];
 
+const STACK_VIEW: { id: TopoViewPreset; label: string } = { id: 'stack', label: 'STACK' };
+
 const signed = (n: number) => `${n >= 0 ? '+' : ''}${n.toFixed(2)}`;
 
 export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
@@ -149,7 +157,31 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     return htmlSafe(`height: ${typeof h === 'number' ? `${h}px` : h}`);
   }
   get views() {
-    return VIEWS;
+    return this.stack.layers.length ? [...VIEWS, STACK_VIEW] : VIEWS;
+  }
+
+  @cached get stack() {
+    return stackLayers(this.surface, this.args.relief ?? 1, this.spikes, this.args.layers ?? [], this.args.layerGap ?? 1.45);
+  }
+
+  /** The labelled layers, top of the stack first. */
+  get legend() {
+    if (!this.showLabels) return [];
+    return this.stack.layers
+      .map(({ layer }) => layer)
+      .filter((l) => l.label)
+      .map((l) => ({
+        id: l.id,
+        label: l.label,
+        tone: l.tone ?? (l.kind === 'heatmap' ? 'amber' : 'mint'),
+        swatch: l.color ? htmlSafe(`background: ${l.color}`) : undefined,
+      }))
+      .reverse();
+  }
+
+  /** The base surface counts as one. */
+  get layerCount() {
+    return this.stack.layers.length ? this.stack.layers.length + 1 : 0;
   }
 
   @cached get surface() {
@@ -254,6 +286,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
       markers: this.markers,
       showMarkers: this.showMarkers,
       zones: this.zones,
+      stack: this.stack,
       autoRotate: this.args.autoRotate ?? false,
       yaw: this.args.yaw ?? 22,
       pitch: this.args.pitch,
@@ -466,6 +499,17 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
             {{/each}}
           {{/if}}
 
+          {{#if this.legend.length}}
+            <div class="eu-tm-layer-legend" role="group" aria-label="Active layers">
+              {{#each this.legend key="id" as |l|}}
+                <div class="eu-tm-layer-item" data-tone={{l.tone}}>
+                  <span class="eu-tm-layer-swatch" style={{l.swatch}} aria-hidden="true"></span>
+                  <span>{{l.label}}</span>
+                </div>
+              {{/each}}
+            </div>
+          {{/if}}
+
           {{#if this.showMarkers}}
             {{#each this.markers key="id" as |m|}}
               <button
@@ -527,7 +571,10 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
           {{/if}}
 
           {{#if @telemetry}}
-            <div class="eu-tm-telemetry"><span>AZM 022° · ELV 38°</span></div>
+            <div class="eu-tm-telemetry">
+              <span>AZM 022° · ELV 38°</span>
+              {{#if this.layerCount}}<span> · {{this.layerCount}} LAYERS</span>{{/if}}
+            </div>
           {{/if}}
         </div>
       </div>

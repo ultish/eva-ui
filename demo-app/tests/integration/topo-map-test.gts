@@ -836,7 +836,7 @@ module('Integration | Component | topo map', function (hooks) {
     const gl = trackGL();
     try {
       const state = new State();
-      await render(<template><EvaTopoMap @surface={{SURFACE}} @layers={{state.layers}} @height={{300}} /></template>);
+      await render(<template><EvaTopoMap @surface={{SURFACE}} @layers={{state.layers}} @telemetry={{true}} @height={{300}} /></template>);
       await drawn();
       const bare = { buffers: gl.buffers.size, programs: gl.programs.size };
       state.layers = LAYERS;

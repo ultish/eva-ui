@@ -75,7 +75,7 @@ EVA_TEST_FILTER='/^(?:Acceptance \| instruments|Integration \| sync|Unit \| sync
 
 Expect `# fail  0`, `# ok` and `progress: ok`. The gallery test drives Scenario in Sync Block and Offset Strips. The rendering tests share a model between the two, switch Original, Modern and Mono in place, and check that an explicit offset change redraws the history once under reduced motion. They also check that changes to scenario and spread move the rendered NOW point within and across a 50ms sample boundary. At 716px and 342px they read both threshold edges in each row and sample each history stroke's computed clip region on either side of both edges. The NOW tick matches the earlier time ticks in all three themes.
 
-For Topo Map, run the browser tests for the local elevation matrix, the flat datum ruler and the draped zones:
+For Topo Map, run the browser tests for the local elevation matrix, the flat datum ruler, the draped zones and the stacked layers:
 
 ```sh
 EVA_TEST_FILTER='Integration | Component | topo map' pnpm --dir demo-app test
@@ -84,6 +84,8 @@ EVA_TEST_FILTER='Integration | Component | topo map' pnpm --dir demo-app test
 Expect `# fail  0`, `# ok`, and `progress: ok`. The matrix's Northeast High and Southwest Low callouts report +0.25, -0.25 at 1,400M and -0.25, +0.25 at -200M. The ruler spans those two elevations. The flat datum test checks the marker-derived range, the default range, and the explicit range override.
 
 The zone tests read the drawn pixels. A polygon, a circle and a stepped radial tint the terrain inside their own outline and nowhere else. `@showZones` and `@showLabels` are switched separately: labels off keeps the tint, zones off removes both. A changed zone moves its tint and its label, a peak lifts the label, and an orbit moves it. The red tone is red in Original and Modern and grey in Mono. The gallery's "Draped zones" map shows POLYGON, CIRCLE and RADIAL. Leaving the gallery must request no more frames and delete every WebGL buffer, program and zone texture, with every context lost.
+
+The layer tests also read pixels. A heatmap, contours and a grid stack in that order below the top of the STACK view (ELV 24°; 3D with layers is ELV 26°), and the legend lists them top first. Hiding one removes its colour and its legend line, `@showLabels` off removes the legend only, and hiding all of them restores the single-surface framing. Replacing the layers leaves the count of live WebGL buffers and programs unchanged, and leaving deletes them all. The gallery's "Stacked layers" map shows INDEX GRID, ISOLINES and THERMAL with STACK pressed.
 
 A scoped style check does not read the other components' oracle files, so a change that breaks another component's style is not seen. That is the price of scoping; `--all` reads everything. Use `--all` when the change touches theme variables or shared code (the plan already does), when a scoped run is green but the page looks wrong, and before the last hand-off.
 

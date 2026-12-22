@@ -1,4 +1,4 @@
-import { type NormalizedSpike, type ResolvedSurface, type ResolvedZone, type TopoSkin, type TopoTone, type TopoViewPreset, type TopoMarkerShape } from './topo-map-core.ts';
+import { type LayerStack, type NormalizedSpike, type ResolvedSurface, type ResolvedZone, type TopoSkin, type TopoTone, type TopoViewPreset, type TopoMarkerShape } from './topo-map-core.ts';
 export interface EngineMarker {
     id: string;
     px: number;
@@ -22,6 +22,7 @@ export interface EngineScene {
     markers: EngineMarker[];
     showMarkers: boolean;
     zones: ResolvedZone[];
+    stack: LayerStack;
     autoRotate: boolean | number;
     yaw: number;
     pitch?: number;
@@ -75,6 +76,8 @@ export declare class TopoEngine {
     private terrainGroup;
     private overlayGroup;
     private gaugeGroup;
+    private layerGroup;
+    private layerDisposables;
     private disposables;
     private overlayDisposables;
     private frameMat;
@@ -127,10 +130,13 @@ export declare class TopoEngine {
     private styleZones;
     private rebuildTerrain;
     private rebuildOverlay;
+    private disposeLayers;
+    private rebuildLayers;
     /** Re-read the --tms-* tokens after a theme change. */
     restyle(): void;
     private applyTheme;
     private aspect;
+    /** Zoom-out bound; a visible stack widens it, except looking straight down. */
     private maxDist;
     private snapCamera;
     zoom(factor: number): void;

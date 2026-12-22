@@ -126,6 +126,11 @@
   --tms-bg: #020503;
   --tms-floor-tint: #0b2814;
   --tms-line-low: #29d960;
+  --tms-line-major: #62ff96;
+  --tms-heat-low: #421104;
+  --tms-heat-mid: #d95614;
+  --tms-heat-high: #ffb648;
+  --tms-stack-grid: #e8ca82;
   --tms-grid-major: #238044;
   --tms-grid-tick: #a8ffc5;
   --tms-frame: #3be072;
@@ -315,6 +320,11 @@
   --tms-bg: #121215;
   --tms-floor-tint: #141d36;
   --tms-line-low: #3a66cc;
+  --tms-line-major: #5e92ff;
+  --tms-heat-low: #291810;
+  --tms-heat-mid: #a85624;
+  --tms-heat-high: #e3be68;
+  --tms-stack-grid: #c7b17b;
   --tms-grid-major: #2e4680;
   --tms-grid-tick: #d5b465;
   --tms-frame: #4b6cb8;
@@ -503,6 +513,11 @@
   --tms-bg: #121212;
   --tms-floor-tint: #1e1e1e;
   --tms-line-low: #7c7c7c;
+  --tms-line-major: #d4d4d4;
+  --tms-heat-low: #1e1e1e;
+  --tms-heat-mid: #666666;
+  --tms-heat-high: #ececec;
+  --tms-stack-grid: #bcbcbc;
   --tms-grid-major: #636363;
   --tms-grid-tick: #e5e5e5;
   --tms-frame: #737373;
