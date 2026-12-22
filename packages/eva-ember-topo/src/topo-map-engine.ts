@@ -263,7 +263,7 @@ export class TopoEngine {
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(stage);
     this.io = new IntersectionObserver((entries) => {
-      this.visible = entries[0]?.isIntersecting ?? true;
+      this.visible = entries.at(-1)?.isIntersecting ?? true;
       this.visible ? this.markDirty() : this.stopLoop();
     }, { threshold: 0.02 });
     this.io.observe(stage);

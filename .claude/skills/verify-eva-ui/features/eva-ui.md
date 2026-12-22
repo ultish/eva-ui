@@ -94,6 +94,14 @@ The surface tests decode generated grayscale, Terrarium and Mapbox images to kno
 
 A scoped style check does not read the other components' oracle files, so a change that breaks another component's style is not seen. That is the price of scoping; `--all` reads everything. Use `--all` when the change touches theme variables or shared code (the plan already does), when a scoped run is green but the page looks wrong, and before the last hand-off.
 
+For the canvas instruments that pause offscreen (Topo Map, the shared canvas loop through Waveform, and System Map), run the batched visibility tests. One observer callback carries several entries and the newest decides:
+
+```sh
+EVA_TEST_FILTER='Integration | visibility batch' pnpm --dir demo-app test
+```
+
+Expect `# tests 7`, `# fail  0`, `# ok` and `progress: ok`.
+
 ## Parallel themes and `--serial`
 
 `pnpm check:styles`, `node scripts/popups.mjs` and `node scripts/phone.mjs` run the three themes at once, one headless Chrome each; the checks inside a theme stay in order. Each prints its result lines in theme order, so the pass/fail lines are the same however the themes ran. Only the `step:` lines interleave.
