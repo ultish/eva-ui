@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Compares computed styles of the local Eva reference CSS with the compiled
-// demo CSS. No Ember app, no request to www.ff.bio. One headless Chrome, two
+// demo CSS. No Ember app, no request to www.ff.bio. Each headless Chrome holds two
 // iframes, so each side has its own :root and the stylesheets cannot leak.
 //
 //   pnpm check:styles [component ...] [--update] [--deadline <seconds>] [--serial]
 //
-// The themes are read at once, one Chrome each; --serial reads them one at a time.
+// The themes are read at once, one Chrome each; --serial (or EVA_SERIAL=1) reads
+// them one at a time. The run stops after a limit that grows with the number of
+// components and is longer when serial (style-limit.mjs); --deadline replaces it.
 //
 // The accepted reading is fixtures/style/oracle/<component>.json. A drift
 // exits 1. --update rewrites the oracle after an intentional change.
@@ -17,7 +19,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
-import { eachTheme } from './themes.mjs';
+import { eachTheme, serial } from './themes.mjs';
+import { styleCheckLimit } from './style-limit.mjs';
 import { reportsGap } from './gap-props.mjs';
 import { COMPONENTS, THEMES, fixtureHtml } from '../fixtures/style/parts.mjs';
 
@@ -55,13 +58,14 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     update: { type: 'boolean', default: false },
-    deadline: { type: 'string', default: '480' },
+    deadline: { type: 'string' },
     serial: { type: 'boolean', default: false },
   },
 });
 const names = positionals.length ? positionals : COMPONENTS.map((c) => c.name);
 const unknown = names.filter((name) => !COMPONENTS.some((c) => c.name === name));
-if (unknown.length || !(Number(values.deadline) > 0)) {
+const given = values.deadline === undefined ? undefined : Number(values.deadline);
+if (unknown.length || (given !== undefined && !(given > 0))) {
   console.error(
     `usage: pnpm check:styles [component ...] [--update] [--deadline <seconds>] [--serial]\ncomponents: ${COMPONENTS.map((c) => c.name).join(', ')}`,
   );
@@ -572,7 +576,10 @@ function oraclePath(name) {
   return path.join(ORACLE, `${name}.json`);
 }
 
-const run = deadline('check-styles', Number(values.deadline));
+const limit = styleCheckLimit({ components: selected.length, serial, deadline: given });
+// A `step:` line, as it differs between modes and is no result.
+console.log(`step: time limit ${limit}s`);
+const run = deadline('check-styles', limit);
 run.step('compile the demo CSS');
 const cssName = await buildDemoCss();
 run.step('start the page');
