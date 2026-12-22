@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compare, documented, gapsOf } from './check-gaps.mjs';
+import { CHECKED, compare, documented, gapsOf } from './check-gaps.mjs';
 
 const side = (over = {}) => ({ color: 'red', lineHeight: 'normal', ...over });
 const entry = (reference, demo, extra = {}) => ({ reference, demo, reduced: { reference: {}, demo: {} }, ...extra });
@@ -51,4 +51,18 @@ test('a documented gap passes', () => {
 
 test('a missing section is an error', () => {
   assert.match(documented('# nothing').error, /no section/);
+});
+
+// Both fail if Scope leaves CHECKED. compare() reports an undocumented gap for any
+// component, so the first asserts membership; the second needs it to see a stale row.
+test('a Scope gap with no coverage row is rejected', () => {
+  assert.ok(CHECKED.includes('scope'), 'scope is not a checked component');
+  const gaps = gapsOf('scope', oracle({ frame: entry(side(), side({ lineHeight: '24px' })) }));
+  const { rows } = documented(doc(''));
+  assert.deepEqual(compare(gaps, rows), ['gap with no row in COVERAGE.md section H: scope lineHeight']);
+});
+
+test('a Scope row for a gap that is gone is rejected', () => {
+  const { rows } = documented(doc('| scope | `width` | stale |'));
+  assert.deepEqual(compare(new Set(), rows), ['row for a gap that no longer exists: scope width']);
 });
