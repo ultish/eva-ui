@@ -4,8 +4,10 @@ import { on } from '@ember/modifier';
 import type { TOC } from '@ember/component/template-only';
 import { tracked } from '@glimmer/tracking';
 import { htmlSafe } from '@ember/template';
+import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import {
+  calcAutoPan,
   getHandleBounds,
   getHandlePosition,
   getInternalNodesBounds,
@@ -102,12 +104,42 @@ function phoneFitOptions(
 
 interface EdgeView {
   id: string;
+  label: string;
   d: string;
   d2: string | undefined;
   weight: 1 | 2 | 3;
   breach: boolean;
   packet?: { path: string; direction: 'fwd' | 'rev'; style: ReturnType<typeof htmlSafe> };
 }
+
+type Point = { x: number; y: number };
+
+/** What the user has done to one graph: a new graph starts clean. */
+interface Edits {
+  graph: EvaFlowGraph;
+  moved: ReadonlyMap<string, Point>;
+  selected: ReadonlySet<string>;
+  /** Removed with Backspace; their links go with them. */
+  removed: ReadonlySet<string>;
+  /** A Shift-drag box leaves a draggable outline round what it selected. */
+  grouped: boolean;
+}
+
+/** React Flow's multiSelectionKeyCode: Meta on a Mac, Control elsewhere. */
+const multiKey = (event: MouseEvent | KeyboardEvent) =>
+  navigator.userAgent.includes('Mac') ? event.metaKey : event.ctrlKey;
+
+/** Where keys are text, not commands (React Flow's isInputDOMNode). */
+const typing = (target: EventTarget | null) =>
+  target instanceof Element &&
+  !!target.closest('input, select, textarea, [contenteditable]:not([contenteditable="false"]), .nokey');
+
+/** React Flow's screen-reader node description. */
+const NODE_HELP =
+  'Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel.';
+const SR_ONLY = htmlSafe(
+  'position: absolute; width: 1px; height: 1px; margin: -1px; border: 0; padding: 0; overflow: hidden; clip-path: inset(100%);',
+);
 
 const CellHandles = <template>
   <span
@@ -132,9 +164,54 @@ export default class EvaFlow extends Component<Signature> {
   @tracked private ready = false;
 
   @tracked private innerBreaches: readonly string[] = this.args.defaultBreached ?? [];
+  @tracked private edited?: Edits;
+  /** The Shift-drag box, in frame pixels, while it is being drawn. */
+  @tracked private box?: { x: number; y: number; width: number; height: number };
+  /** React Flow's held keys: Space pans, Shift selects. */
+  @tracked private spaceHeld = false;
+  @tracked private shiftHeld = false;
+  /** What a screen reader hears after an arrow-key move. */
+  @tracked private announcement = '';
+
+  private uid = guidFor(this);
+  helpId = `${this.uid}-node-help`;
+  /** Space again as plain state, for the modifier that must not rebuild on it. */
+  private panKey = false;
+  private updatePanZoom: () => void = () => {};
+  /** A drag just ended: the click that follows it is not one. */
+  private dragged = false;
+  private elements = new Map<string, HTMLElement>();
+  private framing?: EvaFlowFitOptions;
   private panZoom?: PanZoomInstance;
   private frame?: HTMLDivElement;
   private fittedViewport?: Viewport;
+
+  private get edits(): Edits {
+    return this.edited?.graph === this.args.graph
+      ? this.edited
+      : { graph: this.args.graph, moved: new Map(), selected: new Set(), removed: new Set(), grouped: false };
+  }
+
+  private edit(change: Partial<Edits>) {
+    this.edited = { ...this.edits, ...change };
+  }
+
+  private position(id: string): Point {
+    return this.edits.moved.get(id) ?? this.args.graph.nodes.find((node) => node.id === id)!.position;
+  }
+
+  /** The measured nodes that are still there, where they are now. */
+  private placed(nodes = this.measuredNodes) {
+    const { removed } = this.edits;
+    return new Map(
+      [...nodes]
+        .filter(([id]) => !removed.has(id))
+        .map(([id, node]) => [
+          id,
+          { ...node, internals: { ...node.internals, positionAbsolute: this.position(id) } },
+        ]),
+    );
+  }
 
   get interactive() {
     return this.args.interactive ?? true;
@@ -162,6 +239,7 @@ export default class EvaFlow extends Component<Signature> {
   cellClick = (id: string, event: MouseEvent) => {
     if (!this.toggleable) return;
     event.stopPropagation();
+    if (this.dragged) return;
     this.toggleCell(id);
   };
 
@@ -175,7 +253,9 @@ export default class EvaFlow extends Component<Signature> {
   zoomIn = () => void this.panZoom?.scaleBy(ZOOM_STEP);
   zoomOut = () => void this.panZoom?.scaleBy(1 / ZOOM_STEP);
   fitCamera = () => {
-    if (this.fittedViewport) this.setViewport(this.fittedViewport);
+    if (!this.frame || !this.ready) return;
+    const viewport = this.viewportForFit(this.frame, this.placed(), this.framing);
+    if (viewport) this.setViewport((this.fittedViewport = viewport));
   };
 
   private camera: EvaFlowInstance = {
@@ -185,7 +265,7 @@ export default class EvaFlow extends Component<Signature> {
       if (!options) {
         this.fitCamera();
       } else if (this.frame && this.ready) {
-        const viewport = this.viewportForFit(this.frame, this.measuredNodes, options);
+        const viewport = this.viewportForFit(this.frame, this.placed(), options);
         if (viewport) this.setViewport(viewport);
       }
     },
@@ -216,8 +296,15 @@ export default class EvaFlow extends Component<Signature> {
     );
   }
 
-  nodeStyle = ({ x, y }: { x: number; y: number }) =>
-    htmlSafe(`transform: translate(${x}px, ${y}px)`);
+  nodeStyle = (id: string) => {
+    const { x, y } = this.position(id);
+    // React Flow's elevateNodesOnSelect
+    const z = this.edits.selected.has(id) ? 1000 : 0;
+    const still = this.interactive ? '' : '; pointer-events: none';
+    return htmlSafe(`transform: translate(${x}px, ${y}px); z-index: ${z}${still}`);
+  };
+
+  isSelected = (id: string) => this.edits.selected.has(id);
 
   get stacks() {
     const breached = new Set(this.breachIds);
@@ -294,7 +381,8 @@ export default class EvaFlow extends Component<Signature> {
   get nodes() {
     const stacks = new Map(this.stacks.map((s) => [s.spec.id, s]));
     const listings = new Map(this.listings.map((l) => [l.spec.id, l]));
-    return this.args.graph.nodes.map((spec) => ({
+    const { removed } = this.edits;
+    return this.args.graph.nodes.filter((spec) => !removed.has(spec.id)).map((spec) => ({
       spec,
       id: spec.id,
       stack: stacks.get(spec.id),
@@ -306,7 +394,8 @@ export default class EvaFlow extends Component<Signature> {
     const node = this.measuredNodes.get(nodeId);
     const bounds = node?.internals.handleBounds?.[type]?.find((h) => h.id === handleId);
     if (!bounds || !node) return undefined;
-    return getHandlePosition(node, bounds);
+    const positionAbsolute = this.position(nodeId);
+    return getHandlePosition({ ...node, internals: { ...node.internals, positionAbsolute } }, bounds);
   }
 
   get edges(): EdgeView[] {
@@ -316,6 +405,7 @@ export default class EvaFlow extends Component<Signature> {
     for (const l of this.args.graph.links) {
       const [s, sc] = splitRef(l.from);
       const [t, tc] = splitRef(l.to);
+      if (this.edits.removed.has(s) || this.edits.removed.has(t)) continue;
       const a = this.endpoint(s, 'source', `${sc}:${(l.fromSide ?? 'right') === 'right' ? 'r' : 'l'}`);
       const b = this.endpoint(t, 'target', `${tc}:${(l.toSide ?? 'left') === 'left' ? 'l' : 'r'}`);
       if (!a || !b) continue;
@@ -343,7 +433,7 @@ export default class EvaFlow extends Component<Signature> {
             style: htmlSafe(`--eu-flow-travel: ${evaFlowLinkTravel(sc, tc)}ms`),
           }
         : undefined;
-      out.push({ id: l.id, d, d2, weight, breach, packet });
+      out.push({ id: l.id, label: `Edge from ${s} to ${t}`, d, d2, weight, breach, packet });
     }
     return out;
   }
@@ -367,6 +457,294 @@ export default class EvaFlow extends Component<Signature> {
     );
   }
 
+  // ---------------------------------------------------------------- selection
+
+  /** React Flow's node click: replace the selection, or toggle with the multi key. */
+  private select(id: string, multi: boolean) {
+    const selected = new Set(this.edits.selected);
+    if (!selected.has(id)) {
+      if (!multi) selected.clear();
+      selected.add(id);
+    } else if (multi) {
+      selected.delete(id);
+    }
+    this.edit({ selected, grouped: false });
+  }
+
+  private clearSelection() {
+    this.edit({ selected: new Set(), grouped: false });
+  }
+
+  private moveSelected(event: KeyboardEvent) {
+    const step = event.shiftKey ? 20 : 5;
+    const dx = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0;
+    const dy = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0;
+    if (!dx && !dy) return;
+    event.preventDefault();
+    const moved = new Map(this.edits.moved);
+    for (const id of this.edits.selected) {
+      const { x, y } = this.position(id);
+      moved.set(id, { x: x + dx, y: y + dy });
+    }
+    this.edit({ moved });
+    const first = this.args.graph.nodes.find((node) => this.edits.selected.has(node.id));
+    if (first) {
+      const { x, y } = this.position(first.id);
+      this.announcement = `Moved selected node ${event.key.slice(5).toLowerCase()}. New position, x: ${~~x}, y: ${~~y}`;
+    }
+  }
+
+  // ------------------------------------------------------------------ pointer
+
+  private toFlow({ x, y }: Point): Point {
+    const view = this.viewport;
+    return { x: (x - view.x) / view.zoom, y: (y - view.y) / view.zoom };
+  }
+
+  /**
+   * Follows one pointer until it lifts. `move` gets its position in frame
+   * pixels; near the frame's edge the view pans under it (React Flow's autoPan).
+   * Returns where it started.
+   */
+  private track(event: PointerEvent, move: (at: Point) => void, end: () => void = () => {}) {
+    const flow = this.frame!.querySelector<HTMLElement>('.react-flow')!;
+    const client = { x: event.clientX, y: event.clientY };
+    const local = () => {
+      const box = flow.getBoundingClientRect();
+      const scale = box.width / flow.offsetWidth || 1;
+      return { x: (client.x - box.left) / scale, y: (client.y - box.top) / scale };
+    };
+    let moved = false;
+    let frame = 0;
+    const pan = () => {
+      const [dx = 0, dy = 0] = calcAutoPan(local(), { width: flow.offsetWidth, height: flow.offsetHeight });
+      if (dx || dy) {
+        const { x, y, zoom } = this.viewport;
+        this.setViewport({ x: x + dx, y: y + dy, zoom });
+        move(local());
+      }
+      frame = requestAnimationFrame(pan);
+    };
+    const onMove = (next: PointerEvent) => {
+      if (next.pointerId !== event.pointerId) return;
+      if (!moved && Math.hypot(next.clientX - client.x, next.clientY - client.y) < 1) return;
+      client.x = next.clientX;
+      client.y = next.clientY;
+      if (!moved) frame = requestAnimationFrame(pan);
+      moved = true;
+      move(local());
+    };
+    const up = (last: PointerEvent) => {
+      if (last.pointerId !== event.pointerId) return;
+      cancelAnimationFrame(frame);
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
+      if (moved) {
+        this.dragged = true;
+        setTimeout(() => (this.dragged = false), 0);
+      }
+      end();
+    };
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
+    return local();
+  }
+
+  /** Drags `id` or, when it is part of the selection, everything selected. */
+  private drag(event: PointerEvent, id?: string) {
+    let origins: [string, Point][] | undefined;
+    let from = { x: 0, y: 0 };
+    const at = this.track(event, (to) => {
+      if (!origins) {
+        if (id && !this.edits.selected.has(id)) this.select(id, multiKey(event));
+        origins = [...this.edits.selected].map((n) => [n, { ...this.position(n) }]);
+      }
+      const now = this.toFlow(to);
+      const moved = new Map(this.edits.moved);
+      for (const [n, p] of origins) moved.set(n, { x: p.x + now.x - from.x, y: p.y + now.y - from.y });
+      this.edit({ moved });
+    });
+    from = this.toFlow(at);
+  }
+
+  nodeDown = (id: string, event: PointerEvent) => {
+    if (this.interactive && event.button === 0) this.drag(event, id);
+  };
+
+  groupDown = (event: PointerEvent) => {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    this.drag(event);
+  };
+
+  /** Shift-drag anywhere on the pane draws a box; nodes wholly inside it are selected. */
+  boxDown = (event: PointerEvent) => {
+    if (!this.interactive || !event.shiftKey || event.button !== 0) return;
+    // no drag of the node underneath, and no mouse events for d3 to pan with
+    event.stopPropagation();
+    event.preventDefault();
+    this.clearSelection();
+    // the box is anchored to the graph, so it holds when the view auto-pans
+    let anchor = { x: 0, y: 0 };
+    const at = this.track(
+      event,
+      (to) => {
+        const b = this.toFlow(to);
+        const { x, y, zoom } = this.viewport;
+        const start = { x: anchor.x * zoom + x, y: anchor.y * zoom + y };
+        this.box = {
+          x: Math.min(start.x, to.x),
+          y: Math.min(start.y, to.y),
+          width: Math.abs(to.x - start.x),
+          height: Math.abs(to.y - start.y),
+        };
+        const selected = new Set<string>();
+        for (const [id, node] of this.placed()) {
+          const p = node.internals.positionAbsolute;
+          if (
+            p.x >= Math.min(anchor.x, b.x) &&
+            p.y >= Math.min(anchor.y, b.y) &&
+            p.x + node.measured.width! <= Math.max(anchor.x, b.x) &&
+            p.y + node.measured.height! <= Math.max(anchor.y, b.y)
+          )
+            selected.add(id);
+        }
+        this.edit({ selected });
+      },
+      () => {
+        this.box = undefined;
+        this.edit({ grouped: this.edits.selected.size > 0 });
+      },
+    );
+    anchor = this.toFlow(at);
+  };
+
+  // ------------------------------------------------------------- clicks, keys
+
+  /** A cell that flips stops its click, so that click does not select the node. */
+  nodeClick = (id: string, event: MouseEvent) => {
+    if (this.interactive && !this.dragged) this.select(id, multiKey(event));
+  };
+
+  nodeKey = (id: string, event: KeyboardEvent) => {
+    if (!this.interactive || typing(event.target)) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.select(id, multiKey(event));
+    } else if (event.key === 'Escape') {
+      const selected = new Set(this.edits.selected);
+      selected.delete(id);
+      this.edit({ selected, grouped: false });
+      (event.currentTarget as HTMLElement).blur();
+    } else if (this.isSelected(id)) {
+      this.moveSelected(event);
+    }
+  };
+
+  groupKey = (event: KeyboardEvent) => this.moveSelected(event);
+
+  /** The reference's links never show as selected; a click still deselects. */
+  edgeClick = (event: MouseEvent) => {
+    if (this.interactive && !multiKey(event)) this.clearSelection();
+  };
+
+  paneClick = (event: MouseEvent) => {
+    if (this.dragged) return;
+    if ((event.target as Element).closest('.react-flow__node, .react-flow__edge, .react-flow__nodesselection')) return;
+    this.clearSelection();
+  };
+
+  /** React Flow's deleteKeyCode: Backspace anywhere on the page, except where one types. */
+  private deleteKey = (event: KeyboardEvent) => {
+    if (event.key !== 'Backspace' || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const { selected, removed } = this.edits;
+    if (!this.interactive || !selected.size || typing(event.target)) return;
+    this.edit({ removed: new Set([...removed, ...selected]), selected: new Set(), grouped: false });
+  };
+
+  private holdSpace(held: boolean) {
+    if (held === this.panKey) return;
+    this.panKey = this.spaceHeld = held;
+    this.updatePanZoom();
+  }
+
+  private keyHeld = (event: KeyboardEvent) => {
+    if (typing(event.target)) return;
+    if (event.key === 'Shift') this.shiftHeld = true;
+    if (event.code !== 'Space') return;
+    // the page does not scroll; buttons and the like still take their Space
+    if (!(event.target instanceof Element && event.target.closest('button, a, summary'))) event.preventDefault();
+    this.holdSpace(true);
+  };
+
+  private keyReleased = (event: KeyboardEvent) => {
+    if (event.key === 'Shift') this.shiftHeld = false;
+    if (event.code === 'Space') this.holdSpace(false);
+  };
+
+  private keysLost = () => {
+    this.shiftHeld = false;
+    this.holdSpace(false);
+  };
+
+  // ------------------------------------------------------------- keyboard view
+
+  /**
+   * The frame hides its overflow, so the browser scrolls it to show a focused
+   * element and the graph slides out from under the camera. React Flow undoes it.
+   */
+  unscroll = (event: Event) =>
+    (event.currentTarget as HTMLElement).scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+  /**
+   * React Flow's autoPanOnNodeFocus: keyboard focus on something wholly outside
+   * the view pans to centre it, at the same zoom. It also covers the cells, which
+   * are tab stops of their own when they can be flipped.
+   */
+  nodeFocus = (event: FocusEvent) => {
+    const target = event.target as HTMLElement;
+    const flow = (event.currentTarget as HTMLElement).closest<HTMLElement>('.react-flow')!;
+    if (!target.matches(':focus-visible')) return;
+    // the browser has already scrolled: undo that before measuring
+    flow.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    const view = flow.getBoundingClientRect();
+    const box = target.getBoundingClientRect();
+    if (box.right > view.left && box.left < view.right && box.bottom > view.top && box.top < view.bottom) return;
+    const scale = view.width / flow.offsetWidth || 1;
+    const { x, y, zoom } = this.viewport;
+    this.setViewport({
+      x: x + (view.x + view.width / 2 - box.x - box.width / 2) / scale,
+      y: y + (view.y + view.height / 2 - box.y - box.height / 2) / scale,
+      zoom,
+    });
+  };
+
+  get pans() {
+    return this.interactive || this.spaceHeld;
+  }
+
+  get groupStyle() {
+    if (!this.edits.grouped) return undefined;
+    const nodes = new Map([...this.placed()].filter(([id]) => this.isSelected(id)));
+    if (!nodes.size) return undefined;
+    const { x, y, width, height } = getInternalNodesBounds(nodes);
+    return htmlSafe(`width: ${width}px; height: ${height}px; transform: translate(${x}px, ${y}px)`);
+  }
+
+  get boxStyle() {
+    const b = this.box;
+    return b && htmlSafe(`width: ${b.width}px; height: ${b.height}px; transform: translate(${b.x}px, ${b.y}px)`);
+  }
+
+  focusOnInsert = modifier((el: HTMLElement) => el.focus({ preventScroll: true }));
+
+  nodeElement = modifier((el: HTMLElement, [id]: [string]) => {
+    this.elements.set(id, el);
+    return () => void this.elements.delete(id);
+  });
+
   measure = modifier((
     root: HTMLDivElement,
     [graph, fit, fitView, interactive, phoneFit]: [
@@ -382,12 +760,12 @@ export default class EvaFlow extends Component<Signature> {
       translateExtent: NO_EXTENT,
       onDraggingChange: (dragging) => root.classList.toggle('dragging', dragging),
     });
-    panZoom.update({
+    const update = () => panZoom.update({
       lib: 'react',
       noPanClassName: 'nopan',
       noWheelClassName: 'nowheel',
       preventScrolling: false,
-      panOnDrag: interactive ? [0, 1] : false,
+      panOnDrag: interactive || this.panKey ? [0, 1] : false,
       panOnScroll: false,
       panOnScrollMode: PanOnScrollMode.Free,
       panOnScrollSpeed: 0.5,
@@ -400,14 +778,16 @@ export default class EvaFlow extends Component<Signature> {
       paneDragThreshold: 1,
       onTransformChange: ([x, y, zoom]) => (this.viewport = { x, y, zoom }),
     });
+    update();
+    this.updatePanZoom = update;
+    document.addEventListener('keydown', this.deleteKey);
+    document.addEventListener('keydown', this.keyHeld);
+    document.addEventListener('keyup', this.keyReleased);
+    window.addEventListener('blur', this.keysLost);
     this.panZoom = panZoom;
     this.frame = root;
-    const elements = new Map(
-      [...root.querySelectorAll<HTMLDivElement>('.react-flow__node[data-id]')].map((el) => [
-        el.dataset['id']!,
-        el,
-      ]),
-    );
+    // the node modifiers have installed: children run first
+    const elements = this.elements;
     const svg = root.querySelector<SVGSVGElement>('.react-flow__edges');
     let initialMeasure = true;
     const measure = () => {
@@ -416,7 +796,7 @@ export default class EvaFlow extends Component<Signature> {
 
       const measuredNodes = new Map<string, InternalNodeBase>();
       for (const node of graph.nodes) {
-        const el = elements.get(node.id);
+        const el = elements.get(node.id) as HTMLDivElement | undefined;
         if (!el) continue;
         const box = el.getBoundingClientRect();
         const userNode = { id: node.id, position: node.position, data: {} };
@@ -440,7 +820,8 @@ export default class EvaFlow extends Component<Signature> {
       this.measuredNodes = measuredNodes;
       const wasFitted = this.viewport === this.fittedViewport;
       const framing = narrow.matches && phoneFit !== false ? phoneFitOptions(graph, fit) : fit;
-      this.fittedViewport = this.viewportForFit(root, measuredNodes, framing) ?? INITIAL_VIEW;
+      this.framing = framing;
+      this.fittedViewport = this.viewportForFit(root, this.placed(measuredNodes), framing) ?? INITIAL_VIEW;
       if (initialMeasure) {
         this.setViewport(fitView === false ? INITIAL_VIEW : this.fittedViewport);
       } else if (wasFitted) {
@@ -466,6 +847,11 @@ export default class EvaFlow extends Component<Signature> {
     const themes = new MutationObserver(measure);
     themes.observe(document.documentElement, { attributeFilter: ['data-theme'] });
     return () => {
+      document.removeEventListener('keydown', this.deleteKey);
+      document.removeEventListener('keydown', this.keyHeld);
+      document.removeEventListener('keyup', this.keyReleased);
+      window.removeEventListener('blur', this.keysLost);
+      this.updatePanZoom = () => {};
       panZoom.destroy();
       this.panZoom = undefined;
       this.frame = undefined;
@@ -478,15 +864,29 @@ export default class EvaFlow extends Component<Signature> {
 
   <template>
     <div class="eu-flow" data-interactive={{if this.interactive ""}} data-still={{unless this.interactive ""}} style={{this.frameStyle}} ...attributes {{this.measure @graph @fitViewOptions @fitView this.interactive @phoneFit}}>
-      <div class="react-flow">
+      {{! template-lint-disable no-invalid-interactive no-pointer-down-event-binding }}
+      <div class="react-flow" role="application" {{on "scroll" this.unscroll}}>
+        <div
+          class="react-flow__pane {{if this.pans "draggable"}} {{if this.shiftHeld "selection"}}"
+          {{on "click" this.paneClick}}
+          {{on "pointerdown" this.boxDown capture=true}}
+        >
         <div
           class="react-flow__viewport"
           style={{this.viewportStyle}}
           data-ready={{if this.ready "true" "false"}}
         >
-          <svg class="react-flow__edges" aria-hidden="true">
+          <svg class="react-flow__edges">
             {{#each this.edges key="id" as |e|}}
-              <g class="react-flow__edge" data-id={{e.id}}>
+              <g
+                class="react-flow__edge react-flow__edge-evaLink nopan {{if this.interactive "selectable" "inactive"}}"
+                data-id={{e.id}}
+                role="img"
+                aria-label={{e.label}}
+                aria-roledescription="edge"
+                {{on "click" this.edgeClick}}
+              >
+                <path class="react-flow__edge-interaction" d={{e.d}} fill="none" stroke-opacity="0" stroke-width="12"></path>
                 <path class="react-flow__edge-path eu-flow-edge" d={{e.d}} fill="none" data-weight={{e.weight}} data-state={{if e.breach "breach" "ok"}}></path>
                 {{#if e.d2}}
                   <path class="react-flow__edge-path eu-flow-edge" d={{e.d2}} fill="none" data-weight={{e.weight}} data-state={{if e.breach "breach" "ok"}}></path>
@@ -502,11 +902,20 @@ export default class EvaFlow extends Component<Signature> {
           <div class="react-flow__nodes">
             {{#each this.nodes key="id" as |n|}}
               <div
-                class="react-flow__node nopan react-flow__node-{{if n.stack "evaStack" "evaListing"}}"
+                class="react-flow__node react-flow__node-{{if n.stack "evaStack" "evaListing"}}
+                  {{if this.interactive "nopan draggable selectable"}}
+                  {{if (this.isSelected n.id) "selected"}}"
                 data-id={{n.id}}
-                style={{this.nodeStyle n.spec.position}}
+                style={{this.nodeStyle n.id}}
+                tabindex="0"
                 role="group"
                 aria-roledescription="node"
+                aria-describedby={{this.helpId}}
+                {{this.nodeElement n.id}}
+                {{on "focusin" this.nodeFocus}}
+                {{on "pointerdown" (fn this.nodeDown n.id)}}
+                {{on "click" (fn this.nodeClick n.id)}}
+                {{on "keydown" (fn this.nodeKey n.id)}}
               >
                 {{#if n.stack}}
                   {{#let n.stack as |s|}}
@@ -624,6 +1033,22 @@ export default class EvaFlow extends Component<Signature> {
               </div>
             {{/each}}
           </div>
+          {{#if this.groupStyle}}
+            <div class="react-flow__nodesselection nopan">
+              <div
+                class="react-flow__nodesselection-rect"
+                style={{this.groupStyle}}
+                tabindex="-1"
+                {{this.focusOnInsert}}
+                {{on "pointerdown" this.groupDown}}
+                {{on "keydown" this.groupKey}}
+              ></div>
+            </div>
+          {{/if}}
+        </div>
+          {{#if this.box}}
+            <div class="react-flow__selection" style={{this.boxStyle}}></div>
+          {{/if}}
         </div>
         {{#if this.showControls}}
           <div
@@ -641,6 +1066,8 @@ export default class EvaFlow extends Component<Signature> {
             </button>
           </div>
         {{/if}}
+        <div id={{this.helpId}} style="display: none">{{NODE_HELP}}</div>
+        <div aria-live="assertive" aria-atomic="true" style={{SR_ONLY}}>{{this.announcement}}</div>
       </div>
     </div>
   </template>

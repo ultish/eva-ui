@@ -9,6 +9,7 @@ Read `../SKILL.md` first, then the page for what you changed.
 | [popups-and-keyboard.md](popups-and-keyboard.md) | modal, dropdown, tooltip, select, popover, alert dialog, toast, segmented control, toggle group, input clear, keyboard use |
 | [post-layer.md](post-layer.md) | the WebGPU bloom, grain and vignette, its switch, and the page without WebGPU |
 | [logic-flow.md](logic-flow.md) | standalone Ember tests for sample geometry, breach updates, and camera controls |
+| [logic-flow-interaction.md](logic-flow-interaction.md) | Logic Flow drag, selection, delete, keyboard, Space and zoom limits, by mouse and touch |
 
 Rules for every page:
 
