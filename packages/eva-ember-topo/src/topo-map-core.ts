@@ -495,7 +495,7 @@ function pickGeoZoom(lat: number, radiusKm: number, tilesPerAxis = 1.15): number
   return Math.max(2, Math.min(14, z));
 }
 
-function geoMetrics(geo: TopoGeoSurface) {
+function geoMetrics(geo: Omit<TopoGeoSurface, "tileUrl">) {
   const radiusKm = Math.max(0.25, geo.radiusKm ?? 12);
   let zoom =
     geo.zoom !== undefined
@@ -515,6 +515,40 @@ function geoMetrics(geo: TopoGeoSurface) {
   const halfTiles = (radiusKm * 1000) / tileMeters;
   const [cx, cy] = latLngToTileXY(geo.lat, geo.lng, zoom);
   return { radiusKm, zoom, n, halfTiles, cx, cy };
+}
+
+/** The DEM tiles `sampleGeoElevation` loads for a patch. */
+export function geoTiles(surface: Omit<TopoGeoSurface, "tileUrl">): { z: number; x: number; y: number }[] {
+  const { zoom, n, halfTiles, cx, cy } = geoMetrics(surface);
+  const tiles = [];
+  for (let ty = Math.max(0, Math.floor(cy - halfTiles)); ty <= Math.min(n - 1, Math.floor(cy + halfTiles)); ty++) {
+    for (let tx = Math.floor(cx - halfTiles); tx <= Math.floor(cx + halfTiles); tx++) {
+      tiles.push({ z: zoom, x: ((tx % n) + n) % n, y: ty });
+    }
+  }
+  return tiles;
+}
+
+/** Places latitude, longitude and kilometres in a geo surface's plane space; null for other surfaces. */
+export function geoProjection(surface: TopoSurface) {
+  if (typeof surface !== "object" || Array.isArray(surface) || !isGeoSurface(surface)) return null;
+  const m = geoMetrics(surface);
+  return {
+    toPlaneXZ: (lat: number, lng: number): [number, number] => {
+      const [fx, fy] = latLngToTileXY(lat, lng, m.zoom);
+      return [(fx - m.cx) / m.halfTiles, (fy - m.cy) / m.halfTiles];
+    },
+    kmToPlaneRadius: (km: number) => km / m.radiusKm,
+  };
+}
+
+/** Plane position of a marker or spike: its lat / lng on a geo surface, else its x / z. */
+export function planePosition(
+  at: { x?: number; z?: number; lat?: number; lng?: number },
+  projection: ReturnType<typeof geoProjection>,
+): [number, number] {
+  if (projection && at.lat !== undefined && at.lng !== undefined) return projection.toPlaneXZ(at.lat, at.lng);
+  return [at.x ?? 0, at.z ?? 0];
 }
 
 /** Fetch and seamlessly stitch N real-world Earth DEM tiles around `(lat, lng)` with cross-tile bilinear interpolation. */
@@ -2094,16 +2128,16 @@ export function bakeZoneSdfBuffers(
   }
 }
 
-/** Resolves up to 8 zones into plane space. `lat` / `lng` belong to the geographic surfaces, which are not drawn yet. */
+/** Resolves up to 8 zones into plane space. */
 export function resolveZones(zones: EvaTopoZone[], surface: TopoSurface): ResolvedZone[] {
   const customRadiusKm = isCustomSurface(surface) ? Math.max(0.5, surface.radiusKm ?? 12) : null;
+  const geo = geoProjection(surface);
   return zones.slice(0, MAX_ZONES).map((z, idx) => {
     const key = z.id ?? `zone-${idx}`;
     const isPoly = Array.isArray(z.points) && z.points.length >= 3;
     if (isPoly && z.points) {
       const polyPts: [number, number][] = z.points.map((pt) => {
-        if (Array.isArray(pt)) return pt;
-        return [pt.x ?? 0, pt.z ?? 0];
+        return Array.isArray(pt) ? pt : planePosition(pt, geo);
       });
       let cx = 0;
       let cz = 0;
@@ -2131,14 +2165,16 @@ export function resolveZones(zones: EvaTopoZone[], surface: TopoSurface): Resolv
       };
     }
 
-    const rad =
-      customRadiusKm !== null && z.radiusKm !== undefined ? z.radiusKm / customRadiusKm : (z.radius ?? 0.34);
+    const [px, pz] = planePosition(z, geo);
+    let rad = z.radius ?? 0.34;
+    if (geo && z.radiusKm !== undefined) rad = geo.kmToPlaneRadius(z.radiusKm);
+    else if (customRadiusKm !== null && z.radiusKm !== undefined) rad = z.radiusKm / customRadiusKm;
     return {
       key,
       label: z.label,
       kind: z.shape === "radial" ? "radial" : "circle",
-      px: z.x ?? 0,
-      pz: z.z ?? 0,
+      px,
+      pz,
       rad,
       polyPts: null,
       cornerRadius: 0,

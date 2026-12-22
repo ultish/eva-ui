@@ -1084,12 +1084,22 @@ const TOPO_STATUS = `<div class="eu-tm">
 </div>`;
 const TOPO_STATUS_TEXT = [...TOPO_BOX, ...TOPO_POSITION, 'fontVariantNumeric', 'textShadow', 'textTransform', 'whiteSpace', 'userSelect', 'cursor'];
 
+// The gallery's region selector, toggles and coordinates form. Eva has no such panel.
+const TOPO_CONTROLS = `<div class="flex flex-wrap items-end gap-4">
+  <fieldset class="fieldset"><label class="fieldset-legend" data-part="region-label">Region</label><select class="select" data-part="region-select"><option>GEOFRONT CRATER</option></select></fieldset>
+  <fieldset class="fieldset"><legend class="fieldset-legend" data-part="region-legend">Overlays</legend><label class="label" data-part="region-toggle"><input type="checkbox" class="checkbox" checked data-part="region-checkbox" />Markers</label></fieldset>
+  <fieldset class="fieldset"><label class="fieldset-legend">Latitude</label><input class="input w-36" value="35.34" data-part="region-input" /></fieldset>
+  <button type="submit" class="btn my-1" data-part="region-submit">Recentre</button>
+  <div class="alert alert-error" role="alert" data-part="region-error">Not covered by the bundled elevation data.</div>
+</div>`;
+const TOPO_CONTROL_PROPS = [...BOX, 'display', 'whiteSpace', 'userSelect', 'cursor', 'rowGap', 'columnGap'];
+
 const TOPO_MARKUP = topoSpecimen('matrix', 320) + topoSpecimen('flat', 260) + TOPO_ZONES + TOPO_LEGEND + TOPO_STATUS;
 const TOPO_MAP = {
   name: 'topo-map',
   specimens: {
     reference: PAUSE_REFERENCE + TOPO_MARKUP,
-    demo: PAUSE + TOPO_MARKUP,
+    demo: PAUSE + TOPO_MARKUP + TOPO_CONTROLS,
   },
   parts: [
     ...['matrix', 'flat'].flatMap((name) => [
@@ -1123,6 +1133,12 @@ const TOPO_MAP = {
       props: [...TOPO_BUTTON, ...TOPO_POSITION, 'pointerEvents', 'transform'],
       focus: true,
       press: true,
+    })),
+    ...['label', 'select', 'legend', 'toggle', 'checkbox', 'input', 'submit', 'error'].map((part) => ({
+      part: 'region-' + part,
+      props: TOPO_CONTROL_PROPS,
+      focus: ['select', 'checkbox', 'input', 'submit'].includes(part),
+      frozen: true,
     })),
     ...['telemetry', 'telemetry-item', 'alone'].map((part) => ({ part: 'status-' + part, props: TOPO_STATUS_TEXT })),
     {

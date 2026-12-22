@@ -28,6 +28,8 @@ export {
 } from './components/topo-map.gts';
 export {
   generateCustomElevation,
+  geoProjection,
+  geoTiles,
   type EvaTopoLayer,
   type EvaTopoMarker,
   type EvaTopoReadout,

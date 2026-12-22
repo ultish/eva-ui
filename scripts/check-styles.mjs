@@ -538,7 +538,7 @@ function readingFrom(raw, focus, reduced, press, stillPress, width) {
     for (const part of component.parts) {
       if (part.desktopOnly && width === '390') continue;
       const got = raw[component.name]?.[part.part];
-      const hasReference = component.specimens?.reference || part.reference;
+      const hasReference = !part.frozen && (component.specimens?.reference || part.reference);
       if (!got?.demo || (hasReference && !got.reference)) {
         throw new Error(`missing ${component.name} ${part.part}`);
       }
