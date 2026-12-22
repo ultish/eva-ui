@@ -27,20 +27,21 @@ Expect, in order, and exit status 0:
 - the demo tests report `# fail  0` and end `# ok`;
   They include `Acceptance | touch behaviour`, which fails when a pressable control on a demo page (connector bars and `.btn` among them) loses `touch-action: manipulation` or the transparent tap highlight;
 - `progress: ok`, the last line of the demo tests: `scripts/progress.mjs` measures the track, fill and grey of the daisyUI progress bars from screenshot pixels in all three themes, one `ok` line each;
-- `contract: ok`;
+- `contract: ok (…)`;
+- `gaps: ok (…)`, from `scripts/check-gaps.mjs`;
 - `styles: ok`;
 - `popups: ok`, after the check lines described in [popups-and-keyboard.md](popups-and-keyboard.md). prove.sh passes `--no-shots`, so there are no gallery PNGs;
 - `phone: ok`, after one `ok` line for each page in each theme;
 - `ok   the dev server that was running is still up` (absent if a server you started earlier already held vite's lock);
 - `verify-eva-ui: ok`.
 
-Step times depend heavily on load: on a busy machine the style check alone takes minutes, and popups can fail with a puppeteer `Navigation timeout` (then rerun with `EVA_SERIAL=1`, below). Give `yagura evidence run` `--timeout 1500`, as SKILL.md says. prove.sh passes only when popups prints `popups: ok` last, so a step that throws (a puppeteer `Navigation timeout`, say) fails it.
+Step times depend heavily on load: on a busy machine the style check alone takes minutes, and popups can fail with a puppeteer `Navigation timeout`, or a 20s wait for `html[data-theme=…]` (then run popups alone with `--serial`, below). Give `yagura evidence run` `--timeout 1500`, as SKILL.md says. prove.sh passes only when popups prints `popups: ok` last, so a step that throws (a puppeteer `Navigation timeout`, say) fails it.
 
 The style oracle is `fixtures/style/oracle/*.json`, already in the repo. prove.sh writes the popups log to `$YAGURA_EVIDENCE` (or a new temporary directory, printed at the end).
 
 ## Scoping: run only what the change affects
 
-`prove.sh` diffs the working tree against the base (`git merge-base HEAD origin/main`) and runs only the Chrome steps the change affects. Install, the scope test, types and the contract check always run. Before anything else it prints the plan: each changed file and where it was attributed, then `RUN` or `SKIP` for demo tests, style check, popups and phone, with the reason. Each step prints its time, and the last lines list them.
+`prove.sh` diffs the working tree against the base (`git merge-base HEAD origin/main`) and runs only the Chrome steps the change affects. Install, the scope test, the gap check's tests (`scripts/check-gaps.test.mjs`), types, the contract check and the gap check (`scripts/check-gaps.mjs`) always run. After install, and before every other step, it prints the plan: each changed file and where it was attributed (the list stops at the first file that makes everything run, which is named on the `everything runs:` line), then `RUN` or `SKIP` for demo tests, style check, popups and phone, with the reason. Each step prints its time, and the last lines list them.
 
 ```sh
 sh .claude/skills/verify-eva-ui/prove.sh                      # what the diff affects
@@ -97,16 +98,18 @@ A scoped style check does not read the other components' oracle files, so a chan
 
 `pnpm check:styles`, `node scripts/popups.mjs` and `node scripts/phone.mjs` run the three themes at once, one headless Chrome each; the checks inside a theme stay in order. Each prints its result lines in theme order, so the pass/fail lines are the same however the themes ran. Only the `step:` lines interleave.
 
-On a loaded machine, where three Chromes make timing-based checks flaky or hit a deadline, run the themes one at a time:
+On a loaded machine, where three Chromes make timing-based checks flaky, run the themes one at a time. The full style check in serial takes longer than its 480s default deadline (it was still on the third of its six passes when the deadline stopped it), so give it a longer one:
 
 ```sh
-pnpm check:styles --serial
+pnpm check:styles --serial --deadline 1800
 node scripts/popups.mjs --no-shots --serial
 node scripts/phone.mjs --serial
-EVA_SERIAL=1 sh .claude/skills/verify-eva-ui/prove.sh   # the same for every script prove.sh runs
+EVA_SERIAL=1 sh .claude/skills/verify-eva-ui/prove.sh   # the same for every script prove.sh runs; see below
 ```
 
-Proof: `node scripts/themes-parallel.mjs phone popups check-styles` runs each script by default and with `--serial`, then expects exit 0 from both, a peak of 3 Chrome browsers by default and 1 with `--serial`, and identical result lines. It ends `themes-parallel: ok`. It takes about as long as both modes together, five minutes or more.
+`prove.sh` passes no `--deadline` to the style check, so with `EVA_SERIAL=1` a run that checks every style (`--all`, or a change that selects everything) fails at that step. Use it for scoped runs only.
+
+Proof: `node scripts/themes-parallel.mjs phone popups` runs each script by default and with `--serial`, then expects exit 0 from both, a peak of 3 Chrome browsers by default and 1 with `--serial`, and identical result lines. It ends `themes-parallel: ok`. It takes about as long as both modes together, about four minutes. It also accepts `check-styles`, but passes no `--deadline`, so the serial half of that one stops at 480s and the proof fails.
 
 ## Gotchas
 
