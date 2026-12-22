@@ -112,7 +112,7 @@ Proof: `node scripts/themes-parallel.mjs phone popups check-styles` runs each sc
 
 Run this check from the repository root. The frozen install and Rollup build
 must exit zero. Both `lint:types` commands must pass, and the last command
-must print the unchecked Logic Flow entry.
+must print the ticked Logic Flow entry.
 
 ```sh
 set -eu
@@ -120,9 +120,9 @@ pnpm install --frozen-lockfile
 pnpm --filter eva-ember-flow build
 pnpm --filter eva-ember-flow lint:types
 pnpm --dir demo-app lint:types
-grep -F -- '- [ ] Logic Flow (' PLAN.md
+grep -F -- '- [x] Logic Flow (' PLAN.md
 ```
 
 The [standalone Logic Flow harness](logic-flow.md) covers the exported sample
 and its link geometry. That page lists the behavior, gallery and node interaction
-work and its owners.
+checks and their owners.
