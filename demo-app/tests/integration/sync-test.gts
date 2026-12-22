@@ -1,4 +1,4 @@
-import { find, render, rerender, waitUntil } from '@ember/test-helpers';
+import { click, find, render, rerender, waitUntil } from '@ember/test-helpers';
 import { htmlSafe } from '@ember/template';
 import { tracked } from '@glimmer/tracking';
 import {
@@ -10,6 +10,7 @@ import {
   type SyncChannel,
 } from 'eva-ember';
 import { module, test } from 'qunit';
+import SyncDemos from 'demo-app/components/sync-demos';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
 import { preferReducedMotion } from 'demo-app/tests/helpers/canvas';
 import emulate from 'demo-app/tests/helpers/emulate';
@@ -30,6 +31,14 @@ const attr = (selector: string, name: string) =>
 class State {
   @tracked offsets: Record<string, number> = { a: 0, b: 0 };
 }
+
+/** Where a scope trace starts, in viewBox units; 128 is the zero line. */
+const startY = (trace: Element) =>
+  Number(trace.getAttribute('d')?.match(/^M0\.0 (-?[\d.]+)/)?.[1]);
+const twoFrames = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
 
 module('Integration | sync', function (hooks) {
   setupRenderingTest(hooks);
@@ -341,6 +350,159 @@ module('Integration | sync', function (hooks) {
     } finally {
       if (previousTheme === undefined) delete root.dataset['theme'];
       else root.dataset['theme'] = previousTheme;
+    }
+  });
+
+  test('the gallery scope draws its channel traces from the model and raises the alarm plate', async function (assert) {
+    const root = document.documentElement;
+    const previousTheme = root.dataset['theme'];
+    const restoreMotion = preferReducedMotion(true);
+    root.dataset['theme'] = 'eva-original';
+    try {
+      await render(<template><SyncDemos /></template>);
+      const specimen = find('[data-component="scope"]')!;
+      const scope = specimen.querySelector('.eu-sync-scope')!;
+      const traces = [...scope.querySelectorAll('[data-sync-scope]')];
+      const plate = scope.querySelector('.eu-sync-alarm')!;
+      await waitUntil(() => traces.every((trace) => trace.hasAttribute('d')));
+
+      // LINK 03 heads for +47° at 0.985 Hz and amplitude 0.97. The slower
+      // frequency adds 10.8° at the left edge: 128 - 0.97 sin 57.8° × 72.5 ≈ 68.5
+      // drifting, and 128 - 0.97 sin 10.8° × 72.5 ≈ 115 locked.
+      assert.strictEqual(traces.length, 6);
+      assert.dom(scope).hasAttribute('data-state', 'out');
+      assert.dom(traces[2]).hasAttribute('data-state', 'out');
+      assert.true(
+        Math.abs(startY(traces[2]!) - 68.5) < 3,
+        `LINK 03 stands off the reference (${startY(traces[2]!)})`,
+      );
+      assert.strictEqual(getComputedStyle(plate).display, 'inline');
+      assert.dom(plate).includesText('OUT OF PHASE');
+
+      const locked = [...specimen.querySelectorAll('button')].find(
+        (button) => button.textContent?.trim() === 'LOCKED',
+      )!;
+      await click(locked);
+      await waitUntil(() => scope.getAttribute('data-state') === 'lock');
+      await waitUntil(() => Math.abs(startY(traces[2]!) - 115) < 3);
+      assert.dom(traces[2]).hasAttribute('data-state', 'lock');
+      assert.strictEqual(getComputedStyle(plate).display, 'none');
+    } finally {
+      restoreMotion();
+      if (previousTheme === undefined) delete root.dataset['theme'];
+      else root.dataset['theme'] = previousTheme;
+    }
+  });
+
+  test('a mounted scope is recoloured by each theme', async function (assert) {
+    const root = document.documentElement;
+    const previousTheme = root.dataset['theme'];
+    const offsets = { a: 45, b: 0 };
+    root.dataset['theme'] = 'eva-original';
+    try {
+      await render(
+        <template>
+          <EvaScope @channels={{CHANNELS}} @offsets={{offsets}} />
+        </template>,
+      );
+      const scope = find('.eu-sync-scope')!;
+      await waitUntil(() => scope.getAttribute('data-state') === 'out');
+      const part = (selector: string) =>
+        getComputedStyle(scope.querySelector(selector)!);
+      // the reference stylesheet's colours (fixtures/style/oracle/scope.json)
+      for (const [theme, frame, reference, lock, out] of [
+        [
+          'eva-original',
+          'rgb(240, 135, 36)',
+          'rgb(244, 232, 220)',
+          'rgb(243, 215, 106)',
+          'rgb(227, 28, 24)',
+        ],
+        [
+          'eva-modern',
+          'rgba(255, 255, 255, 0.15)',
+          'rgb(143, 155, 220)',
+          'rgb(138, 115, 63)',
+          'rgb(224, 54, 28)',
+        ],
+        [
+          'eva-mono',
+          'rgba(255, 255, 255, 0.16)',
+          'rgb(138, 138, 138)',
+          'rgb(95, 95, 95)',
+          'rgb(255, 255, 255)',
+        ],
+        [
+          'eva-original',
+          'rgb(240, 135, 36)',
+          'rgb(244, 232, 220)',
+          'rgb(243, 215, 106)',
+          'rgb(227, 28, 24)',
+        ],
+      ] as const) {
+        root.dataset['theme'] = theme;
+        assert.deepEqual(
+          [
+            part('.eu-sync-scope-frame').stroke,
+            part('.eu-sync-ref').stroke,
+            part('.eu-sync-trace[data-state="lock"]').stroke,
+            part('.eu-sync-trace[data-state="out"]').stroke,
+            part('.eu-sync-alarm rect').fill,
+          ],
+          [frame, reference, lock, out, out],
+          theme,
+        );
+      }
+      assert.strictEqual(find('.eu-sync-scope'), scope, 'never remounted');
+    } finally {
+      if (previousTheme === undefined) delete root.dataset['theme'];
+      else root.dataset['theme'] = previousTheme;
+    }
+  });
+
+  const renderScope = async (now: () => number) => {
+    const channels = [{ id: 'a', label: 'LINK A', noise: 2, drift: 20 }];
+    const model = new SyncModel(channels, { scenario: 'lost' }, now);
+    await render(<template><EvaScope @model={{model}} /></template>);
+    const trace = find('[data-sync-scope]')!;
+    await waitUntil(() => trace.hasAttribute('d'));
+    return { model, trace };
+  };
+
+  test('scope traces move as time advances', async function (assert) {
+    const restoreMotion = preferReducedMotion(false);
+    try {
+      let now = 100;
+      const { trace } = await renderScope(() => now);
+      const first = trace.getAttribute('d');
+      now += 5;
+      await waitUntil(() => trace.getAttribute('d') !== first);
+      assert.notStrictEqual(trace.getAttribute('d'), first);
+    } finally {
+      restoreMotion();
+    }
+  });
+
+  test('scope traces hold still under reduced motion until the offsets change', async function (assert) {
+    const restoreMotion = preferReducedMotion(true);
+    try {
+      let now = 100;
+      const { model, trace } = await renderScope(() => now);
+      const first = trace.getAttribute('d');
+      now += 5;
+      await twoFrames();
+      assert.strictEqual(trace.getAttribute('d'), first);
+
+      // +90° at full amplitude starts one half-height (72.5) above zero
+      model.update({ scenario: 'lost', offsets: { a: 90 } });
+      await waitUntil(() => startY(trace) === 55.5);
+      assert.strictEqual(startY(trace), 55.5);
+      const redrawn = trace.getAttribute('d');
+      now += 5;
+      await twoFrames();
+      assert.strictEqual(trace.getAttribute('d'), redrawn);
+    } finally {
+      restoreMotion();
     }
   });
 });
