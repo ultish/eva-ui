@@ -1,6 +1,31 @@
 # eva-ember
 
-Ember v2 addon for the Eva port. Pair it with the `eva-daisyui` themes.
+Ember v2 addon for the Eva port: EVA-UI's components (alarms, instruments, charts, form helpers), the theme service and two modifiers. Pair it with the `eva-daisyui` themes.
+
+## Install
+
+Not published to a registry yet. Build a tarball in a checkout of this repo, then add it to your app:
+
+```sh
+pnpm install
+cd packages/eva-ember && pnpm pack --pack-destination /tmp
+cd /path/to/your-app && pnpm add /tmp/eva-ember-0.0.1.tgz
+```
+
+## Setup
+
+Needs Ember 6 or later, and `eva-daisyui` with Tailwind CSS v4 and daisyUI v5. The components use daisyUI classes, and Tailwind does not scan `node_modules` by itself, so point it at this package:
+
+```css
+@import "tailwindcss";
+
+@plugin "daisyui";
+
+@import "eva-daisyui";
+
+/* relative to this CSS file */
+@source "../../node_modules/eva-ember/dist";
+```
 
 ## Components
 
@@ -59,3 +84,5 @@ import { rangeFill } from 'eva-ember';
 ```
 
 It follows `input` events. Setting `value` from code does not redraw the fill.
+
+MIT. A port of EVA-UI; see `LICENSE`.
