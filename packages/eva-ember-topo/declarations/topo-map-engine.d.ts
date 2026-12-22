@@ -1,4 +1,4 @@
-import { type NormalizedSpike, type ResolvedSurface, type TopoSkin, type TopoTone, type TopoViewPreset, type TopoMarkerShape } from './topo-map-core.ts';
+import { type NormalizedSpike, type ResolvedSurface, type ResolvedZone, type TopoSkin, type TopoTone, type TopoViewPreset, type TopoMarkerShape } from './topo-map-core.ts';
 export interface EngineMarker {
     id: string;
     px: number;
@@ -21,6 +21,7 @@ export interface EngineScene {
     spikes: NormalizedSpike[];
     markers: EngineMarker[];
     showMarkers: boolean;
+    zones: ResolvedZone[];
     autoRotate: boolean | number;
     yaw: number;
     pitch?: number;
@@ -32,6 +33,7 @@ export interface EngineHost {
     callout: () => HTMLElement | null;
     leader: () => SVGPathElement | null;
     markerButtons: () => Map<string, HTMLElement>;
+    zoneLabels: () => Map<string, HTMLElement>;
     /** hover or pinned marker whose callout is open */
     tipId: () => string | null;
     pinnedId: () => string | null;
@@ -77,7 +79,10 @@ export declare class TopoEngine {
     private overlayDisposables;
     private frameMat;
     private terrainMat;
+    /** Signed distances to the zone edges: zones 0-3 in the first texture's channels, 4-7 in the second's. */
     private zoneTextures;
+    private zoneAnchors;
+    private zoneLabelState;
     private uniforms;
     private spikePos;
     private spikeParams;
@@ -118,6 +123,8 @@ export declare class TopoEngine {
     setView(view: TopoViewPreset): void;
     /** Rebuild the markers after the pin changes. */
     refreshMarkers(): void;
+    private bakeZones;
+    private styleZones;
     private rebuildTerrain;
     private rebuildOverlay;
     /** Re-read the --tms-* tokens after a theme change. */

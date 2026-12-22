@@ -1,5 +1,5 @@
 import { hash } from '@ember/helper';
-import { EvaTopoMap, type EvaTopoMarker, type EvaTopoSpike, type TopoGridSurface, type TopoSurface } from 'eva-ember-topo';
+import { EvaTopoMap, type EvaTopoMarker, type EvaTopoSpike, type EvaTopoZone, type TopoGridSurface, type TopoSurface } from 'eva-ember-topo';
 import Specimen from './specimen.gts';
 
 const TERRAIN: TopoSurface = {
@@ -47,6 +47,18 @@ const MATRIX_MARKERS: EvaTopoMarker[] = [
   { id: 'low', label: 'SOUTHWEST LOW', x: -0.25, z: 0.25, tone: 'mint' },
 ];
 
+// Close to the centre, so a phone-width stage still shows all three.
+const ZONES: EvaTopoZone[] = [
+  {
+    id: 'polygon',
+    label: 'POLYGON',
+    tone: 'red',
+    points: [[-0.44, -0.3], [-0.12, -0.36], [-0.02, -0.12], [-0.16, -0.08], [-0.1, 0.12], [-0.4, 0.1]],
+  },
+  { id: 'circle', label: 'CIRCLE', tone: 'blue', x: 0.16, z: -0.14, radius: 0.2 },
+  { id: 'radial', label: 'RADIAL', tone: 'yellow', shape: 'radial', x: 0.02, z: 0.22, radius: 0.22, sectors: 14 },
+];
+
 <template>
   <Specimen @name="topo-map" @title="Topo Map">
     <div class="w-full flex flex-col gap-2">
@@ -83,6 +95,12 @@ const MATRIX_MARKERS: EvaTopoMarker[] = [
         Flat datum, no header
       </h3>
       <EvaTopoMap @surface="flat" @height={{260}} @frame={{true}} />
+    </div>
+    <div class="w-full flex flex-col gap-2">
+      <h3 class="text-xs uppercase tracking-widest text-base-content/60">
+        Draped zones · Polygon, circle, radial
+      </h3>
+      <EvaTopoMap @ariaLabel="Draped zones" @surface={{TERRAIN}} @zones={{ZONES}} @height={{420}} />
     </div>
   </Specimen>
 </template>

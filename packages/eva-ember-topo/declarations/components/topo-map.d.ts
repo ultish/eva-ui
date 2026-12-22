@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
 import Modifier from 'ember-modifier';
-import { type EvaTopoHeader, type EvaTopoMarker, type EvaTopoReadout, type EvaTopoSpike, type NormalizedSpike, type TopoSurface, type TopoTone, type TopoViewPreset } from '../topo-map-core.ts';
+import { type EvaTopoHeader, type EvaTopoMarker, type EvaTopoReadout, type EvaTopoSpike, type EvaTopoZone, type NormalizedSpike, type TopoSurface, type TopoTone, type TopoViewPreset } from '../topo-map-core.ts';
 import { TopoEngine, type EngineHost, type EngineScene } from '../topo-map-engine.ts';
 export interface EvaTopoMapSignature {
     Element: HTMLDivElement;
@@ -16,6 +16,12 @@ export interface EvaTopoMapSignature {
         spikes?: EvaTopoSpike[];
         markers?: EvaTopoMarker[];
         showMarkers?: boolean;
+        /** Up to 8 polygon, circle or radial zones draped on the terrain, in plane space [-1..1] */
+        zones?: EvaTopoZone[];
+        /** Draws the zones and their labels (default true) */
+        showZones?: boolean;
+        /** Shows the zone labels (default true) */
+        showLabels?: boolean;
         tooltip?: 'hover' | 'click' | false;
         selectedMarkerId?: string | null;
         defaultSelectedMarkerId?: string | null;
@@ -74,6 +80,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     private webglFailed;
     private engine;
     private buttons;
+    private zoneLabels;
     get activeView(): TopoViewPreset;
     get interactive(): boolean;
     get controls(): boolean;
@@ -86,6 +93,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     /** True when the floating buttons sit over the top-right corner. */
     get hasTopRight(): boolean;
     get showMarkers(): boolean;
+    get showLabels(): boolean;
     get tooltip(): false | "click" | "hover";
     get unit(): string;
     get height(): import("@ember/template").TrustedHTML;
@@ -132,6 +140,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     get metaLine(): string;
     get rulerTicks(): string[];
     get spikes(): NormalizedSpike[];
+    get zones(): import("../topo-map-core.ts").ResolvedZone[];
     get scene(): EngineScene;
     get live(): Live;
     makeHost: (stage: HTMLElement) => EngineHost;
@@ -140,6 +149,14 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     hotspot: import("ember-modifier").FunctionBasedModifier<{
         Args: {
             Positional: [string];
+            Named: import("ember-modifier/-private/signature").EmptyObject;
+        };
+        Element: HTMLElement;
+    }>;
+    /** The engine writes opacity and transform on the label, so its colour is set here, not in a style attribute. */
+    zoneLabel: import("ember-modifier").FunctionBasedModifier<{
+        Args: {
+            Positional: [string, string | undefined];
             Named: import("ember-modifier/-private/signature").EmptyObject;
         };
         Element: HTMLElement;

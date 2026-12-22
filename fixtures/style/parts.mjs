@@ -1049,7 +1049,16 @@ function topoSpecimen(name, height) {
   </div>`;
 }
 
-const TOPO_MARKUP = topoSpecimen('matrix', 320) + topoSpecimen('flat', 260);
+const TOPO_ZONE_TONES = ['red', 'amber', 'yellow', 'mint', 'blue'];
+const TOPO_ZONES = `<div class="eu-tm">
+  <div class="eu-tm-stage" style="height: 420px">
+    <div class="eu-tm-hud">${TOPO_ZONE_TONES.map((tone, i) =>
+      `<span class="eu-tm-route-tag" data-tone="${tone}" style="opacity: 1; transform: translate3d(100px, ${60 + i * 40}px, 0) translate(-50%, -50%)" data-part="zones-label-${tone}">${tone} zone</span>`,
+    ).join('')}</div>
+  </div>
+</div>`;
+
+const TOPO_MARKUP = topoSpecimen('matrix', 320) + topoSpecimen('flat', 260) + TOPO_ZONES;
 const TOPO_MAP = {
   name: 'topo-map',
   specimens: {
@@ -1094,6 +1103,10 @@ const TOPO_MAP = {
       pseudo: { reference: '::after', demo: '::after' },
       props: [...TOPO_BOX, 'content', 'position', 'inset', 'transitionTimingFunction'],
     },
+    ...TOPO_ZONE_TONES.map((tone) => ({
+      part: 'zones-label-' + tone,
+      props: [...TOPO_BOX, ...TOPO_POSITION, 'fontStyle', 'textShadow', 'pointerEvents', 'transform', 'transitionTimingFunction'],
+    })),
   ],
 };
 

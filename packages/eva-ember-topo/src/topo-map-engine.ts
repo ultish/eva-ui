@@ -14,6 +14,7 @@ import {
   TAN_HALF_V,
   VIEW_ANGLES,
   ZONE_SDF_SIZE,
+  bakeZoneSdfBuffers,
   buildFootprintReticle,
   buildMarkerGeometry,
   buildSpikeGaugeGeometry,
@@ -24,6 +25,7 @@ import {
   spikeEruptionCurve,
   type NormalizedSpike,
   type ResolvedSurface,
+  type ResolvedZone,
   type TopoSkin,
   type TopoTone,
   type TopoViewPreset,
@@ -53,6 +55,7 @@ export interface EngineScene {
   spikes: NormalizedSpike[];
   markers: EngineMarker[];
   showMarkers: boolean;
+  zones: ResolvedZone[];
   autoRotate: boolean | number;
   yaw: number;
   pitch?: number;
@@ -65,6 +68,7 @@ export interface EngineHost {
   callout: () => HTMLElement | null;
   leader: () => SVGPathElement | null;
   markerButtons: () => Map<string, HTMLElement>;
+  zoneLabels: () => Map<string, HTMLElement>;
   /** hover or pinned marker whose callout is open */
   tipId: () => string | null;
   pinnedId: () => string | null;
@@ -141,7 +145,10 @@ export class TopoEngine {
   private overlayDisposables: Disposable[] = [];
   private frameMat: THREE.LineBasicMaterial | null = null;
   private terrainMat!: THREE.ShaderMaterial;
+  /** Signed distances to the zone edges: zones 0-3 in the first texture's channels, 4-7 in the second's. */
   private zoneTextures: THREE.DataTexture[] = [];
+  private zoneAnchors = new Map<string, THREE.Vector3>();
+  private zoneLabelState = new WeakMap<HTMLElement, string>();
   private uniforms!: Record<string, { value: any }>;
   private spikePos = Array.from({ length: MAX_SPIKES }, () => new THREE.Vector4());
   private spikeParams = Array.from({ length: MAX_SPIKES }, () => new THREE.Vector4(0.78, 1, 0, 0));
@@ -198,10 +205,11 @@ export class TopoEngine {
     this.camera.updateProjectionMatrix();
     this.skin = readTopoSkin(stage);
 
-    // The shader declares two zone SDF samplers; zones are not drawn yet, so both stay empty.
-    const blank = () => {
-      const tex = new THREE.DataTexture(new Uint16Array(4 * 4), 2, 2, THREE.RGBAFormat, THREE.HalfFloatType);
-      tex.needsUpdate = true;
+    const zoneTexture = () => {
+      const tex = new THREE.DataTexture(
+        new Uint16Array(ZONE_SDF_SIZE * ZONE_SDF_SIZE * 4), ZONE_SDF_SIZE, ZONE_SDF_SIZE, THREE.RGBAFormat, THREE.HalfFloatType,
+      );
+      tex.magFilter = tex.minFilter = THREE.LinearFilter;
       this.zoneTextures.push(tex);
       return tex;
     };
@@ -220,10 +228,9 @@ export class TopoEngine {
       uShowFrame: { value: 0 }, uAlpha: { value: 1 }, uPlaneHalf: { value: new THREE.Vector2(HALF, HALF) },
       uReliefScale: { value: RELIEF_UNIT }, uSpikeCount: { value: 0 }, uSpikePos: { value: this.spikePos },
       uSpikeParams: { value: this.spikeParams }, uSpikeBlend: { value: 0 },
-      uZoneCount: { value: 0 }, uZoneSdfA: { value: blank() }, uZoneSdfB: { value: blank() },
+      uZoneCount: { value: 0 }, uZoneSdfA: { value: zoneTexture() }, uZoneSdfB: { value: zoneTexture() },
       uZoneStyle: { value: zoneStyle }, uZoneContour: { value: zoneContour },
     };
-    void ZONE_SDF_SIZE;
     this.terrainMat = new THREE.ShaderMaterial({
       vertexShader: SURFACE_VERT,
       fragmentShader: SURFACE_FRAG,
@@ -305,6 +312,10 @@ export class TopoEngine {
     }
     this.rebuildTerrain();
     this.rebuildOverlay();
+    if (first || prev.zones !== next.zones) {
+      this.bakeZones();
+      this.styleZones();
+    }
     this.uniforms.uContourLevels!.value = next.contourLevels;
     this.uniforms.uWaterLevel!.value = next.waterLevel;
     this.uniforms.uShowFrame!.value = next.frame ? 1 : 0;
@@ -340,6 +351,23 @@ export class TopoEngine {
     if (this.failed || this.destroyed) return;
     this.rebuildOverlay();
     this.markDirty();
+  }
+
+  private bakeZones() {
+    const [a, b] = this.zoneTextures as [THREE.DataTexture, THREE.DataTexture];
+    bakeZoneSdfBuffers(this.cfg.zones, a.image.data as Uint16Array, b.image.data as Uint16Array);
+    a.needsUpdate = b.needsUpdate = true;
+  }
+
+  private styleZones() {
+    const { zones } = this.cfg;
+    const u = this.uniforms;
+    u.uZoneCount!.value = zones.length;
+    zones.forEach((z, i) => {
+      const c = new THREE.Color(z.color ?? this.skin.tones[z.tone ?? 'red']);
+      u.uZoneStyle!.value[i].set(c.r, c.g, c.b, z.opacity);
+      u.uZoneContour!.value[i] = z.contourAware ? 1 : 0;
+    });
   }
 
   private rebuildTerrain() {
@@ -390,8 +418,9 @@ export class TopoEngine {
     this.overlayDisposables = [];
     this.rotating = [];
     this.anchors.clear();
+    this.zoneAnchors.clear();
     this.markerStyle.clear();
-    const { surface: surf, halfW: hw, halfD: hd, relief: rel, spikes, markers, showMarkers, elevSpan } = this.cfg;
+    const { surface: surf, halfW: hw, halfD: hd, relief: rel, spikes, markers, showMarkers, zones, elevSpan } = this.cfg;
     const s = this.skin;
     const pinId = this.host.pinnedId();
     const altToWorld = (alt: number) => (alt / elevSpan) * RELIEF_UNIT * rel * 1.15;
@@ -443,6 +472,13 @@ export class TopoEngine {
       }
     }
 
+    for (const z of zones) {
+      const wx = z.px * hw;
+      const wz = z.pz * hd;
+      const y = surf.normAt(z.px, z.pz) * RELIEF_UNIT * rel + evalSpikesAt(wx, wz, spikes, 1);
+      this.zoneAnchors.set(z.key, new THREE.Vector3(wx, y + 0.18, wz));
+    }
+
     for (const sp of spikes) {
       if (!sp.gauge) continue;
       const baseY = surf.normAt(sp.wx / hw, sp.wz / hd) * RELIEF_UNIT * rel;
@@ -486,6 +522,7 @@ export class TopoEngine {
     setSrgbVec3(u.uRegTick!.value, s.carto.regTick);
     u.uGrainTint!.value.set(...s.carto.grainTint);
     u.uCartoParams!.value.set(...s.carto.params);
+    this.styleZones();
     this.frameMat?.color.set(s.frame);
     this.host.canvas.dataset.skin = s.bg;
   }
@@ -725,6 +762,17 @@ export class TopoEngine {
       const next = `AZM ${String(azm).padStart(3, '0')}° · ELV ${String(Math.round(c.pitch / DEG)).padStart(2, '0')}°`;
       if (next !== this.lastTel) { this.lastTel = next; tel.textContent = next; }
     }
+    host.zoneLabels().forEach((label, key) => {
+      const anchor = this.zoneAnchors.get(key);
+      if (!anchor) return;
+      const pt = this.project(anchor);
+      const onStage = pt.inFront && pt.x > 16 && pt.x < w - (host.hasRuler() ? 76 : 16) && pt.y > 14 && pt.y < h - 14;
+      const next = onStage ? `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -50%)` : '0';
+      if (this.zoneLabelState.get(label) === next) return;
+      this.zoneLabelState.set(label, next);
+      label.style.opacity = onStage ? '1' : '0';
+      if (onStage) label.style.transform = next;
+    });
     const tipId = host.tipId();
     let sel: { x: number; y: number } | null = null;
     if (this.cfg.showMarkers) {

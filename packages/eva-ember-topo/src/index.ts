@@ -31,8 +31,11 @@ export {
   type EvaTopoMarker,
   type EvaTopoReadout,
   type EvaTopoSpike,
+  type EvaTopoZone,
+  type EvaTopoZoneVertex,
   type TopoGridSurface,
   type TopoSurface,
   type TopoTone,
   type TopoViewPreset,
+  type TopoZoneShape,
 } from './topo-map-core.ts';

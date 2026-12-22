@@ -158,7 +158,7 @@ export interface EvaTopoZone {
      * Supports arbitrary concave or convex shapes rendered via GPU signed-distance fields.
      */
     points?: EvaTopoZoneVertex[];
-    /** Optional corner rounding for custom `points` polygons in normalized units (default 0.025; 0 = sharp vertices) */
+    /** Optional corner rounding for custom `points` polygons in normalized units (default 0.02; 0 = sharp vertices) */
     cornerRadius?: number;
     /** Fallback shape when `points` is omitted: "polygon", "circle", or "radial" (stepped serrated sector) */
     shape?: TopoZoneShape;
@@ -432,5 +432,25 @@ export declare function buildFootprintReticle(radius: number, locked: boolean): 
  * (observed in https://i.imgur.com/Y9WPYt1.mp4 at 3.3s–4.5s: spine + fine minor ticks + bold major bars + base chevron).
  */
 export declare function buildSpikeGaugeGeometry(x: number, z: number, yBot: number, yTop: number): THREE.BufferGeometry;
+export interface ResolvedZone {
+    key: string;
+    label?: string;
+    kind: TopoZoneShape;
+    px: number;
+    pz: number;
+    rad: number;
+    polyPts: [number, number][] | null;
+    cornerRadius: number;
+    sectors: number;
+    contourAware: boolean;
+    opacity: number;
+    tone?: TopoTone;
+    color?: string;
+    seed: number;
+}
+/** Bakes up to 8 arbitrary custom polygon / circle / radial zone SDFs into two RGBA16F DataTextures. */
+export declare function bakeZoneSdfBuffers(zones: ResolvedZone[], bufA: Uint16Array, bufB: Uint16Array, size?: number): void;
+/** Resolves up to 8 zones into plane space. `lat` / `lng` belong to the geographic surfaces, which are not drawn yet. */
+export declare function resolveZones(zones: EvaTopoZone[], surface: TopoSurface): ResolvedZone[];
 export {};
 //# sourceMappingURL=topo-map-core.d.ts.map
