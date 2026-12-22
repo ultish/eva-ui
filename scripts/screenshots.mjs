@@ -61,6 +61,15 @@ const CARD = [
   part('desc', '.eu-ac-desc'),
 ];
 const PARTS = {
+  flow: [
+    ...same('.eu-flow-stack', '.eu-flow-column', '.eu-flow-tag', '.eu-flow-listing-box',
+      '.eu-flow-line', '.eu-flow-row[data-state="ok"] .eu-flow-cell',
+      '.eu-flow-row[data-state="breach"] .eu-flow-cell', '.eu-flow-edge[data-state="ok"]',
+      '.eu-flow-edge[data-state="breach"]', '.eu-flow-controls .react-flow__controls-button'),
+    ['intrude', '.eu-flow-demo .eu-btn[data-variant="emergency"]', '[data-flow="intrusion"]'],
+    ['purge', '.eu-flow-demo .eu-btn[data-variant="nominal"]', '[data-flow="purge"]'],
+    ['fit', '.eu-flow-demo .eu-btn[data-variant="secondary"]', '[data-flow="fit"]'],
+  ],
   'area-chart': [
     ...CARD,
     part('range', '.eu-ac-range[aria-pressed="false"]'),

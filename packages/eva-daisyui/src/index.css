@@ -18,6 +18,7 @@
 @import "./charts.css";
 @import "./system-map.css";
 @import "./topo-map.css";
+@import "./flow.css";
 @import "./modern.css";
 /* Ember addon skins */
 @import "./integrations/choices.css";
