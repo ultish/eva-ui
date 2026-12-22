@@ -114,13 +114,13 @@ test "$(tail -n 1 "$out/charts.log")" = 'styles: ok'
 node scripts/check-gaps.mjs
 cp "$css" "$out/charts.css.orig"
 trap 'cp "$out/charts.css.orig" "$css"' EXIT
-for rule in 'gap: 18px;' 'stroke-dasharray: 0 10;' 'stroke-dasharray: 6 6;'; do
+for rule in 'gap: 18px;' 'stroke-dasharray: 0 10;' 'stroke-width: 1.6;'; do
   test "$(grep -c "$rule" "$css")" = 1
 done
 sed -e 's/gap: 18px;/gap: 19px;/' -e 's/stroke-dasharray: 0 10;/stroke-dasharray: 0 11;/' \
-  -e 's/stroke-dasharray: 6 6;/stroke-dasharray: 6 7;/' "$out/charts.css.orig" >"$css"
+  -e 's/stroke-width: 1.6;/stroke-width: 1.7;/' "$out/charts.css.orig" >"$css"
 # one component a run: the failure list stops after 40 lines
-for drift in 'area-chart legend columnGap' 'bar-chart guide strokeDasharray' 'line-chart limit strokeDasharray'; do
+for drift in 'area-chart legend columnGap' 'bar-chart guide strokeDasharray' 'line-chart col strokeWidth'; do
   set -- $drift
   if pnpm check:styles "$1" >"$out/$1-mutated.log" 2>&1; then echo "the $1 mutation passed"; exit 1; fi
   for theme in original modern mono; do
