@@ -55,14 +55,14 @@ const MOVES = new Set([
 ]);
 
 /**
- * Without the GPU: with it, Chrome now and then anti-aliases the same text and
+ * Software rasterisation (WebGL stays on): on the GPU, Chrome now and then anti-aliases the same text and
  * 1px lines differently between two screenshots, with no animation running and
  * no DOM change, which reads as movement.
  */
 const launch = () =>
   puppeteer.launch({
     ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
-    args: ['--disable-gpu'],
+    args: ['--disable-gpu-rasterization'],
   });
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

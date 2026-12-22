@@ -64,6 +64,8 @@ try {
     const page = await browser.newPage();
     await page.setViewport({ width: 1100, height: 800 });
     page.setDefaultTimeout(20_000);
+    // a cold dev server on a loaded machine takes longer to serve the first page
+    page.setDefaultNavigationTimeout(90_000);
     const equal = (name, actual, expected) => {
       const ok = actual === expected;
       log(`${ok ? 'ok  ' : 'FAIL'} ${theme} ${name}: ${actual}${ok ? '' : ` (expected ${expected})`}`);

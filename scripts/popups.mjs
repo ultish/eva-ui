@@ -358,6 +358,8 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1100, height: 800, deviceScaleFactor: 1 });
   page.setDefaultTimeout(20_000);
+  // a cold dev server on a loaded machine takes longer to serve the first page
+  page.setDefaultNavigationTimeout(90_000);
 
   const open = async (route, theme) => {
     await page.goto(`${demo.url}/${route}?theme=${theme}`);
