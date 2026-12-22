@@ -150,6 +150,27 @@ const FORMS = [
     ],
   },
   {
+    name: 'toggle-group',
+    parts: [
+      part('group', `<div class="eu-toggle-group" %></div>`, `<div class="eva-toggle-group" %></div>`, { props: ['display', 'flexWrap', 'justifyContent'] }),
+      // buttons only hover in Eva; `.eu-toggle` has no hover rule, so hovering must change nothing
+      ...['off', 'on'].map((state) => {
+        const attrs = `aria-pressed="${state === 'on'}"`;
+        return part(
+          state,
+          `<div class="eu-toggle-group"><button type="button" class="eu-toggle" ${attrs} %><span>Lock</span></button></div>`,
+          `<div class="eva-toggle-group"><button type="button" class="btn" ${attrs} %><span>Lock</span></button></div>`,
+          {
+            focus: true,
+            press: true,
+            states: { target: 'span', props: ['filter', 'color', 'backgroundColor'] },
+            props: ['boxHeight', 'touchAction', 'webkitTapHighlightColor', 'filter'],
+          },
+        );
+      }),
+    ],
+  },
+  {
     name: 'input',
     parts: [
       part('label', `<label class="eu-field-label" %>Access code</label>`, `<label class="eva-field-label" %>Access code</label>`),
