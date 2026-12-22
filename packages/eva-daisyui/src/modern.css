@@ -577,7 +577,7 @@
     .eu-sync-row[data-state="drift"] .eu-sync-tag rect { stroke: var(--fx-yellow-mid); }
     .eu-sync-alarm rect { stroke-width: 0; }
     .eu-sync-svg .eu-sync-alarm text { font: 600 18px var(--sy-label); letter-spacing: 0.1em; }
-    .eu-sync-svg .eu-sync-alarm .eu-sync-alarm-jp { font-size: 14px; }
+    .eu-sync-svg .eu-sync-alarm .eu-sync-alarm-jp { font: 600 14px var(--sy-label); letter-spacing: 0.1em; }
 
     /* ---------- Hex Field: same bands, nameplate and callout, drawn thin ---------- */
     .eu-atf { border: 0; background: transparent; box-shadow: none; }

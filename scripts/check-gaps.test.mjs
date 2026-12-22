@@ -52,3 +52,15 @@ test('a documented gap passes', () => {
 test('a missing section is an error', () => {
   assert.match(documented('# nothing').error, /no section/);
 });
+
+// These two use the default component list, so they fail if Scope leaves it.
+test('a Scope gap with no coverage row is rejected', () => {
+  const gaps = gapsOf('scope', oracle({ frame: entry(side(), side({ lineHeight: '24px' })) }));
+  const { rows } = documented(doc(''));
+  assert.deepEqual(compare(gaps, rows), ['gap with no row in COVERAGE.md section H: scope lineHeight']);
+});
+
+test('a Scope row for a gap that is gone is rejected', () => {
+  const { rows } = documented(doc('| scope | `width` | stale |'));
+  assert.deepEqual(compare(new Set(), rows), ['row for a gap that no longer exists: scope width']);
+});
