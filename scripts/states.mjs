@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Drives the hover and open states of the demo that popups.mjs does not, with a
 // real mouse, in all three themes. Hover: Eva hovers buttons, the connector
-// bars, the System Map nodes and the map controls, and nothing else changes.
+// bars, the System Map nodes, the map controls and markers, and nothing else changes.
 // Open: accordion, collapsible, emergency takeover, Topo Map fullscreen.
 //   node scripts/states.mjs [--deadline <seconds>] [--serial]
 import { parseArgs } from 'node:util';
@@ -19,10 +19,15 @@ const section = (name) => `[data-component="${name}"]`;
 // page, name, element to hover, element to read, what to read, expected in Original
 // and in Modern and Mono: 'same' (nothing painted changes) or the reference CSS's
 // own hover declarations, with its tokens resolved on the element. Where Modern
-// and Mono differ, the reference's rules do: its status strokes outrank the node hover.
+// and Mono differ, the reference's rules do: its status strokes outrank the node hover,
+// and the fullscreen button has its own. A child that starts with '::' is a
+// pseudo-element of the hovered one.
 const FLOW = { color: '#010302', backgroundColor: 'var(--eu-flow-mint)' };
 const FLOW_FUI = { color: 'var(--fx-white)', backgroundColor: 'var(--fx-grey-dim)' };
 const MAP_VIEW = { color: 'var(--tm-ink)', backgroundColor: 'rgba(240, 135, 36, 0.14)' };
+// in the floating view switcher, where the demo's maps put it, the border stays soft
+const MAP_FS = { color: 'var(--tm-ink)', backgroundColor: 'rgba(240, 135, 36, 0.14)', borderLeftColor: 'var(--tm-border-soft)' };
+const MAP_FS_FUI = { color: 'var(--tm-ink)', backgroundColor: 'rgba(255, 255, 255, 0.08)', borderLeftColor: 'rgba(255, 255, 255, 0.28)' };
 const HOVER = [
   ['actions', 'button', `${section('button')} .btn:not(:disabled)`, null, 'filter', { filter: 'brightness(1.12)' }],
   ['actions', 'toggle-group', `${section('toggle-group')} .btn`, null, 'paint', 'same'],
@@ -30,8 +35,11 @@ const HOVER = [
   ['navigation', 'tabs', `${section('tabs')} .tab:not(.tab-active)`, null, 'paint', 'same'],
   ['instruments', 'connectors', `${section('connectors')} .eu-cb-bar:not(:disabled)`, null, 'filter', { filter: 'brightness(1.2)' }],
   ['instruments', 'system-map', `${section('system-map')} .eu-sm-slab`, '.eu-sm-slab-shape', 'paint', { stroke: 'var(--sm-select)' }, 'same'],
+  ['instruments', 'system-map core', `${section('system-map')} .eu-sm-core`, '.eu-sm-core-shape', 'paint', { stroke: 'var(--sm-select)' }, 'same'],
   ['instruments', 'flow', `${section('flow')} .react-flow__controls-button:not(:disabled)`, null, 'paint', FLOW, FLOW_FUI],
   ['instruments', 'topo-map', `${section('topo-map')} .eu-tm-view-btn:not([aria-pressed="true"])`, null, 'paint', MAP_VIEW],
+  ['instruments', 'topo-map fullscreen button', `${section('topo-map')} .eu-tm-floating-views .eu-tm-fs-btn`, null, 'paint', MAP_FS, MAP_FS_FUI],
+  ['instruments', 'topo-map marker', `${section('topo-map')} .eu-tm-hotspot:not([data-locked])`, '::after', 'paint', { borderTopColor: 'var(--tm-mint)' }],
 ];
 // everything a hover rule could visibly change, on the element and what it holds
 const PAINT = ['filter', 'color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderBottomColor',
@@ -74,8 +82,11 @@ try {
       page.$eval(
         target,
         (el, child, props) => {
-          const root = child ? el.querySelector(child) : el;
-          return JSON.stringify([root, ...root.querySelectorAll('*')].map((node) => props.map((p) => getComputedStyle(node)[p])));
+          const pseudo = child?.startsWith('::') ? child : null;
+          const root = child && !pseudo ? el.querySelector(child) : el;
+          const styles = [root, ...root.querySelectorAll('*')].map((node) => getComputedStyle(node));
+          if (pseudo) styles.push(getComputedStyle(root, pseudo));
+          return JSON.stringify(styles.map((style) => props.map((p) => style[p])));
         },
         child,
         PAINT,
@@ -85,11 +96,12 @@ try {
       page.$eval(
         target,
         (el, child, expected) => {
-          const node = child ? el.querySelector(child) : el;
+          const pseudo = child?.startsWith('::') ? child : null;
+          const node = child && !pseudo ? el.querySelector(child) : el;
           const probe = document.body.appendChild(document.createElement('span'));
           const out = Object.entries(expected).map(([prop, value]) => {
             probe.style[prop] = value.replace(/var\((--[\w-]+)\)/g, (_, token) => getComputedStyle(node).getPropertyValue(token));
-            return [prop, getComputedStyle(node)[prop], getComputedStyle(probe)[prop] || `unresolved ${value}`];
+            return [prop, getComputedStyle(node, pseudo)[prop], getComputedStyle(probe)[prop] || `unresolved ${value}`];
           });
           probe.remove();
           return out;
@@ -142,6 +154,30 @@ try {
         for (const [prop, actual, wanted] of await declared(target, child, expected)) equal(`${name} hover ${prop}`, actual, wanted);
       }
     }
+
+    // a hovered marker also shows its brackets and takes over its map's callout
+    run.step(`${theme} topo marker callout`);
+    await open('instruments');
+    const marker = `${section('topo-map')} .eu-tm-hotspot[data-states]`;
+    const callout = ':has(> .eu-tm-hotspot[data-states]) > .eu-tm-callout';
+    const brackets = () => shown(`${marker} .eu-tm-brackets`);
+    // the name a person reads on the callout; a map with a pinned marker keeps one up
+    const reading = async () =>
+      (await shown(callout)) ? page.$eval(`${callout} .eu-tm-callout-name`, (el) => el.textContent.trim()) : '';
+    await page.mouse.move(0, 0);
+    await visible(marker);
+    const label = await page.$eval(marker, (el) => el.getAttribute('aria-label').split(', coordinates')[0]);
+    const resting = await reading();
+    equal('topo-map marker brackets before hover', await brackets(), 0);
+    equal('topo-map marker callout names another before hover', resting !== label, true);
+    await (await page.$(marker)).hover();
+    await sleep(600);
+    equal('topo-map marker brackets on hover', await brackets(), 1);
+    equal('topo-map marker callout on hover', await reading(), label);
+    await page.mouse.move(0, 0);
+    await sleep(600);
+    equal('topo-map marker brackets on leave', await brackets(), 0);
+    equal('topo-map marker callout on leave', await reading(), resting);
 
     // a chart plot mounts its tooltip under the pointer and drops it on leave
     for (const name of ['area-chart', 'bar-chart', 'line-chart']) {

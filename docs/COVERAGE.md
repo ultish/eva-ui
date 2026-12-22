@@ -73,13 +73,13 @@ One row per component. **Style** is the local style check (`pnpm check:styles <o
 | 32 | Status Plate | `status-plate` | ✅ | ✅ | ✅ | — |
 | 33 | Switch | `switch` | ✅ | ✅ | ✅ | — |
 | 34 | Sync Block | `sync-block` | ✅ | ✅ | ✅ | — |
-| 35 | System Map | `system-map` | ✅ | ✅ | ✅ | S slab hover (stroke changes in Original only, as in the reference), K |
+| 35 | System Map | `system-map` | ✅ | ✅ | ✅ | S slab and core hover (stroke changes in Original only, as in the reference), K |
 | 36 | Table | `table` | ✅ | ✅ | ✅ | — |
 | 37 | Tabs | `tabs` | ✅ | ✅ | ✅ | S hover changes nothing |
 | 38 | Toast | `toast` | ✅ | ✅ | ✅ | P add and dismiss |
 | 39 | Toggle Group | `toggle-group` | ✅ | ✅ | ✅ | S hover changes nothing, P keys and press |
 | 40 | Tooltip | `tooltip` | ✅ | ✅ | ✅ | P on hover |
-| 41 | Topo Map | `topo-map` | ✅ | ✅ | ✅ | S view hover and fullscreen, P region controls by keys |
+| 41 | Topo Map | `topo-map` | ✅ | ✅ | ✅ | S view, fullscreen-button and marker hover, fullscreen, P region controls by keys |
 | 42 | Waveform | `waveform` | ✅ | ✅ | ✅ | — |
 | | Segmented Control | `join` | ✅ | ✅ | ✅ | S hover changes nothing, P keys and press |
 
