@@ -195,6 +195,49 @@ try {
       equal(`${name} tooltip gone on leave`, await tips(), 0);
     }
 
+    // an interactive Hex Field lights the cells near the pointer and lets them go on
+    // leave. The field animates, so each reading averages 20 samples, over 0.6s, of a patch
+    // of canvas away from the lit centre, and the glow has to clear a wide margin.
+    for (const title of ['QUOTA HOLDING', 'SHIELD BREACHED']) {
+      const name = `hex-field ${title}`;
+      run.step(`${theme} hover ${name}`);
+      await open('instruments');
+      await page.mouse.move(0, 0);
+      const canvas = await page.evaluateHandle(
+        (root, title) =>
+          [...document.querySelectorAll(`${root} .eu-atf`)].find((el) => el.textContent.includes(title))?.querySelector('canvas'),
+        section('hex-field'),
+        title,
+      );
+      await canvas.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await sleep(600);
+      const brightness = () =>
+        canvas.evaluate(async (el) => {
+          const [w, h] = [el.width * 0.08, el.height * 0.08].map(Math.round);
+          let sum = 0;
+          for (let i = 0; i < 20; i++) {
+            const { data } = el.getContext('2d').getImageData(el.width * 0.18 - w / 2, el.height * 0.65 - h / 2, w, h);
+            for (let p = 0; p < data.length; p += 4) sum += (data[p] + data[p + 1] + data[p + 2]) / 3;
+            await new Promise((resolve) => setTimeout(resolve, 30));
+          }
+          return Math.round(sum / (20 * w * h));
+        });
+      const box = await canvas.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x + r.width * 0.18, y: r.y + r.height * 0.65 };
+      });
+      const rest = await brightness();
+      await page.mouse.move(box.x, box.y);
+      await sleep(400);
+      const lit = await brightness();
+      await page.mouse.move(0, 0);
+      await sleep(400);
+      const left = await brightness();
+      const readings = `${rest} to ${lit} to ${left}`;
+      equal(`${name} lights up under the pointer (${readings})`, lit > rest * 1.5 && lit > rest + 20, true);
+      equal(`${name} goes out on leave (${readings})`, left < (rest + lit) / 2, true);
+    }
+
     run.step(`${theme} accordion and collapsible`);
     await open('navigation');
     const height = (selector) => page.$eval(selector, (el) => el.getBoundingClientRect().height);

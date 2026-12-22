@@ -35,7 +35,7 @@ Legend: **O/M/Mo** = Original / Modern / Mono. ✅ done and seen · 🟡 styled 
 
 ### Final audit (2026-12-23)
 
-One row per component. **Style** is the local style check (`pnpm check:styles <oracle>`): ✅ means the theme's computed styles match the reference CSS at 1440px and 390px touch, apart from the differences explained in §F, §G and §H. It is not a comparison with the live page. **Demo** lists the open and hover states driven with a real mouse or keys in all three themes: P = `node scripts/popups.mjs`, S = `node scripts/states.mjs`, K = keyboard tests in `demo-app/tests`. Native controls (radios, checkboxes) keep the browser's own keys. A dash means the component has no open state and no hover rule to drive. The port's names come to 43: Segmented Control is listed without a number, as the shared control it is in Eva's stylesheet, and Textarea is part of Input.
+One row per component. **Style** is the local style check (`pnpm check:styles <oracle>`): ✅ means the theme's computed styles match the reference CSS at 1440px and 390px touch, apart from the differences explained in §F, §G and §H. It is not a comparison with the live page. **Demo** lists the open and hover states driven with a real mouse or keys in all three themes: P = `node scripts/popups.mjs`, S = `node scripts/states.mjs`, K = keyboard tests in `demo-app/tests`. Native controls (radios, checkboxes) keep the browser's own keys. A dash means the component has no open state and no hover rule or pointer handler to drive. The port's names come to 43: Segmented Control is listed without a number, as the shared control it is in Eva's stylesheet, and Textarea is part of Input.
 
 | # | component | oracle | Original | Modern | Mono | open / hover in the demo |
 |---|---|---|---|---|---|---|
@@ -55,7 +55,7 @@ One row per component. **Style** is the local style check (`pnpm check:styles <o
 | 14 | Dialog | `dialog` | ✅ | ✅ | ✅ | P open by mouse and keys |
 | 15 | Emergency | `emergency` | ✅ | ✅ | ✅ | S open and acknowledge |
 | 16 | Emergency Hex | `emergency-hex` | ✅ | ✅ | ✅ | — |
-| 17 | Hex Field | `hex-field` | ✅ | ✅ | ✅ | — |
+| 17 | Hex Field | `hex-field` | ✅ | ✅ | ✅ | S pointer glow on hover |
 | 18 | Input (and Textarea) | `input` | ✅ | ✅ | ✅ | P clear button by keys |
 | 19 | Level Bars | `level-bars` | ✅ | ✅ | ✅ | — |
 | 20 | Line Chart | `line-chart` | ✅ | ✅ | ✅ | S tooltip on hover |
