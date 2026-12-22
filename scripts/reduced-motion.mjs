@@ -71,13 +71,13 @@ const launch = () =>
  * nothing may start and, for the triggered ones, the pixels must hold.
  */
 const ENTRY = {
-  'area-chart': { route: 'data', starts: 'eu-chart-on' },
-  'bar-chart': { route: 'data', starts: 'eu-bc-rise' },
-  'line-chart': { route: 'data', starts: 'eu-lc-draw' },
+  'area-chart': { route: 'instruments', starts: 'eu-chart-on' },
+  'bar-chart': { route: 'instruments', starts: 'eu-bc-rise' },
+  'line-chart': { route: 'instruments', starts: 'eu-lc-draw' },
 };
 const TRIGGERED = {
   'bar-chart spike': {
-    route: 'data',
+    route: 'instruments',
     button: '[data-component="bar-chart"] ::-p-text(SPIKE)',
     root: '[data-component="bar-chart"] .eu-bc[data-spike]',
     starts: 'eu-bc-alarm',
