@@ -53,8 +53,14 @@ export interface EvaTopoMapSignature {
         readouts?: EvaTopoReadout[];
         telemetry?: boolean;
         footer?: string;
+        /** Shows the fullscreen dialog button in the map chrome (default true) */
+        fullscreen?: boolean;
         height?: number | string;
         ariaLabel?: string;
+    };
+    Blocks: {
+        /** Extra controls under the map, in the fullscreen dialog only */
+        fullscreenFooter: [];
     };
 }
 interface Live {
@@ -85,7 +91,10 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     private internalView;
     private internalSelected;
     private hovered;
-    private webglFailed;
+    webglFailed: boolean;
+    isFullscreen: boolean;
+    private refocus;
+    private closing;
     /** The last finished image load, and the key of the surface it was for. */
     private loaded;
     private failedKey;
@@ -104,6 +113,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
         subtitle?: string;
         badge?: string;
     });
+    get fullscreen(): boolean;
     /** True when the floating buttons sit over the top-right corner. */
     get hasTopRight(): boolean;
     get showMarkers(): boolean;
@@ -111,6 +121,9 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     get tooltip(): false | "click" | "hover";
     get unit(): string;
     get height(): import("@ember/template").TrustedHTML;
+    /** Holds the inline map's place while it is in the dialog. */
+    get placeholder(): import("@ember/template").TrustedHTML;
+    get dialogLabel(): string;
     get views(): {
         id: TopoViewPreset;
         label: string;
@@ -205,6 +218,29 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     }>;
     pickView: (view: TopoViewPreset) => void;
     select: (id: string | null) => void;
+    openFullscreen: () => void;
+    /** Fades the dialog out, then puts the map back inline. */
+    exitFullscreen: (dialog: HTMLDialogElement) => Promise<void>;
+    exit: (e: Event) => void;
+    modal: import("ember-modifier").FunctionBasedModifier<{
+        Args: {
+            Positional: unknown[];
+            Named: import("ember-modifier/-private/signature").EmptyObject;
+        };
+        Element: HTMLDialogElement;
+    }>;
+    /** Escape goes through `exitFullscreen`, so the dialog can fade. */
+    escape: (e: KeyboardEvent) => void;
+    /** Closed by the browser rather than by us. */
+    closed: () => void;
+    /** The button that opened the dialog was replaced, so focus its successor. */
+    opener: import("ember-modifier").FunctionBasedModifier<{
+        Args: {
+            Positional: unknown[];
+            Named: import("ember-modifier/-private/signature").EmptyObject;
+        };
+        Element: HTMLElement;
+    }>;
     zoomIn: () => void | undefined;
     zoomOut: () => void | undefined;
     onPointerDown: (e: PointerEvent) => void;

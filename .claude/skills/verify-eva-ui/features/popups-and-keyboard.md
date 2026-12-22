@@ -1,11 +1,11 @@
 # Popups and keyboard use
 
-Modal, dropdown, tooltip and select list open and are readable in every theme, and the modal and select work from the keyboard. So do the popover, alert dialog, toast, segmented control, toggle group and input clear button.
+Modal, dropdown, tooltip and select list open and are readable in every theme, and the modal and select work from the keyboard. So do the popover, alert dialog, toast, segmented control, toggle group, input clear button and Topo Map fullscreen dialog.
 
 ## Sub-features
 
 - `mouse` real click and hover open each popup with readable text.
-- `widgets` popover (Enter, focus moves in, Escape returns it), alert dialog (focus on Abort), toast (push, dismiss), segmented control (arrow selects), toggle group (arrow moves, Space flips), input CLR (empties, refocuses). A held mouse on a segment, a toggle, a button and a join item scales it to 0.97; under reduced motion only the button and join item still scale, as live's button does. It then works the Topo Map "Region map" controls by their accessible names with the keyboard only: the region selector (Space, ArrowDown, Enter), each overlay and layer checkbox (Space), and the coordinates form (type, Enter).
+- `widgets` popover (Enter, focus moves in, Escape returns it), alert dialog (focus on Abort), toast (push, dismiss), segmented control (arrow selects), toggle group (arrow moves, Space flips), input CLR (empties, refocuses). A held mouse on a segment, a toggle, a button and a join item scales it to 0.97; under reduced motion only the button and join item still scale, as live's button does. It then opens the first Topo Map fullscreen dialog with Enter, checks that focus is inside and Tab keeps it there, closes it with Escape and checks that focus returns to the button. It then works the Topo Map "Region map" controls by their accessible names with the keyboard only: the region selector (Space, ArrowDown, Enter), each overlay and layer checkbox (Space), and the coordinates form (type, Enter).
 - `keyboard` Tab to the trigger, Enter (modal) or Space (select) opens, Escape closes, focus returns.
 
 ## How to get to it (user POV)
@@ -28,7 +28,7 @@ Expect exit status 0 and, on stdout:
 - one line per check, starting `ok` or `FAIL`, all of them `ok`, including `ok   <theme> select rows: gap 2, list 230` (the open list under a 120px trigger), `ok   <theme> modal keyboard: …` and `ok   <theme> select keyboard: …`;
 - the output directory on its own line, then `popups: ok` last.
 
-Without `--no-shots`, the directory holds `<theme>-page-<route>.png` for every gallery page, and `<theme>-{modal,tooltip,dropdown,select,popover,alert-dialog,toast,segmented,toggle-group,input-group}.png`.
+Without `--no-shots`, the directory holds `<theme>-page-<route>.png` for every gallery page, and `<theme>-{modal,tooltip,dropdown,select,popover,alert-dialog,toast,segmented,toggle-group,input-group,topo-fullscreen,topo-region}.png`.
 
 ## Gotchas
 

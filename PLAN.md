@@ -93,7 +93,7 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 ## Phase 5: heavy components
 
 - [x] System Map (`eva-ember-topo`: `EvaSystemMap`, `SystemMapCascade`, `systemMapTriad` / `Kubernetes` / `Fleet` / `Fail`)
-- [ ] Topo Map (`eva-ember-topo`: `EvaTopoMap`, three.js from npm, skin from `--tms-*` tokens). Left for later: fullscreen dialog and this tick (U43)
+- [x] Topo Map (`eva-ember-topo`: `EvaTopoMap`, three.js from npm, skin from `--tms-*` tokens, fullscreen dialog)
 - [x] Logic Flow (`eva-ember-flow`, port on `@xyflow/system`)
 
 ## Phase 6: finish
