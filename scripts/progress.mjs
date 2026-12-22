@@ -4,13 +4,13 @@
 // getComputedStyle reports its painted height, so the Ember tests cannot see it.
 // Run by demo-app's `pnpm test`.
 //   node scripts/progress.mjs [--deadline <seconds>]
-import { parseArgs } from 'node:util';
-import puppeteer from 'puppeteer-core';
-import { deadline } from './deadline.mjs';
-import { startDemo } from './demo-server.mjs';
+import { parseArgs } from "node:util";
+import puppeteer from "puppeteer-core";
+import { deadline } from "./deadline.mjs";
+import { startDemo } from "./demo-server.mjs";
 
 const { values } = parseArgs({
-  options: { deadline: { type: 'string', default: '150' } },
+  options: { deadline: { type: "string", default: "150" } },
 });
 
 const SECTION = '[data-component="progress"]';
@@ -28,14 +28,17 @@ const HAIRLINE = {
   lg: { track: 10, fill: 8 },
 };
 const EVA = {
-  'eva-original': {
+  "eva-original": {
     sm: { track: 6, fill: 4 },
     md: { track: 12, fill: 10 },
     lg: { track: 18, fill: 16 },
-    grey: '153,145,138',
+    grey: "153,145,138",
+    // --eu-muted is 62% over the background (about 153.6,145.4,138.3), so the
+    // painted byte depends on how the rasteriser rounds
+    greyTolerance: 1,
   },
-  'eva-modern': { ...HAIRLINE, grey: '113,113,123' },
-  'eva-mono': { ...HAIRLINE, grey: '74,74,74' },
+  "eva-modern": { ...HAIRLINE, grey: "113,113,123" },
+  "eva-mono": { ...HAIRLINE, grey: "74,74,74" },
 };
 
 /**
@@ -44,15 +47,14 @@ const EVA = {
  */
 async function measure(page, selector) {
   const bar = await page.waitForSelector(selector);
-  const png = await bar.screenshot({ encoding: 'base64' });
+  const png = await bar.screenshot({ encoding: "base64" });
   return bar.evaluate(async (element, data) => {
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;
     await image.decode();
-    const context = new OffscreenCanvas(
-      image.width,
-      image.height,
-    ).getContext('2d');
+    const context = new OffscreenCanvas(image.width, image.height).getContext(
+      "2d",
+    );
     context.drawImage(image, 0, 0);
     // both between the marks of the scale, which sit every 10px
     const column = (x) =>
@@ -71,31 +73,41 @@ async function measure(page, selector) {
 }
 
 const failures = [];
-const equal = (name, got, expected) => {
-  const ok = got === expected;
+const check = (name, ok, got, expected) => {
   if (!ok) failures.push(name);
   console.log(
-    `${ok ? 'ok  ' : 'FAIL'} ${name}: ${got}${ok ? '' : `, expected ${expected}`}`,
+    `${ok ? "ok  " : "FAIL"} ${name}: ${got}${ok ? "" : `, expected ${expected}`}`,
   );
 };
+const equal = (name, got, expected) =>
+  check(name, got === expected, got, expected);
+// "r,g,b" strings, each channel within the tolerance
+const nearColour = (name, got, expected, tolerance = 0) => {
+  const want = expected.split(",").map(Number);
+  const channels = got?.split(",").map(Number) ?? [];
+  const ok =
+    channels.length === want.length &&
+    channels.every((c, i) => Math.abs(c - want[i]) <= tolerance);
+  check(name, ok, got, expected);
+};
 
-const run = deadline('progress', Number(values.deadline));
-run.step('start the demo server');
+const run = deadline("progress", Number(values.deadline));
+run.step("start the demo server");
 const demo = await startDemo();
 let browser;
 try {
-  run.step('start the browser');
+  run.step("start the browser");
   browser = await puppeteer.launch(
     process.env.CHROME_PATH
       ? { executablePath: process.env.CHROME_PATH }
-      : { channel: 'chrome' },
+      : { channel: "chrome" },
   );
   run.watch(browser);
   const page = await browser.newPage();
   await page.setViewport({ width: 1100, height: 800, deviceScaleFactor: 1 });
   // the fill's width transition must not be caught half way
   await page.emulateMediaFeatures([
-    { name: 'prefers-reduced-motion', value: 'reduce' },
+    { name: "prefers-reduced-motion", value: "reduce" },
   ]);
   page.setDefaultTimeout(90_000);
 
@@ -108,18 +120,24 @@ try {
       equal(`${theme} ${size} track height`, bar.track, eva[size].track);
       equal(`${theme} ${size} fill height`, bar.fill, eva[size].fill);
       // the demo's small bar is the grey one
-      if (size === 'sm') equal(`${theme} grey fill`, bar.colour, eva.grey);
+      if (size === "sm")
+        nearColour(
+          `${theme} grey fill`,
+          bar.colour,
+          eva.grey,
+          eva.greyTolerance,
+        );
     }
   }
 } finally {
-  run.step('close the browser and demo server');
+  run.step("close the browser and demo server");
   await browser?.close();
   demo.stop();
   run.done();
 }
 
 if (failures.length) {
-  console.error(`progress: ${failures.length} failed: ${failures.join(', ')}`);
+  console.error(`progress: ${failures.length} failed: ${failures.join(", ")}`);
   process.exit(1);
 }
-console.log('progress: ok');
+console.log("progress: ok");
