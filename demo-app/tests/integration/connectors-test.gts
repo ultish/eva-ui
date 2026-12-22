@@ -1,4 +1,10 @@
-import { click, render, settled, triggerEvent, waitUntil } from '@ember/test-helpers';
+import {
+  click,
+  render,
+  settled,
+  triggerEvent,
+  waitUntil,
+} from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import {
   CONNECTORS_ORDER,
@@ -14,8 +20,11 @@ import { setupRenderingTest } from 'demo-app/tests/helpers';
 const root = () => document.querySelector<HTMLElement>('.eu-cb')!;
 const wrap = () => document.querySelector<HTMLElement>('.eu-cb-wrap')!;
 const bar = (code: string) =>
-  document.querySelector<HTMLButtonElement>(`.eu-cb-bar[aria-label^="${code} "]`)!;
-const pressed = () => document.querySelectorAll('.eu-cb-bar[aria-pressed="true"]').length;
+  document.querySelector<HTMLButtonElement>(
+    `.eu-cb-bar[aria-label^="${code} "]`,
+  )!;
+const pressed = () =>
+  document.querySelectorAll('.eu-cb-bar[aria-pressed="true"]').length;
 
 class Replay {
   @tracked key = 0;
@@ -40,8 +49,16 @@ module('Integration | Component | connectors', function (hooks) {
     assert.strictEqual(CONNECTORS_TOTAL, 95);
     assert.dom('.eu-cb-bar').exists({ count: 95 });
     assert.strictEqual(pressed(), 62);
-    assert.dom(wrap()).hasAttribute('role', 'group').hasAttribute('aria-label', 'Connector wall').hasAttribute('tabindex', '0');
-    assert.dom(root()).hasAttribute('data-seated', '62/95').hasAttribute('data-phase', 'done').hasAttribute('data-variant', 'slab');
+    assert
+      .dom(wrap())
+      .hasAttribute('role', 'group')
+      .hasAttribute('aria-label', 'Connector wall')
+      .hasAttribute('tabindex', '0');
+    assert
+      .dom(root())
+      .hasAttribute('data-seated', '62/95')
+      .hasAttribute('data-phase', 'done')
+      .hasAttribute('data-variant', 'slab');
     assert.strictEqual(CONNECTORS_SWEEP_MS, 2652);
     assert.dom(bar('R-0301')).hasAttribute('aria-label', 'R-0301 seated');
     assert.dom(bar('G22')).hasAttribute('aria-label', 'G22 severed');
@@ -49,7 +66,9 @@ module('Integration | Component | connectors', function (hooks) {
 
   test('the alert presets seat 95, 84, 62 and 32 connectors, right bank first to go', function (assert) {
     assert.deepEqual(
-      (['standby', 'contact', 'critical', 'berserk'] as const).map((l) => connectorsPreset(l).length),
+      (['standby', 'contact', 'critical', 'berserk'] as const).map(
+        (l) => connectorsPreset(l).length,
+      ),
       [95, 84, 62, 32],
     );
     assert.false(connectorsPreset('critical').includes('j0'));
@@ -62,21 +81,37 @@ module('Integration | Component | connectors', function (hooks) {
 
   test('each bar leans the way the drawing says: left columns fall, right columns rise, the middle row is flat', async function (assert) {
     await render(<template><EvaConnectors /></template>);
-    const lean = (code: string) => new DOMMatrix(getComputedStyle(bar(code)).transform).b;
-    assert.true(Math.abs(lean('R-0301') - Math.tan((17.77 * Math.PI) / 180)) < 0.01, 'R-0301 falls by 17.77deg');
-    assert.true(Math.abs(lean('E13') + Math.tan((17.77 * Math.PI) / 180)) < 0.01, 'E13 rises by 17.77deg');
+    const lean = (code: string) =>
+      new DOMMatrix(getComputedStyle(bar(code)).transform).b;
+    assert.true(
+      Math.abs(lean('R-0301') - Math.tan((17.77 * Math.PI) / 180)) < 0.01,
+      'R-0301 falls by 17.77deg',
+    );
+    assert.true(
+      Math.abs(lean('E13') + Math.tan((17.77 * Math.PI) / 180)) < 0.01,
+      'E13 rises by 17.77deg',
+    );
     assert.strictEqual(lean('MTA-031'), 0);
     const first = bar('R-0301').getBoundingClientRect();
     const next = bar('R-0302').getBoundingClientRect();
-    assert.true(next.top > first.top, 'connectors in a column run top to bottom');
+    assert.true(
+      next.top > first.top,
+      'connectors in a column run top to bottom',
+    );
   });
 
   test('a click seats or severs one connector and reports the new set', async function (assert) {
     const calls: string[][] = [];
     const record = (ids: string[]) => calls.push(ids);
-    await render(<template><EvaConnectors @onValueChange={{record}} /></template>);
+    await render(
+      <template><EvaConnectors @onValueChange={{record}} /></template>,
+    );
     await click(bar('R-0301'));
-    assert.dom(bar('R-0301')).hasAria('pressed', 'false').hasAttribute('data-engaged', 'false').hasAttribute('data-flip');
+    assert
+      .dom(bar('R-0301'))
+      .hasAria('pressed', 'false')
+      .hasAttribute('data-engaged', 'false')
+      .hasAttribute('data-flip');
     assert.dom(root()).hasAttribute('data-seated', '61/95');
     assert.strictEqual(calls.length, 1);
     assert.false(calls[0]!.includes('a0'));
@@ -94,11 +129,21 @@ module('Integration | Component | connectors', function (hooks) {
     await render(<template><EvaConnectors @value={{state.ids}} /></template>);
     assert.strictEqual(pressed(), 2);
     await click(bar('R-0301'));
-    assert.strictEqual(pressed(), 2, 'a controlled wall changes only when its owner says so');
+    assert.strictEqual(
+      pressed(),
+      2,
+      'a controlled wall changes only when its owner says so',
+    );
     state.ids = ['a0', 'a2'];
     await settled();
-    assert.dom(bar('R-0303')).hasAria('pressed', 'true').hasAttribute('data-flip');
-    assert.dom(bar('R-0302')).hasAria('pressed', 'false').hasAttribute('data-flip');
+    assert
+      .dom(bar('R-0303'))
+      .hasAria('pressed', 'true')
+      .hasAttribute('data-flip');
+    assert
+      .dom(bar('R-0302'))
+      .hasAria('pressed', 'false')
+      .hasAttribute('data-flip');
     assert.dom(bar('R-0301')).doesNotHaveAttribute('data-flip');
   });
 
@@ -111,13 +156,17 @@ module('Integration | Component | connectors', function (hooks) {
   test('the sweep runs on mount, then hands over to clicks', async function (assert) {
     await render(<template><EvaConnectors @sweepOnMount={{true}} /></template>);
     assert.dom(root()).hasAttribute('data-phase', 'sweep');
-    await waitUntil(() => root().dataset['phase'] === 'done', { timeout: CONNECTORS_SWEEP_MS + 1500 });
+    await waitUntil(() => root().dataset['phase'] === 'done', {
+      timeout: CONNECTORS_SWEEP_MS + 1500,
+    });
     assert.dom(root()).hasAttribute('data-phase', 'done');
   });
 
   test('changing sweepKey replays the sweep', async function (assert) {
     const state = new Replay();
-    await render(<template><EvaConnectors @sweepKey={{state.key}} /></template>);
+    await render(
+      <template><EvaConnectors @sweepKey={{state.key}} /></template>,
+    );
     assert.dom(root()).hasAttribute('data-phase', 'done');
     state.key = 1;
     await settled();
@@ -131,7 +180,9 @@ module('Integration | Component | connectors', function (hooks) {
     assert.dom('.eu-cb-half[data-side="plug"]').exists({ count: 95 });
     assert.dom('.eu-cb-half[data-side="socket"]').exists({ count: 95 });
     assert.dom('.eu-cb-latch').exists({ count: 95 });
-    assert.dom('.eu-cb-half[data-side="plug"] .eu-cb-tab').exists({ count: 95 });
+    assert
+      .dom('.eu-cb-half[data-side="plug"] .eu-cb-tab')
+      .exists({ count: 95 });
     assert.dom('.eu-cb-bar > .eu-cb-tab').doesNotExist();
   });
 
@@ -145,7 +196,9 @@ module('Integration | Component | connectors', function (hooks) {
     await render(<template><EvaConnectors /></template>);
     const all = document.querySelectorAll('.eu-cb-tx').length;
     const traces = document.querySelectorAll('.eu-cb-trace').length;
-    const red = document.querySelectorAll('.eu-cb-trace[data-tone="red"]').length;
+    const red = document.querySelectorAll(
+      '.eu-cb-trace[data-tone="red"]',
+    ).length;
     assert.strictEqual(red, 4);
     assert.dom('.eu-cb-plate').exists();
     assert.dom('.eu-cb-plate span').hasText('BORDER-LINE');
@@ -162,9 +215,14 @@ module('Integration | Component | connectors', function (hooks) {
     await render(<template><EvaConnectors @labels="none" /></template>);
     assert.dom('.eu-cb-tx').doesNotExist();
 
-    await render(<template><EvaConnectors @absoluteLines={{false}} /></template>);
+    await render(
+      <template><EvaConnectors @absoluteLines={{false}} /></template>,
+    );
     assert.dom('.eu-cb-trace[data-tone="red"]').doesNotExist();
-    assert.strictEqual(document.querySelectorAll('.eu-cb-trace').length, traces - red);
+    assert.strictEqual(
+      document.querySelectorAll('.eu-cb-trace').length,
+      traces - red,
+    );
     assert.dom('.eu-cb-tx[data-kind="vert"]').doesNotExist();
     assert.dom('.eu-cb-tx[data-kind="cap"]').doesNotExist();
 
@@ -183,10 +241,20 @@ module('Integration | Component | connectors', function (hooks) {
       </template>,
     );
     const w = wrap();
-    assert.true(w.scrollWidth > w.clientWidth, 'the track is wider than a narrow wrapper');
+    assert.true(
+      w.scrollWidth > w.clientWidth,
+      'the track is wider than a narrow wrapper',
+    );
     const target = bar('R-0301');
-    await triggerEvent(w, 'pointerdown', { pointerType: 'mouse', button: 0, clientX: 200 });
-    await triggerEvent(w, 'pointermove', { pointerType: 'mouse', clientX: 140 });
+    await triggerEvent(w, 'pointerdown', {
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 200,
+    });
+    await triggerEvent(w, 'pointermove', {
+      pointerType: 'mouse',
+      clientX: 140,
+    });
     assert.dom(w).hasAttribute('data-dragging');
     assert.strictEqual(w.scrollLeft, 60);
     await triggerEvent(w, 'pointerup', { pointerType: 'mouse' });
@@ -208,23 +276,42 @@ module('Integration | Component | connectors', function (hooks) {
       const unit = wall.offsetWidth / 1060;
       const near = (a: number, b: number) => Math.abs(a - b) <= 1;
       // E13 sits at x = 124, top 29 wall units; the wiring svg covers the wall
-      assert.true(near(bar('E13').offsetLeft, 124 * unit), `left at ${width}px`);
+      assert.true(
+        near(bar('E13').offsetLeft, 124 * unit),
+        `left at ${width}px`,
+      );
       assert.true(near(bar('E13').offsetTop, 29 * unit), `top at ${width}px`);
       // #ember-testing is scaled, so compare rects with rects
-      const svg = document.querySelector('.eu-cb-wiring')!.getBoundingClientRect();
+      const svg = document
+        .querySelector('.eu-cb-wiring')!
+        .getBoundingClientRect();
       const box = wall.getBoundingClientRect();
       assert.true(near(svg.width, box.width), `wiring width at ${width}px`);
       assert.true(near(svg.height, box.height), `wiring height at ${width}px`);
       const plate = document.querySelector<HTMLElement>('.eu-cb-plate')!;
-      assert.true(near(plate.offsetWidth, 106 * unit), `plate width at ${width}px`);
+      assert.true(
+        near(plate.offsetWidth, 106 * unit),
+        `plate width at ${width}px`,
+      );
     }
   });
 
   test('a touch pointer never starts a drag', async function (assert) {
-    await render(<template><div style="width: 300px"><EvaConnectors /></div></template>);
+    await render(
+      <template>
+        <div style="width: 300px"><EvaConnectors /></div>
+      </template>,
+    );
     const w = wrap();
-    await triggerEvent(w, 'pointerdown', { pointerType: 'touch', button: 0, clientX: 200 });
-    await triggerEvent(w, 'pointermove', { pointerType: 'touch', clientX: 100 });
+    await triggerEvent(w, 'pointerdown', {
+      pointerType: 'touch',
+      button: 0,
+      clientX: 200,
+    });
+    await triggerEvent(w, 'pointermove', {
+      pointerType: 'touch',
+      clientX: 100,
+    });
     assert.dom(w).doesNotHaveAttribute('data-dragging');
     assert.strictEqual(w.scrollLeft, 0);
   });
@@ -241,6 +328,9 @@ module('Integration | Component | connectors', function (hooks) {
     assert.deepEqual(at(6), ['a0']);
     assert.deepEqual(at(8), ['a0', 'a1', 'k11']);
     assert.deepEqual(at(9), ['a0', 'a1', 'k11'], 'loops');
-    assert.deepEqual(connectorsAutoplayFrame(target, 3, { ...opts, running: false }), ['a0', 'a1', 'k11']);
+    assert.deepEqual(
+      connectorsAutoplayFrame(target, 3, { ...opts, running: false }),
+      ['a0', 'a1', 'k11'],
+    );
   });
 });

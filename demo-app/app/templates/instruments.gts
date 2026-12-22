@@ -238,9 +238,18 @@ const TWO_STACKS: EvaFlowGraph = {
         { at: 0, label: 'A-1' },
         { at: 6, label: 'B-1' },
       ],
-      cells: ['ldwrd', '', 'rdblk', 'close', '', '', 'stbyte', 'header', '', 'xchg'].map(
-        (label, i) => ({ id: `a${i}`, label: label || undefined }),
-      ),
+      cells: [
+        'ldwrd',
+        '',
+        'rdblk',
+        'close',
+        '',
+        '',
+        'stbyte',
+        'header',
+        '',
+        'xchg',
+      ].map((label, i) => ({ id: `a${i}`, label: label || undefined })),
     },
     {
       id: 'b',
@@ -248,10 +257,12 @@ const TWO_STACKS: EvaFlowGraph = {
       position: { x: 250, y: 30 },
       name: 'RXsys',
       tags: [{ at: 0, label: 'A-2' }],
-      cells: ['popq', 'popl', '', 'flags', 'rts', '', 'close'].map((label, i) => ({
-        id: `b${i}`,
-        label: label || undefined,
-      })),
+      cells: ['popq', 'popl', '', 'flags', 'rts', '', 'close'].map(
+        (label, i) => ({
+          id: `b${i}`,
+          label: label || undefined,
+        }),
+      ),
     },
   ],
   links: [
@@ -263,7 +274,8 @@ const TWO_STACKS_BREACHED = ['a3', 'b0', 'b1'];
 
 class FlowDemo extends Component {
   run = associateDestroyableChild(
-    this, new EvaFlowIntrusion(EVA_FLOW_SAMPLE, { protect: ['main'], origin: 'kr' }),
+    this,
+    new EvaFlowIntrusion(EVA_FLOW_SAMPLE, { protect: ['main'], origin: 'kr' }),
   );
   @tracked overrides = new Map<string, boolean>();
   flow?: EvaFlowInstance;
@@ -298,17 +310,41 @@ class FlowDemo extends Component {
   <template>
     <div class="eu-flow-demo">
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" class="btn btn-sm btn-emergency" data-flow="intrusion" {{on "click" this.start}}>
+        <button
+          type="button"
+          class="btn btn-sm btn-emergency"
+          data-flow="intrusion"
+          {{on "click" this.start}}
+        >
           INTRUDE
         </button>
-        <button type="button" class="btn btn-sm btn-nominal" data-flow="purge" disabled={{if this.breached.length false true}} {{on "click" this.purge}}>
+        <button
+          type="button"
+          class="btn btn-sm btn-nominal"
+          data-flow="purge"
+          disabled={{if this.breached.length false true}}
+          {{on "click" this.purge}}
+        >
           PURGE
         </button>
-        <button type="button" class="btn btn-sm btn-secondary" data-flow="fit" {{on "click" this.fit}}>
+        <button
+          type="button"
+          class="btn btn-sm btn-secondary"
+          data-flow="fit"
+          {{on "click" this.fit}}
+        >
           FIT
         </button>
-        <span class="eu-flow-demo-meta" role="status" data-flow="meta" data-hot={{if this.breached.length ""}}>
-          {{if this.breached.length "INTRUSION " "LOGIC NOMINAL"}}{{if this.breached.length this.breached.length}}{{if this.breached.length " CELLS"}}
+        <span
+          class="eu-flow-demo-meta"
+          role="status"
+          data-flow="meta"
+          data-hot={{if this.breached.length ""}}
+        >
+          {{if this.breached.length "INTRUSION " "LOGIC NOMINAL"}}{{if
+            this.breached.length
+            this.breached.length
+          }}{{if this.breached.length " CELLS"}}
         </span>
       </div>
       <EvaFlow

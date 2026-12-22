@@ -317,7 +317,7 @@ module('Acceptance | controls', function (hooks) {
         await visit(`/${page}?theme=${theme.name}`);
         for (const selector of selectors) {
           const control = find(selector) as HTMLElement;
-          control.focus({ focusVisible: true } as FocusOptions);
+          control.focus({ focusVisible: true });
           const ring = style(selector, [
             'outline-style',
             'outline-width',

@@ -119,7 +119,11 @@ module('Integration | visibility batch', function (hooks) {
       change(state);
       await rerender();
       await frames(20);
-      assert.false(canvas().toDataURL() === before, 'the change was painted');
+      assert.notStrictEqual(
+        canvas().toDataURL(),
+        before,
+        'the change was painted',
+      );
     });
 
     test(`${name}: [visible, hidden] in one batch stops it`, async function (assert) {
@@ -141,7 +145,7 @@ module('Integration | visibility batch', function (hooks) {
       change(state);
       await rerender();
       assert.strictEqual(await requested(), 0, 'the change requests no frame');
-      assert.true(canvas().toDataURL() === before, 'and is not painted');
+      assert.strictEqual(canvas().toDataURL(), before, 'and is not painted');
     });
   }
 
