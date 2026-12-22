@@ -1,6 +1,6 @@
 import { tracked } from '@glimmer/tracking';
 import { click, find, findAll, render, settled, triggerEvent, waitUntil } from '@ember/test-helpers';
-import { EvaTopoMap, type EvaTopoLayer, type EvaTopoMarker, type EvaTopoZone } from 'eva-ember-topo';
+import { EvaTopoMap, type EvaTopoLayer, type EvaTopoMarker, type EvaTopoZone, type TopoSurface } from 'eva-ember-topo';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
 import TopoMapDemo from 'demo-app/components/topo-map-demo.gts';
@@ -25,6 +25,7 @@ class State {
   @tracked showZones = true;
   @tracked showLabels = true;
   @tracked layers: EvaTopoLayer[] = [];
+  @tracked surface: TopoSurface = 'flat';
 }
 
 const telemetry = () => find('.eu-tm-telemetry span')!.textContent!.trim();
@@ -176,6 +177,88 @@ const LAYERS: EvaTopoLayer[] = [
   { id: 'mesh', kind: 'grid', label: 'MESH', color: '#0000ff', tone: 'blue', opacity: 1 },
 ];
 const legend = () => findAll('.eu-tm-layer-item').map((el) => el.textContent!.trim());
+
+type RGB = [number, number, number];
+/** A PNG data URL with exactly these pixels, row by row. */
+function png(rows: RGB[][]) {
+  const canvas = document.createElement('canvas');
+  canvas.width = rows[0]!.length;
+  canvas.height = rows.length;
+  const ctx = canvas.getContext('2d')!;
+  rows.forEach((row, y) =>
+    row.forEach((rgb, x) => {
+      ctx.fillStyle = `rgb(${rgb.join(',')})`;
+      ctx.fillRect(x, y, 1, 1);
+    }),
+  );
+  return canvas.toDataURL('image/png');
+}
+const gray = (v: number): RGB => [v, v, v];
+/** Terrarium: metres = R * 256 + G + B / 256 - 32768. */
+const terrarium = (m: number): RGB => [Math.floor((m + 32768) / 256), (m + 32768) % 256, 0];
+/** Mapbox: metres = -10000 + (R * 65536 + G * 256 + B) * 0.1. */
+const mapbox = (m: number): RGB => {
+  const v = (m + 10000) * 10;
+  return [Math.floor(v / 65536), Math.floor(v / 256) % 256, v % 256];
+};
+const solid = (rgb: RGB) => png([[rgb, rgb], [rgb, rgb]]);
+
+/** Holds back every image whose URL is in `urls` until `release(url)`, and records each URL asked for. */
+function holdImages(...urls: string[]) {
+  const native = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!;
+  const held = new Map<string, HTMLImageElement>();
+  const asked: string[] = [];
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    ...native,
+    set(this: HTMLImageElement, url: string) {
+      asked.push(url);
+      if (urls.includes(url)) held.set(url, this);
+      else native.set!.call(this, url);
+    },
+  });
+  return {
+    asked,
+    has: (url: string) => held.has(url),
+    /** Delivers the image, and resolves once its load or error has been handled. */
+    async release(url: string) {
+      const img = held.get(url)!;
+      const done = new Promise((r) => {
+        img.addEventListener('load', r);
+        img.addEventListener('error', r);
+      });
+      native.set!.call(img, url);
+      await done;
+      for (let i = 0; i < 3; i++) await frame();
+    },
+    restore: () => Object.defineProperty(HTMLImageElement.prototype, 'src', native),
+  };
+}
+
+/** Records the surface callbacks. */
+function surfaceLog() {
+  const loads: unknown[] = [];
+  const errors: string[] = [];
+  return {
+    loads,
+    errors,
+    onLoad: (meta: unknown) => loads.push(meta),
+    onError: (error: Error) => errors.push(error.message),
+    settled: (n = 1) => waitUntil(() => loads.length + errors.length >= n, { timeout: 4000 }),
+  };
+}
+
+/** Markers toward the four corners of the map, north-west first, row by row. */
+const corners = (at: number): EvaTopoMarker[] =>
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z], i) => ({ id: `p${i}`, label: `P${i}`, x: x! * at, z: z! * at }));
+/** The elevation each marker's callout reads. */
+async function elevations() {
+  const out: string[] = [];
+  for (const button of findAll('.eu-tm-hotspot')) {
+    await triggerEvent(button, 'focus');
+    out.push(find('.eu-tm-callout-meta')!.textContent!.split('VAL ')[1]!.trim());
+  }
+  return out;
+}
 
 module('Integration | Component | topo map', function (hooks) {
   setupRenderingTest(hooks);
@@ -879,4 +962,182 @@ module('Integration | Component | topo map', function (hooks) {
       assert.dom('.eu-tm-view-btn[aria-pressed="true"]', map).hasText('STACK');
     });
   }
+
+  test('a grayscale heightmap decodes into its elevation range and reports it', async function (assert) {
+    const log = surfaceLog();
+    const surface: TopoSurface = {
+      type: 'heightmap',
+      src: png([[gray(0), gray(51)], [gray(102), gray(255)]]),
+      range: [0, 2550],
+    };
+    const markers = corners(1);
+    await render(<template><EvaTopoMap @surface={{surface}} @markers={{markers}} @onSurfaceLoad={{log.onLoad}} @onSurfaceError={{log.onError}} /></template>);
+    await log.settled();
+    await settled();
+    assert.deepEqual(log.loads, [{ min: 0, max: 2550, width: 128, height: 128 }]);
+    assert.deepEqual(log.errors, []);
+    assert.deepEqual(await elevations(), ['0M', '510M', '1,020M', '2,550M']);
+  });
+
+  for (const [encoding, encode] of [['terrarium', terrarium], ['mapbox', mapbox]] as const) {
+    test(`a ${encoding} DEM tile decodes to its elevations`, async function (assert) {
+      const log = surfaceLog();
+      const src = png([[encode(-200), encode(300)], [encode(900), encode(1500)]]);
+      const surface: TopoSurface = { type: 'heightmap', src, encoding };
+      const markers = corners(1);
+      await render(<template><EvaTopoMap @surface={{surface}} @markers={{markers}} @onSurfaceLoad={{log.onLoad}} /></template>);
+      await log.settled();
+      await settled();
+      assert.deepEqual(log.loads, [{ min: -200, max: 1500, width: 128, height: 128 }]);
+      assert.deepEqual(await elevations(), ['-200M', '300M', '900M', '1,500M']);
+    });
+  }
+
+  test('a geo surface decodes the DEM tiles from its tileUrl', async function (assert) {
+    const log = surfaceLog();
+    const surface: TopoSurface = { type: 'geo', lat: 35.23, lng: 139.02, radiusKm: 4, tileUrl: solid(terrarium(640)) };
+    const markers = corners(0.5);
+    await render(<template><EvaTopoMap @surface={{surface}} @markers={{markers}} @telemetry={{true}} @onSurfaceLoad={{log.onLoad}} /></template>);
+    await log.settled();
+    await settled();
+    const [meta] = log.loads as { min: number; max: number }[];
+    assert.deepEqual([meta!.min, meta!.max], [640, 640]);
+    assert.deepEqual(await elevations(), ['640M', '640M', '640M', '640M']);
+    assert.dom('.eu-tm-telemetry').includesText('35.2300° N, 139.0200° E');
+  });
+
+  test('tiles are stitched in row and column order', async function (assert) {
+    const [nw, ne, sw, se] = [100, 200, 300, 400].map((m) => solid(terrarium(m)));
+    const slippy = (x: number, y: number, tileUrl: string) => ({ z: 5, x, y, tileUrl });
+    const heightmap = (src: string) => ({ type: 'heightmap' as const, src, encoding: 'terrarium' as const });
+    const log = surfaceLog();
+    // Slippy tiles find their place by x and y, whatever order they come in.
+    const state = new State();
+    state.surface = { type: 'tiles', tiles: [slippy(8, 5, se!), slippy(7, 4, nw!), slippy(8, 4, ne!), slippy(7, 5, sw!)] };
+    const markers = corners(0.5);
+    await render(<template><EvaTopoMap @surface={{state.surface}} @markers={{markers}} @onSurfaceLoad={{log.onLoad}} /></template>);
+    await log.settled();
+    await settled();
+    assert.deepEqual(await elevations(), ['100M', '200M', '300M', '400M'], 'slippy tiles');
+    const [meta] = log.loads as { min: number; max: number }[];
+    assert.deepEqual([meta!.min, meta!.max], [100, 400]);
+
+    state.surface = { type: 'tiles', tiles: [[heightmap(se!), heightmap(sw!)], [heightmap(ne!), heightmap(nw!)]] };
+    await log.settled(2);
+    await settled();
+    assert.deepEqual(await elevations(), ['400M', '300M', '200M', '100M'], 'rows then columns');
+  });
+
+  test('a failed image is reported through onSurfaceError', async function (assert) {
+    const log = surfaceLog();
+    const surface: TopoSurface = { type: 'heightmap', src: '/topo/no-such-heightmap.png' };
+    await render(<template><EvaTopoMap @surface={{surface}} @onSurfaceLoad={{log.onLoad}} @onSurfaceError={{log.onError}} /></template>);
+    await log.settled();
+    await settled();
+    assert.deepEqual(log.loads, []);
+    assert.deepEqual(log.errors, ['Failed to load elevation image: /topo/no-such-heightmap.png']);
+    assert.dom('.eu-tm-telemetry').hasText('ELEVATION UNAVAILABLE');
+  });
+
+  test('a geo or slippy tile without a tileUrl errors without a request', async function (assert) {
+    const images = holdImages();
+    try {
+      const log = surfaceLog();
+      const geo = { type: 'geo', lat: 35, lng: 139 } as unknown as TopoSurface;
+      const state = new State();
+      state.surface = geo;
+      await render(<template><EvaTopoMap @surface={{state.surface}} @onSurfaceLoad={{log.onLoad}} @onSurfaceError={{log.onError}} /></template>);
+      await log.settled();
+      // One tile with a URL must not be fetched when its neighbour lacks one.
+      state.surface = { type: 'tiles', tiles: [{ z: 5, x: 7, y: 4, tileUrl: solid(terrarium(1)) }, { z: 5, x: 8, y: 4 }] } as unknown as TopoSurface;
+      await log.settled(2);
+      state.surface = { type: 'tiles', tiles: [[geo]] } as unknown as TopoSurface;
+      await log.settled(3);
+      assert.strictEqual(log.errors.length, 3);
+      assert.true(log.errors.every((m) => m.includes('tileUrl')), log.errors.join(' | '));
+      assert.deepEqual(log.loads, []);
+      assert.deepEqual(images.asked, [], 'no image was requested');
+    } finally {
+      images.restore();
+    }
+  });
+
+  test('a slower earlier load never replaces a newer surface', async function (assert) {
+    const slow = solid(gray(10));
+    const failing = '/topo/slow-missing.png';
+    const fast = solid(gray(200));
+    const images = holdImages(slow, failing);
+    try {
+      const log = surfaceLog();
+      const state = new State();
+      state.surface = { type: 'heightmap', src: slow };
+      const markers = corners(0.5);
+      await render(<template><EvaTopoMap @surface={{state.surface}} @markers={{markers}} @telemetry={{true}} @onSurfaceLoad={{log.onLoad}} @onSurfaceError={{log.onError}} /></template>);
+      await waitUntil(() => images.has(slow));
+      assert.dom('.eu-tm-telemetry').includesText('LOADING…');
+      state.surface = { type: 'heightmap', src: failing };
+      await waitUntil(() => images.has(failing));
+      state.surface = { type: 'heightmap', src: fast, range: [0, 2550] };
+      await log.settled();
+      await images.release(slow);
+      await images.release(failing);
+      await settled();
+      assert.deepEqual(log.loads, [{ min: 0, max: 2550, width: 128, height: 128 }]);
+      assert.deepEqual(log.errors, []);
+      assert.deepEqual(await elevations(), ['2,000M', '2,000M', '2,000M', '2,000M']);
+      assert.dom('.eu-tm-telemetry').doesNotIncludeText('ELEVATION UNAVAILABLE');
+    } finally {
+      images.restore();
+    }
+  });
+
+  test('leaving while a surface loads frees the map and calls nothing back', async function (assert) {
+    const src = solid(gray(30));
+    const images = holdImages(src);
+    const gl = trackGL();
+    const raf = window.requestAnimationFrame;
+    try {
+      const log = surfaceLog();
+      const surface: TopoSurface = { type: 'heightmap', src };
+      await render(<template><EvaTopoMap @surface={{surface}} @autoRotate={{true}} @onSurfaceLoad={{log.onLoad}} @onSurfaceError={{log.onError}} /></template>);
+      await waitUntil(() => images.has(src));
+      await drawn();
+      assert.true(gl.buffers.size > 0 && gl.programs.size > 0 && gl.textures.size > 0, 'resources are on the GPU');
+      await render(<template>{{! left the page }}</template>);
+      await images.release(src);
+      let scheduled = 0;
+      window.requestAnimationFrame = (cb) => { scheduled++; return raf.call(window, cb); };
+      for (let i = 0; i < 3; i++) await frame();
+      assert.strictEqual(scheduled, 0, 'no frame is requested');
+      assert.deepEqual([gl.buffers.size, gl.programs.size, gl.textures.size], [0, 0, 0], 'buffers, programs, textures');
+      assert.true([...gl.contexts].every((c) => c.isContextLost()), 'renderer context');
+      assert.deepEqual([log.loads, log.errors], [[], []], 'no callback after removal');
+    } finally {
+      window.requestAnimationFrame = raf;
+      gl.restore();
+      images.restore();
+    }
+  });
+
+  for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) {
+    test(`${theme}: the gallery loads its heightmap, geo and tiles examples from this origin`, async function (assert) {
+      document.documentElement.dataset.theme = theme;
+      performance.clearResourceTimings();
+      performance.setResourceTimingBufferSize(2000);
+      await render(<template><TopoMapDemo /></template>);
+      for (const [name, file] of [['Heightmap surface', '/topo/heightmap.png'], ['Geo surface', '/topo/dem/'], ['Stitched tiles', '/topo/dem/']] as const) {
+        const map = find(`[aria-label="${name}"]`)!;
+        map.scrollIntoView();
+        await waitUntil(() => map.querySelector('canvas[data-painted]'), { timeout: 4000 });
+        const telemetry = map.querySelector('.eu-tm-telemetry')!;
+        await waitUntil(() => !telemetry.textContent!.includes('LOADING'), { timeout: 4000 });
+        assert.dom(telemetry).doesNotIncludeText('UNAVAILABLE', name);
+        assert.true(performance.getEntriesByType('resource').some((e) => e.name.includes(file)), `${name} fetched ${file}`);
+      }
+      const foreign = performance.getEntriesByType('resource').map((e) => new URL(e.name))
+        .filter((u) => u.protocol.startsWith('http') && u.origin !== location.origin);
+      assert.deepEqual(foreign.map(String), [], 'no request leaves this origin');
+    });
+  }
+
 });
