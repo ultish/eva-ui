@@ -88,7 +88,7 @@ if pnpm check:styles hex-field >"$out/mutated.log" 2>&1; then echo 'the mutation
 cat "$out/mutated.log"
 for theme in original modern mono; do
   for width in 1440 390; do
-    grep -q "^hex-field\.eva-$theme\.$width\.plate-outer\..*bottom" "$out/mutated.log"
+    grep -q "^hex-field eva-$theme $width plate-outer demo bottom\$" "$out/mutated.log"
   done
 done
 cp "$out/instruments.css.orig" "$css"
@@ -97,7 +97,7 @@ test "$(tail -n 1 "$out/restored.log")" = 'styles: ok'
 git diff --exit-code -- "$css"
 ```
 
-- Ends with `styles: ok` and exit status 0. `gaps: ok` is printed on the way. `mutated.log` holds `styles: failed` with a `hex-field.eva-<theme>.<width>.plate-outer` `bottom` line for all six theme and width pairs.
+- Ends with `styles: ok` and exit status 0. `gaps: ok` is printed on the way. `mutated.log` holds `styles: failed` with a `hex-field eva-<theme> <width> plate-outer demo bottom` line for all six theme and width pairs.
 
 ### Logic Flow
 
