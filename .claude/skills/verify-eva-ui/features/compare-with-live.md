@@ -51,6 +51,19 @@ The sync fixtures read a two-column plot grid at 1440px and a one-column grid wi
 
 The Topo Map oracle reads the matrix and flat datum at both widths in all three themes. The matrix fixture includes the pinned callout and right-edge ruler. The flat fixture includes the canvas box over which WebGL draws the level grid and frame. After updating the oracle, run `node scripts/check-gaps.mjs`. It ends with `gaps: ok` when every emitted gap has a reason in §H of `docs/COVERAGE.md` and every row still matches a gap.
 
+### The check ends after its verdict
+
+Run it alone: it edits the button oracle, puts it back, and shares the style build directory.
+
+```sh
+node --test scripts/check-styles.test.mjs
+git diff --exit-code -- fixtures/style/oracle/button.json
+```
+
+- Ends with `pass 5`, `fail 0` and exit status 0, in under a minute. Output is piped.
+- In the default and `--serial` modes, three runs of `button` each end with `styles: ok` as the last line and exit 0 within 10 seconds of it, and so does one run with a live child process left open.
+- With that child open, a drifted oracle still prints `styles: failed` with its differences and exits 1, and `--update` writes the oracle back byte for byte and exits 0.
+
 ### Logic Flow
 
 Run the Flow comparison and regenerate the oracle with the same browser.
