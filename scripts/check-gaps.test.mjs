@@ -58,6 +58,7 @@ test('a missing section is an error', () => {
 for (const [title, component] of [
   ['Scope', 'scope'], ['Phase Plot', 'phase-plot'], ['Meter', 'meter'], ['Level Bars', 'level-bars'],
   ['Stat Tile', 'stat-tile'], ['Status Plate', 'status-plate'], ['Hex Field', 'hex-field'], ['Waveform', 'waveform'],
+  ['Area Chart', 'area-chart'], ['Bar Chart', 'bar-chart'], ['Line Chart', 'line-chart'],
 ]) {
   test(`a ${title} gap with no coverage row is rejected`, () => {
     assert.ok(CHECKED.includes(component), `${component} is not a checked component`);
