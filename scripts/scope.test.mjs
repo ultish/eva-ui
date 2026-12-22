@@ -20,7 +20,7 @@ const base = `@layer utilities.eva {
 test('one rule of one component runs that component only', () => {
   const p = edit(CSS, base, base.replace('color: blue', 'color: pink'));
   assert.equal(p.reason, null);
-  assert.deepEqual(p.steps.styles.args, ['select']);
+  assert.deepEqual(p.steps.styles.args, ['select', 'topo-map']);
   assert.deepEqual(p.steps.popups.args, ['select']);
   assert.deepEqual(p.steps.phone.args, ['forms']);
   assert.match(p.steps.tests.filter, /Acceptance \\\| gallery/);
@@ -28,7 +28,7 @@ test('one rule of one component runs that component only', () => {
 
 test('a component with no popup skips the popup step and says why', () => {
   const p = edit(CSS, base, base.replace('color: red', 'color: pink'));
-  assert.deepEqual(p.steps.styles.args, ['button', 'emergency', 'join']); // join's markup and the takeover's ACKNOWLEDGE hold buttons
+  assert.deepEqual(p.steps.styles.args, ['button', 'emergency', 'flow', 'join', 'topo-map']);
   assert.equal(p.steps.popups.run, false);
   assert.match(p.steps.popups.why, /no popup/);
   assert.deepEqual(p.steps.phone.args, ['actions', 'instruments']); // the takeover's ACKNOWLEDGE sits on the instruments page
@@ -37,13 +37,13 @@ test('a component with no popup skips the popup step and says why', () => {
 test('a nested theme rule is attributed to its classes', () => {
   const old = '@layer utilities.eva { :is([data-theme="eva-modern"], [data-theme="eva-mono"]) .btn { color: red; } }';
   const p = edit(MODERN, old, old.replace('red', 'blue'));
-  assert.deepEqual(p.steps.styles.args, ['button', 'emergency', 'join']);
+  assert.deepEqual(p.steps.styles.args, ['button', 'emergency', 'flow', 'join', 'topo-map']);
 });
 
 test('rules nested inside a theme block are attributed to their own classes', () => {
   const nested = '@layer utilities.eva { [data-theme^="eva-"] { --x: 1; .select { padding: 1px; } .btn { color: red; &:hover { color: blue; } } } }';
-  assert.deepEqual(edit(CSS, nested, nested.replace('padding: 1px', 'padding: 2px')).steps.styles.args, ['select']);
-  assert.deepEqual(edit(CSS, nested, nested.replace('color: blue', 'color: pink')).steps.styles.args, ['button', 'emergency', 'join']);
+  assert.deepEqual(edit(CSS, nested, nested.replace('padding: 1px', 'padding: 2px')).steps.styles.args, ['select', 'topo-map']);
+  assert.deepEqual(edit(CSS, nested, nested.replace('color: blue', 'color: pink')).steps.styles.args, ['button', 'emergency', 'flow', 'join', 'topo-map']);
   // a declaration directly in the classless parent reaches every component
   assert.deepEqual(ran(edit(CSS, nested, nested.replace('--x: 1', '--x: 2'))), fullSet);
 });

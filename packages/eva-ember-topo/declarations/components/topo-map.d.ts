@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
 import Modifier from 'ember-modifier';
-import { type EvaTopoHeader, type EvaTopoMarker, type EvaTopoReadout, type EvaTopoSpike, type NormalizedSpike, type TopoSurface, type TopoTone, type TopoViewPreset } from '../topo-map-core.ts';
+import { type EvaTopoHeader, type EvaTopoLayer, type EvaTopoMarker, type EvaTopoReadout, type EvaTopoSpike, type EvaTopoZone, type LoadedElevation, type NormalizedSpike, type TopoSurface, type TopoSurfaceMeta, type TopoTone, type TopoViewPreset } from '../topo-map-core.ts';
 import { TopoEngine, type EngineHost, type EngineScene } from '../topo-map-engine.ts';
 export interface EvaTopoMapSignature {
     Element: HTMLDivElement;
@@ -16,11 +16,25 @@ export interface EvaTopoMapSignature {
         spikes?: EvaTopoSpike[];
         markers?: EvaTopoMarker[];
         showMarkers?: boolean;
+        /** Up to 8 polygon, circle or radial zones draped on the terrain, in plane space [-1..1] */
+        zones?: EvaTopoZone[];
+        /** Spatial data planes stacked above the terrain, bottom first; `visible: false` hides one */
+        layers?: EvaTopoLayer[];
+        /** Least vertical spacing between layers, in world units (default 1.45) */
+        layerGap?: number;
+        /** Draws the zones and their labels (default true) */
+        showZones?: boolean;
+        /** Shows the zone labels and the layer legend (default true) */
+        showLabels?: boolean;
         tooltip?: 'hover' | 'click' | false;
         selectedMarkerId?: string | null;
         defaultSelectedMarkerId?: string | null;
         onSelectMarker?: (id: string | null) => void;
         frame?: boolean;
+        /** Called with each resolved surface: after its images load, or at once for local data */
+        onSurfaceLoad?: (meta: TopoSurfaceMeta) => void;
+        /** Called when a geo, tiles or heightmap surface cannot be loaded */
+        onSurfaceError?: (error: Error) => void;
         view?: TopoViewPreset;
         defaultView?: TopoViewPreset;
         onViewChange?: (view: TopoViewPreset) => void;
@@ -39,8 +53,14 @@ export interface EvaTopoMapSignature {
         readouts?: EvaTopoReadout[];
         telemetry?: boolean;
         footer?: string;
+        /** Shows the fullscreen dialog button in the map chrome (default true) */
+        fullscreen?: boolean;
         height?: number | string;
         ariaLabel?: string;
+    };
+    Blocks: {
+        /** Extra controls under the map, in the fullscreen dialog only */
+        fullscreenFooter: [];
     };
 }
 interface Live {
@@ -71,9 +91,19 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     private internalView;
     private internalSelected;
     private hovered;
-    private webglFailed;
+    webglFailed: boolean;
+    isFullscreen: boolean;
+    private refocus;
+    private closing;
+    /** The last finished image load, and the key of the surface it was for. */
+    private loaded;
+    private failedKey;
+    private requestedKey;
+    private request;
+    private reported;
     private engine;
     private buttons;
+    private zoneLabels;
     get activeView(): TopoViewPreset;
     get interactive(): boolean;
     get controls(): boolean;
@@ -83,19 +113,52 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
         subtitle?: string;
         badge?: string;
     });
+    get fullscreen(): boolean;
     /** True when the floating buttons sit over the top-right corner. */
     get hasTopRight(): boolean;
     get showMarkers(): boolean;
+    get showLabels(): boolean;
     get tooltip(): false | "click" | "hover";
     get unit(): string;
     get height(): import("@ember/template").TrustedHTML;
+    /** Holds the inline map's place while it is in the dialog. */
+    get placeholder(): import("@ember/template").TrustedHTML;
+    get dialogLabel(): string;
     get views(): {
         id: TopoViewPreset;
         label: string;
     }[];
+    get stack(): import("../topo-map-core.ts").LayerStack;
+    /** The labelled layers, top of the stack first. */
+    get legend(): {
+        id: string;
+        label: string | undefined;
+        tone: TopoTone;
+        swatch: import("@ember/template").TrustedHTML | undefined;
+    }[];
+    /** The base surface counts as one. */
+    get layerCount(): number;
+    get source(): {
+        key: string;
+        load: () => Promise<LoadedElevation>;
+    } | null;
+    get loadState(): "idle" | "error" | "loading";
+    get geoCoords(): string | null;
+    /** Starts the load a new surface needs. Only the latest request may land or call back. */
+    load: import("ember-modifier").FunctionBasedModifier<{
+        Args: {
+            Positional: [string | undefined, unknown];
+            Named: import("ember-modifier/-private/signature").EmptyObject;
+        };
+        Element: HTMLElement;
+    }>;
     get surface(): import("../topo-map-core.ts").ResolvedSurface;
     get elevSpan(): number;
     get elevMax(): number;
+    get projection(): {
+        toPlaneXZ: (lat: number, lng: number) => [number, number];
+        kmToPlaneRadius: (km: number) => number;
+    } | null;
     get markers(): {
         px: number;
         pz: number;
@@ -132,6 +195,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     get metaLine(): string;
     get rulerTicks(): string[];
     get spikes(): NormalizedSpike[];
+    get zones(): import("../topo-map-core.ts").ResolvedZone[];
     get scene(): EngineScene;
     get live(): Live;
     makeHost: (stage: HTMLElement) => EngineHost;
@@ -144,8 +208,39 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
         };
         Element: HTMLElement;
     }>;
+    /** The engine writes opacity and transform on the label, so its colour is set here, not in a style attribute. */
+    zoneLabel: import("ember-modifier").FunctionBasedModifier<{
+        Args: {
+            Positional: [string, string | undefined];
+            Named: import("ember-modifier/-private/signature").EmptyObject;
+        };
+        Element: HTMLElement;
+    }>;
     pickView: (view: TopoViewPreset) => void;
     select: (id: string | null) => void;
+    openFullscreen: () => void;
+    /** Fades the dialog out, then puts the map back inline. */
+    exitFullscreen: (dialog: HTMLDialogElement) => Promise<void>;
+    exit: (e: Event) => void;
+    modal: import("ember-modifier").FunctionBasedModifier<{
+        Args: {
+            Positional: unknown[];
+            Named: import("ember-modifier/-private/signature").EmptyObject;
+        };
+        Element: HTMLDialogElement;
+    }>;
+    /** Escape goes through `exitFullscreen`, so the dialog can fade. */
+    escape: (e: KeyboardEvent) => void;
+    /** Closed by the browser rather than by us. */
+    closed: () => void;
+    /** The button that opened the dialog was replaced, so focus its successor. */
+    opener: import("ember-modifier").FunctionBasedModifier<{
+        Args: {
+            Positional: unknown[];
+            Named: import("ember-modifier/-private/signature").EmptyObject;
+        };
+        Element: HTMLElement;
+    }>;
     zoomIn: () => void | undefined;
     zoomOut: () => void | undefined;
     onPointerDown: (e: PointerEvent) => void;
@@ -163,6 +258,7 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     isActive: (id: string) => boolean;
     isHover: (id: string) => boolean;
     isView: (id: string) => boolean;
+    isLoad: (state: string) => boolean;
     pct: (n: number) => import("@ember/template").TrustedHTML;
     label: (m: {
         label: string;

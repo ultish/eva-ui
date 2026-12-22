@@ -1,8 +1,9 @@
 import { tracked } from '@glimmer/tracking';
 import { click, find, findAll, render, settled, triggerEvent, waitUntil } from '@ember/test-helpers';
-import { EvaTopoMap, type EvaTopoMarker } from 'eva-ember-topo';
+import { EvaTopoMap, type EvaTopoLayer, type EvaTopoMarker, type EvaTopoZone, type TopoSurface } from 'eva-ember-topo';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
+import TopoMapDemo from 'demo-app/components/topo-map-demo.gts';
 
 const MARKERS: EvaTopoMarker[] = [
   { id: 'a', label: 'ALPHA', detail: 'first site', x: -0.3, z: 0.2, tone: 'red', altitude: 100 },
@@ -20,6 +21,11 @@ class State {
   @tracked yaw = 22;
   @tracked width = 'width: 700px';
   @tracked show = true;
+  @tracked zones: EvaTopoZone[] = [];
+  @tracked showZones = true;
+  @tracked showLabels = true;
+  @tracked layers: EvaTopoLayer[] = [];
+  @tracked surface: TopoSurface = 'flat';
 }
 
 const telemetry = () => find('.eu-tm-telemetry span')!.textContent!.trim();
@@ -46,6 +52,213 @@ async function orbit(dx: number, dy: number) {
 const viewButton = (name: string) =>
   findAll('.eu-tm-view-btn').find((b) => b.textContent!.trim() === name)!;
 const ticks = () => findAll('.eu-tm-ruler-val').map((t) => t.textContent!.trim());
+
+const zoneLabels = () => findAll('.eu-tm-route-tag') as HTMLElement[];
+/** Whether a reader can see the label: painted, and over its stage. */
+function shown(label: HTMLElement) {
+  if (!label.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+  const stage = label.closest('.eu-tm-stage')!.getBoundingClientRect();
+  const own = label.getBoundingClientRect();
+  return own.right > stage.left && own.left < stage.right && own.bottom > stage.top && own.top < stage.bottom;
+}
+/** Waits out the label's fade, then asserts it can be seen, or cannot. */
+async function assertShown(assert: Assert, label: HTMLElement, expected: boolean, message: string) {
+  await waitUntil(() => shown(label) === expected).catch(() => {});
+  assert.strictEqual(shown(label), expected, message);
+}
+/** Offset of a label's centre from its stage's centre, in stage pixels. */
+function labelOffset(label: HTMLElement) {
+  const stage = label.closest('.eu-tm-stage') as HTMLElement;
+  const box = stage.getBoundingClientRect();
+  const own = label.getBoundingClientRect();
+  const scale = box.width / stage.offsetWidth;
+  return {
+    x: (own.x + own.width / 2 - box.x - box.width / 2) / scale,
+    y: (own.y + own.height / 2 - box.y - box.height / 2) / scale,
+  };
+}
+/** Mean colour of the map in a square around a point given from the stage's centre. */
+function mapColour(x: number, y: number, size = 16) {
+  const canvas = canvasOf();
+  const copy = document.createElement('canvas');
+  copy.width = canvas.clientWidth;
+  copy.height = canvas.clientHeight;
+  const ctx = copy.getContext('2d')!;
+  ctx.drawImage(canvas, 0, 0, copy.width, copy.height);
+  const { data } = ctx.getImageData(copy.width / 2 + x - size / 2, copy.height / 2 + y - size / 2, size, size);
+  const sum = [0, 0, 0];
+  for (let i = 0; i < data.length; i++) if (i % 4 < 3) sum[i % 4]! += data[i]!;
+  const [r, g, b] = sum.map((n) => n / (data.length / 4)) as [number, number, number];
+  return { r, g, b };
+}
+const redness = ({ r, g }: { r: number; g: number }) => r - g;
+/** Until the map has drawn its current zones and labels at rest. */
+async function drawn() {
+  await settled();
+  await waitUntil(() => canvasOf().dataset['painted'] !== undefined, { timeout: 4000 });
+  for (let i = 0; i < 4; i++) await frame();
+}
+
+/** Follows the GL resources made and deleted from now on; `restore` undoes the patching. */
+function trackGL() {
+  type GL = WebGL2RenderingContext;
+  const proto = WebGL2RenderingContext.prototype as unknown as Record<string, (this: GL, ...args: unknown[]) => unknown>;
+  const native = new Map<string, (typeof proto)[string]>();
+  /** Report each call of a GL method, with its arguments and result. */
+  const watch = (name: string, seen: (ctx: GL, args: unknown[], result: unknown) => void) => {
+    const call = proto[name]!;
+    native.set(name, call);
+    proto[name] = function (...args) {
+      const result = call.apply(this, args);
+      seen(this, args, result);
+      return result;
+    };
+  };
+  const contexts = new Set<GL>();
+  const buffers = new Set<unknown>();
+  const programs = new Set<unknown>();
+  const textures = new Set<unknown>();
+  const uploaders = new Set<GL>();
+  watch('createBuffer', (ctx, _, buffer) => { contexts.add(ctx); buffers.add(buffer); });
+  watch('deleteBuffer', (_, [buffer]) => buffers.delete(buffer));
+  watch('createProgram', (_, __, program) => programs.add(program));
+  watch('deleteProgram', (_, [program]) => programs.delete(program));
+  // Zone data is a texture of many texels. One-texel textures are Three's own placeholders.
+  for (const upload of ['texStorage2D', 'texStorage3D', 'texImage2D', 'texImage3D']) {
+    watch(upload, (ctx, args) => {
+      const [target, , , width] = args as number[];
+      const sized = upload.startsWith('texStorage') || args.length > 6;
+      const binding =
+        target === ctx.TEXTURE_2D ? ctx.TEXTURE_BINDING_2D
+        : target === ctx.TEXTURE_2D_ARRAY ? ctx.TEXTURE_BINDING_2D_ARRAY
+        : target === ctx.TEXTURE_3D ? ctx.TEXTURE_BINDING_3D
+        : undefined;
+      if (binding === undefined || (sized && width === 1)) return;
+      textures.add(ctx.getParameter(binding));
+      uploaders.add(ctx);
+    });
+  }
+  watch('deleteTexture', (_, [texture]) => textures.delete(texture));
+  const restore = () => {
+    for (const [name, call] of native) proto[name] = call;
+  };
+  return { contexts, buffers, programs, textures, uploaders, restore };
+}
+
+/** Where each pure hue shows on the map: pixel count and topmost and bottom rows. */
+function hues() {
+  const canvas = canvasOf();
+  const copy = document.createElement('canvas');
+  copy.width = canvas.clientWidth;
+  copy.height = canvas.clientHeight;
+  const ctx = copy.getContext('2d')!;
+  ctx.drawImage(canvas, 0, 0, copy.width, copy.height);
+  const { data } = ctx.getImageData(0, 0, copy.width, copy.height);
+  const seen = () => ({ count: 0, top: Infinity, bottom: -1 });
+  const out = { red: seen(), green: seen(), blue: seen(), height: copy.height };
+  for (let i = 0; i < data.length; i += 4) {
+    const rgb = [data[i]!, data[i + 1]!, data[i + 2]!];
+    (['red', 'green', 'blue'] as const).forEach((name, c) => {
+      if (rgb[c]! < 70 || rgb.some((v, k) => k !== c && v * 1.8 > rgb[c]!)) return;
+      const row = Math.floor(i / 4 / copy.width);
+      out[name].count++;
+      out[name].top = Math.min(out[name].top, row);
+      out[name].bottom = Math.max(out[name].bottom, row);
+    });
+  }
+  return out;
+}
+
+const RAMP = Array.from({ length: 9 }, (_, r) => Array.from({ length: 9 }, (_, c) => r + c));
+/** One layer of each kind, bottom to top, in hues the Mono terrain never draws. */
+const LAYERS: EvaTopoLayer[] = [
+  { id: 'heat', kind: 'heatmap', label: 'HEAT', color: '#ff0000', surface: RAMP, opacity: 1 },
+  { id: 'iso', kind: 'contours', label: 'ISO', color: '#00ff00', surface: RAMP, opacity: 1 },
+  { id: 'mesh', kind: 'grid', label: 'MESH', color: '#0000ff', tone: 'blue', opacity: 1 },
+];
+const legend = () => findAll('.eu-tm-layer-item').map((el) => el.textContent!.trim());
+
+type RGB = [number, number, number];
+/** A PNG data URL with exactly these pixels, row by row. */
+function png(rows: RGB[][]) {
+  const canvas = document.createElement('canvas');
+  canvas.width = rows[0]!.length;
+  canvas.height = rows.length;
+  const ctx = canvas.getContext('2d')!;
+  rows.forEach((row, y) =>
+    row.forEach((rgb, x) => {
+      ctx.fillStyle = `rgb(${rgb.join(',')})`;
+      ctx.fillRect(x, y, 1, 1);
+    }),
+  );
+  return canvas.toDataURL('image/png');
+}
+const gray = (v: number): RGB => [v, v, v];
+/** Terrarium: metres = R * 256 + G + B / 256 - 32768. */
+const terrarium = (m: number): RGB => [Math.floor((m + 32768) / 256), (m + 32768) % 256, 0];
+/** Mapbox: metres = -10000 + (R * 65536 + G * 256 + B) * 0.1. */
+const mapbox = (m: number): RGB => {
+  const v = (m + 10000) * 10;
+  return [Math.floor(v / 65536), Math.floor(v / 256) % 256, v % 256];
+};
+const solid = (rgb: RGB) => png([[rgb, rgb], [rgb, rgb]]);
+
+/** Holds back every image whose URL is in `urls` until `release(url)`, and records each URL asked for. */
+function holdImages(...urls: string[]) {
+  const native = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!;
+  const held = new Map<string, HTMLImageElement>();
+  const asked: string[] = [];
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    ...native,
+    set(this: HTMLImageElement, url: string) {
+      asked.push(url);
+      if (urls.includes(url)) held.set(url, this);
+      else native.set!.call(this, url);
+    },
+  });
+  return {
+    asked,
+    has: (url: string) => held.has(url),
+    /** Delivers the image, and resolves once its load or error has been handled. */
+    async release(url: string) {
+      const img = held.get(url)!;
+      const done = new Promise((r) => {
+        img.addEventListener('load', r);
+        img.addEventListener('error', r);
+      });
+      native.set!.call(img, url);
+      await done;
+      for (let i = 0; i < 3; i++) await frame();
+    },
+    restore: () => Object.defineProperty(HTMLImageElement.prototype, 'src', native),
+  };
+}
+
+/** Records the surface callbacks. */
+function surfaceLog() {
+  const loads: unknown[] = [];
+  const errors: string[] = [];
+  return {
+    loads,
+    errors,
+    onLoad: (meta: unknown) => loads.push(meta),
+    onError: (error: Error) => errors.push(error.message),
+    settled: (n = 1) => waitUntil(() => loads.length + errors.length >= n, { timeout: 4000 }),
+  };
+}
+
+/** Markers toward the four corners of the map, north-west first, row by row. */
+const corners = (at: number): EvaTopoMarker[] =>
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z], i) => ({ id: `p${i}`, label: `P${i}`, x: x! * at, z: z! * at }));
+/** The elevation each marker's callout reads. */
+async function elevations() {
+  const out: string[] = [];
+  for (const button of findAll('.eu-tm-hotspot')) {
+    await triggerEvent(button, 'focus');
+    out.push(find('.eu-tm-callout-meta')!.textContent!.split('VAL ')[1]!.trim());
+  }
+  return out;
+}
 
 module('Integration | Component | topo map', function (hooks) {
   setupRenderingTest(hooks);
@@ -146,6 +359,84 @@ module('Integration | Component | topo map', function (hooks) {
     }
   });
 
+  const openButton = () => find('[aria-label="Open fullscreen"]') as HTMLButtonElement;
+  const dialog = () => find('.eu-tm-fs-dialog') as HTMLDialogElement | null;
+  const painted = () => waitUntil(() => canvasOf()?.dataset['painted'] !== undefined, { timeout: 4000 });
+
+  test('the fullscreen button moves the map into a modal dialog and back', async function (assert) {
+    await render(
+      <template>
+        <EvaTopoMap @surface={{SURFACE}} @header={{hdr}} @height={{240}} @ariaLabel="Sector">
+          <:fullscreenFooter><span class="hint">ESC TO CLOSE</span></:fullscreenFooter>
+        </EvaTopoMap>
+      </template>,
+    );
+    assert.dom('.hint').doesNotExist('no footer inline');
+    await click(openButton());
+    assert.true(dialog()!.matches(':modal'), 'a modal dialog is open');
+    assert.dom(dialog()).hasAttribute('aria-label', 'TOPOLOGY');
+    assert.dom('.eu-tm').exists({ count: 1 });
+    assert.dom('.eu-tm-fs-dialog > .eu-tm.eu-tm--fs').exists();
+    assert.dom('.eu-tm-fs-dialog .hint').hasText('ESC TO CLOSE');
+    assert.dom('.eu-tm-placeholder').hasStyle({ height: '296px' });
+    assert.true(dialog()!.contains(document.activeElement), 'focus moved into the dialog');
+    await painted();
+    const stage = find('.eu-tm-stage') as HTMLElement;
+    assert.strictEqual(canvasOf().clientHeight, stage.clientHeight, 'the canvas fills the stage');
+    assert.true(stage.clientHeight > 240, 'the stage grew past its inline height');
+
+    await click('[aria-label="Exit fullscreen"]');
+    await waitUntil(() => !dialog());
+    await settled();
+    assert.dom('.eu-tm-placeholder').doesNotExist();
+    assert.dom('.hint').doesNotExist();
+    assert.strictEqual(document.activeElement, openButton(), 'focus returned to the open button');
+  });
+
+  test('leaving fullscreen disposes its loop, renderer, geometry, materials and textures', async function (assert) {
+    const { contexts, buffers, programs, textures, restore } = trackGL();
+    const raf = window.requestAnimationFrame;
+    const zones: EvaTopoZone[] = [{ id: 'z', label: 'Z', x: 0, z: 0, radius: 0.3 }];
+    /** Frames requested over ten frames: one spinning map asks for one each. */
+    const rate = async () => {
+      let scheduled = 0;
+      window.requestAnimationFrame = (cb) => { scheduled++; return raf.call(window, cb); };
+      for (let i = 0; i < 10; i++) await frame();
+      window.requestAnimationFrame = raf;
+      return scheduled;
+    };
+    try {
+      await render(
+        <template>
+          <EvaTopoMap @surface={{SURFACE}} @markers={{MARKERS}} @zones={{zones}} @autoRotate={{true}} @height={{240}} />
+        </template>,
+      );
+      await painted();
+      const held = () => [buffers.size, programs.size, textures.size];
+      const inline = held();
+      const looping = await rate();
+      for (const round of [1, 2]) {
+        await click(openButton());
+        await painted();
+        assert.deepEqual(held(), inline, `round ${round}: fullscreen holds one map's resources`);
+        const fullscreen = [...contexts].at(-1)!;
+        assert.false(fullscreen.isContextLost());
+        await click('[aria-label="Exit fullscreen"]');
+        await waitUntil(() => !dialog());
+        await painted();
+        assert.true(fullscreen.isContextLost(), `round ${round}: the fullscreen renderer is gone`);
+        assert.deepEqual(held(), inline, `round ${round}: and so are its buffers, programs and textures`);
+        assert.strictEqual([...contexts].filter((c) => !c.isContextLost()).length, 1, 'one live context');
+        assert.true(Math.abs((await rate()) - looping) <= 1, `round ${round}: one animation loop`);
+      }
+      await render(<template>{{! left }}</template>);
+      assert.deepEqual(held(), [0, 0, 0]);
+    } finally {
+      window.requestAnimationFrame = raf;
+      restore();
+    }
+  });
+
   for (const [theme, title] of [
     ['eva-original', { size: '15px', line: '16.5px' }],
     ['eva-modern', { size: '14px', line: '20px' }],
@@ -184,7 +475,11 @@ module('Integration | Component | topo map', function (hooks) {
     assert.dom('.eu-tm-hud').hasAttribute('data-has-top-right');
     assert.strictEqual(getComputedStyle(find('.eu-tm-ruler')!).top, '56px');
     await render(<template><EvaTopoMap @surface={{SURFACE}} @controls={{false}} /></template>);
+    assert.dom('.eu-tm-hud').hasAttribute('data-has-top-right', '', 'the fullscreen button sits there');
+    assert.dom('.eu-tm-floating-views [aria-label="Open fullscreen"]').exists();
+    await render(<template><EvaTopoMap @surface={{SURFACE}} @controls={{false}} @fullscreen={{false}} /></template>);
     assert.dom('.eu-tm-hud').doesNotHaveAttribute('data-has-top-right');
+    assert.dom('.eu-tm-floating-views').doesNotExist();
   });
 
   test('the orbited camera survives a resize and new data, and follows view and yaw', async function (assert) {
@@ -238,6 +533,35 @@ module('Integration | Component | topo map', function (hooks) {
     const rows = findAll('.eu-tm-readout-row');
     assert.dom('.eu-tm-readout-bar', rows[0]).exists();
     assert.dom('.eu-tm-readout-bar', rows[1]).doesNotExist();
+  });
+
+  test('the local matrix shows its high northeast and low southwest elevations', async function (assert) {
+    await render(<template><div style="width: 342px"><TopoMapDemo /></div></template>);
+    const matrix = find('[aria-label="Local elevation matrix"]');
+    assert.ok(matrix, 'the gallery offers a local matrix');
+    if (!matrix) return;
+
+    assert.deepEqual(
+      Array.from(matrix.querySelectorAll('.eu-tm-ruler-val'), (tick) => tick.textContent!.trim()),
+      ['+1,400M', '+1,000M', '+600M', '+200M', '-200M'],
+    );
+    await waitUntil(() => matrix.querySelector('canvas[data-painted]'));
+    for (const [label, sample, direction] of [
+      ['NORTHEAST HIGH', 'GRID +0.25, -0.25 · VAL 1,400M', 1],
+      ['SOUTHWEST LOW', 'GRID -0.25, +0.25 · VAL -200M', -1],
+    ] as const) {
+      const marker = Array.from(matrix.querySelectorAll('.eu-tm-hotspot')).find(
+        (button) => button.getAttribute('aria-label')?.startsWith(label),
+      )!;
+      const box = marker.getBoundingClientRect();
+      const stage = matrix.querySelector('.eu-tm-stage')!.getBoundingClientRect();
+      const dx = box.x + box.width / 2 - (stage.x + stage.width / 2);
+      const dy = box.y + box.height / 2 - (stage.y + stage.height / 2);
+      assert.true(direction * dx > 0 && Math.abs(dx) < stage.width / 2, `${label} is in the correct column`);
+      assert.true(direction * dy < 0 && Math.abs(dy) < stage.height / 2, `${label} is in the correct row`);
+      await click(marker);
+      assert.dom('.eu-tm-callout-meta', matrix).hasText(sample);
+    }
   });
 
   test('a flat map scales its ruler to the marker altitudes', async function (assert) {
@@ -353,4 +677,548 @@ module('Integration | Component | topo map', function (hooks) {
     await render(<template><EvaTopoMap @surface={{SURFACE}} @height={{300}} /></template>);
     check('.eu-tm-floating-views .eu-tm-view-btn');
   });
+
+  test('zones tint the terrain in their own shape', async function (assert) {
+    const state = new State();
+    // An L, a circle and a stepped radial, clear of each other. The circle's label gives the map's scale.
+    state.zones = [
+      { id: 'l', points: [[-0.8, -0.8], [-0.2, -0.8], { x: -0.2, z: -0.6 }, [-0.6, -0.6], [-0.6, -0.2], [-0.8, -0.2]], cornerRadius: 0 },
+      { id: 'circle', label: 'CIRCLE', x: 0.5, z: -0.5, radius: 0.25 },
+      { id: 'radial', shape: 'radial', x: 0, z: 0.4, radius: 0.4 },
+    ];
+    state.showZones = false;
+    await render(
+      <template>
+        <div style="width: 480px">
+          <EvaTopoMap @surface={{SURFACE}} @relief={{0.1}} @view="top" @zones={{state.zones}} @showZones={{state.showZones}} @height={{480}} />
+        </div>
+      </template>,
+    );
+    await drawn();
+    const sectors = Array.from({ length: 12 }, (_, i) => ((i + 0.5) / 12) * Math.PI * 2);
+    const ring = (radius: number) => sectors.map((a) => [Math.cos(a) * radius, 0.4 + Math.sin(a) * radius] as const);
+    const points = {
+      'L, west arm': [[-0.7, -0.35]],
+      'L, north arm': [[-0.35, -0.7]],
+      'L, notch': [[-0.35, -0.35]],
+      'circle, inside': [[0.5, -0.5], [0.67, -0.5], [0.5, -0.33]],
+      'circle, outside its corner': [[0.72, -0.28]],
+      'radial, core': ring(0.26),
+      'radial, steps': ring(0.365),
+      'radial, outside': ring(0.47),
+    } as const;
+    state.showZones = true;
+    await drawn();
+    assert.strictEqual(zoneLabels().length, 1, 'the labelled zone has its label');
+    const unit = labelOffset(zoneLabels()[0]!).x / 0.5;
+    assert.true(unit > 50, 'the map is large enough to sample');
+    const read = () =>
+      Object.fromEntries(
+        Object.entries(points).map(([name, list]) => [name, list.map(([x, z]) => redness(mapColour(x * unit, z * unit, 4)))]),
+      );
+    const on = read();
+    state.showZones = false;
+    await drawn();
+    const off = read();
+    const tinted = (name: keyof typeof points) => on[name]!.map((v, i) => v - off[name]![i]! > 40);
+    for (const name of ['L, west arm', 'L, north arm', 'circle, inside', 'radial, core'] as const) {
+      assert.false(tinted(name).includes(false), `${name} is tinted`);
+    }
+    for (const name of ['L, notch', 'circle, outside its corner', 'radial, outside'] as const) {
+      assert.false(tinted(name).includes(true), `${name} is bare terrain`);
+    }
+    const steps = tinted('radial, steps');
+    assert.true(steps.includes(true), 'some radial sectors reach out');
+    assert.true(steps.includes(false), 'and some stop short');
+  });
+
+  test('zones and their labels have separate settings', async function (assert) {
+    const state = new State();
+    state.zones = [{ id: 'z', label: 'EXCLUSION', x: 0, z: 0, radius: 0.5 }];
+    state.showZones = false;
+    await render(
+      <template>
+        <EvaTopoMap
+          @surface={{SURFACE}}
+          @view="top"
+          @zones={{state.zones}}
+          @showZones={{state.showZones}}
+          @showLabels={{state.showLabels}}
+          @height={{320}}
+        />
+      </template>,
+    );
+    const tint = () => redness(mapColour(0, 60));
+    await drawn();
+    const bare = tint();
+    assert.dom('.eu-tm-route-tag').doesNotExist('no zones: no label');
+
+    state.showZones = true;
+    await drawn();
+    assert.dom('.eu-tm-route-tag').hasText('EXCLUSION');
+    await assertShown(assert, zoneLabels()[0]!, true, 'the label is placed on the map');
+    assert.true(tint() - bare > 40, 'the zone is tinted');
+
+    state.showLabels = false;
+    await drawn();
+    assert.dom('.eu-tm-route-tag').doesNotExist('labels off');
+    assert.true(tint() - bare > 40, 'the tint stays without its label');
+
+    state.showLabels = true;
+    await drawn();
+    await assertShown(assert, zoneLabels()[0]!, true, 'the returning label is placed again');
+
+    state.showZones = false;
+    await drawn();
+    assert.dom('.eu-tm-route-tag').doesNotExist('zones off hides the label too');
+    assert.true(Math.abs(tint() - bare) < 5, 'the terrain is bare again');
+  });
+
+  test('an updated zone moves its tint and its label', async function (assert) {
+    const state = new State();
+    state.zones = [{ id: 'z', label: 'WEST', x: -0.5, z: 0, radius: 0.2 }];
+    await render(
+      <template>
+        <div style="width: 480px">
+          <EvaTopoMap @surface={{SURFACE}} @relief={{0.1}} @view="top" @zones={{state.zones}} @height={{480}} />
+        </div>
+      </template>,
+    );
+    await drawn();
+    const label = () => zoneLabels()[0]!;
+    assert.strictEqual(zoneLabels().length, 1, 'the zone is labelled');
+    const west = labelOffset(label()).x;
+    assert.true(west < -40, 'the label is west of centre');
+    const at = (x: number) => redness(mapColour(x, 14, 8));
+    const before = { west: at(west), east: at(-west) };
+    assert.true(before.west - before.east > 40, 'the tint is west');
+
+    state.zones = [{ id: 'z', label: 'EAST', x: 0.5, z: 0, radius: 0.2 }];
+    await drawn();
+    assert.strictEqual(zoneLabels().length, 1, 'still one label');
+    assert.dom(label()).hasText('EAST');
+    assert.true(Math.abs(labelOffset(label()).x + west) < 4, 'the label mirrors to the east');
+    assert.true(at(-west) - at(west) > 40, 'the tint is east');
+
+    state.zones = [{ id: 'z', label: 'EAST', x: 0.5, z: 0, radius: 0.2, color: '#0000ff' }];
+    await drawn();
+    assert.strictEqual(getComputedStyle(label()).color, 'rgb(0, 0, 255)', 'a custom colour reaches the label');
+    await assertShown(assert, label(), true, 'and leaves it on the map');
+    const blue = mapColour(-west, 14, 8);
+    assert.true(blue.b - blue.r > 40, 'and the tint');
+
+    state.zones = [{ id: 'z', label: 'AWAY', x: 6, z: 0, radius: 0.2 }];
+    await drawn();
+    await assertShown(assert, label(), false, 'a label off the stage is hidden');
+  });
+
+  test('a zone label sits on the terrain and turns with the camera', async function (assert) {
+    const peak = {
+      type: 'custom' as const,
+      seed: 3,
+      roughness: 0,
+      features: [{ kind: 'peak' as const, x: 0, z: 0, height: 1, radius: 0.4 }],
+    };
+    const zones: EvaTopoZone[] = [{ id: 'z', label: 'SUMMIT', x: 0.3, z: 0, radius: 0.3 }];
+    const top: EvaTopoZone[] = [{ id: 'z', label: 'SUMMIT', x: 0, z: 0, radius: 0.3 }];
+    const place = () => (zoneLabels()[0] ? labelOffset(zoneLabels()[0]!) : { x: NaN, y: NaN });
+    await render(<template><EvaTopoMap @surface="flat" @view="low" @zones={{top}} @height={{400}} /></template>);
+    await drawn();
+    const flat = place();
+    await render(<template><EvaTopoMap @surface={{peak}} @view="low" @zones={{top}} @height={{400}} /></template>);
+    await drawn();
+    assert.true(flat.y - place().y > 40, 'the peak lifts the label');
+
+    await render(<template><EvaTopoMap @surface={{peak}} @zones={{zones}} @telemetry={{true}} @height={{400}} /></template>);
+    await settledCamera();
+    const before = place();
+    await orbit(-200, 0);
+    await settledCamera();
+    assert.true(Math.hypot(place().x - before.x, place().y - before.y) > 20, 'an orbit moves the label');
+  });
+
+  test('zone tint and label follow the theme', async function (assert) {
+    const state = new State();
+    state.zones = [{ id: 'z', label: 'ZONE', x: 0, z: 0, radius: 0.5, tone: 'red' }];
+    await render(
+      <template>
+        <div style="width: 480px">
+          <EvaTopoMap @surface={{SURFACE}} @relief={{0.1}} @view="top" @zones={{state.zones}} @showZones={{state.showZones}} @height={{480}} />
+        </div>
+      </template>,
+    );
+    // Half of the 240px from the centre to the map's edge.
+    const edge = () => mapColour(0, 120);
+    for (const [theme, bed, colour, expected] of [
+      ['eva-original', '#020503', 'rgb(227, 28, 24)', 'red'],
+      ['eva-modern', '#121215', 'rgb(232, 65, 37)', 'red'],
+      ['eva-mono', '#121212', 'rgb(255, 255, 255)', 'grey'],
+    ] as const) {
+      document.documentElement.dataset.theme = theme;
+      await waitUntil(() => canvasOf().dataset['skin'] === bed, { timeout: 4000 });
+      state.showZones = true;
+      await drawn();
+      assert.dom('.eu-tm-route-tag').exists();
+      assert.strictEqual(getComputedStyle(zoneLabels()[0]!).color, colour, `${theme} label`);
+      const on = edge();
+      state.showZones = false;
+      await drawn();
+      const off = edge();
+      assert.true(on.r - off.r > 15, `${theme}: the zone's edge lights the terrain`);
+      const spread = Math.max(on.r, on.g, on.b) - Math.min(on.r, on.g, on.b);
+      const tint = redness(on) - redness(off) > 30 ? 'red' : spread < 3 ? 'grey' : 'other';
+      assert.strictEqual(tint, expected, `${theme} tint`);
+    }
+  });
+
+  for (const width of [716, 342]) {
+    test(`the gallery drapes a polygon, a circle and a radial zone at ${width}px`, async function (assert) {
+      const box = `width: ${width}px`;
+      await render(<template><div style={{box}}><TopoMapDemo /></div></template>);
+      const map = find('[aria-label="Draped zones"]');
+      assert.ok(map, 'the gallery offers a zoned map');
+      map!.scrollIntoView();
+      await waitUntil(() => map!.querySelector('canvas[data-painted]'), { timeout: 4000 });
+      for (let i = 0; i < 4; i++) await frame();
+      const labels = Array.from(map!.querySelectorAll<HTMLElement>('.eu-tm-route-tag'));
+      assert.deepEqual(labels.map((l) => l.textContent!.trim()), ['POLYGON', 'CIRCLE', 'RADIAL']);
+      for (const label of labels) await assertShown(assert, label, true, `${label.textContent!.trim()} is placed on the map`);
+    });
+  }
+
+  test('leaving the gallery deletes every zone texture, buffer and program it made', async function (assert) {
+    const { contexts, buffers, programs, textures, uploaders, restore } = trackGL();
+    const raf = window.requestAnimationFrame;
+    try {
+      await render(<template><TopoMapDemo /></template>);
+      for (const map of findAll('.eu-tm')) {
+        map.scrollIntoView();
+        await waitUntil(() => map.querySelector('canvas[data-painted]'), { timeout: 4000 });
+      }
+      const maps = findAll('.eu-tm').length;
+      assert.strictEqual(contexts.size, maps, 'every map drew');
+      assert.strictEqual(uploaders.size, maps, 'every map uploaded texture data');
+      assert.true(buffers.size > 0, 'geometry is on the GPU');
+      assert.true(programs.size > 0, 'materials are on the GPU');
+      await render(<template>{{! left the gallery }}</template>);
+      await frame();
+      let scheduled = 0;
+      window.requestAnimationFrame = (cb) => { scheduled++; return raf.call(window, cb); };
+      for (let i = 0; i < 3; i++) await frame();
+      assert.strictEqual(scheduled, 0, 'no frame is requested');
+      assert.strictEqual(textures.size, 0, 'zone textures');
+      assert.strictEqual(buffers.size, 0, 'geometry buffers');
+      assert.strictEqual(programs.size, 0, 'material programs');
+      assert.true([...contexts].every((c) => c.isContextLost()), 'renderer contexts');
+    } finally {
+      window.requestAnimationFrame = raf;
+      restore();
+    }
+  });
+
+  test('layers stack above the terrain and the stack view frames them', async function (assert) {
+    document.documentElement.dataset.theme = 'eva-mono';
+    await render(
+      <template>
+        <div style="width: 640px">
+          <EvaTopoMap @surface={{SURFACE}} @layers={{LAYERS}} @defaultView="stack" @telemetry={{true}} @height={{480}} />
+        </div>
+      </template>,
+    );
+    assert.strictEqual(await settledCamera(), 'AZM 022° · ELV 24°');
+    assert.deepEqual(legend(), ['MESH', 'ISO', 'HEAT'], 'the legend reads from the top of the stack down');
+    assert.dom('.eu-tm-telemetry').includesText('4 LAYERS');
+    assert.dom(viewButton('STACK')).hasAttribute('aria-pressed', 'true');
+    const seen = hues();
+    for (const hue of ['red', 'green', 'blue'] as const) assert.true(seen[hue].count > 200, `${hue} layer is drawn`);
+    assert.true(seen.blue.top < seen.green.top, 'the grid is above the contours');
+    assert.true(seen.green.top < seen.red.top, 'the contours are above the heatmap');
+    assert.true(seen.blue.top > 2, 'the top of the stack is inside the view');
+
+    await click(viewButton('3D'));
+    assert.strictEqual(await settledCamera(), 'AZM 022° · ELV 26°', '3D lowers its pitch for a stack');
+  });
+
+  test('layer visibility and the label setting update the stack and the legend', async function (assert) {
+    document.documentElement.dataset.theme = 'eva-mono';
+    const state = new State();
+    state.layers = LAYERS;
+    await render(
+      <template>
+        <div style="width: 640px">
+          <EvaTopoMap @surface={{SURFACE}} @layers={{state.layers}} @showLabels={{state.showLabels}} @telemetry={{true}} @height={{480}} />
+        </div>
+      </template>,
+    );
+    await settledCamera();
+    assert.true(hues().green.count > 200, 'contours drawn');
+
+    state.layers = LAYERS.map((l) => ({ ...l, visible: l.id !== 'iso' }));
+    await settled();
+    await settledCamera();
+    assert.deepEqual(legend(), ['MESH', 'HEAT']);
+    assert.strictEqual(hues().green.count, 0, 'the hidden layer is not drawn');
+    assert.true(hues().red.count > 200 && hues().blue.count > 200, 'the others are');
+    assert.dom('.eu-tm-telemetry').includesText('3 LAYERS');
+
+    state.showLabels = false;
+    await settled();
+    await settledCamera();
+    assert.dom('.eu-tm-layer-legend').doesNotExist('labels off');
+    assert.true(hues().red.count > 200 && hues().blue.count > 200, 'the layers stay');
+
+    state.showLabels = true;
+    state.layers = LAYERS.map((l) => ({ ...l, visible: false }));
+    await settled();
+    assert.strictEqual(await settledCamera(), 'AZM 022° · ELV 38°', 'no layers: the single-surface framing');
+    assert.dom('.eu-tm-layer-legend').doesNotExist();
+    assert.dom(findAll('.eu-tm-view-btn').find((b) => b.textContent!.trim() === 'STACK') ?? null).doesNotExist();
+    assert.strictEqual(hues().red.count + hues().blue.count, 0);
+
+    state.layers = LAYERS;
+    await settled();
+    await settledCamera();
+    assert.deepEqual(legend(), ['MESH', 'ISO', 'HEAT']);
+    assert.true(hues().green.count > 200, 'shown again');
+  });
+
+  test('an untoned heatmap takes its colours from the theme', async function (assert) {
+    const layers: EvaTopoLayer[] = [{ id: 'h', kind: 'heatmap', surface: [[1, 1], [1, 1]], opacity: 1 }];
+    const range: [number, number] = [0, 1];
+    await render(<template><EvaTopoMap @surface="flat" @elevationRange={{range}} @layers={{layers}} @view="top" @height={{320}} /></template>);
+    await drawn();
+    const warm = mapColour(20, 20);
+    assert.true(warm.r > warm.g && warm.g > warm.b && warm.r - warm.b > 50, `amber in Original: ${JSON.stringify(warm)}`);
+    assert.dom('.eu-tm-layer-legend').doesNotExist('an unlabelled layer has no legend');
+    document.documentElement.dataset.theme = 'eva-mono';
+    await waitUntil(() => canvasOf().dataset['skin'] === '#121212', { timeout: 4000 });
+    await drawn();
+    const grey = mapColour(20, 20);
+    assert.true(Math.max(grey.r, grey.g, grey.b) - Math.min(grey.r, grey.g, grey.b) < 6, `grey in Mono: ${JSON.stringify(grey)}`);
+  });
+
+  test('replaced layers free their GPU resources, and so does leaving', async function (assert) {
+    const gl = trackGL();
+    try {
+      const state = new State();
+      await render(<template><EvaTopoMap @surface={{SURFACE}} @layers={{state.layers}} @telemetry={{true}} @height={{300}} /></template>);
+      await drawn();
+      const bare = { buffers: gl.buffers.size, programs: gl.programs.size };
+      state.layers = LAYERS;
+      await drawn();
+      await settledCamera();
+      const stacked = { buffers: gl.buffers.size, programs: gl.programs.size };
+      assert.true(stacked.buffers > bare.buffers, 'layers are on the GPU');
+      for (let i = 0; i < 3; i++) {
+        state.layers = LAYERS.map((l) => ({ ...l, id: `${l.id}-${i}`, density: 6 + i }));
+        await drawn();
+      }
+      assert.deepEqual({ buffers: gl.buffers.size, programs: gl.programs.size }, stacked, 'superseded layers are gone');
+      state.layers = [];
+      await drawn();
+      assert.deepEqual({ buffers: gl.buffers.size, programs: gl.programs.size }, bare, 'and all of them when removed');
+      state.layers = LAYERS;
+      await drawn();
+      await render(<template>{{! left the page }}</template>);
+      await frame();
+      assert.strictEqual(gl.buffers.size, 0, 'geometry buffers');
+      assert.strictEqual(gl.programs.size, 0, 'material programs');
+    } finally {
+      gl.restore();
+    }
+  });
+
+  for (const width of [716, 342]) {
+    test(`the gallery stacks a heatmap, contours and a grid at ${width}px`, async function (assert) {
+      const box = `width: ${width}px`;
+      await render(<template><div style={{box}}><TopoMapDemo /></div></template>);
+      const map = find('[aria-label="Stacked layers"]');
+      assert.ok(map, 'the gallery offers a layered map');
+      if (!map) return;
+      map.scrollIntoView();
+      await waitUntil(() => map.querySelector('canvas[data-painted]'), { timeout: 4000 });
+      assert.deepEqual(
+        Array.from(map.querySelectorAll<HTMLElement>('.eu-tm-layer-item'), (el) => [el.textContent!.trim(), el.dataset['tone']]),
+        [['INDEX GRID', 'yellow'], ['ISOLINES', 'mint'], ['THERMAL', 'amber']],
+      );
+      assert.dom('.eu-tm-view-btn[aria-pressed="true"]', map).hasText('STACK');
+    });
+  }
+
+  test('a grayscale heightmap decodes into its elevation range and reports it', async function (assert) {
+    const calls = surfaceLog();
+    const surface: TopoSurface = {
+      type: 'heightmap',
+      src: png([[gray(0), gray(51)], [gray(102), gray(255)]]),
+      range: [0, 2550],
+    };
+    const markers = corners(1);
+    await render(<template><EvaTopoMap @surface={{surface}} @markers={{markers}} @onSurfaceLoad={{calls.onLoad}} @onSurfaceError={{calls.onError}} /></template>);
+    await calls.settled();
+    await settled();
+    assert.deepEqual(calls.loads, [{ min: 0, max: 2550, width: 128, height: 128 }]);
+    assert.deepEqual(calls.errors, []);
+    assert.deepEqual(await elevations(), ['0M', '510M', '1,020M', '2,550M']);
+  });
+
+  for (const [encoding, encode] of [['terrarium', terrarium], ['mapbox', mapbox]] as const) {
+    test(`a ${encoding} DEM tile decodes to its elevations`, async function (assert) {
+      const calls = surfaceLog();
+      const src = png([[encode(-200), encode(300)], [encode(900), encode(1500)]]);
+      const surface: TopoSurface = { type: 'heightmap', src, encoding };
+      const markers = corners(1);
+      await render(<template><EvaTopoMap @surface={{surface}} @markers={{markers}} @onSurfaceLoad={{calls.onLoad}} /></template>);
+      await calls.settled();
+      await settled();
+      assert.deepEqual(calls.loads, [{ min: -200, max: 1500, width: 128, height: 128 }]);
+      assert.deepEqual(await elevations(), ['-200M', '300M', '900M', '1,500M']);
+    });
+  }
+
+  test('a geo surface decodes the DEM tiles from its tileUrl', async function (assert) {
+    const calls = surfaceLog();
+    const surface: TopoSurface = { type: 'geo', lat: 35.23, lng: 139.02, radiusKm: 4, tileUrl: solid(terrarium(640)) };
+    await render(<template><EvaTopoMap @surface={{surface}} @telemetry={{true}} @elevationRuler={{true}} @onSurfaceLoad={{calls.onLoad}} /></template>);
+    await calls.settled();
+    await settled();
+    const [meta] = calls.loads as { min: number; max: number }[];
+    assert.deepEqual([meta!.min, meta!.max], [640, 640]);
+    assert.strictEqual(ticks()[0], '+640M');
+    assert.dom('.eu-tm-telemetry').includesText('35.23°N 139.02°E');
+  });
+
+  test('tiles are stitched in row and column order', async function (assert) {
+    const [nw, ne, sw, se] = [100, 200, 300, 400].map((m) => solid(terrarium(m)));
+    const slippy = (x: number, y: number, tileUrl: string) => ({ z: 5, x, y, tileUrl });
+    const heightmap = (src: string) => ({ type: 'heightmap' as const, src, encoding: 'terrarium' as const });
+    const calls = surfaceLog();
+    // Slippy tiles find their place by x and y, whatever order they come in.
+    const state = new State();
+    state.surface = { type: 'tiles', tiles: [slippy(8, 5, se!), slippy(7, 4, nw!), slippy(8, 4, ne!), slippy(7, 5, sw!)] };
+    const markers = corners(0.5);
+    await render(<template><EvaTopoMap @surface={{state.surface}} @markers={{markers}} @onSurfaceLoad={{calls.onLoad}} /></template>);
+    await calls.settled();
+    await settled();
+    assert.deepEqual(await elevations(), ['100M', '200M', '300M', '400M'], 'slippy tiles');
+    const [meta] = calls.loads as { min: number; max: number }[];
+    assert.deepEqual([meta!.min, meta!.max], [100, 400]);
+
+    state.surface = { type: 'tiles', tiles: [[heightmap(se!), heightmap(sw!)], [heightmap(ne!), heightmap(nw!)]] };
+    await calls.settled(2);
+    await settled();
+    assert.deepEqual(await elevations(), ['400M', '300M', '200M', '100M'], 'rows then columns');
+  });
+
+  test('a failed image is reported through onSurfaceError', async function (assert) {
+    const calls = surfaceLog();
+    const surface: TopoSurface = { type: 'heightmap', src: '/topo/no-such-heightmap.png' };
+    await render(<template><EvaTopoMap @surface={{surface}} @onSurfaceLoad={{calls.onLoad}} @onSurfaceError={{calls.onError}} /></template>);
+    await calls.settled();
+    await settled();
+    assert.deepEqual(calls.loads, []);
+    assert.deepEqual(calls.errors, ['Failed to load elevation image: /topo/no-such-heightmap.png']);
+    assert.dom('.eu-tm-telemetry').hasText('ELEVATION UNAVAILABLE');
+  });
+
+  test('a geo or slippy tile without a tileUrl errors without a request', async function (assert) {
+    const images = holdImages();
+    try {
+      const calls = surfaceLog();
+      const geo = { type: 'geo', lat: 35, lng: 139 } as unknown as TopoSurface;
+      const state = new State();
+      state.surface = geo;
+      await render(<template><EvaTopoMap @surface={{state.surface}} @onSurfaceLoad={{calls.onLoad}} @onSurfaceError={{calls.onError}} /></template>);
+      await calls.settled();
+      // One tile with a URL must not be fetched when its neighbour lacks one.
+      state.surface = { type: 'tiles', tiles: [{ z: 5, x: 7, y: 4, tileUrl: solid(terrarium(1)) }, { z: 5, x: 8, y: 4 }] } as unknown as TopoSurface;
+      await calls.settled(2);
+      state.surface = { type: 'tiles', tiles: [[geo]] } as unknown as TopoSurface;
+      await calls.settled(3);
+      assert.strictEqual(calls.errors.length, 3);
+      assert.true(calls.errors.every((m) => m.includes('tileUrl')), calls.errors.join(' | '));
+      assert.deepEqual(calls.loads, []);
+      assert.deepEqual(images.asked, [], 'no image was requested');
+    } finally {
+      images.restore();
+    }
+  });
+
+  test('a slower earlier load never replaces a newer surface', async function (assert) {
+    const slow = solid(gray(10));
+    const failing = '/topo/slow-missing.png';
+    const fast = png([[gray(200), gray(200)], [gray(200), gray(210)]]);
+    const images = holdImages(slow, failing);
+    try {
+      const calls = surfaceLog();
+      const state = new State();
+      state.surface = { type: 'heightmap', src: slow };
+      const markers = corners(1);
+      await render(<template><EvaTopoMap @surface={{state.surface}} @markers={{markers}} @telemetry={{true}} @onSurfaceLoad={{calls.onLoad}} @onSurfaceError={{calls.onError}} /></template>);
+      await waitUntil(() => images.has(slow));
+      assert.dom('.eu-tm-telemetry').includesText('LOADING…');
+      state.surface = { type: 'heightmap', src: failing };
+      await waitUntil(() => images.has(failing));
+      state.surface = { type: 'heightmap', src: fast, range: [0, 2550] };
+      await calls.settled();
+      await images.release(slow);
+      await images.release(failing);
+      await settled();
+      assert.deepEqual(calls.loads, [{ min: 0, max: 2550, width: 128, height: 128 }]);
+      assert.deepEqual(calls.errors, []);
+      assert.deepEqual(await elevations(), ['2,000M', '2,000M', '2,000M', '2,100M']);
+      assert.dom('.eu-tm-telemetry').doesNotIncludeText('ELEVATION UNAVAILABLE');
+    } finally {
+      images.restore();
+    }
+  });
+
+  test('leaving while a surface loads frees the map and calls nothing back', async function (assert) {
+    const src = solid(gray(30));
+    const images = holdImages(src);
+    const gl = trackGL();
+    const raf = window.requestAnimationFrame;
+    try {
+      const calls = surfaceLog();
+      const surface: TopoSurface = { type: 'heightmap', src };
+      await render(<template><EvaTopoMap @surface={{surface}} @autoRotate={{true}} @onSurfaceLoad={{calls.onLoad}} @onSurfaceError={{calls.onError}} /></template>);
+      await waitUntil(() => images.has(src));
+      await drawn();
+      assert.true(gl.buffers.size > 0 && gl.programs.size > 0 && gl.textures.size > 0, 'resources are on the GPU');
+      await render(<template>{{! left the page }}</template>);
+      await images.release(src);
+      let scheduled = 0;
+      window.requestAnimationFrame = (cb) => { scheduled++; return raf.call(window, cb); };
+      for (let i = 0; i < 3; i++) await frame();
+      assert.strictEqual(scheduled, 0, 'no frame is requested');
+      assert.deepEqual([gl.buffers.size, gl.programs.size, gl.textures.size], [0, 0, 0], 'buffers, programs, textures');
+      assert.true([...gl.contexts].every((c) => c.isContextLost()), 'renderer context');
+      assert.deepEqual([calls.loads, calls.errors], [[], []], 'no callback after removal');
+    } finally {
+      window.requestAnimationFrame = raf;
+      gl.restore();
+      images.restore();
+    }
+  });
+
+  for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) {
+    test(`${theme}: the gallery loads its heightmap, geo and tiles examples from this origin`, async function (assert) {
+      document.documentElement.dataset.theme = theme;
+      performance.setResourceTimingBufferSize(5000);
+      await render(<template><TopoMapDemo /></template>);
+      // The highest ruler tick of each loaded range; a map still waiting reads +1,000M.
+      for (const [name, top] of [['Heightmap surface', '+2,400M'], ['Geo surface', '+1,507M'], ['Stitched tiles', '+1,507M']] as const) {
+        const map = find(`[aria-label="${name}"]`)!;
+        map.scrollIntoView();
+        await waitUntil(() => map.querySelector('canvas[data-painted]'), { timeout: 4000 });
+        const highest = () => map.querySelector('.eu-tm-ruler-val')!.textContent!.trim();
+        await waitUntil(() => highest() === top, { timeout: 4000 }).catch(() => {});
+        assert.strictEqual(highest(), top, name);
+        assert.dom(map.querySelector('.eu-tm-telemetry')).doesNotIncludeText('UNAVAILABLE', name);
+      }
+      const foreign = performance.getEntriesByType('resource').map((e) => new URL(e.name))
+        .filter((u) => u.protocol.startsWith('http') && u.origin !== location.origin);
+      assert.deepEqual(foreign.map(String), [], 'no request leaves this origin');
+    });
+  }
+
 });

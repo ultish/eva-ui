@@ -18,7 +18,7 @@ import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
 import { eachTheme } from './themes.mjs';
-import { GAP_PROPS, EXTRA } from './gap-props.mjs';
+import { reportsGap } from './gap-props.mjs';
 import { COMPONENTS, THEMES, fixtureHtml } from '../fixtures/style/parts.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -177,6 +177,12 @@ function documents(cssName) {
   const syncCSS = selected.some(({ name }) => ['sync-block', 'offset-strips', 'scope'].includes(name))
     ? '<link rel="stylesheet" href="/reference/evangelion-sync.css">'
     : '';
+  const topoCSS = selected.some(({ name }) => name === 'topo-map')
+    ? '<link rel="stylesheet" href="/reference/evangelion-topo-map.css">'
+    : '';
+  const flowCSS = selected.some(({ name }) => name === 'flow')
+    ? '<link rel="stylesheet" href="/reference/evangelion-flow.css">'
+    : '';
   const spec = JSON.stringify({ themes: THEMES, meta });
   const group = (side) =>
     selected
@@ -197,6 +203,8 @@ function documents(cssName) {
 <link rel="stylesheet" href="/reference/evangelion-emergency.css">
 <link rel="stylesheet" href="/reference/evangelion-connectors.css">
 ${syncCSS}
+${topoCSS}
+${flowCSS}
 <body><div class="eva-root"><div class="eu-shell" id="shell">${group('reference')}</div></div>`,
     demo: `${shell}
 <link rel="stylesheet" href="/assets/${cssName}">
@@ -271,7 +279,7 @@ function focused() {
   const frame = document.activeElement;
   if (!frame || !frame.contentDocument) return null;
   const el = frame.contentDocument.activeElement;
-  const name = el && el.dataset && (el.dataset.part || el.dataset.focusPart);
+  const name = el && el.dataset && (el.dataset.focusPart || el.dataset.part);
   if (!name) return null;
   // only parts that ask for a ring count towards the Tab loop's target
   const component = el.closest('[data-component]').dataset.component;
@@ -326,9 +334,16 @@ function centre(side, component, part) {
 }
 function scaleOf(side, component, part) {
   const el = doc(side).querySelector('[data-component="' + component + '"] [data-part~="' + part + '"]');
-  const scale = el.matches(':active') ? frames[side].contentWindow.getComputedStyle(el).scale : 'not active';
   only(side);
-  return scale;
+  if (!el.matches(':active')) return 'not active';
+  const view = frames[side].contentWindow;
+  const style = view.getComputedStyle(el);
+  if (component === 'flow') {
+    const scale = style.scale === 'none' ? 1 : parseFloat(style.scale);
+    const matrix = new view.DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
+    return (scale * Math.hypot(matrix.a, matrix.b)).toFixed(3);
+  }
+  return style.scale;
 }
 window.__styleCheck = { centre, scaleOf, applyTheme, stylesOf, focused, media, settle, ready: true };
 } catch (error) {
@@ -494,16 +509,24 @@ async function pressed(page) {
     for (const part of component.parts.filter((p) => p.press)) {
       for (const side of ['reference', 'demo']) {
         const args = [side, component.name, part.part];
-        const at = await page.evaluate((a) => window.__styleCheck.centre(...a), args);
-        await page.mouse.move(at.x, at.y);
-        await page.mouse.down();
-        await page.evaluate(() => window.__styleCheck.settle());
         out[component.name] ??= {};
         out[component.name][part.part] ??= {};
-        out[component.name][part.part][side] = await page.evaluate((a) => window.__styleCheck.scaleOf(...a), args);
-        await page.mouse.move(0, 0);
-        await page.mouse.up();
-        await page.keyboard.press('Escape');
+        // A frame of the full page can scroll after the part is measured, so
+        // the mouse misses it. Measure and press again; a part that cannot be
+        // pressed still reads 'not active'.
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          const at = await page.evaluate((a) => window.__styleCheck.centre(...a), args);
+          await page.mouse.move(at.x, at.y);
+          await page.mouse.down();
+          await page.evaluate(() => window.__styleCheck.settle());
+          const scale = await page.evaluate((a) => window.__styleCheck.scaleOf(...a), args);
+          out[component.name][part.part][side] = scale;
+          await page.mouse.move(0, 0);
+          await page.mouse.up();
+          await page.keyboard.press('Escape');
+          if (scale !== 'not active') break;
+          console.log(`press missed (attempt ${attempt}): ${args.join(' ')}`);
+        }
       }
     }
   }
@@ -523,7 +546,7 @@ function readingFrom(raw, focus, reduced, press, stillPress, width) {
     for (const part of component.parts) {
       if (part.desktopOnly && width === '390') continue;
       const got = raw[component.name]?.[part.part];
-      const hasReference = component.specimens?.reference || part.reference;
+      const hasReference = !part.frozen && (component.specimens?.reference || part.reference);
       if (!got?.demo || (hasReference && !got.reference)) {
         throw new Error(`missing ${component.name} ${part.part}`);
       }
@@ -623,8 +646,9 @@ try {
       });
       const focus = {};
       const want = selected
-        .flatMap((component) => component.parts.filter((part) => part.focus))
-        .reduce((count, part) => count + (part.reference ? 2 : 1), 0);
+        .flatMap((component) => component.parts.filter((part) => part.focus && !(part.desktopOnly && viewport.name === '390'))
+          .map((part) => component.specimens?.reference || part.reference ? 2 : 1))
+        .reduce((total, count) => total + count, 0);
       const seen = () => {
         let count = 0;
         for (const parts of Object.values(focus)) {
@@ -703,7 +727,7 @@ try {
             for (const [prop, reference, demo] of pairs) {
               if (reference === demo) continue;
               gaps++;
-              if (GAP_PROPS.has(prop) || EXTRA.has(prop) || prop.startsWith('reduced.') || prop.startsWith('attr.')) {
+              if (reportsGap(component.name, prop)) {
                 console.log(
                   `gap ${component.name} ${theme} ${width} ${part} ${prop}\n  reference ${reference}\n  demo      ${demo}`,
                 );
@@ -738,12 +762,15 @@ try {
   run.done();
 }
 
+// The verdict ends the process: a handle left open somewhere must not keep it
+// alive. Exit from the write callbacks, so piped output is flushed first.
+const finish = (stream, text, code) =>
+  process.stdout.write('', () => stream.write(text, () => process.exit(code)));
+
 if (failures.length) {
   const shown = failures.slice(0, 40);
-  console.error(`styles: failed\n${shown.join('\n')}`);
-  if (failures.length > shown.length) {
-    console.error(`and ${failures.length - shown.length} more`);
-  }
-  process.exit(1);
+  if (failures.length > shown.length) shown.push(`and ${failures.length - shown.length} more`);
+  finish(process.stderr, `styles: failed\n${shown.join('\n')}\n`, 1);
+} else {
+  finish(process.stdout, 'styles: ok\n', 0);
 }
-console.log('styles: ok');

@@ -1,0 +1,518 @@
+/* Logic Flow (EvaFlow): the program-logic screen.
+ * Original and shared paint, the React Flow chrome and the intrusion motion
+ * come from reference/evangelion-react/styles/evangelion-flow.css. The mint and
+ * red are Eva's own hardcodes, held as --eu-flow-* in vars.css. Modern and Mono
+ * structure (hairline slots, wide type) lives in modern.css.
+ *
+ * The first block is the part of @xyflow/react's base.css the markup needs,
+ * since eva-ember-flow draws with @xyflow/system alone. */
+
+@layer utilities.eva {
+  [data-theme^="eva-"] {
+    .eu-flow .react-flow { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    .eu-flow .react-flow__viewport { position: absolute; inset: 0; transform-origin: 0 0; pointer-events: none; }
+    .eu-flow .react-flow__node { position: absolute; top: 0; left: 0; transform-origin: 0 0; user-select: none; pointer-events: auto; }
+    .eu-flow .react-flow__edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .eu-flow .react-flow__handle { position: absolute; }
+    .eu-flow .react-flow__handle-left { top: 50%; left: 0; }
+    .eu-flow .react-flow__handle-right { top: 50%; right: 0; }
+    .eu-flow .react-flow__panel { position: absolute; top: 0; right: 0; }
+    .eu-flow .react-flow__controls { display: flex; flex-direction: column; }
+    .eu-flow .react-flow__controls-button { display: flex; justify-content: center; align-items: center; user-select: none; }
+    .eu-flow .react-flow__controls-button svg { width: 100%; }
+    .eu-flow [role="switch"] { cursor: pointer; touch-action: manipulation; }
+    .eu-flow [role="switch"]:focus-visible { outline: 2px solid var(--eu-ink); outline-offset: 2px; }
+    .eu-flow[data-interactive] { cursor: grab; }
+    .eu-flow.dragging { cursor: grabbing; }
+    .eu-flow .react-flow__pane { position: absolute; inset: 0; }
+    .eu-flow .react-flow__pane.draggable { cursor: grab; }
+    .eu-flow.dragging .react-flow__pane { cursor: grabbing; }
+    .eu-flow .react-flow__pane.selection { cursor: pointer; }
+    .eu-flow .react-flow__edge-interaction { pointer-events: stroke; }
+    .eu-flow .react-flow__edge.inactive .react-flow__edge-interaction { pointer-events: none; }
+    /* a finger drags the node, not the page */
+    .eu-flow .react-flow__node.draggable { cursor: grab; touch-action: none; }
+    .eu-flow .react-flow__node.draggable :is(.eu-flow-stack, .eu-flow-listing) { cursor: grab; }
+    .eu-flow .react-flow__nodesselection { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; }
+    .eu-flow .react-flow__selection { position: absolute; top: 0; left: 0; z-index: 6; pointer-events: none; }
+    .eu-flow .react-flow__nodesselection-rect { position: absolute; top: 0; left: 0; pointer-events: all; cursor: grab; touch-action: none; outline: none; }
+    .eu-flow :is(.react-flow__selection, .react-flow__nodesselection-rect) {
+      background: var(--xy-selection-background-color);
+      border: var(--xy-selection-border);
+    }
+    .eu-flow .react-flow__node.selected :is(.eu-flow-column, .eu-flow-listing-box) {
+      outline: 1px dashed var(--eu-flow-mint-line);
+      outline-offset: 4px;
+    }
+    .eu-flow .react-flow__node:focus-visible { outline: none; }
+    .eu-flow .react-flow__node:focus-visible :is(.eu-flow-column, .eu-flow-listing-box) {
+      outline: 1px solid var(--eu-flow-mint-line);
+      outline-offset: 4px;
+    }
+
+    /* ============================================================================
+       1 · ORIGINAL
+       ============================================================================ */
+    .eu-flow {
+      --eu-flow-face: var(--eva-type), "Courier New", Courier, monospace;
+
+      position: relative;
+      width: 100%;
+      background:
+        radial-gradient(ellipse 80% 70% at 45% 45%, var(--eu-flow-tint), transparent 70%),
+        var(--eu-flow-ground);
+      color: var(--eu-flow-mint-ink);
+      font-family: var(--eu-flow-face);
+      overflow: hidden;
+    }
+    /* CRT: a vignette over the whole tube, never interactive */
+    .eu-flow::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      background: radial-gradient(ellipse 75% 75% at 50% 50%, transparent 70%, var(--eu-flow-vignette));
+    }
+
+    /* ---- stack ------------------------------------------------------------- */
+    .eu-flow-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .eu-flow-body {
+      position: relative;
+    }
+    /* analogue softness: the phosphor never draws a perfectly hard edge */
+    .eu-flow .react-flow__viewport { filter: blur(0.35px); }
+    .eu-flow-gutter,
+    .eu-flow-column {
+      position: absolute;
+      top: -2px;
+      bottom: calc(var(--eu-flow-gap) - 2px);
+      border: 1.5px solid var(--eu-flow-mint-line);
+      box-shadow: 0 0 4px var(--eu-flow-mint-glow), inset 0 0 3px var(--eu-flow-mint-inset);
+    }
+    .eu-flow-gutter {
+      left: 0;
+      width: var(--eu-flow-gutter);
+    }
+    .eu-flow-column {
+      left: calc(var(--eu-flow-gutter) - 1.5px);
+      width: calc(var(--eu-flow-cellw) + 4.5px);
+    }
+    .eu-flow-tag {
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      height: calc(var(--eu-flow-pitch) - 2px);
+      display: flex;
+      align-items: center;
+      padding-left: 3px;
+      border: 1.25px solid var(--eu-flow-mint-line);
+      border-left-width: 3px;
+      font: 700 9px/1 var(--eu-flow-face);
+      letter-spacing: -0.02em;
+      color: var(--eu-flow-mint-ink);
+      text-shadow: 0 0 3px var(--eu-flow-mint-glow);
+      box-shadow: 0 0 3px var(--eu-flow-mint-glow);
+    }
+    .eu-flow-tag::after {
+      /* the short rule the tags hang from */
+      content: "";
+      position: absolute;
+      left: -3px;
+      right: -3px;
+      bottom: -3px;
+      border-top: 1px solid var(--eu-flow-mint-line);
+    }
+
+    .eu-flow-rows {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .eu-flow-row {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      height: var(--eu-flow-pitch);
+    }
+    .eu-flow-row-gutter {
+      flex: none;
+      width: calc(var(--eu-flow-gutter) + 1.5px);
+    }
+    .eu-flow-cell {
+      flex: none;
+      width: var(--eu-flow-cellw);
+      height: calc(var(--eu-flow-pitch) - var(--eu-flow-gap));
+      background: var(--eu-flow-mint);
+      box-shadow: 0 0 5px var(--eu-flow-mint-glow);
+    }
+    .eu-flow-row[data-state="breach"] .eu-flow-cell {
+      background: var(--eu-flow-red);
+      box-shadow: 0 0 6px var(--eu-flow-red-glow);
+    }
+    .eu-flow-label,
+    .eu-flow-label-anchor {
+      position: relative;
+      margin-left: 8px;
+      height: calc(var(--eu-flow-pitch) - var(--eu-flow-gap));
+      display: inline-flex;
+      align-items: center;
+      white-space: pre;
+      font: 700 9.5px/1 var(--eu-flow-face);
+      letter-spacing: -0.03em;
+      color: var(--eu-flow-mint-ink);
+      text-shadow: 0 0 3px var(--eu-flow-mint-glow);
+    }
+    .eu-flow-label-anchor {
+      position: absolute;
+      left: calc(var(--eu-flow-gutter) + var(--eu-flow-cellw) - 6.5px);
+      width: 0;
+    }
+    .eu-flow-stack[data-size="lg"] .eu-flow-label { font-size: 10px; }
+
+    .eu-flow-name {
+      align-self: stretch;
+      padding-left: calc(var(--eu-flow-gutter) * 0.5);
+      margin: 10px 0 0;
+      text-align: center;
+      width: calc(var(--eu-flow-gutter) + var(--eu-flow-cellw) + 40px);
+      font: 700 22px/1 var(--eu-flow-face);
+      letter-spacing: -0.04em;
+      color: var(--eu-flow-mint-ink);
+      text-shadow: 0 0 5px var(--eu-flow-mint-glow);
+      white-space: nowrap;
+    }
+    .eu-flow-stack > .eu-flow-name:first-child {
+      margin: 0 0 8px;
+      padding-left: calc(var(--eu-flow-gutter) + 10px);
+    }
+
+    .eu-flow-banner {
+      display: flex;
+      flex-direction: column;
+      margin-top: 16px;
+    }
+    .eu-flow-banner-word {
+      display: flex;
+      flex-direction: column;
+      font: 700 76px/0.98 var(--eu-flow-face);
+      color: var(--eu-flow-mint-ink);
+      text-shadow: 0 0 8px var(--eu-flow-mint-glow);
+    }
+    .eu-flow-banner-sub {
+      display: flex;
+      flex-direction: column;
+      margin-top: 10px;
+      font: 700 11px/1.35 var(--eu-flow-face);
+      color: var(--eu-flow-mint-ink);
+      text-shadow: 0 0 3px var(--eu-flow-mint-glow);
+    }
+
+    /* ---- listing ------------------------------------------------------------ */
+    .eu-flow-listing {
+      position: relative;
+    }
+    .eu-flow-listing-title {
+      margin: 0 0 10px calc(var(--eu-flow-side) + 18px);
+      font: 700 22px/1 var(--eu-flow-face);
+      letter-spacing: -0.04em;
+      color: var(--eu-flow-mint-ink);
+      text-shadow: 0 0 5px var(--eu-flow-mint-glow);
+    }
+    .eu-flow-listing-main {
+      display: flex;
+      align-items: flex-start;
+    }
+    .eu-flow-listing-side {
+      position: relative;
+      flex: none;
+      margin-top: 4px;
+    }
+    .eu-flow-section {
+      position: absolute;
+      right: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font: 700 8.5px/var(--eu-flow-line) var(--eu-flow-face);
+      letter-spacing: -0.03em;
+      color: var(--eu-flow-mint-ink);
+      text-shadow: 0 0 3px var(--eu-flow-mint-glow);
+      white-space: pre;
+    }
+    .eu-flow-section-label {
+      align-self: stretch;
+      text-align: left;
+      padding-left: 12px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      text-decoration-thickness: 1.25px;
+    }
+    .eu-flow-section-row { padding-right: 4px; }
+
+    .eu-flow-listing-box {
+      position: relative;
+      flex: none;
+      padding: 4px 8px 6px;
+      border: 1.5px solid var(--eu-flow-mint-line);
+      box-shadow: 0 0 5px var(--eu-flow-mint-glow), inset 0 0 4px var(--eu-flow-mint-inset-box);
+      overflow: hidden;
+    }
+    .eu-flow-line {
+      height: var(--eu-flow-line);
+      font: 700 7.5px/var(--eu-flow-line) var(--eu-flow-face);
+      letter-spacing: -0.04em;
+      white-space: pre;
+      color: var(--eu-flow-mint-ink);
+      text-shadow: 0 0 2px var(--eu-flow-mint-glow);
+      opacity: 0.92;
+    }
+    .eu-flow-port {
+      position: absolute;
+      left: 0;
+      width: 1px;
+      height: var(--eu-flow-line);
+      margin-top: 4px;
+    }
+
+    .eu-flow-listing[data-state="breach"] :is(.eu-flow-listing-box, .eu-flow-line) {
+      border-color: var(--eu-flow-red-line);
+      color: var(--eu-flow-red-ink);
+    }
+    .eu-flow-listing[data-state="breach"] .eu-flow-listing-box {
+      box-shadow: 0 0 6px var(--eu-flow-red-glow), inset 0 0 4px var(--eu-flow-red-inset);
+    }
+    .eu-flow-listing[data-state="breach"] .eu-flow-line {
+      text-shadow: 0 0 2px var(--eu-flow-red-glow);
+    }
+
+    /* ---- edges --------------------------------------------------------------- */
+    .eu-flow .eu-flow-edge {
+      stroke: var(--eu-flow-mint-line);
+      stroke-width: 1.4;
+      stroke-linecap: square;
+      filter: drop-shadow(0 0 1.5px var(--eu-flow-mint-glow));
+    }
+    .eu-flow .eu-flow-edge[data-weight="2"] { stroke-width: 2.4; }
+    .eu-flow .eu-flow-edge[data-weight="3"] { stroke-width: 3.6; }
+    .eu-flow .eu-flow-edge[data-state="breach"] {
+      stroke: var(--eu-flow-red-line);
+      stroke-width: 4;
+      filter: drop-shadow(0 0 2px var(--eu-flow-red-glow));
+    }
+    .eu-flow .eu-flow-edge[data-state="breach"][data-weight="2"] { stroke-width: 5; }
+    .eu-flow .eu-flow-edge[data-state="breach"][data-weight="3"] { stroke-width: 6.5; }
+
+    /* ============================================================================
+       2 · REACT FLOW CHROME
+       ============================================================================ */
+    .eu-flow .react-flow {
+      --xy-background-color: transparent;
+      --xy-node-background-color: transparent;
+      --xy-node-border: none;
+      --xy-node-boxshadow-hover: none;
+      --xy-node-boxshadow-selected: none;
+      --xy-edge-stroke: var(--eu-flow-mint-line);
+      --xy-handle-background-color: transparent;
+      --xy-handle-border-color: transparent;
+      --xy-selection-background-color: var(--eu-flow-select);
+      --xy-selection-border: 1px dashed var(--eu-flow-mint-line);
+      color-scheme: dark;
+    }
+    .eu-flow .react-flow__node {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    /* handles: real (edges resolve against them) but never seen or grabbed */
+    .eu-flow .eu-flow-handle.react-flow__handle {
+      width: 1px;
+      height: 1px;
+      min-width: 0;
+      min-height: 0;
+      border: 0;
+      background: transparent;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .eu-flow .eu-flow-label > .react-flow__handle-right,
+    .eu-flow .eu-flow-label-anchor > .react-flow__handle-right {
+      right: -3px;
+      transform: translate(0, -50%);
+    }
+    .eu-flow .eu-flow-row > .react-flow__handle-left {
+      left: 0;
+      transform: translate(0, -50%);
+    }
+    .eu-flow .eu-flow-row > .react-flow__handle {
+      top: calc((var(--eu-flow-pitch) - var(--eu-flow-gap)) / 2);
+    }
+    .eu-flow .eu-flow-port > .react-flow__handle {
+      top: 50%;
+      left: 0;
+      transform: translate(-1px, -50%);
+    }
+    .eu-flow .eu-flow-port > .react-flow__handle-right { left: auto; right: 0; }
+
+    /* controls: the page's small square buttons */
+    .eu-flow .eu-flow-controls.react-flow__controls {
+      z-index: 7;
+      margin: 12px;
+      gap: 4px;
+      box-shadow: none;
+    }
+    .eu-flow .eu-flow-controls .react-flow__controls-button {
+      width: 24px;
+      height: 24px;
+      padding: 5px;
+      border: 1.5px solid var(--eu-flow-mint-line);
+      border-radius: 0;
+      background: var(--eu-flow-ground);
+      color: var(--eu-flow-mint-ink);
+      box-shadow: 0 0 4px var(--eu-flow-mint-glow);
+    }
+    .eu-flow .eu-flow-controls .react-flow__controls-button + .react-flow__controls-button { margin-top: 4px; }
+    .eu-flow .eu-flow-controls .react-flow__controls-button svg {
+      max-width: 11px;
+      max-height: 11px;
+      fill: currentColor;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .eu-flow .eu-flow-controls .react-flow__controls-button:hover {
+        background: var(--eu-flow-mint);
+        color: var(--eu-flow-ground);
+      }
+    }
+    .eu-flow .eu-flow-controls .react-flow__controls-button:active { transform: scale(0.94); }
+
+    /* the docs frame around the demo */
+    .eu-flow-demo {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .eu-flow-demo .eu-flow { border: 2px solid var(--eu-border-soft); }
+    .eu-flow-demo-meta {
+      margin-left: auto;
+      font: 400 11px/1 var(--eva-mono), monospace;
+      letter-spacing: 0.08em;
+      color: var(--eu-muted);
+    }
+    .eu-flow-demo-meta[data-hot] { color: var(--eu-alert); }
+
+    /* ============================================================================
+       4 · INTRUSION MOTION. Linear or stepped, nothing eases; all of it is off
+       under reduced motion. A fallen cell strikes white for a frame; its node's
+       frame flashes once; packets race down the links from each fallen cell; the
+       listing falls line by line under a scan line and rolls new lines in.
+       ============================================================================ */
+    .eu-flow {
+      --eu-flow-scan: 10ms; /* per listing line */
+    }
+
+    .eu-flow-row[data-state="breach"] .eu-flow-cell {
+      animation: eu-flow-strike 50ms steps(1, end);
+    }
+    .eu-flow-stack:not([data-hot="none"]) .eu-flow-column,
+    .eu-flow-listing[data-state="breach"] .eu-flow-listing-box {
+      animation: eu-flow-frame-hit 100ms steps(1, end);
+    }
+
+    .eu-flow .eu-flow-packet {
+      stroke: var(--eu-flow-strike);
+      stroke-width: 3;
+      stroke-dasharray: 0.14 1.2;
+      stroke-dashoffset: 0.14;
+      filter: drop-shadow(0 0 3px var(--eu-flow-red-glow));
+      opacity: 0;
+      pointer-events: none;
+      animation: eu-flow-packet var(--eu-flow-travel, 200ms) linear;
+    }
+    .eu-flow .eu-flow-packet[data-weight="3"] { stroke-width: 5; }
+    .eu-flow .eu-flow-packet[data-dir="rev"] { animation-name: eu-flow-packet-rev; }
+
+    .eu-flow-lines {
+      position: relative;
+      overflow: hidden;
+    }
+    .eu-flow-lines::after {
+      content: "";
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      top: 0;
+      height: 2px;
+      background: var(--eu-flow-strike);
+      box-shadow: 0 0 6px var(--eu-flow-strike);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .eu-flow-listing[data-state="breach"] .eu-flow-lines::after {
+      animation: eu-flow-scan calc(var(--eu-flow-count) * var(--eu-flow-scan)) linear;
+    }
+    .eu-flow-listing[data-state="breach"] .eu-flow-lines-roll {
+      animation: eu-flow-roll calc(var(--eu-flow-count) * var(--eu-flow-scan)) steps(12, end) both;
+    }
+    .eu-flow-listing[data-state="breach"] .eu-flow-line {
+      animation: eu-flow-line-fall 1ms steps(1, end) calc(var(--l) * var(--eu-flow-scan)) both;
+    }
+
+    .eu-flow[data-still] :is(.eu-flow-cell, .eu-flow-column, .eu-flow-listing-box, .eu-flow-lines-roll, .eu-flow-line),
+    .eu-flow[data-still] .eu-flow-lines::after {
+      animation: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .eu-flow-row[data-state="breach"] .eu-flow-cell,
+      .eu-flow-stack:not([data-hot="none"]) .eu-flow-column,
+      .eu-flow-listing[data-state="breach"] :is(.eu-flow-listing-box, .eu-flow-lines-roll, .eu-flow-line),
+      .eu-flow-listing[data-state="breach"] .eu-flow-lines::after,
+      .eu-flow .eu-flow-packet,
+      .eu-flow .eu-flow-packet[data-dir="rev"] {
+        animation: none;
+      }
+    }
+
+  }
+
+  /* keyframes sit at the layer top level: nested in a rule they are invalid */
+  @keyframes eu-flow-strike {
+    0%, 100% { background: var(--eu-flow-strike); box-shadow: 0 0 10px var(--eu-flow-strike); }
+  }
+
+  @keyframes eu-flow-frame-hit {
+    0%, 100% { border-color: var(--eu-flow-strike); box-shadow: 0 0 14px var(--eu-flow-strike); }
+  }
+
+  @keyframes eu-flow-packet {
+    from { opacity: 1; stroke-dashoffset: 0.14; }
+    to { opacity: 1; stroke-dashoffset: -1; }
+  }
+
+  @keyframes eu-flow-scan {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 1; transform: translateY(calc(var(--eu-flow-count) * var(--eu-flow-line))); }
+  }
+
+  @keyframes eu-flow-roll {
+    to { transform: translateY(calc(-12 * var(--eu-flow-line))); }
+  }
+
+  @keyframes eu-flow-line-fall {
+    from { color: var(--eu-flow-mint-ink); text-shadow: 0 0 2px var(--eu-flow-mint-glow); }
+  }
+
+  @keyframes eu-flow-packet-rev {
+    from { opacity: 1; stroke-dashoffset: -1; }
+    to { opacity: 1; stroke-dashoffset: 0.14; }
+  }
+}

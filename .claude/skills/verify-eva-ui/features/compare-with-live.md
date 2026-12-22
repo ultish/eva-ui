@@ -25,13 +25,15 @@ pnpm check:styles
 pnpm check:styles button
 pnpm check:styles button --update
 pnpm check:styles sync-block offset-strips
+pnpm check:styles topo-map
+node scripts/check-gaps.mjs
 ```
 
 - Ends with `styles: ok` and exit status 0. It exits 1 when a computed value differs from `fixtures/style/oracle/<component>.json`.
 - It exits 1 with `no oracle` until you run `--update` for a new component.
 - One headless Chrome per theme, with two iframes (reference CSS and compiled demo CSS). `--serial` runs one browser at a time. Themes `eva-original`, `eva-modern`, `eva-mono`, viewports 1440 and 390 with touch. Focus comes from real Tab presses. Reduced motion is emulated, and the resting read is pinned to `prefers-reduced-motion: no-preference`.
 - `--update` rewrites the oracle and prints each gap in background colour and image, `color`, top border colour and width, radius, type (with `line-height`), padding, sizes (`min-height`, box height, and a part's `width`, `height` or `min-width`), `display`, opacity, shadow, focus, transform, `cursor`, `white-space`, row and column gap, `user-select`, touch action and tap highlight, press scale, transition and reduced motion. A gap is a difference to explain. The check itself fails only when a later run drifts from the committed oracle.
-- Covered now: `button`, `badge`, the form controls, and `alert`, `hazard`, `progress`, `tooltip`, `toast`, `dialog`, `alert-dialog`, `popover`, `dropdown`, `tabs`, `accordion`, `collapsible`, `card`, `table`, `stat`, `kbd`, `navbar`, `link`, `divider` (`docs/COVERAGE.md` §G), and the instruments `alert-flash`, `emergency-hex`, `emergency`, `countdown`, `connectors`, `sync-block`, `offset-strips` and `scope` (§H; `node scripts/check-gaps.mjs` fails when a gap those oracles hold has no row there, or a row's gap is gone). The whole run takes about 2 minutes (mouse press and reduced motion dominate). Parts with no counterpart in the reference are frozen, not compared, and the gaps left are listed with reasons in `docs/COVERAGE.md` §F. Add a component by appending to `fixtures/style/parts.mjs` (the class names have to appear in that file, or daisyUI omits the component CSS), then `--update`.
+- Covered now: `button`, `badge`, the form controls, and `alert`, `hazard`, `progress`, `tooltip`, `toast`, `dialog`, `alert-dialog`, `popover`, `dropdown`, `tabs`, `accordion`, `collapsible`, `card`, `table`, `stat`, `kbd`, `navbar`, `link`, `divider` (`docs/COVERAGE.md` §G), and the instruments `alert-flash`, `emergency-hex`, `emergency`, `countdown`, `connectors`, `sync-block`, `offset-strips`, `scope`, `topo-map` and `flow` (§H; `node scripts/check-gaps.mjs` fails when a gap those oracles hold has no row there, or a row's gap is gone). The whole run takes about 2 minutes (mouse press and reduced motion dominate). Parts with no counterpart in the reference are frozen, not compared, and the gaps left are listed with reasons in `docs/COVERAGE.md` §F. Add a component by appending to `fixtures/style/parts.mjs` (the class names have to appear in that file, or daisyUI omits the component CSS), then `--update`.
 - Before `compare` it prints one `time <phase>` line each for reading styles, Tab focus, mouse press and reduced motion: `total` is the sum over the six theme and width runs (themes run side by side), `longest run` the slowest single run. Mouse press and reduced motion dominate; `settle()` must not wait on scroll-driven animations (they never finish, and each wait cost the full 1s cap).
 - The reference page loads `evangelion-connectors.css`, which also holds Eva's phone and touch rules for tables, segmented controls and tabs, so those parts are read with them.
 - Both sides use the demo's bundled `@fontsource` faces. The reference variables are bound in `fixtures/style/reference-fonts.css`. A computed family name is what is compared. The loaded-face check stays in `pnpm screenshots`.
@@ -46,6 +48,48 @@ Badge differs only in `rowGap` and `columnGap`: `normal` in the reference, `8px`
 The form parts also read pseudo-elements, the range's shadow-tree track and thumb (through DevTools), fixed box sizes, and `scale` while the mouse holds a pressable part (`press`, `pressReduced`).
 
 The sync fixtures read a two-column plot grid at 1440px and a one-column grid with an 18px row gap at 390px. The standalone strips are 716px wide in the desktop pass and 342px wide in the compact pass. Both passes record the paint of the threshold edges, paired history strokes, and NOW tick and label. The [rendering tests](eva-ui.md) check the geometry and clip bindings in the Ember component.
+
+The Topo Map oracle reads the matrix, flat datum, zone labels and layer legend at both widths in all three themes. The matrix fixture includes the pinned callout and right-edge ruler. The flat fixture includes the canvas box over which WebGL draws the level grid and frame. The legend fixture reads the panel and an item, swatch and label in each swatch tone. The status fixture reads the load status line. Further specimens read the header strip and badges, the readout panel, footer, fallback and the fullscreen dialog with its backdrop. The zones fixture reads a label in each of the five tones; the [rendering tests](eva-ui.md) read the zone tint itself. After updating the oracle, run `node scripts/check-gaps.mjs`. It ends with `gaps: ok` when every emitted gap has a reason in §H of `docs/COVERAGE.md` and every row still matches a gap.
+
+### The check ends after its verdict
+
+Run it alone: it edits the button oracle, puts it back, and shares the style build directory.
+
+```sh
+node --test scripts/check-styles.test.mjs
+git diff --exit-code -- fixtures/style/oracle/button.json
+```
+
+- Ends with `pass 5`, `fail 0` and exit status 0, in under a minute. Output is piped.
+- In the default and `--serial` modes, three runs of `button` each end with `styles: ok` as the last line and exit 0 within 10 seconds of it, and so does one run with a live child process left open.
+- With that child open, a drifted oracle still prints `styles: failed` with its differences and exits 1, and `--update` writes the oracle back byte for byte and exits 0.
+
+### Logic Flow
+
+Run the Flow comparison and regenerate the oracle with the same browser.
+
+```sh
+set -eu
+out=${YAGURA_EVIDENCE:-$(mktemp -d)}
+pnpm check:styles flow --update >"$out/flow-update.log" 2>&1 ||
+  { cat "$out/flow-update.log"; exit 1; }
+test "$(tail -n 1 "$out/flow-update.log")" = 'styles: ok'
+git diff --exit-code -- fixtures/style/oracle/flow.json
+pnpm check:styles flow >"$out/flow-styles.log" 2>&1 ||
+  { cat "$out/flow-styles.log"; exit 1; }
+cat "$out/flow-styles.log"
+test "$(tail -n 1 "$out/flow-styles.log")" = 'styles: ok'
+node scripts/check-gaps.mjs >"$out/flow-gaps.log"
+cat "$out/flow-gaps.log"
+grep -q '^gaps: ok ' "$out/flow-gaps.log"
+```
+
+The fixture waits for finite motion to finish before it reads the breached
+cell. Its settled paint differs from the white strike frame. It compares
+both cell states, the stack frame and tag rule, three weights of each edge
+state, listing paint and timing, and the controls. The gap validator checks
+that each Flow property difference has a reason in `docs/COVERAGE.md` §H and
+that each documented property still differs.
 
 ## Driving the manual live comparison
 
@@ -94,7 +138,7 @@ It ends with `canvases: ok` and exit status 0. It checks, in all three themes, t
 
 In Modern and Mono the Waveform card's title is about 4px wider with bundled Geist, so at exactly live's width the demo's readout wraps under the title while live has under 3px to spare; `canvases.mjs` gives the demo card those 4px.
 
-These components have their parts built in (the `PARTS` table in `scripts/screenshots.mjs`): `button`, `area-chart`, `bar-chart`, `line-chart`, `hex-field`, `waveform`, `connectors`, `meter`, `level-bars`, `phase-plot`, `scope`, `offset-strips`, `sync-block`, `system-map`, `topo-map`, `stat-tile` and `status-plate`. Logic Flow is not in the demo yet, so it has no entry; add one to `PARTS` and a note here when it lands. For any other component, name one pair of selectors:
+These components have their parts built in (the `PARTS` table in `scripts/screenshots.mjs`): `button`, `area-chart`, `bar-chart`, `line-chart`, `hex-field`, `waveform`, `connectors`, `meter`, `level-bars`, `phase-plot`, `scope`, `offset-strips`, `sync-block`, `system-map`, `topo-map`, `stat-tile` and `status-plate`. Flow also has an entry for settled cells and edges, stack frames and tags, listings, and the gallery controls. For any other component, name one pair of selectors:
 
 ```sh
 pnpm screenshots badge --out "$DIR" --live '.eu-badge' --demo '.badge'

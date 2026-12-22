@@ -3,6 +3,8 @@ import {
   CAM_FOV_DEG,
   DEG,
   HALF,
+  LAYER_FRAG,
+  LAYER_VERT,
   MAX_PITCH,
   MAX_SPIKES,
   MAX_ZONES,
@@ -14,6 +16,7 @@ import {
   TAN_HALF_V,
   VIEW_ANGLES,
   ZONE_SDF_SIZE,
+  bakeZoneSdfBuffers,
   buildFootprintReticle,
   buildMarkerGeometry,
   buildSpikeGaugeGeometry,
@@ -22,8 +25,10 @@ import {
   evalSpikesAt,
   setSrgbVec3,
   spikeEruptionCurve,
+  type LayerStack,
   type NormalizedSpike,
   type ResolvedSurface,
+  type ResolvedZone,
   type TopoSkin,
   type TopoTone,
   type TopoViewPreset,
@@ -53,6 +58,8 @@ export interface EngineScene {
   spikes: NormalizedSpike[];
   markers: EngineMarker[];
   showMarkers: boolean;
+  zones: ResolvedZone[];
+  stack: LayerStack;
   autoRotate: boolean | number;
   yaw: number;
   pitch?: number;
@@ -65,6 +72,7 @@ export interface EngineHost {
   callout: () => HTMLElement | null;
   leader: () => SVGPathElement | null;
   markerButtons: () => Map<string, HTMLElement>;
+  zoneLabels: () => Map<string, HTMLElement>;
   /** hover or pinned marker whose callout is open */
   tipId: () => string | null;
   pinnedId: () => string | null;
@@ -90,14 +98,14 @@ export function readTopoSkin(element: Element): TopoSkin {
     floorTint: t('floor-tint'),
     lineLow: t('line-low'),
     lineHigh: t('line-low'),
-    lineMajor: t('line-low'),
+    lineMajor: t('line-major'),
     gridMajor: t('grid-major'),
     gridTick: t('grid-tick'),
     frame: t('frame'),
-    heatLow: t('bg'),
-    heatMid: t('bg'),
-    heatHigh: t('bg'),
-    stackGrid: t('grid-tick'),
+    heatLow: t('heat-low'),
+    heatMid: t('heat-mid'),
+    heatHigh: t('heat-high'),
+    stackGrid: t('stack-grid'),
     carto: {
       bedDark: t('carto-bed-dark'),
       bedMid: t('carto-bed-mid'),
@@ -137,11 +145,16 @@ export class TopoEngine {
   private terrainGroup = new THREE.Group();
   private overlayGroup = new THREE.Group();
   private gaugeGroup = new THREE.Group();
+  private layerGroup = new THREE.Group();
+  private layerDisposables: Disposable[] = [];
   private disposables: Disposable[] = [];
   private overlayDisposables: Disposable[] = [];
   private frameMat: THREE.LineBasicMaterial | null = null;
   private terrainMat!: THREE.ShaderMaterial;
+  /** Signed distances to the zone edges: zones 0-3 in the first texture's channels, 4-7 in the second's. */
   private zoneTextures: THREE.DataTexture[] = [];
+  private zoneAnchors = new Map<string, THREE.Vector3>();
+  private zoneLabelState = new WeakMap<HTMLElement, string>();
   private uniforms!: Record<string, { value: any }>;
   private spikePos = Array.from({ length: MAX_SPIKES }, () => new THREE.Vector4());
   private spikeParams = Array.from({ length: MAX_SPIKES }, () => new THREE.Vector4(0.78, 1, 0, 0));
@@ -198,10 +211,11 @@ export class TopoEngine {
     this.camera.updateProjectionMatrix();
     this.skin = readTopoSkin(stage);
 
-    // The shader declares two zone SDF samplers; zones are not drawn yet, so both stay empty.
-    const blank = () => {
-      const tex = new THREE.DataTexture(new Uint16Array(4 * 4), 2, 2, THREE.RGBAFormat, THREE.HalfFloatType);
-      tex.needsUpdate = true;
+    const zoneTexture = () => {
+      const tex = new THREE.DataTexture(
+        new Uint16Array(ZONE_SDF_SIZE * ZONE_SDF_SIZE * 4), ZONE_SDF_SIZE, ZONE_SDF_SIZE, THREE.RGBAFormat, THREE.HalfFloatType,
+      );
+      tex.magFilter = tex.minFilter = THREE.LinearFilter;
       this.zoneTextures.push(tex);
       return tex;
     };
@@ -220,17 +234,16 @@ export class TopoEngine {
       uShowFrame: { value: 0 }, uAlpha: { value: 1 }, uPlaneHalf: { value: new THREE.Vector2(HALF, HALF) },
       uReliefScale: { value: RELIEF_UNIT }, uSpikeCount: { value: 0 }, uSpikePos: { value: this.spikePos },
       uSpikeParams: { value: this.spikeParams }, uSpikeBlend: { value: 0 },
-      uZoneCount: { value: 0 }, uZoneSdfA: { value: blank() }, uZoneSdfB: { value: blank() },
+      uZoneCount: { value: 0 }, uZoneSdfA: { value: zoneTexture() }, uZoneSdfB: { value: zoneTexture() },
       uZoneStyle: { value: zoneStyle }, uZoneContour: { value: zoneContour },
     };
-    void ZONE_SDF_SIZE;
     this.terrainMat = new THREE.ShaderMaterial({
       vertexShader: SURFACE_VERT,
       fragmentShader: SURFACE_FRAG,
       uniforms: this.uniforms,
       side: THREE.DoubleSide,
     });
-    this.scene.add(this.terrainGroup, this.overlayGroup, this.gaugeGroup);
+    this.scene.add(this.terrainGroup, this.layerGroup, this.overlayGroup, this.gaugeGroup);
 
     this.applyScene(scene, true);
     this.snapCamera(true);
@@ -305,6 +318,12 @@ export class TopoEngine {
     }
     this.rebuildTerrain();
     this.rebuildOverlay();
+    // applyTheme() builds the first stack, once there is a skin to colour it.
+    if (!first && prev.stack !== next.stack) this.rebuildLayers();
+    if (first || prev.zones !== next.zones) {
+      this.bakeZones();
+      this.styleZones();
+    }
     this.uniforms.uContourLevels!.value = next.contourLevels;
     this.uniforms.uWaterLevel!.value = next.waterLevel;
     this.uniforms.uShowFrame!.value = next.frame ? 1 : 0;
@@ -321,7 +340,9 @@ export class TopoEngine {
       next.yaw !== prev.yaw ||
       next.pitch !== prev.pitch ||
       next.halfW !== prev.halfW ||
-      next.halfD !== prev.halfD;
+      next.halfD !== prev.halfD ||
+      next.stack.layers.length > 0 !== prev.stack.layers.length > 0 ||
+      next.stack.ceiling !== prev.stack.ceiling;
     if (reframe) {
       this.view = view;
       this.snapCamera(false);
@@ -340,6 +361,23 @@ export class TopoEngine {
     if (this.failed || this.destroyed) return;
     this.rebuildOverlay();
     this.markDirty();
+  }
+
+  private bakeZones() {
+    const [a, b] = this.zoneTextures as [THREE.DataTexture, THREE.DataTexture];
+    bakeZoneSdfBuffers(this.cfg.zones, a.image.data as Uint16Array, b.image.data as Uint16Array);
+    a.needsUpdate = b.needsUpdate = true;
+  }
+
+  private styleZones() {
+    const { zones } = this.cfg;
+    const u = this.uniforms;
+    u.uZoneCount!.value = zones.length;
+    zones.forEach((z, i) => {
+      const c = new THREE.Color(z.color ?? this.skin.tones[z.tone ?? 'red']);
+      u.uZoneStyle!.value[i].set(c.r, c.g, c.b, z.opacity);
+      u.uZoneContour!.value[i] = z.contourAware ? 1 : 0;
+    });
   }
 
   private rebuildTerrain() {
@@ -390,8 +428,9 @@ export class TopoEngine {
     this.overlayDisposables = [];
     this.rotating = [];
     this.anchors.clear();
+    this.zoneAnchors.clear();
     this.markerStyle.clear();
-    const { surface: surf, halfW: hw, halfD: hd, relief: rel, spikes, markers, showMarkers, elevSpan } = this.cfg;
+    const { surface: surf, halfW: hw, halfD: hd, relief: rel, spikes, markers, showMarkers, zones, elevSpan } = this.cfg;
     const s = this.skin;
     const pinId = this.host.pinnedId();
     const altToWorld = (alt: number) => (alt / elevSpan) * RELIEF_UNIT * rel * 1.15;
@@ -443,6 +482,13 @@ export class TopoEngine {
       }
     }
 
+    for (const z of zones) {
+      const wx = z.px * hw;
+      const wz = z.pz * hd;
+      const y = surf.normAt(z.px, z.pz) * RELIEF_UNIT * rel + evalSpikesAt(wx, wz, spikes, 1);
+      this.zoneAnchors.set(z.key, new THREE.Vector3(wx, y + 0.18, wz));
+    }
+
     for (const sp of spikes) {
       if (!sp.gauge) continue;
       const baseY = surf.normAt(sp.wx / hw, sp.wz / hd) * RELIEF_UNIT * rel;
@@ -452,6 +498,97 @@ export class TopoEngine {
       this.gaugeGroup.add(new THREE.LineSegments(geo, mat));
       this.overlayDisposables.push(geo, mat);
     }
+  }
+
+  // ---- stacked layers --------------------------------------------------
+
+  private disposeLayers() {
+    this.layerGroup.clear();
+    for (const d of this.layerDisposables) d.dispose();
+    this.layerDisposables = [];
+  }
+
+  private rebuildLayers() {
+    this.disposeLayers();
+    const { stack, halfW: hw, halfD: hd } = this.cfg;
+    const s = this.skin;
+    if (!stack.layers.length) return;
+
+    stack.layers.forEach(({ layer, surface, y }, idx) => {
+      const scale = layer.scale ?? (layer.kind === 'grid' ? 0.9 : 1.0);
+      const relief = layer.relief ?? 0;
+      const sub = layer.kind === 'grid' && relief === 0 ? 2 : 84;
+      const planeW = hw * 2 * scale;
+      const planeD = hd * 2 * scale;
+      const geo = new THREE.PlaneGeometry(planeW, planeD, sub, sub);
+      geo.rotateX(-Math.PI / 2);
+      const pos = geo.attributes.position as THREE.BufferAttribute;
+      const norm = new Float32Array(pos.count);
+      for (let i = 0; i < pos.count; i++) {
+        const h = surface.normAt(pos.getX(i) / (planeW / 2), pos.getZ(i) / (planeD / 2));
+        norm[i] = h;
+        if (relief > 0) pos.setY(i, h * relief);
+      }
+      geo.setAttribute('aNormH', new THREE.BufferAttribute(norm, 1));
+
+      let low = new THREE.Color(s.heatLow);
+      let mid = new THREE.Color(s.heatMid);
+      let high = new THREE.Color(s.heatHigh);
+      if (layer.color) {
+        const custom = new THREE.Color(layer.color);
+        low = custom.clone().multiplyScalar(0.24);
+        mid = custom.clone();
+        high = custom.clone().offsetHSL(0, 0, 0.18);
+      } else if (layer.kind === 'grid') {
+        const base = layer.tone ? s.tones[layer.tone] : s.stackGrid;
+        low = new THREE.Color(base);
+        mid = new THREE.Color(base);
+        high = new THREE.Color(base).offsetHSL(0, 0, 0.14);
+      } else if (layer.kind !== 'heatmap') {
+        const base = layer.tone ? s.tones[layer.tone] : s.lineMajor;
+        low = new THREE.Color(base).multiplyScalar(0.45);
+        mid = new THREE.Color(base);
+        high = new THREE.Color(base).offsetHSL(0, 0, 0.15);
+      } else if (layer.tone && layer.tone !== 'amber') {
+        const base = new THREE.Color(s.tones[layer.tone]);
+        low = base.clone().multiplyScalar(0.18);
+        mid = base.clone().multiplyScalar(0.75);
+        high = base.clone().offsetHSL(0, 0, 0.22);
+      }
+
+      const mat = new THREE.ShaderMaterial({
+        vertexShader: LAYER_VERT,
+        fragmentShader: LAYER_FRAG,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        uniforms: {
+          uLayerKind: { value: layer.kind === 'heatmap' ? 0 : layer.kind === 'grid' ? 1 : 2 },
+          uColLow: { value: low },
+          uColMid: { value: mid },
+          uColHigh: { value: high },
+          uDensity: { value: layer.density ?? (layer.kind === 'grid' ? 8 : layer.kind === 'heatmap' ? 18 : 16) },
+          uOpacity: { value: layer.opacity ?? (layer.kind === 'heatmap' ? 0.76 : layer.kind === 'grid' ? 0.68 : 0.7) },
+        },
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.y = y;
+      if (layer.tilt) mesh.rotation.x = layer.tilt * DEG;
+      mesh.renderOrder = 2 + idx;
+      this.layerGroup.add(mesh);
+      this.layerDisposables.push(geo, mat);
+    });
+
+    // dashed rails tie the corners of the stack to the datum
+    const top = Math.max(...stack.layers.map((l) => l.y));
+    const corners: [number, number][] = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
+    const railGeo = new THREE.BufferGeometry();
+    railGeo.setAttribute('position', new THREE.Float32BufferAttribute(corners.flatMap(([x, z]) => [x, 0, z, x, top, z]), 3));
+    const railMat = new THREE.LineDashedMaterial({ color: new THREE.Color(s.frame), dashSize: 0.14, gapSize: 0.14, transparent: true, opacity: 0.34 });
+    const rails = new THREE.LineSegments(railGeo, railMat);
+    rails.computeLineDistances();
+    this.layerGroup.add(rails);
+    this.layerDisposables.push(railGeo, railMat);
   }
 
   // ---- theme -----------------------------------------------------------
@@ -486,6 +623,8 @@ export class TopoEngine {
     setSrgbVec3(u.uRegTick!.value, s.carto.regTick);
     u.uGrainTint!.value.set(...s.carto.grainTint);
     u.uCartoParams!.value.set(...s.carto.params);
+    this.styleZones();
+    this.rebuildLayers();
     this.frameMat?.color.set(s.frame);
     this.host.canvas.dataset.skin = s.bg;
   }
@@ -496,27 +635,40 @@ export class TopoEngine {
     return Math.max(0.65, this.w / Math.max(1, this.h));
   }
 
-  private maxDist() {
-    return computeMaxDist(this.cam.goalPitch, this.aspect(), false, 0, this.cfg.halfW, this.cfg.halfD);
+  /** Zoom-out bound; a visible stack widens it, except looking straight down. */
+  private maxDist(pitch = this.cam.goalPitch, aspect = this.aspect()) {
+    const { stack, halfW, halfD } = this.cfg;
+    const layered = stack.layers.length > 0 && this.view !== 'top';
+    return computeMaxDist(pitch, aspect, layered, stack.ceiling, halfW, halfD);
   }
 
   private snapCamera(initial: boolean) {
     const preset = VIEW_ANGLES[this.view];
+    const { ceiling, layers } = this.cfg.stack;
+    const layered = layers.length > 0;
     const c = this.cam;
-    const pitch = Math.max(MIN_PITCH, Math.min(MAX_PITCH, (this.cfg.pitch ?? preset.pitch) * DEG));
-    const maxD = computeMaxDist(pitch, this.aspect(), false, 0, this.cfg.halfW, this.cfg.halfD);
+    const degrees = this.cfg.pitch ?? (layered && this.view === '3d' ? 26 : preset.pitch);
+    const pitch = Math.max(MIN_PITCH, Math.min(MAX_PITCH, degrees * DEG));
+    const maxD = this.maxDist(pitch);
+    let targetY = preset.targetY;
+    let dist = preset.dist;
+    if (layered && this.view === 'stack') {
+      targetY = ceiling * 0.48;
+      dist = Math.max(preset.dist, 9.2 + ceiling * 1.15);
+    } else if (layered && this.view === '3d') {
+      targetY = ceiling * 0.44;
+      dist = Math.max(9.8, 8.2 + ceiling * 1.08);
+    } else if (layered && this.view === 'low') {
+      targetY = ceiling * 0.36;
+      dist = 8.6 + ceiling * 0.96;
+    }
+    const top = this.view === 'top';
     c.goalPitch = pitch;
     c.goalTargetX = 0;
     c.goalTargetZ = 0;
-    if (this.view === 'top') {
-      c.goalYaw = 0;
-      c.goalTargetY = 0;
-      c.goalDist = Math.max(MIN_DIST, maxD);
-    } else {
-      c.goalYaw = this.cfg.yaw * DEG;
-      c.goalTargetY = preset.targetY;
-      c.goalDist = Math.max(MIN_DIST, Math.min(maxD, preset.dist));
-    }
+    c.goalYaw = top ? 0 : this.cfg.yaw * DEG;
+    c.goalTargetY = top ? 0 : targetY;
+    c.goalDist = Math.max(MIN_DIST, top ? maxD : Math.min(maxD, dist));
     if (initial) {
       c.yaw = c.goalYaw; c.pitch = c.goalPitch; c.dist = c.goalDist;
       c.targetX = c.goalTargetX; c.targetY = c.goalTargetY; c.targetZ = c.goalTargetZ;
@@ -548,7 +700,7 @@ export class TopoEngine {
     c.lastY = e.clientY;
     const { halfW, halfD } = this.cfg;
     const aspect = this.w / Math.max(1, this.h);
-    const maxD = computeMaxDist(c.goalPitch, aspect, false, 0, halfW, halfD);
+    const maxD = this.maxDist(c.goalPitch, aspect);
     if (c.dragMode === 'pan') {
       const panScale = (c.goalDist * 2 * TAN_HALF_V) / Math.max(1, this.h);
       const panRight = -dx * panScale;
@@ -561,7 +713,7 @@ export class TopoEngine {
     } else {
       c.goalYaw -= dx * 0.0075;
       c.goalPitch = Math.max(MIN_PITCH, Math.min(MAX_PITCH, c.goalPitch + dy * 0.0065));
-      const next = computeMaxDist(c.goalPitch, aspect, false, 0, halfW, halfD);
+      const next = this.maxDist(c.goalPitch, aspect);
       c.goalDist = Math.max(MIN_DIST, Math.min(next, c.goalDist));
     }
     this.markDirty();
@@ -626,7 +778,7 @@ export class TopoEngine {
 
     const aspect = this.w / Math.max(1, this.h);
     c.goalPitch = Math.max(MIN_PITCH, Math.min(MAX_PITCH, c.goalPitch));
-    const maxD = computeMaxDist(c.goalPitch, aspect, false, 0, hw, hd);
+    const maxD = this.maxDist(c.goalPitch, aspect);
     c.goalDist = Math.max(MIN_DIST, Math.min(maxD, c.goalDist));
     const [limX, limZ] = computePanLimit(c.goalDist, maxD, aspect, hw, hd);
     c.goalTargetX = Math.max(-limX, Math.min(limX, c.goalTargetX));
@@ -725,6 +877,17 @@ export class TopoEngine {
       const next = `AZM ${String(azm).padStart(3, '0')}° · ELV ${String(Math.round(c.pitch / DEG)).padStart(2, '0')}°`;
       if (next !== this.lastTel) { this.lastTel = next; tel.textContent = next; }
     }
+    host.zoneLabels().forEach((label, key) => {
+      const anchor = this.zoneAnchors.get(key);
+      if (!anchor) return;
+      const pt = this.project(anchor);
+      const onStage = pt.inFront && pt.x > 16 && pt.x < w - (host.hasRuler() ? 76 : 16) && pt.y > 14 && pt.y < h - 14;
+      const next = onStage ? `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -50%)` : '0';
+      if (this.zoneLabelState.get(label) === next) return;
+      this.zoneLabelState.set(label, next);
+      label.style.opacity = onStage ? '1' : '0';
+      if (onStage) label.style.transform = next;
+    });
     const tipId = host.tipId();
     let sel: { x: number; y: number } | null = null;
     if (this.cfg.showMarkers) {
@@ -790,6 +953,7 @@ export class TopoEngine {
     this.terrainGroup.clear();
     this.overlayGroup.clear();
     this.gaugeGroup.clear();
+    this.disposeLayers();
     for (const d of this.disposables) d.dispose();
     for (const d of this.overlayDisposables) d.dispose();
     for (const t of this.zoneTextures) t.dispose();

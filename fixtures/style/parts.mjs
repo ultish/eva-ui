@@ -490,7 +490,7 @@ const SURFACES = [
 // Only the marked element may take Tab: the loop in check-styles has a fixed budget.
 const quiet = (html) =>
   html.replace(/<button\b[^>]*>|<[^>]*tabindex="0"[^>]*>/g, (tag) => (tag.includes(' %') ? tag : tag.replace(/ tabindex="0"/, '').replace(/^<(\w+)/, '<$1 tabindex="-1"')));
-const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'scope'].map((n) => `[data-component="${n}"]`).join(', ');
+const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'scope', 'topo-map'].map((n) => `[data-component="${n}"]`).join(', ');
 // Scoped to these components, so the other oracles read what they read before.
 // The page's reset: border-box, buttons inherit type. The reference page also has the
 // browser's 8px body margin, which the demo's reset removes; undo it there so a width in
@@ -927,7 +927,371 @@ const SCOPE = {
   }).map(([part, props]) => ({ part, props })),
 };
 
-const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS, SCOPE];
+const FLOW_PARTS = [];
+const FLOW_FRAME = '<div class="eu-flow-demo"><div class="eu-flow" data-interactive style="height: 240px">';
+const FLOW_REFERENCE_RESET = `<style>
+  [data-component="flow"] { margin-inline: -8px; }
+  [data-component="flow"] *, [data-component="flow"] *::before, [data-component="flow"] *::after { box-sizing: border-box; }
+  @layer xyflow {
+    [data-component="flow"] .react-flow__viewport { position: absolute; inset: 0; }
+    [data-component="flow"] .react-flow__node { position: absolute; user-select: none; }
+    [data-component="flow"] .react-flow__controls-button { display: flex; align-items: center; justify-content: center; user-select: none; }
+    [data-component="flow"] .react-flow__controls-button svg { width: 100%; }
+    [data-component="flow"] .react-flow__handle { position: absolute; }
+    [data-component="flow"] .react-flow__handle-left { top: 50%; left: 0; }
+    [data-component="flow"] .react-flow__handle-right { top: 50%; right: 0; }
+  }
+</style>`;
+const flowPart = (name, markup, props, options = {}) => {
+  const html = markup.includes('eu-flow-demo') ? markup : FLOW_FRAME + markup + '</div></div>';
+  FLOW_PARTS.push(part(name,
+    FLOW_REFERENCE_RESET + html,
+    html.replace('class="eu-flow-cell"', 'class="eu-flow-cell" role="switch" tabindex="-1" aria-checked="false"'),
+    { props, ...options },
+  ));
+};
+const FLOW_BOX = [...BOX, ...POS, ...FLEX, 'top', 'bottom', 'left', 'right',
+  'borderTopStyle', 'borderRightStyle', 'borderRightWidth', 'borderRightColor', 'borderLeftWidth', 'borderLeftColor', 'borderLeftStyle', 'marginTop',
+  'marginBottom', 'marginLeft', 'marginRight', 'flexShrink'];
+const FLOW_TEXT = ['textShadow', 'textAlign', 'textDecorationLine',
+  'textDecorationThickness', 'textUnderlineOffset'];
+const FLOW_STROKE = ['stroke', 'strokeWidth', 'strokeLinecap', 'strokeDasharray', 'strokeDashoffset', 'fill', 'filter'];
+flowPart('frame', '<div class="eu-flow-demo"><div class="eu-flow" data-interactive style="height: 240px" %></div></div>',
+  [...FLOW_BOX, 'backgroundImage']);
+flowPart('vignette', '<div class="eu-flow" %></div>',
+  [...POS, 'backgroundImage', 'content', 'display'], { pseudo: { reference: '::after', demo: '::after' } });
+for (const state of ['ok', 'breach']) {
+  const stack = (partName) => {
+    const mark = (name) => partName === name ? ' %' : '';
+    return `<div class="react-flow" style="position:relative;width:100%;height:100%"><div class="react-flow__viewport"><div class="react-flow__node">
+      <div class="eu-flow-stack" data-size="md" data-hot="${state === 'ok' ? 'none' : 'all'}"
+        style="--eu-flow-pitch:17px;--eu-flow-gap:3px;--eu-flow-gutter:38px;--eu-flow-cellw:56px"${mark('stack')}>
+        <div class="eu-flow-body"${mark('body')}>
+          <div class="eu-flow-gutter"${mark('gutter')}><span class="eu-flow-tag" style="top:0"${mark('tag')}>A-1</span></div>
+          <div class="eu-flow-column"${mark('column')}></div>
+          <div class="eu-flow-rows"><div class="eu-flow-row" data-state="${state}"${mark('row')}>
+            <span class="eu-flow-row-gutter"${mark('row-gutter')}></span>
+            <span class="eu-flow-cell"${mark('cell')}></span><span class="eu-flow-label"${mark('label')}>cmpwrd</span>
+          </div></div>
+        </div><div class="eu-flow-name"${mark('name')}>KRsys</div>
+      </div></div></div></div>`;
+  };
+  for (const name of ['stack', 'body', 'gutter', 'tag', 'column', 'row', 'row-gutter', 'cell', 'label', 'name']) {
+    flowPart(`${name}-${state}`, stack(name), [...FLOW_BOX, ...FLOW_TEXT, ...ANIM]);
+  }
+  if (state === 'ok') {
+    flowPart('tag-rule', stack('tag'), [...FLOW_BOX, 'content'], {
+      pseudo: { reference: '::after', demo: '::after' },
+    });
+  }
+  const listing = (partName) => {
+    const mark = (name) => partName === name ? ' %' : '';
+    return `<div class="eu-flow-listing" data-state="${state}" style="--eu-flow-line:10px;--eu-flow-side:120px"${mark('listing')}>
+      <div class="eu-flow-listing-title"${mark('title')}>Q-prog</div>
+      <div class="eu-flow-listing-main"${mark('listing-main')}>
+        <div class="eu-flow-listing-side" style="width:120px;height:30px"${mark('listing-side')}>
+          <div class="eu-flow-section" style="top:0"${mark('section')}>
+            <span class="eu-flow-section-label"${mark('section-label')}>regbl_0a</span>
+            <span class="eu-flow-section-row"${mark('section-row')}>jzpara_k_c</span>
+          </div></div>
+        <div class="eu-flow-listing-box" style="width:222px"${mark('listing-box')}>
+          <div class="eu-flow-lines" style="height:30px;--eu-flow-count:3"${mark('lines')}>
+            <div class="eu-flow-lines-roll"${mark('roll')}>
+              <div class="eu-flow-line" style="--l:1"${mark('line')}>07 1B JMP.A</div>
+            </div></div>
+          <span class="eu-flow-port" style="top:10px"${mark('port')}></span>
+        </div></div></div>`;
+  };
+  const names = state === 'ok'
+    ? ['listing', 'title', 'listing-main', 'listing-side', 'section', 'section-label', 'section-row', 'listing-box', 'lines', 'roll', 'line', 'port']
+    : ['title', 'listing-box', 'roll', 'line'];
+  for (const name of names) {
+    flowPart(`${name}-${state}`, listing(name), [...FLOW_BOX, ...FLOW_TEXT, ...ANIM, 'transform']);
+  }
+  if (state === 'breach') {
+    flowPart('scan', listing('lines'), [...FLOW_BOX, ...ANIM, 'content', 'transform'], {
+      pseudo: { reference: '::after', demo: '::after' },
+    });
+  }
+  for (const weight of [1, 2, 3]) {
+    flowPart(`edge-${state}-${weight}`, `<svg width="200" height="20"><path class="eu-flow-edge"
+      data-state="${state}" data-weight="${weight}" d="M2 10h196" fill="none" %></path></svg>`, FLOW_STROKE);
+  }
+}
+for (const dir of ['fwd', 'rev']) {
+  flowPart(`packet-${dir}`, `<svg width="200" height="20"><path class="eu-flow-packet"
+    style="--eu-flow-travel:200ms" data-dir="${dir}" data-weight="3" d="M2 10h196" pathLength="1" fill="none" %></path></svg>`,
+    [...FLOW_STROKE, ...ANIM]);
+}
+for (const [name, variant, disabled] of [
+  ['intrude', 'emergency', false], ['purge', 'nominal', false], ['purge-disabled', 'nominal', true], ['fit', 'secondary', false],
+]) {
+  const label = name.split('-')[0].toUpperCase();
+  const state = disabled ? 'disabled' : '';
+  FLOW_PARTS.push(part(name,
+    `<button class="eu-btn" data-variant="${variant}" ${state} %>${label}</button>`,
+    `<button class="btn btn-sm btn-${variant}" ${state} %>${label}</button>`,
+    { focus: !disabled, press: !disabled, props: [...FLOW_BOX, 'touchAction', 'webkitTapHighlightColor'] },
+  ));
+}
+// Links leave from the handles, so their offsets are where each line starts.
+const FLOW_HANDLE = [...POS, 'top', 'right', 'bottom', 'left', 'width', 'boxHeight', 'transform', 'opacity'];
+for (const [name, markup] of [
+  ['handle-right', '<div class="eu-flow-row" style="--eu-flow-pitch:17px;--eu-flow-gap:3px"><span class="eu-flow-label">cmpwrd<span class="react-flow__handle react-flow__handle-right eu-flow-handle" %></span></span></div>'],
+  ['handle-left', '<div class="eu-flow-row" style="--eu-flow-pitch:17px;--eu-flow-gap:3px"><span class="react-flow__handle react-flow__handle-left eu-flow-handle" %></span></div>'],
+  ['handle-port', '<span class="eu-flow-port" style="top:10px"><span class="react-flow__handle react-flow__handle-left eu-flow-handle" %></span></span>'],
+]) flowPart(name, markup, FLOW_HANDLE);
+// A cell the keyboard can reach: the same switch on both sides.
+const focusCell = FLOW_FRAME +
+  '<div style="--eu-flow-pitch:17px;--eu-flow-gap:3px;--eu-flow-cellw:56px"><span class="eu-flow-cell" role="switch" tabindex="0" aria-checked="false" style="display:block" %></span></div></div></div>';
+FLOW_PARTS.push(part('cell-focus', FLOW_REFERENCE_RESET + focusCell, focusCell,
+  { focus: true, props: [...FLOW_BOX, 'touchAction', 'webkitTapHighlightColor'] }));
+const cameraButton = (inner, button = '') =>
+  `<div class="eu-flow-controls react-flow__controls"><button class="react-flow__controls-button" aria-label="Camera"${button}>${inner}</button></div>`;
+const cameraIcon = (mark = '') => `<svg viewBox="0 0 32 30"${mark}><path d="M0 0h32v30H0z"></path></svg>`;
+flowPart('zoom', cameraButton(cameraIcon(), ' %'), [...FLOW_BOX, 'transform'], { focus: true, press: true });
+flowPart('zoom-icon', cameraButton(cameraIcon(' %')), [...FLOW_BOX, 'maxWidth', 'maxHeight', 'fill']);
+const FLOW = { name: 'flow', parts: FLOW_PARTS };
+
+const TOPO_BOX = [...BOX, 'display'];
+const TOPO_POSITION = ['position', 'top', 'right', 'bottom', 'left'];
+const TOPO_BUTTON = [...TOPO_BOX, 'appearance', 'transitionTimingFunction', 'webkitTapHighlightColor', 'attr.aria-pressed'];
+
+function topoSpecimen(name, height) {
+  const matrix = name === 'matrix';
+  const mark = (part) => ` data-part="${name}-${part}"`;
+  const elevationTicks = ['+1,400M', '+1,000M', '+600M', '+200M', '-200M'];
+  const buttons = ['3D', 'TOP', 'LOW', '−', '+'].map((text, i) => {
+    const state = ['3d', 'top', 'low', 'zoom-out', 'zoom-in'][i];
+    const attrs = i < 3 ? `aria-pressed="${i === (matrix ? 1 : 0)}"` : 'style="padding: 6px 8px"';
+    return `<button class="eu-tm-view-btn" type="button" ${attrs}${mark(state)}>${text}</button>`;
+  }).join('');
+  return `<div class="eu-tm" data-interactive${mark('root')}>
+    <div class="eu-tm-stage" style="height: ${height}px"${mark('stage')}>
+      <canvas class="eu-tm-canvas" data-bloom aria-hidden="true"${mark('canvas')}></canvas>
+      <div class="eu-tm-floating-views" role="group" aria-label="Viewport controls"${mark('views')}>${buttons}</div>
+      <div class="eu-tm-hud" data-has-top-right${mark('hud')}>
+        <svg class="eu-tm-leader-svg" aria-hidden="true"${mark('leader')}>
+          <path class="eu-tm-leader-path" data-tone="${matrix ? 'amber' : 'red'}" style="opacity: ${matrix ? 1 : 0}"${mark('leader-path')}></path>
+        </svg>
+        ${matrix ? `<button class="eu-tm-hotspot" type="button" data-tone="amber" aria-label="NORTHEAST HIGH" aria-pressed="true" data-locked style="transform: translate(50px, 85px)"${mark('high')}>
+          <span class="eu-tm-brackets" aria-hidden="true"${mark('brackets')}></span>
+        </button>
+        <button class="eu-tm-hotspot" type="button" data-tone="mint" aria-label="SOUTHWEST LOW" aria-pressed="false" style="transform: translate(50px, 210px)" data-part="matrix-low-marker matrix-marker-ring" data-focus-part="matrix-low-marker"></button>
+        <div class="eu-tm-callout" data-tone="amber" data-pinned role="status" style="opacity: 1; transform: translate(90px, 85px)"${mark('callout')}>
+          <div class="eu-tm-callout-head"${mark('callout-head')}>
+            <span class="eu-tm-callout-name"${mark('callout-name')}>NORTHEAST HIGH</span>
+            <span class="eu-tm-callout-tag"${mark('callout-tag')}>PINNED</span>
+          </div>
+          <div class="eu-tm-callout-meta"${mark('callout-meta')}>GRID +0.25, -0.25 · VAL 1,400M</div>
+        </div>
+        <div class="eu-tm-ruler" aria-hidden="true"${mark('ruler')}>${elevationTicks.map((tick, i) => {
+          const read = i === 0 ? mark : () => '';
+          return `<div class="eu-tm-ruler-tick"${read('tick')}><span class="eu-tm-ruler-bar"${read('bar')}></span><span class="eu-tm-ruler-val"${read('value')}>${tick}</span></div>`;
+        }).join('')}</div>` : `<div class="eu-tm-callout" data-tone="red" role="status" style="opacity: 0"${mark('callout')}></div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+const TOPO_ZONE_TONES = ['red', 'amber', 'yellow', 'mint', 'blue'];
+const TOPO_ZONES = `<div class="eu-tm">
+  <div class="eu-tm-stage" style="height: 420px">
+    <div class="eu-tm-hud">${TOPO_ZONE_TONES.map((tone, i) =>
+      `<span class="eu-tm-route-tag" data-tone="${tone}" style="opacity: 1; transform: translate3d(100px, ${60 + i * 40}px, 0) translate(-50%, -50%)" data-part="zones-label-${tone}">${tone} zone</span>`,
+    ).join('')}</div>
+  </div>
+</div>`;
+
+// The legend's swatch colour comes from the item's tone, mint when it has none.
+const TOPO_LEGEND_TONES = ['mint', 'amber', 'yellow', 'red', 'blue'];
+const TOPO_LEGEND = `<div class="eu-tm">
+  <div class="eu-tm-stage" style="height: 220px">
+    <div class="eu-tm-hud">
+      <div class="eu-tm-layer-legend" role="group" aria-label="Active layers" data-part="legend">${TOPO_LEGEND_TONES.map((tone) =>
+        `<div class="eu-tm-layer-item" data-tone="${tone}" data-part="legend-item-${tone}"><span class="eu-tm-layer-swatch" aria-hidden="true" data-part="legend-swatch-${tone}"></span><span data-part="legend-label-${tone}">${tone} layer</span></div>`,
+      ).join('')}</div>
+    </div>
+  </div>
+</div>`;
+const TOPO_LEGEND_TEXT = ['color', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform', 'whiteSpace', 'userSelect', 'cursor'];
+
+// The load status shares the telemetry line, or stands alone when telemetry is off.
+const TOPO_STATUS = `<div class="eu-tm">
+  <div class="eu-tm-stage" style="height: 120px">
+    <div class="eu-tm-hud">
+      <div class="eu-tm-telemetry" data-part="status-telemetry"><span>AZM 022° · ELV 38°</span><span data-part="status-telemetry-item"> · LOADING…</span></div>
+    </div>
+  </div>
+  <div class="eu-tm-stage" style="height: 120px">
+    <div class="eu-tm-hud"><div class="eu-tm-telemetry" data-part="status-alone">ELEVATION UNAVAILABLE</div></div>
+  </div>
+</div>`;
+const TOPO_STATUS_TEXT = [...TOPO_BOX, ...TOPO_POSITION, 'fontVariantNumeric', 'textShadow', 'textTransform', 'whiteSpace', 'userSelect', 'cursor'];
+
+// The gallery's region selector, toggles and coordinates form. Eva has no such panel.
+const TOPO_CONTROLS = `<div class="flex flex-wrap items-end gap-4">
+  <fieldset class="fieldset"><label class="fieldset-legend" data-part="region-label">Region</label><select class="select" data-part="region-select"><option>GEOFRONT CRATER</option></select></fieldset>
+  <fieldset class="fieldset"><legend class="fieldset-legend" data-part="region-legend">Overlays</legend><label class="label" data-part="region-toggle"><input type="checkbox" class="checkbox" checked data-part="region-checkbox" />Markers</label></fieldset>
+  <fieldset class="fieldset"><label class="fieldset-legend">Latitude</label><input class="input w-36" value="35.34" data-part="region-input" /></fieldset>
+  <button type="submit" class="btn my-1" data-part="region-submit">Recentre</button>
+  <div class="alert alert-error" role="alert" data-part="region-error">Not covered by the bundled elevation data.</div>
+</div>`;
+const TOPO_CONTROL_PROPS = [...BOX, 'display', 'whiteSpace', 'userSelect', 'cursor', 'rowGap', 'columnGap'];
+
+// Header strip, badges, readouts, foot and fallback: the body parts the matrix and flat maps do not draw.
+const TOPO_TONES = ['red', 'amber', 'yellow', 'mint', 'blue'];
+const topoMark = (part) => ` data-part="${part}"`;
+const TOPO_EXPAND = '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 5.5V2H5.5" stroke="currentColor" stroke-width="1.4"></path></svg>';
+const topoFsButton = (part, label) => `<button type="button" class="eu-tm-fs-btn" aria-label="${label}"${topoMark(part)}>${TOPO_EXPAND}</button>`;
+const TOPO_CHROME = `<div class="eu-tm">
+  <div class="eu-tm-head"${topoMark('head')}>
+    <div class="eu-tm-title-wrap"${topoMark('title-wrap')}>
+      <span class="eu-tm-jp"${topoMark('jp')}>地形図</span>
+      <div class="eu-tm-title-stack"${topoMark('title-stack')}>
+        <span class="eu-tm-title"${topoMark('title')}>TOPOLOGY</span>
+        <span class="eu-tm-sub"${topoMark('sub')}>SECTOR 07</span>
+      </div>
+    </div>
+    <div class="eu-tm-head-right"${topoMark('head-right')}>
+      <div class="eu-tm-views" role="group" aria-label="Camera angle"${topoMark('head-views')}>
+        <button type="button" class="eu-tm-view-btn" aria-pressed="true"${topoMark('head-view')}>3D</button>
+      </div>
+      ${topoFsButton('head-fs', 'Open fullscreen')}
+      ${TOPO_TONES.map((tone) => `<span class="eu-tm-badge" data-tone="${tone}"${topoMark('badge-' + tone)}>LIVE</span>`).join('')}
+    </div>
+  </div>
+  <div class="eu-tm-stage" style="height: 300px">
+    <div class="eu-tm-floating-views">${topoFsButton('float-fs', 'Open fullscreen')}</div>
+    <div class="eu-tm-hud">
+      <div class="eu-tm-callout" data-tone="red" style="opacity: 1"><div class="eu-tm-callout-detail"${topoMark('callout-detail')}>detail</div></div>
+      <div class="eu-tm-readouts"${topoMark('readouts')}>${TOPO_TONES.map((tone) =>
+        `<div class="eu-tm-readout-row" data-tone="${tone}"${topoMark('readout-' + tone)}><span class="eu-tm-readout-k"${topoMark('readout-k-' + tone)}>ALT</span><span class="eu-tm-readout-v"${topoMark('readout-v-' + tone)}>0.94</span><span class="eu-tm-readout-bar"${topoMark('readout-bar-' + tone)}><i style="width: 50%"${topoMark('readout-fill-' + tone)}></i></span></div>`,
+      ).join('')}</div>
+    </div>
+  </div>
+  <div class="eu-tm-stage" style="height: 120px"><div class="eu-tm-fallback"${topoMark('fallback')}>WEBGL UNAVAILABLE</div></div>
+  <div class="eu-tm-foot"${topoMark('foot')}>CONTOUR INTERVAL 150M</div>
+</div>`;
+
+// The fullscreen dialog. The transform keeps each fixed dialog inside its own box.
+const topoDialog = (tag, attrs, inner) =>
+  `<div style="position: relative; height: 420px; transform: translateZ(0)"><${tag} class="eu-tm-fs-dialog" ${attrs}>${inner}</${tag}></div>`;
+const topoFullscreen = (side) => {
+  const tag = side === 'demo' ? 'dialog' : 'div';
+  const open = side === 'demo' ? 'open ' : '';
+  const backdrop = side === 'demo'
+    ? `<dialog class="eu-tm-fs-dialog" style="display: none"${topoMark('fs-backdrop')}></dialog>`
+    : `<div class="eu-dialog-backdrop" style="position: static"${topoMark('fs-backdrop')}></div>`;
+  return backdrop + `<div class="eu-tm-placeholder" style="height: 40px"${topoMark('placeholder')}></div>` +
+    topoDialog(tag, `${open}${topoMark('fs-dialog')}`, `<div class="eu-tm eu-tm--fs"${topoMark('fs-root')}>
+      <div class="eu-tm-stage"${topoMark('fs-stage')}><div class="eu-tm-floating-views">${topoFsButton('fs-exit', 'Exit fullscreen')}</div></div>
+      <div class="eu-tm-fs-footer"${topoMark('fs-footer')}>FOOTER</div>
+    </div>`) +
+    topoDialog(tag, `${open}data-ending-style${topoMark('fs-ending')}`, '');
+};
+
+const TOPO_TEXT = ['display', 'color', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform', 'whiteSpace', 'userSelect', 'cursor', 'fontVariantNumeric', 'textAlign'];
+const TOPO_FLEXBOX = ['display', 'position', 'flexDirection', 'flexWrap', 'alignItems', 'justifyContent', 'rowGap', 'columnGap', 'marginLeft', 'marginTop', 'minWidth', 'minHeight', 'flexGrow', 'flexShrink', 'flexBasis', 'overflow', 'userSelect', 'touchAction', 'cursor'];
+const topoPart = (part, props, extra = {}) => ({ part, props: [...new Set([...BOX, ...props])], ...extra });
+const TOPO_EXTRA_PARTS = [
+  ...['head', 'title-wrap', 'title-stack', 'head-right'].map((part) => topoPart(part, TOPO_FLEXBOX)),
+  topoPart('jp', [...TOPO_TEXT, 'transform', 'transformOrigin']),
+  ...['title', 'sub', 'callout-detail', 'foot', 'fs-footer'].map((part) => topoPart(part, [...TOPO_TEXT, 'marginTop', 'flexGrow', 'flexShrink'])),
+  topoPart('head-views', TOPO_FLEXBOX),
+  topoPart('head-view', TOPO_BUTTON, { focus: true, press: true }),
+  ...['head-fs', 'float-fs', 'fs-exit'].map((part) =>
+    topoPart(part, [...TOPO_BUTTON, ...TOPO_FLEXBOX, 'transitionTimingFunction', 'borderLeftWidth', 'borderLeftColor'], { focus: true, press: true })),
+  ...TOPO_TONES.map((tone) => topoPart('badge-' + tone, [...TOPO_TEXT, 'alignItems'])),
+  topoPart('readouts', [...TOPO_FLEXBOX, ...TOPO_POSITION]),
+  ...TOPO_TONES.flatMap((tone) => [
+    topoPart('readout-' + tone, [...TOPO_TEXT, 'alignItems', 'columnGap', 'gridTemplateColumns']),
+    topoPart('readout-k-' + tone, TOPO_TEXT),
+    topoPart('readout-v-' + tone, TOPO_TEXT),
+    topoPart('readout-bar-' + tone, ['display', 'overflow']),
+    topoPart('readout-fill-' + tone, ['display']),
+  ]),
+  topoPart('fallback', [...TOPO_TEXT, 'placeItems']),
+  topoPart('placeholder', ['display']),
+  ...['fs-dialog', 'fs-ending'].map((part) => topoPart(part, [
+    ...TOPO_POSITION, 'display', 'flexDirection', 'zIndex', 'maxWidth', 'maxHeight', 'marginTop', 'marginLeft', 'overflow',
+    'color', 'transform', 'opacity', 'boxShadow', 'transitionProperty', 'transitionDuration', 'transitionTimingFunction',
+  ])),
+  { part: 'fs-backdrop', props: ['backgroundColor'], pseudo: { demo: '::backdrop' } },
+  topoPart('fs-root', TOPO_FLEXBOX),
+  topoPart('fs-stage', TOPO_FLEXBOX),
+];
+
+const TOPO_MARKUP = topoSpecimen('matrix', 320) + topoSpecimen('flat', 260) + TOPO_ZONES + TOPO_LEGEND + TOPO_STATUS;
+const TOPO_MAP = {
+  name: 'topo-map',
+  specimens: {
+    reference: PAUSE_REFERENCE + TOPO_MARKUP + TOPO_CHROME + topoFullscreen('reference'),
+    demo: PAUSE + TOPO_MARKUP + TOPO_CONTROLS + TOPO_CHROME + topoFullscreen('demo'),
+  },
+  parts: [
+    ...TOPO_EXTRA_PARTS,
+    ...['matrix', 'flat'].flatMap((name) => [
+      ...Object.entries({
+        root: [...TOPO_BOX, 'position', 'minWidth', 'flexDirection', 'overflow'],
+        stage: [...TOPO_BOX, 'position', 'overflow', 'attr.style'],
+        canvas: TOPO_BOX,
+        views: [...TOPO_BOX, ...TOPO_POSITION, 'zIndex'],
+        hud: [...TOPO_BOX, 'position', 'inset', 'zIndex', 'pointerEvents', 'attr.data-has-top-right'],
+        leader: [...TOPO_BOX, 'position', 'inset', 'overflow'],
+        'leader-path': ['fill', 'stroke', 'strokeWidth', 'transitionTimingFunction'],
+        callout: [...TOPO_BOX, ...TOPO_POSITION, 'minWidth', 'maxWidth', 'pointerEvents', 'willChange', 'transform', 'transitionTimingFunction'],
+      }).map(([part, props]) => ({ part: name + '-' + part, props })),
+      ...['3d', 'top', 'low', 'zoom-out', 'zoom-in'].map((part) => ({
+        part: name + '-' + part, props: TOPO_BUTTON, focus: true, press: true,
+      })),
+    ]),
+    ...Object.entries({
+      brackets: [...TOPO_BOX, 'position', 'inset', 'backgroundImage', 'backgroundPosition', 'backgroundRepeat', 'backgroundSize'],
+      'callout-head': [...TOPO_BOX, 'alignItems', 'justifyContent', 'marginBottom'],
+      'callout-name': TOPO_BOX,
+      'callout-tag': TOPO_BOX,
+      'callout-meta': [...TOPO_BOX, 'fontVariantNumeric'],
+      ruler: [...TOPO_BOX, ...TOPO_POSITION, 'flexDirection', 'alignItems', 'justifyContent'],
+      tick: [...TOPO_BOX, 'alignItems'],
+      bar: TOPO_BOX,
+      value: [...TOPO_BOX, 'fontVariantNumeric'],
+    }).map(([part, props]) => ({ part: 'matrix-' + part, props })),
+    ...['high', 'low-marker'].map((part) => ({
+      part: 'matrix-' + part,
+      props: [...TOPO_BUTTON, ...TOPO_POSITION, 'pointerEvents', 'transform'],
+      focus: true,
+      press: true,
+    })),
+    ...['label', 'select', 'legend', 'toggle', 'checkbox', 'input', 'submit', 'error'].map((part) => ({
+      part: 'region-' + part,
+      props: TOPO_CONTROL_PROPS,
+      focus: ['select', 'checkbox', 'input', 'submit'].includes(part),
+      frozen: true,
+    })),
+    ...['telemetry', 'telemetry-item', 'alone'].map((part) => ({ part: 'status-' + part, props: TOPO_STATUS_TEXT })),
+    {
+      part: 'matrix-marker-ring',
+      pseudo: { reference: '::after', demo: '::after' },
+      props: [...TOPO_BOX, 'content', 'position', 'inset', 'transitionTimingFunction'],
+    },
+    {
+      part: 'legend',
+      props: [...TOPO_BOX, ...TOPO_POSITION, 'flexDirection', 'alignItems', 'rowGap', 'backgroundColor', 'pointerEvents'],
+    },
+    ...TOPO_LEGEND_TONES.flatMap((tone) => [
+      { part: 'legend-item-' + tone, props: [...TOPO_BOX, ...TOPO_LEGEND_TEXT, 'alignItems', 'columnGap'] },
+      { part: 'legend-swatch-' + tone, props: [...TOPO_BOX, 'backgroundColor', 'flexShrink'] },
+      { part: 'legend-label-' + tone, props: [...TOPO_BOX, ...TOPO_LEGEND_TEXT] },
+    ]),
+    ...TOPO_ZONE_TONES.map((tone) => ({
+      part: 'zones-label-' + tone,
+      props: [...TOPO_BOX, ...TOPO_POSITION, 'fontStyle', 'textShadow', 'pointerEvents', 'transform', 'transitionTimingFunction'],
+    })),
+  ],
+};
+
+const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS, SCOPE, TOPO_MAP, FLOW];
 
 const COMPONENTS = [
   {

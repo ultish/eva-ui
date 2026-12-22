@@ -1,6 +1,7 @@
 // @ts-nocheck: verbatim port of the reference maths; indexed access is bounds-checked by construction there.
 // Pure parts of reference/evangelion-react/topo-map.tsx: types, surface builders, spike maths,
-// camera bounds and GLSL. Geo/heightmap tile fetching is left out (no network in the target).
+// camera bounds, the elevation image loaders and GLSL. The loaders have no default tile host
+// (the target runs air-gapped), so geo and slippy tiles must name a tileUrl.
 import * as THREE from "three";
 type ReactNode = string | number | null | undefined;
 export type TopoViewPreset = "3d" | "top" | "low" | "stack";
@@ -22,8 +23,8 @@ export interface TopoGeoSurface {
   tiles?: number;
   /** Optional Web Mercator zoom override (2..14); auto-selected from radiusKm & tiles when omitted */
   zoom?: number;
-  /** Custom RGB DEM tile URL template containing {z}, {x}, {y} (defaults to AWS Open Data Terrarium) */
-  tileUrl?: string;
+  /** RGB DEM tile URL template containing {z}, {x}, {y}. Required: there is no default host. */
+  tileUrl: string;
   /** Pixel decoding formula (default "terrarium") */
   encoding?: TopoDemEncoding;
 }
@@ -33,7 +34,8 @@ export interface TopoSlippyTile {
   z: number;
   x: number;
   y: number;
-  tileUrl?: string;
+  /** RGB DEM tile URL, which may contain {z}, {x}, {y}. Required: there is no default host. */
+  tileUrl: string;
   encoding?: TopoDemEncoding;
 }
 
@@ -186,7 +188,7 @@ export interface EvaTopoZone {
    * Supports arbitrary concave or convex shapes rendered via GPU signed-distance fields.
    */
   points?: EvaTopoZoneVertex[];
-  /** Optional corner rounding for custom `points` polygons in normalized units (default 0.025; 0 = sharp vertices) */
+  /** Optional corner rounding for custom `points` polygons in normalized units (default 0.02; 0 = sharp vertices) */
   cornerRadius?: number;
   /** Fallback shape when `points` is omitted: "polygon", "circle", or "radial" (stepped serrated sector) */
   shape?: TopoZoneShape;
@@ -411,6 +413,280 @@ export function computePanLimit(
   const limX = Math.max(0, Math.min(halfW * 0.72, (0.35 + 0.65 * zoomFrac) * halfW, Math.max(0.3, halfW - halfVisX * 0.55)));
   const limZ = Math.max(0, Math.min(halfD * 0.72, (0.35 + 0.65 * zoomFrac) * halfD, Math.max(0.3, halfD - halfVisY * 0.55)));
   return [limX, limZ];
+}
+
+function requireTileUrl(url: string | undefined): string {
+  if (!url) throw new Error("A geo or slippy tile surface needs a tileUrl");
+  return url;
+}
+
+interface TilePixels {
+  data: Uint8ClampedArray;
+  width: number;
+  height: number;
+}
+
+const tilePixelCache = new Map<string, Promise<TilePixels>>();
+
+function loadImagePixels(url: string): Promise<TilePixels> {
+  const cached = tilePixelCache.get(url);
+  if (cached) return cached;
+
+  const promise = new Promise<TilePixels>((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        if (!ctx) throw new Error("2D canvas context unavailable for DEM decode");
+        ctx.drawImage(img, 0, 0);
+        const id = ctx.getImageData(0, 0, w, h);
+        resolve({ data: id.data, width: w, height: h });
+      } catch (err) {
+        tilePixelCache.delete(url);
+        reject(err instanceof Error ? err : new Error(String(err)));
+      }
+    };
+    img.onerror = () => {
+      tilePixelCache.delete(url);
+      reject(new Error(`Failed to load elevation image: ${url}`));
+    };
+    img.src = url;
+  });
+
+  tilePixelCache.set(url, promise);
+  return promise;
+}
+
+function decodeDemPixel(
+  r: number,
+  g: number,
+  b: number,
+  encoding: "grayscale" | TopoDemEncoding,
+  grayRange: [number, number],
+): number {
+  if (encoding === "terrarium") return r * 256 + g + b / 256 - 32768;
+  if (encoding === "mapbox") return -10000 + (r * 65536 + g * 256 + b) * 0.1;
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return grayRange[0] + lum * (grayRange[1] - grayRange[0]);
+}
+
+function latLngToTileXY(lat: number, lng: number, z: number): [number, number] {
+  const n = 2 ** z;
+  const clampedLat = Math.max(-85.0511, Math.min(85.0511, lat));
+  const fx = ((lng + 180) / 360) * n;
+  const latRad = clampedLat * DEG;
+  const fy = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+  return [fx, fy];
+}
+
+function pickGeoZoom(lat: number, radiusKm: number, tilesPerAxis = 1.15): number {
+  const cosLat = Math.max(0.15, Math.cos(Math.max(-85, Math.min(85, lat)) * DEG));
+  const circ = EARTH_CIRCUMFERENCE_M * cosLat;
+  const desiredTiles = Math.max(0.85, Math.min(6, tilesPerAxis));
+  const targetTileMeters = (Math.max(0.25, radiusKm) * 2000) / desiredTiles;
+  const z = Math.round(Math.log2(Math.max(1, circ / targetTileMeters)));
+  return Math.max(2, Math.min(14, z));
+}
+
+function geoMetrics(geo: Omit<TopoGeoSurface, "tileUrl">) {
+  const radiusKm = Math.max(0.25, geo.radiusKm ?? 12);
+  let zoom =
+    geo.zoom !== undefined
+      ? Math.max(2, Math.min(14, Math.round(geo.zoom)))
+      : pickGeoZoom(geo.lat, radiusKm, geo.tiles ?? 1.2);
+  const cosLat = Math.max(0.15, Math.cos(Math.max(-85, Math.min(85, geo.lat)) * DEG));
+  // Guard runaway zoom/radius combos so stitched tile count stays within MAX_GEO_TILES_PER_AXIS^2
+  while (zoom > 2) {
+    const nCheck = 2 ** zoom;
+    const tileMetersCheck = (EARTH_CIRCUMFERENCE_M * cosLat) / nCheck;
+    const spanTiles = (radiusKm * 2000) / tileMetersCheck;
+    if (spanTiles <= MAX_GEO_TILES_PER_AXIS - 1) break;
+    zoom--;
+  }
+  const n = 2 ** zoom;
+  const tileMeters = (EARTH_CIRCUMFERENCE_M * cosLat) / n;
+  const halfTiles = (radiusKm * 1000) / tileMeters;
+  const [cx, cy] = latLngToTileXY(geo.lat, geo.lng, zoom);
+  return { radiusKm, zoom, n, halfTiles, cx, cy };
+}
+
+/** The DEM tiles `sampleGeoElevation` loads for a patch. */
+export function geoTiles(surface: Omit<TopoGeoSurface, "tileUrl">): { z: number; x: number; y: number }[] {
+  const { zoom, n, halfTiles, cx, cy } = geoMetrics(surface);
+  const tiles = [];
+  for (let ty = Math.max(0, Math.floor(cy - halfTiles)); ty <= Math.min(n - 1, Math.floor(cy + halfTiles)); ty++) {
+    for (let tx = Math.floor(cx - halfTiles); tx <= Math.floor(cx + halfTiles); tx++) {
+      tiles.push({ z: zoom, x: ((tx % n) + n) % n, y: ty });
+    }
+  }
+  return tiles;
+}
+
+/** Places latitude, longitude and kilometres in a geo surface's plane space; null for other surfaces. */
+export function geoProjection(surface: TopoSurface) {
+  if (typeof surface !== "object" || Array.isArray(surface) || !isGeoSurface(surface)) return null;
+  const m = geoMetrics(surface);
+  return {
+    toPlaneXZ: (lat: number, lng: number): [number, number] => {
+      const [fx, fy] = latLngToTileXY(lat, lng, m.zoom);
+      return [(fx - m.cx) / m.halfTiles, (fy - m.cy) / m.halfTiles];
+    },
+    kmToPlaneRadius: (km: number) => km / m.radiusKm,
+  };
+}
+
+/** Plane position of a marker or spike: its lat / lng on a geo surface, else its x / z. */
+export function planePosition(
+  at: { x?: number; z?: number; lat?: number; lng?: number },
+  projection: ReturnType<typeof geoProjection>,
+): [number, number] {
+  if (projection && at.lat !== undefined && at.lng !== undefined) return projection.toPlaneXZ(at.lat, at.lng);
+  return [at.x ?? 0, at.z ?? 0];
+}
+
+/** Fetch and seamlessly stitch N real-world Earth DEM tiles around `(lat, lng)` with cross-tile bilinear interpolation. */
+export async function sampleGeoElevation(
+  surface: TopoGeoSurface,
+  sampleSize?: number,
+): Promise<{ data: number[][]; range: [number, number]; zoom: number; tileCount: number }> {
+  const template = requireTileUrl(surface.tileUrl);
+  const { zoom, n, halfTiles, cx, cy } = geoMetrics(surface);
+  const encoding = surface.encoding ?? "terrarium";
+
+  const txMin = Math.floor(cx - halfTiles);
+  const txMax = Math.floor(cx + halfTiles);
+  const tyMin = Math.max(0, Math.floor(cy - halfTiles));
+  const tyMax = Math.min(n - 1, Math.floor(cy + halfTiles));
+
+  const tileMap = new Map<string, TilePixels>();
+  const jobs: Promise<void>[] = [];
+  for (let ty = tyMin; ty <= tyMax; ty++) {
+    for (let tx = txMin; tx <= txMax; tx++) {
+      const wx = ((tx % n) + n) % n;
+      const url = template
+        .replace("{z}", String(zoom))
+        .replace("{x}", String(wx))
+        .replace("{y}", String(ty));
+      const key = `${tx},${ty}`;
+      jobs.push(
+        loadImagePixels(url).then((px) => {
+          tileMap.set(key, px);
+        }),
+      );
+    }
+  }
+  await Promise.all(jobs);
+
+  const firstTile = tileMap.values().next().value as TilePixels | undefined;
+  const tileW = firstTile?.width ?? 256;
+  const tileH = firstTile?.height ?? 256;
+  const tileCount = tileMap.size;
+  const outSize =
+    sampleSize ??
+    Math.min(256, Math.max(128, Math.round(Math.max(txMax - txMin + 1, tyMax - tyMin + 1) * 96)));
+
+  const sampleGlobalPixel = (ix: number, iy: number): number => {
+    const rawTx = Math.floor(ix / tileW);
+    const rawTy = Math.floor(iy / tileH);
+    const tx = Math.max(txMin, Math.min(txMax, rawTx));
+    const ty = Math.max(tyMin, Math.min(tyMax, rawTy));
+    const tile = tileMap.get(`${tx},${ty}`);
+    if (!tile) return 0;
+    const lx = rawTx < txMin ? 0 : rawTx > txMax ? tileW - 1 : ((ix % tileW) + tileW) % tileW;
+    const ly = rawTy < tyMin ? 0 : rawTy > tyMax ? tileH - 1 : ((iy % tileH) + tileH) % tileH;
+    const idx = (ly * tile.width + lx) * 4;
+    return decodeDemPixel(tile.data[idx], tile.data[idx + 1], tile.data[idx + 2], encoding, [0, 1000]);
+  };
+
+  // True cross-tile bilinear sampling across tile edges (zero 1px seams between combined tiles)
+  const sampleTileBilinear = (fx: number, fy: number): number => {
+    const gx = fx * tileW - 0.5;
+    const gy = fy * tileH - 0.5;
+    const ix0 = Math.floor(gx);
+    const iy0 = Math.floor(gy);
+    const dx = gx - ix0;
+    const dy = gy - iy0;
+    const a = sampleGlobalPixel(ix0, iy0);
+    const b = sampleGlobalPixel(ix0 + 1, iy0);
+    const c = sampleGlobalPixel(ix0, iy0 + 1);
+    const d = sampleGlobalPixel(ix0 + 1, iy0 + 1);
+    return a + (b - a) * dx + (c - a) * dy + (a - b - c + d) * dx * dy;
+  };
+
+  const rows: number[][] = new Array(outSize);
+  let minM = Infinity;
+  let maxM = -Infinity;
+  const xStart = cx - halfTiles;
+  const yStart = cy - halfTiles;
+  const span = halfTiles * 2;
+
+  for (let r = 0; r < outSize; r++) {
+    const row = new Array<number>(outSize);
+    const fy = yStart + (r / (outSize - 1)) * span;
+    for (let c = 0; c < outSize; c++) {
+      const fx = xStart + (c / (outSize - 1)) * span;
+      const val = sampleTileBilinear(fx, fy);
+      row[c] = val;
+      if (val < minM) minM = val;
+      if (val > maxM) maxM = val;
+    }
+    rows[r] = row;
+  }
+
+  return { data: rows, range: [Math.round(minM), Math.round(maxM)], zoom, tileCount };
+}
+
+/** Decode any heightmap image URL (grayscale PNG/WebP/JPG or Terrarium/Mapbox RGB) into a 2D elevation grid. */
+export async function sampleHeightmapImage(
+  surface: TopoHeightmapSurface,
+  sampleSize = 128,
+): Promise<{ data: number[][]; range: [number, number] }> {
+  const px = await loadImagePixels(surface.src);
+  const encoding = surface.encoding ?? "grayscale";
+  const grayRange: [number, number] = surface.range ?? [0, 1000];
+
+  const rows: number[][] = new Array(sampleSize);
+  let minV = Infinity;
+  let maxV = -Infinity;
+
+  for (let r = 0; r < sampleSize; r++) {
+    const row = new Array<number>(sampleSize);
+    const v = (r / (sampleSize - 1)) * (px.height - 1);
+    const y0 = Math.floor(v);
+    const y1 = Math.min(px.height - 1, y0 + 1);
+    const dy = v - y0;
+    for (let c = 0; c < sampleSize; c++) {
+      const u = (c / (sampleSize - 1)) * (px.width - 1);
+      const x0 = Math.floor(u);
+      const x1 = Math.min(px.width - 1, x0 + 1);
+      const dx = u - x0;
+      const at = (ix: number, iy: number) => {
+        const idx = (iy * px.width + ix) * 4;
+        return decodeDemPixel(px.data[idx], px.data[idx + 1], px.data[idx + 2], encoding, grayRange);
+      };
+      const a = at(x0, y0);
+      const b = at(x1, y0);
+      const cc = at(x0, y1);
+      const d = at(x1, y1);
+      const val = a + (b - a) * dx + (cc - a) * dy + (a - b - cc + d) * dx * dy;
+      row[c] = val;
+      if (val < minV) minV = val;
+      if (val > maxV) maxV = val;
+    }
+    rows[r] = row;
+  }
+
+  return {
+    data: rows,
+    range: encoding === "grayscale" ? grayRange : [Math.round(minV), Math.round(maxV)],
+  };
 }
 
 function resampleGrid(grid: number[][], outRows: number, outCols: number): number[][] {
@@ -1013,6 +1289,93 @@ export function resolveSyncSurface(s: TopoSurface, explicitRange?: [number, numb
   return { normAt: () => 0, valueAt: () => 0, range: explicitRange ?? [0, 1000], isFlat: true, aspect: 1 };
 }
 
+/** Fetch, decode, and seamlessly stitch N tiles (`TopoTilesSurface`) into one continuous undistorted elevation grid. */
+export async function sampleTilesElevation(
+  spec: TopoTilesSurface,
+): Promise<{ data: number[][]; range: [number, number]; cols: number; rows: number; aspect: number }> {
+  const layout = normalizeTileLayout(spec);
+  // Before any tile is fetched, so that a surface missing one URL requests nothing.
+  for (const tile of layout.flat()) {
+    if (tile && (isSlippyTile(tile) || isGeoSurface(tile))) requireTileUrl(tile.tileUrl);
+  }
+  const rows = layout.length;
+  const cols = rows > 0 ? Math.max(...layout.map((r) => r.length), 0) : 0;
+  const maxDim = Math.max(1, rows, cols);
+  const perTileRes = Math.max(24, Math.min(128, Math.round(spec.tileResolution ?? Math.floor(320 / maxDim))));
+
+  const resolvedGrids: (number[][] | null)[][] = await Promise.all(
+    layout.map((row) =>
+      Promise.all(
+        row.map(async (tile): Promise<number[][] | null> => {
+          if (!tile) return null;
+          if (isSlippyTile(tile)) {
+            const template = requireTileUrl(tile.tileUrl);
+            const url = template
+              .replace("{z}", String(tile.z))
+              .replace("{x}", String(tile.x))
+              .replace("{y}", String(tile.y));
+            const res = await sampleHeightmapImage(
+              { type: "heightmap", src: url, encoding: tile.encoding ?? "terrarium" },
+              perTileRes,
+            );
+            return res.data;
+          }
+          if (isGeoSurface(tile)) {
+            const res = await sampleGeoElevation(tile, perTileRes);
+            return res.data;
+          }
+          if (isHeightmapSurface(tile)) {
+            const res = await sampleHeightmapImage(tile, perTileRes);
+            return res.data;
+          }
+          if (isCustomSurface(tile)) {
+            return generateCustomElevation(tile, perTileRes).data;
+          }
+          if (Array.isArray(tile)) return tile;
+          if (isGridSurface(tile)) return tile.data;
+          if (typeof tile === "function") {
+            return generateCustomElevation({ type: "custom", sample: tile }, perTileRes).data;
+          }
+          return null;
+        }),
+      ),
+    ),
+  );
+
+  return combineElevationTiles(resolvedGrids, {
+    range: spec.range,
+    tileResolution: spec.tileResolution,
+    seamBlend: spec.seamBlend,
+  });
+}
+
+export interface LoadedElevation {
+  data: number[][];
+  range: [number, number];
+  aspect: number;
+}
+
+/** A surface that has to fetch images: the key that names what it fetches, and the fetch. */
+export function asyncElevation(s: TopoSurface): { key: string; load: () => Promise<LoadedElevation> } | null {
+  if (typeof s !== "object" || Array.isArray(s)) return null;
+  if (isGeoSurface(s)) {
+    return { key: JSON.stringify(s), load: async () => ({ ...(await sampleGeoElevation(s)), aspect: 1 }) };
+  }
+  if (isHeightmapSurface(s)) {
+    return { key: JSON.stringify(s), load: async () => ({ ...(await sampleHeightmapImage(s, 128)), aspect: 1 }) };
+  }
+  if (isTilesSurface(s) && normalizeTileLayout(s).some((row) => row.some(tileSourceIsAsync))) {
+    return { key: JSON.stringify(s), load: () => sampleTilesElevation(s) };
+  }
+  return null;
+}
+
+/** The loaded grid as a surface. A geo patch flatter than 25 m is not stretched to full relief. */
+export function resolveLoadedSurface(s: TopoSurface, loaded: LoadedElevation, explicitRange?: [number, number]): ResolvedSurface {
+  const minSpan = typeof s === "object" && !Array.isArray(s) && isGeoSurface(s) ? 25 : 1;
+  return buildGridSurface(loaded.data, explicitRange ?? loaded.range, minSpan, loaded.aspect);
+}
+
 export interface NormalizedSpike {
   wx: number;
   wz: number;
@@ -1492,10 +1855,94 @@ export const SURFACE_FRAG = /* glsl */ `
     gl_FragColor = vec4(col, uAlpha);
   }
 `;
+// Stacked Layer Shader
+export const LAYER_VERT = /* glsl */ `
+  attribute float aNormH;
+  varying vec2 vUv;
+  varying float vNormH;
+  varying vec3 vLocalPos;
+
+  void main() {
+    vUv = uv;
+    vNormH = aNormH;
+    vLocalPos = position;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+export const LAYER_FRAG = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+  varying float vNormH;
+  varying vec3 vLocalPos;
+
+  uniform int uLayerKind; // 0 = heatmap, 1 = grid, 2 = contours
+  uniform vec3 uColLow;
+  uniform vec3 uColMid;
+  uniform vec3 uColHigh;
+  uniform float uDensity;
+  uniform float uOpacity;
+
+  void main() {
+    vec2 edgeD = min(vUv, 1.0 - vUv);
+    float minEdge = min(edgeD.x, edgeD.y);
+    float ef = max(fwidth(minEdge), 0.0005);
+    float border = 1.0 - smoothstep(0.0, ef * 1.8, minEdge);
+
+    if (uLayerKind == 0) {
+      float h = clamp(vNormH, 0.0, 1.0);
+      vec3 c = mix(uColLow, uColMid, smoothstep(0.05, 0.52, h));
+      c = mix(c, uColHigh, smoothstep(0.48, 0.96, h));
+
+      float bands = h * uDensity;
+      float bf = max(fwidth(bands), 0.001);
+      float bDist = abs(fract(bands - 0.5) - 0.5) / bf;
+      float bLine = 1.0 - min(bDist / 1.2, 1.0);
+      c = mix(c, uColHigh * 1.15, bLine * 0.52);
+      c = mix(c, uColHigh, border * 0.85);
+
+      float alpha = clamp((0.36 + 0.56 * h + bLine * 0.25 + border * 0.5) * uOpacity, 0.0, 0.94);
+      gl_FragColor = vec4(c, alpha);
+      return;
+    }
+
+    if (uLayerKind == 1) {
+      vec2 gCoord = vUv * uDensity;
+      vec2 gF = max(fwidth(gCoord), vec2(0.0006));
+      vec2 gDist = abs(fract(gCoord - 0.5) - 0.5) / gF;
+      float line = 1.0 - min(min(gDist.x, gDist.y), 1.0);
+
+      vec2 mFrac = abs(fract(gCoord - 0.5) - 0.5);
+      float crossH = (1.0 - min(gDist.y / 1.05, 1.0)) * step(mFrac.x, 0.048);
+      float crossV = (1.0 - min(gDist.x / 1.05, 1.0)) * step(mFrac.y, 0.048);
+      float tick = max(crossH, crossV);
+
+      float mask = clamp(line * 0.72 + tick * 0.85 + border * 0.95, 0.0, 1.0);
+      float plate = 0.045;
+      float alpha = clamp((plate + mask) * uOpacity, 0.0, 0.95);
+      if (alpha < 0.01) discard;
+      vec3 c = mix(uColMid, uColHigh, clamp(tick + border, 0.0, 1.0));
+      gl_FragColor = vec4(c, alpha);
+      return;
+    }
+
+    float h = clamp(vNormH, 0.0, 1.0);
+    float bands = h * uDensity;
+    float bf = max(fwidth(bands), 0.001);
+    float bDist = abs(fract(bands - 0.5) - 0.5) / bf;
+    float bLine = 1.0 - min(bDist / 1.25, 1.0);
+    float mask = clamp(bLine * 0.88 + border * 0.78, 0.0, 1.0);
+    float alpha = clamp((0.05 + mask) * uOpacity, 0.0, 0.92);
+    if (alpha < 0.01) discard;
+    gl_FragColor = vec4(mix(uColMid, uColHigh, h), alpha);
+  }
+`;
+
 // ---------------------------------------------------------------------------
 // Geometry & formatting helpers
 // ---------------------------------------------------------------------------
-function formatLatLng(lat: number, lng: number) {
+export function formatLatLng(lat: number, lng: number) {
   const ns = lat >= 0 ? "N" : "S";
   const ew = lng >= 0 ? "E" : "W";
   return `${Math.abs(lat).toFixed(2)}°${ns} ${Math.abs(lng).toFixed(2)}°${ew}`;
@@ -1575,3 +2022,226 @@ export function buildSpikeGaugeGeometry(x: number, z: number, yBot: number, yTop
   return geo;
 }
 
+export interface ResolvedZone {
+  key: string;
+  label?: string;
+  kind: TopoZoneShape;
+  px: number;
+  pz: number;
+  rad: number;
+  polyPts: [number, number][] | null;
+  cornerRadius: number;
+  sectors: number;
+  contourAware: boolean;
+  opacity: number;
+  tone?: TopoTone;
+  color?: string;
+  seed: number;
+}
+
+/** Exact signed distance to any simple 2D polygon (concave or convex) in normalized [-1..1] plane space. */
+function sdPolygon2D(px: number, pz: number, pts: [number, number][]): number {
+  const n = pts.length;
+  let minDistSq = Infinity;
+  let inside = false;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const ax = pts[i][0];
+    const az = pts[i][1];
+    const bx = pts[j][0];
+    const bz = pts[j][1];
+    if ((az > pz) !== (bz > pz) && px < ((bx - ax) * (pz - az)) / (bz - az) + ax) {
+      inside = !inside;
+    }
+    const ex = bx - ax;
+    const ez = bz - az;
+    const wx = px - ax;
+    const wz = pz - az;
+    const denom = ex * ex + ez * ez;
+    const t = denom > 1e-10 ? Math.max(0, Math.min(1, (wx * ex + wz * ez) / denom)) : 0;
+    const dx = wx - ex * t;
+    const dz = wz - ez * t;
+    const dSq = dx * dx + dz * dz;
+    if (dSq < minDistSq) minDistSq = dSq;
+  }
+  const d = Math.sqrt(minDistSq);
+  return inside ? -d : d;
+}
+
+/** Signed distance for a stepped serrated radial sector footprint in normalized [-1..1] plane space. */
+function sdRadial2D(
+  px: number,
+  pz: number,
+  cx: number,
+  cz: number,
+  rad: number,
+  sectors: number,
+  seed: number,
+): number {
+  const dx = px - cx;
+  const dz = pz - cz;
+  const dist = Math.hypot(dx, dz);
+  const theta = Math.atan2(dz, dx);
+  const normA = ((theta / (Math.PI * 2)) % 1 + 1) % 1;
+  const secIdx = Math.floor(normA * sectors);
+  const hRaw = Math.sin(secIdx * 12.9898 + seed * 78.233) * 43758.5453;
+  const hStep = hRaw - Math.floor(hRaw);
+  const effRad = rad * (0.76 + 0.3 * hStep);
+  return dist - effRad;
+}
+
+/** Bakes up to 8 arbitrary custom polygon / circle / radial zone SDFs into two RGBA16F DataTextures. */
+export function bakeZoneSdfBuffers(
+  zones: ResolvedZone[],
+  bufA: Uint16Array,
+  bufB: Uint16Array,
+  size = ZONE_SDF_SIZE,
+) {
+  const farHalf = THREE.DataUtils.toHalfFloat(2.0);
+  bufA.fill(farHalf);
+  bufB.fill(farHalf);
+
+  const count = Math.min(MAX_ZONES, zones.length);
+  if (count === 0) return;
+
+  for (let zi = 0; zi < count; zi++) {
+    const z = zones[zi];
+    const target = zi < 4 ? bufA : bufB;
+    const ch = zi < 4 ? zi : zi - 4;
+    const cr = z.cornerRadius;
+
+    for (let row = 0; row < size; row++) {
+      const pz = ((row + 0.5) / size) * 2 - 1;
+      const rowOff = row * size * 4;
+      for (let col = 0; col < size; col++) {
+        const px = ((col + 0.5) / size) * 2 - 1;
+        let sd: number;
+        if (z.kind === "polygon" && z.polyPts && z.polyPts.length >= 3) {
+          sd = sdPolygon2D(px, pz, z.polyPts) - cr;
+        } else if (z.kind === "radial") {
+          sd = sdRadial2D(px, pz, z.px, z.pz, z.rad, z.sectors, z.seed);
+        } else {
+          sd = Math.hypot(px - z.px, pz - z.pz) - z.rad;
+        }
+        target[rowOff + col * 4 + ch] = THREE.DataUtils.toHalfFloat(sd);
+      }
+    }
+  }
+}
+
+/** Resolves up to 8 zones into plane space. */
+export function resolveZones(zones: EvaTopoZone[], surface: TopoSurface): ResolvedZone[] {
+  const customRadiusKm = isCustomSurface(surface) ? Math.max(0.5, surface.radiusKm ?? 12) : null;
+  const geo = geoProjection(surface);
+  return zones.slice(0, MAX_ZONES).map((z, idx) => {
+    const key = z.id ?? `zone-${idx}`;
+    const isPoly = Array.isArray(z.points) && z.points.length >= 3;
+    if (isPoly && z.points) {
+      const polyPts: [number, number][] = z.points.map((pt) => {
+        return Array.isArray(pt) ? pt : planePosition(pt, geo);
+      });
+      let cx = 0;
+      let cz = 0;
+      for (const [px, pz] of polyPts) {
+        cx += px;
+        cz += pz;
+      }
+      cx /= polyPts.length;
+      cz /= polyPts.length;
+      return {
+        key,
+        label: z.label,
+        kind: "polygon",
+        px: cx,
+        pz: cz,
+        rad: 0,
+        polyPts,
+        cornerRadius: Math.max(0, z.cornerRadius ?? 0.02),
+        sectors: z.sectors ?? 12,
+        contourAware: z.contourAware !== false,
+        opacity: z.opacity ?? 0.34,
+        tone: z.tone,
+        color: z.color,
+        seed: idx + 1,
+      };
+    }
+
+    const [px, pz] = planePosition(z, geo);
+    let rad = z.radius ?? 0.34;
+    if (geo && z.radiusKm !== undefined) rad = geo.kmToPlaneRadius(z.radiusKm);
+    else if (customRadiusKm !== null && z.radiusKm !== undefined) rad = z.radiusKm / customRadiusKm;
+    return {
+      key,
+      label: z.label,
+      kind: z.shape === "radial" ? "radial" : "circle",
+      px,
+      pz,
+      rad,
+      polyPts: null,
+      cornerRadius: 0,
+      sectors: z.sectors ?? 12,
+      contourAware: z.contourAware !== false,
+      opacity: z.opacity ?? 0.34,
+      tone: z.tone,
+      color: z.color,
+      seed: idx + 1,
+    };
+  });
+}
+
+export interface StackedLayer {
+  layer: EvaTopoLayer;
+  surface: ResolvedSurface;
+  /** height of the plane above the datum, in world units */
+  y: number;
+}
+
+export interface LayerStack {
+  /** visible layers, bottom first */
+  layers: StackedLayer[];
+  /** highest point any layer reaches, which the camera frames */
+  ceiling: number;
+}
+
+/** Spaces the visible layers above the terrain peaks and spikes, clear of each layer's relief and tilt. */
+export function stackLayers(
+  base: ResolvedSurface,
+  relief: number,
+  spikes: NormalizedSpike[],
+  layers: EvaTopoLayer[],
+  layerGap: number,
+): LayerStack {
+  const visible = layers.filter((l) => l.visible !== false);
+  if (!visible.length) return { layers: [], ceiling: 0 };
+  const [halfW, halfD] = planeHalfDims(base.aspect);
+  let maxNorm = 0;
+  if (!base.isFlat) {
+    const steps = 28;
+    for (let r = 0; r <= steps; r++) {
+      for (let c = 0; c <= steps; c++) {
+        maxNorm = Math.max(maxNorm, base.normAt((c / steps) * 2 - 1, (r / steps) * 2 - 1));
+      }
+    }
+  }
+  const terrainPeak = maxNorm * RELIEF_UNIT * relief;
+  let ceiling = terrainPeak;
+  for (const sp of spikes) {
+    const ground = base.normAt(sp.wx / halfW, sp.wz / halfD) * RELIEF_UNIT * relief;
+    ceiling = Math.max(ceiling, ground + evalSpikesAt(sp.wx, sp.wz, [sp], 1) + (sp.gauge ? 0.14 : 0));
+  }
+  const baseGap = Math.max(0.9, 0.78 + terrainPeak * 0.42);
+  const interGap = Math.max(layerGap, 1.15 + terrainPeak * 0.36);
+  let top = ceiling;
+  const stacked = visible.map((layer, i) => {
+    const scale = layer.scale ?? (layer.kind === "grid" ? 0.9 : 1.0);
+    const tiltHalfSpan = HALF * scale * Math.sin(Math.abs(layer.tilt ?? 0) * DEG);
+    const reliefHeight =
+      (layer.relief ?? 0) > 0 && !base.isFlat ? Math.max(0.35, terrainPeak) * (layer.relief ?? 0) : 0;
+    // the dipped edge of a tilted plane still has to clear the layer below
+    const lowest = top + (i === 0 ? baseGap : interGap) + tiltHalfSpan;
+    const y = layer.offsetY !== undefined ? Math.max(layer.offsetY, lowest) : lowest;
+    top = y + Math.max(tiltHalfSpan * 0.65, reliefHeight);
+    ceiling = Math.max(ceiling, top);
+    return { layer, surface: layer.surface ? resolveSyncSurface(layer.surface) : base, y };
+  });
+  return { layers: stacked, ceiling };
+}
