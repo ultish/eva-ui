@@ -101,7 +101,7 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 - [x] `eva-ember-post` (WebGPU bloom/grain/vignette; halation off in Mono; "Post FX" switch in the demo)
 - [x] Demo app: one page per component group, theme switcher with `?theme=`, all four of your addons
 - [ ] Ember tests for components; contract check in CI
-- [x] Accessibility pass (keyboard, focus, reduced motion): `scripts/a11y.mjs`, `scripts/reduced-motion.mjs`, `docs/COVERAGE.md` §I
+- [ ] Accessibility pass (keyboard, focus, reduced motion): `scripts/a11y.mjs`, `scripts/reduced-motion.mjs`, `docs/COVERAGE.md` §I
 - [ ] READMEs, licence notices (Eva is MIT; credit it), publish setup
 - [ ] Bundle size check (Shippori Mincho kanji chunks)
 
