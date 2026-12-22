@@ -5,7 +5,7 @@ Modal, dropdown, tooltip and select list open and are readable in every theme, a
 ## Sub-features
 
 - `mouse` real click and hover open each popup with readable text.
-- `widgets` popover (Enter, focus moves in, Escape returns it), alert dialog (focus on Abort), toast (push, dismiss), segmented control (arrow selects), toggle group (arrow moves, Space flips), input CLR (empties, refocuses). A held mouse on a segment, a toggle, a button and a join item scales it to 0.97; under reduced motion only the button and join item still scale, as live's button does.
+- `widgets` popover (Enter, focus moves in, Escape returns it), alert dialog (focus on Abort), toast (push, dismiss), segmented control (arrow selects), toggle group (arrow moves, Space flips), input CLR (empties, refocuses). A held mouse on a segment, a toggle, a button and a join item scales it to 0.97; under reduced motion only the button and join item still scale, as live's button does. It then works the Topo Map "Region map" controls by their accessible names with the keyboard only: the region selector (Space, ArrowDown, Enter), each overlay and layer checkbox (Space), and the coordinates form (type, Enter).
 - `keyboard` Tab to the trigger, Enter (modal) or Space (select) opens, Escape closes, focus returns.
 
 ## How to get to it (user POV)
