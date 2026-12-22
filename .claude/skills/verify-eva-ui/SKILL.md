@@ -65,7 +65,7 @@ yagura evidence run --page eva-ui --timeout 1500 -- sh .claude/skills/verify-eva
 
 ## When a script hangs
 
-`check-styles.mjs` (default 480s), `screenshots.mjs` and `popups.mjs` (default 240s) print `step: …` before each step. `--deadline <seconds>` changes it. Past the deadline the script exits 1 with `deadline of <n>s passed during step: <step>` and stops its own browser and server. Report that line. The live screenshot steps depend on the network and `www.ff.bio`.
+`check-styles.mjs` (default 480s), `screenshots.mjs` and `popups.mjs` (default 240s) print `step: …` before each step. `--deadline <seconds>` changes it; `pnpm check:styles --serial` on every component needs a longer one (features/compare-with-live.md). Past the deadline the script exits 1 with `deadline of <n>s passed during step: <step>` and stops its own browser and server. Report that line. The live screenshot steps depend on the network and `www.ff.bio`.
 
 ## Cleanup
 
@@ -79,7 +79,7 @@ kill "$SERVER"; rm -f "$LOG"
 
 | command | does |
 |---|---|
-| `sh .claude/skills/verify-eva-ui/prove.sh [--all \| --components a,b]` | install, types, contract always; tests, style check, popups, phone width for what the diff against the base affects (`--all`: everything); prints the plan, step times, `verify-eva-ui: ok`. See features/eva-ui.md |
+| `sh .claude/skills/verify-eva-ui/prove.sh [--all \| --components a,b]` | install, scope test, gap tests, types, contract, gap check always; demo tests, style check, popups, phone width for what the diff against the base affects (`--all`: everything); prints the plan, step times, `verify-eva-ui: ok`. See features/eva-ui.md |
 | `pnpm check:styles [component ...] [--update]` | reference CSS against the compiled theme. No network. See features/compare-with-live.md |
 | `pnpm screenshots <component> [--out <dir>]` | manual: demo and live screenshots, computed styles, focus, reduced motion, fonts |
 | `node scripts/popups.mjs [step\|component ...] [--out <dir>] [--no-shots]` | opens popups by mouse and keyboard and drives the Phase 2 widgets by keyboard, in all themes. `--no-shots` skips the PNGs |

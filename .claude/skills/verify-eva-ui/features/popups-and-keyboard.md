@@ -45,4 +45,4 @@ The switcher scrolls sideways where it is wider than the page (Modern and Mono a
 node scripts/theme-switcher.mjs --out "${YAGURA_EVIDENCE:-$(mktemp -d)}"
 ```
 
-Expect exit status 0 and `theme-switcher: ok` last, in about a minute. In all three themes at 1440px and 390px touch it Tabs forward and back over the theme buttons, checks that no ancestor or the viewport cuts any side of the ring, and that `/actions` and `/instruments` are no wider than the screen. Look at `theme-switcher/sheet-1440.png` and `sheet-390.png`: each button must show its ring on all four sides.
+Expect exit status 0 and `theme-switcher: ok` last, in under a minute. In all three themes at 1440px and 390px touch it Tabs forward and back over the theme buttons, checks that no ancestor or the viewport cuts any side of the ring, and that `/actions` and `/instruments` are no wider than the screen. Look at `theme-switcher/sheet-1440.png` and `sheet-390.png`: each button must show its ring on all four sides.

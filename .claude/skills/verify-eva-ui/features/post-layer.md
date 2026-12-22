@@ -23,7 +23,7 @@ node scripts/post.mjs --out "${YAGURA_EVIDENCE:-$(mktemp -d)}"
 ```
 
 The `glows` lines measure the share of pixels the bloom pass lights inside the part (`progress` lines: filled part / past the value).
-Expect only `ok` lines, the output directory, then `post: ok`, and exit status 0. It writes `<theme>-{on,off}.png`.
+Expect a `step: …` line before each step, only `ok` lines for the checks, the output directory, then `post: ok`, and exit status 0. It writes `<theme>-{on,off}.png`.
 On a machine whose Chrome has no WebGPU adapter it fails at `WebGPU adapter`: report the effects as unverified there.
 
 ## Gotchas
