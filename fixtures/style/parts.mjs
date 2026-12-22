@@ -12,6 +12,8 @@
 //   referenceFrom  { selector, props }: the reference reads these properties from
 //              that descendant, where Eva splits one demo box over two elements.
 //   press      also read `scale` while the mouse holds the part down.
+//   states     { target, props }: read these properties of the descendant `target` while the
+//              mouse hovers the part (`hover`) and while Tab has focused it (`focused`).
 //   desktopOnly  the part has no markup in the compact fixture.
 
 const THEMES = [
@@ -490,7 +492,7 @@ const SURFACES = [
 // Only the marked element may take Tab: the loop in check-styles has a fixed budget.
 const quiet = (html) =>
   html.replace(/<button\b[^>]*>|<[^>]*tabindex="0"[^>]*>/g, (tag) => (tag.includes(' %') ? tag : tag.replace(/ tabindex="0"/, '').replace(/^<(\w+)/, '<$1 tabindex="-1"')));
-const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'scope', 'phase-plot', 'topo-map', 'meter', 'level-bars', 'stat-tile', 'status-plate', 'hex-field', 'waveform', 'area-chart', 'bar-chart', 'line-chart'].map((n) => `[data-component="${n}"]`).join(', ');
+const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'scope', 'phase-plot', 'topo-map', 'meter', 'level-bars', 'stat-tile', 'status-plate', 'hex-field', 'waveform', 'area-chart', 'bar-chart', 'line-chart', 'system-map'].map((n) => `[data-component="${n}"]`).join(', ');
 // Scoped to these components, so the other oracles read what they read before.
 // The page's reset: border-box, buttons inherit type. The reference page also has the
 // browser's 8px body margin, which the demo's reset removes; undo it there so a width in
@@ -1699,6 +1701,106 @@ const LINE_CHART = chart('line-chart', 560, [
 
 const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS, SCOPE, PHASE_PLOT, TOPO_MAP, FLOW, METER, LEVEL_BARS, STAT_TILE, STATUS_PLATE, HEX_FIELD, WAVEFORM, AREA_CHART, BAR_CHART, LINE_CHART];
 
+// ---- System Map: one SVG per layout in Eva's class names, at fixed coordinates.
+const smG = (name, inner, cls, attrs = '') => `<g class="${cls}"${attrs}${name ? ` data-part="${name}"` : ''}>${inner}</g>`;
+const smMark = (name) => ` data-part="${name}"`;
+const SM_POINTS = '0,0 96,0 110,14 110,56 0,56';
+const SM_BAR = '0,0 120,0 120,10 0,10';
+const smAt = (x, y, inner) => `<g transform="translate(${x} ${y})">${inner}</g>`;
+const smSlab = (name, status, x, y, attrs = '') => smAt(x, y, smG(name ? `slab-${name}` : '',
+  `<polygon class="eu-sm-slab-shape" points="${SM_POINTS}"${smMark(`shape-${name}`)} />` +
+  `<g class="eu-sm-breach" aria-hidden="true"${smMark(`breach-${name}`)}><rect x="8" y="4" width="15" height="7"${smMark(`breach-rect-${name}`)} /></g>` +
+  `<text class="eu-sm-slab-label" x="55" y="30" text-anchor="middle" style="--fs: 16"${smMark(`label-${name}`)}>UNIT</text>` +
+  `<text class="eu-sm-slab-value" x="55" y="46" text-anchor="middle" style="--fs: 11"${smMark(`value-${name}`)}>99.9</text>`,
+  'eu-sm-slab', ` data-status="${status}"${attrs} role="button" tabindex="0"`));
+const smCore = (name, status, x, y, attrs = '') => smAt(x, y, smG(`core-${name}`,
+  `<rect class="eu-sm-core-shape" x="0" y="0" width="150" height="34"${smMark(`core-shape-${name}`)} />` +
+  `<text class="eu-sm-core-label" x="75" y="22" text-anchor="middle" style="--fs: 14"${smMark(`core-label-${name}`)}>MAGI</text>`,
+  'eu-sm-core', ` data-status="${status}"${attrs} role="button" tabindex="0"`));
+const smVerdict = (verdict, x, y) => smAt(x, y, smG('',
+  `<rect x="0" y="0" width="30" height="66"${smMark(`verdict-rect-${verdict}`)} /><text x="15" y="28" text-anchor="middle" style="--fs: 20"${smMark(`verdict-text-${verdict}`)}>可</text>`,
+  'eu-sm-verdict', ` data-verdict="${verdict}" aria-hidden="true"`));
+const smLabel = (state, x, y) => smAt(x, y, smG('',
+  `<rect x="0" y="0" width="52" height="14"${smMark(`link-rect-${state}`)} /><text x="26" y="10" text-anchor="middle" style="--fs: 9"${smMark(`link-text-${state}`)}>LINK</text>`,
+  'eu-sm-link-label', ` data-state="${state}"`));
+const smResult = (tone, x, y) => smAt(x, y, smG('',
+  `<rect x="0" y="0" width="60" height="24"${smMark(`result-rect-${tone}`)} /><text x="30" y="17" text-anchor="middle" style="--fs: 13"${smMark(`result-text-${tone}`)}>OK</text>`,
+  'eu-sm-result', ` data-tone="${tone}"`));
+const smBar = (state, part, x, y) => smAt(x, y, state === 'severed'
+  ? `<g class="eu-sm-bar" data-state="severed"><polygon points="${SM_BAR}"${smMark(part)} /></g>`
+  : `<polygon class="eu-sm-bar" data-state="${state}" points="${SM_BAR}"${smMark(part)} />`);
+const smPacket = (state, part, x, y) => `<rect class="eu-sm-packet" data-state="${state}" x="${x}" y="${y}" width="10" height="10"${smMark(part)} />`;
+const smMap = (layout, height, inner, mark = '') =>
+  `<div style="width: 560px; max-width: 100%"><div class="eu-sysmap" data-layout="${layout}"${mark && smMark(mark)}><svg class="eu-sysmap-svg" viewBox="0 0 560 ${height}" role="group" aria-label="${layout}"${mark && smMark('svg-' + layout)}>${inner}</svg></div></div>`;
+
+const SM_TRIAD = smMap('triad', 620,
+  smAt(0, 0, `<g class="eu-sm-group"><polygon class="eu-sm-group-frame" points="4,14 552,14 552,60 4,60"${smMark('group-frame')} /><text class="eu-sm-group-label" x="8" y="10" text-anchor="start"${smMark('group-label')}>CLUSTER</text></g>`) +
+  smBar('ok', 'bar-ok', 10, 20) + smBar('warn', 'bar-warn', 150, 20) + smBar('severed', 'bar-severed', 290, 20) +
+  `<line class="eu-sm-trace" x1="430" y1="25" x2="550" y2="25"${smMark('trace')} />` +
+  smPacket('ok', 'packet-ok', 20, 40) + smPacket('warn', 'packet-warn', 40, 40) +
+  smLabel('ok', 10, 70) + smLabel('warn', 80, 70) + smLabel('severed', 150, 70) + smLabel('offline', 220, 70) +
+  smSlab('ok', 'ok', 10, 100) + smSlab('warn', 'warn', 150, 100) + smSlab('fail', 'fail', 290, 100) + smSlab('idle', 'idle', 430, 100) +
+  smSlab('offline', 'offline', 10, 180) + smSlab('selected', 'ok', 150, 180, ' data-selected=""') + smSlab('fail-selected', 'fail', 290, 180, ' data-selected=""') +
+  smCore('ok', 'ok', 10, 260) + smCore('fail', 'fail', 190, 260) + smCore('selected', 'ok', 370, 260, ' data-selected=""') +
+  smVerdict('approve', 10, 320) + smVerdict('reject', 60, 320) + smVerdict('pending', 110, 320) +
+  ['approve', 'reject', 'pending'].map((v, i) => `<text class="eu-sm-verdict-mark" data-verdict="${v}" x="${200 + i * 40}" y="350" text-anchor="end" style="--fs: 10"${smMark('mark-' + v)}>可決</text>`).join('') +
+  `<g class="eu-sm-file"${smMark('file')}><text x="10" y="420" data-strong="" style="--fs: 16"${smMark('file-strong')}>CODE : 601</text><text x="10" y="440" style="--fs: 11"${smMark('file-line')}>PRIORITY AAA</text></g>` +
+  `<g class="eu-sm-title"><text class="eu-sm-title-jp" x="550" y="440" text-anchor="end" style="--fs: 28"${smMark('title-jp')}>提訴</text></g>` +
+  smResult('ok', 10, 470) + smResult('warn', 90, 470) + smResult('fail', 170, 470), 'root-triad');
+
+const SM_RING = smMap('ring', 200,
+  smBar('ok', 'flat-ok', 10, 20) + smBar('warn', 'flat-warn', 150, 20) + smBar('severed', 'flat-severed', 290, 20) +
+  smPacket('ok', 'flat-packet', 20, 40) + smSlab('flat', 'ok', 10, 60), 'root-ring');
+
+const smMeta = (hot) => `<span class="eu-sysmap-demo-meta"${hot ? ' data-hot=""' : ''}${smMark(hot ? 'meta-hot' : 'meta')}>FAILED <strong${smMark(hot ? 'meta-hot-strong' : 'meta-strong')}>01</strong></span>`;
+const SM_PAGE = `<div style="width: 560px; max-width: 100%"><div class="eu-sysmap-demo"${smMark('demo')}>${smMeta(false)}${smMeta(true)}</div><div class="eu-dash-sysmap"${smMark('dash')}>map</div></div>`;
+
+const SM_SHAPE = ['fill', 'stroke', 'strokeWidth', 'strokeDasharray', 'strokeLinejoin'];
+const SM_TEXT = ['fill'];
+const smParts = (names, props, extra = {}) => names.map((part) => ({ part, props, ...extra }));
+const smButtons = (names, shape) => smParts(names, ['cursor', 'display', 'touchAction', 'webkitTapHighlightColor'],
+  { focus: true, press: true, states: { target: shape, props: ['stroke', 'strokeWidth'] } });
+const SM_STATUSES = ['ok', 'warn', 'fail', 'idle', 'offline', 'selected', 'fail-selected', 'flat'];
+const SYSTEM_MAP = {
+  name: 'system-map',
+  specimens: {
+    reference: PAUSE_REFERENCE + SM_TRIAD + SM_RING + SM_PAGE,
+    demo: PAUSE + SM_TRIAD + SM_RING + SM_PAGE,
+  },
+  parts: [
+    ...smParts(['root-triad', 'root-ring'], ['display', 'position', 'width', 'boxHeight', 'overflowX', 'overflowY', 'scrollbarWidth']),
+    ...smParts(['svg-triad', 'svg-ring'], ['display', 'width', 'height', 'overflow']),
+    ...smParts(['group-frame'], SM_SHAPE),
+    ...smParts(['group-label'], SM_TEXT),
+    ...smParts(['bar-ok', 'bar-warn', 'bar-severed', 'flat-ok', 'flat-warn', 'flat-severed', 'trace'], SM_SHAPE),
+    ...smParts(['packet-ok', 'packet-warn', 'flat-packet'], ['fill']),
+    ...smParts(['ok', 'warn', 'severed', 'offline'].map((s) => 'link-rect-' + s), ['fill', 'stroke', 'strokeWidth']),
+    ...smParts(['ok', 'warn', 'severed', 'offline'].map((s) => 'link-text-' + s), SM_TEXT),
+    ...smButtons(['slab-ok', 'slab-warn', 'slab-fail', 'slab-idle', 'slab-offline', 'slab-selected'], '.eu-sm-slab-shape'),
+    ...smParts(SM_STATUSES.map((s) => 'shape-' + s), SM_SHAPE),
+    ...smParts(SM_STATUSES.map((s) => 'label-' + s), SM_TEXT),
+    ...smParts(SM_STATUSES.map((s) => 'value-' + s), SM_TEXT),
+    ...smParts(['breach-ok', 'breach-fail'], ['display']),
+    ...smParts(['breach-rect-fail'], ['fill']),
+    ...smButtons(['core-ok', 'core-fail', 'core-selected'], '.eu-sm-core-shape'),
+    ...smParts(['ok', 'fail', 'selected'].map((s) => 'core-shape-' + s), SM_SHAPE),
+    ...smParts(['ok', 'fail', 'selected'].map((s) => 'core-label-' + s), SM_TEXT),
+    ...smParts(['approve', 'reject', 'pending'].map((v) => 'verdict-rect-' + v), ['fill', 'stroke', 'strokeWidth']),
+    ...smParts(['approve', 'reject', 'pending'].flatMap((v) => ['verdict-text-' + v, 'mark-' + v]), SM_TEXT),
+    ...smParts(['file', 'file-strong', 'file-line', 'title-jp'], SM_TEXT),
+    ...smParts(['ok', 'warn', 'fail'].map((t) => 'result-rect-' + t), ['fill', 'stroke', 'strokeWidth']),
+    ...smParts(['ok', 'warn', 'fail'].map((t) => 'result-text-' + t), SM_TEXT),
+    ...smParts(['demo'], ['display', 'flexDirection', 'width']),
+    ...smParts(['meta', 'meta-strong', 'meta-hot', 'meta-hot-strong'], []),
+    ...smParts(['dash'], ['display', 'alignItems', 'flexGrow', 'flexShrink', 'flexBasis']),
+  ],
+};
+// the builders mark every element; only the parts listed above are read
+const smListed = new Set(SYSTEM_MAP.parts.map(({ part }) => part));
+for (const side of ['reference', 'demo']) {
+  SYSTEM_MAP.specimens[side] = SYSTEM_MAP.specimens[side].replace(/ data-part="([^"]*)"/g, (mark, name) => (smListed.has(name) ? mark : ''));
+}
+
 const COMPONENTS = [
   {
     name: 'button',
@@ -1725,6 +1827,7 @@ const COMPONENTS = [
   ...FORMS,
   ...SURFACES,
   ...INSTRUMENTS,
+  SYSTEM_MAP,
 ];
 
 export function fixtureHtml(component, side) {

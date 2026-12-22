@@ -23,6 +23,17 @@ test('focus, press and reduced-motion readings count, and reduced.x is the same 
   assert.deepEqual([...gaps].sort(), ['countdown animationName', 'countdown focus', 'countdown pressReduced']);
 });
 
+test('readings taken while a part is hovered or focused are gaps of their own', () => {
+  const shape = (stroke, strokeWidth) => ({ stroke, strokeWidth });
+  const gaps = gapsOf('system-map', oracle({
+    slab: entry(side(), side(), {
+      hover: { reference: shape('white', '3px'), demo: shape('orange', '3px') },
+      focused: { reference: shape('white', '4px'), demo: shape('white', '3px') },
+    }),
+  }));
+  assert.deepEqual([...gaps].sort(), ['system-map focused.strokeWidth', 'system-map hover.stroke']);
+});
+
 const doc = (rows) => `## G. other\n| x | `+'`color`'+` | no |\n## H. Local style check: instruments\n| component | property | reason |\n|---|---|---|\n${rows}\n## I. next\n| countdown | `+'`width`'+` | outside |\n`;
 
 test('rows list components and properties; rows outside section H are ignored', () => {
@@ -56,7 +67,7 @@ test('a missing section is an error', () => {
 // Both fail if a component leaves CHECKED. compare() reports an undocumented gap for any
 // component, so the first asserts membership; the second needs it to see a stale row.
 for (const [title, component] of [
-  ['Scope', 'scope'], ['Phase Plot', 'phase-plot'], ['Meter', 'meter'], ['Level Bars', 'level-bars'],
+  ['System Map', 'system-map'], ['Scope', 'scope'], ['Phase Plot', 'phase-plot'], ['Meter', 'meter'], ['Level Bars', 'level-bars'],
   ['Stat Tile', 'stat-tile'], ['Status Plate', 'status-plate'], ['Hex Field', 'hex-field'], ['Waveform', 'waveform'],
   ['Area Chart', 'area-chart'], ['Bar Chart', 'bar-chart'], ['Line Chart', 'line-chart'],
 ]) {

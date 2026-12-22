@@ -237,6 +237,14 @@
   .eu-sm-result[data-tone="warn"] rect { stroke: var(--sm-warn); }
   .eu-sm-result[data-tone="warn"] text { fill: var(--sm-warn); }
 
+  /* ---- the overview card -------------------------------------------------- */
+  .eu-dash-sysmap {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    padding: 6px 12px 8px;
+  }
+
   /* ---- the docs demo ------------------------------------------------------ */
   .eu-sysmap-demo {
     display: flex;

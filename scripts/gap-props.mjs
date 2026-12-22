@@ -29,5 +29,5 @@ export const EXTRA = new Set([
 
 export function reportsGap(component, prop) {
   return component === 'topo-map' || GAP_PROPS.has(prop) || EXTRA.has(prop) ||
-    prop.startsWith('reduced.') || prop.startsWith('attr.');
+    prop.startsWith('reduced.') || prop.startsWith('hover.') || prop.startsWith('focused.') || prop.startsWith('attr.');
 }
