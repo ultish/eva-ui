@@ -169,6 +169,8 @@ function flatten(oracle, actual, trail, out) {
   }
 }
 
+const pressable = selected.filter((component) => component.parts.some((part) => part.press));
+
 function documents(cssName) {
   const meta = Object.fromEntries(
     selected.map((c) => [
@@ -178,7 +180,7 @@ function documents(cssName) {
       ),
     ]),
   );
-  const syncCSS = selected.some(({ name }) => ['sync-block', 'offset-strips', 'scope', 'phase-plot'].includes(name))
+  const syncCSS = selected.some(({ name }) => ['sync-block', 'offset-strips', 'scope', 'phase-plot', 'stat-tile', 'status-plate'].includes(name))
     ? '<link rel="stylesheet" href="/reference/evangelion-sync.css">'
     : '';
   const topoCSS = selected.some(({ name }) => name === 'topo-map')
@@ -187,17 +189,24 @@ function documents(cssName) {
   const flowCSS = selected.some(({ name }) => name === 'flow')
     ? '<link rel="stylesheet" href="/reference/evangelion-flow.css">'
     : '';
+  const hexCSS = selected.some(({ name }) => name === 'hex-field')
+    ? '<link rel="stylesheet" href="/reference/evangelion-hex-field.css">'
+    : '';
+  const waveCSS = selected.some(({ name }) => name === 'waveform')
+    ? '<link rel="stylesheet" href="/reference/evangelion-waveform.css">'
+    : '';
   const spec = JSON.stringify({ themes: THEMES, meta });
-  const group = (side) =>
-    selected
+  const group = (list, side) =>
+    list
       .map(
         (component) =>
           `<div data-component="${component.name}">${fixtureHtml(component, side)}</div>`,
       )
       .join('');
   const shell = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`;
-  return {
-    reference: `${shell}
+  // One pair of fixture pages and the parent that drives them.
+  const build = (list, prefix) => ({
+    [`/${prefix}reference.html`]: `${shell}
 <link rel="stylesheet" href="/faces.css">
 <link rel="stylesheet" href="/reference/fonts.css">
 <link rel="stylesheet" href="/reference/evangelion.css">
@@ -209,15 +218,17 @@ function documents(cssName) {
 ${syncCSS}
 ${topoCSS}
 ${flowCSS}
-<body><div class="eva-root"><div class="eu-shell" id="shell">${group('reference')}</div></div>`,
-    demo: `${shell}
+${hexCSS}
+${waveCSS}
+<body><div class="eva-root"><div class="eu-shell" id="shell">${group(list, 'reference')}</div></div>`,
+    [`/${prefix}demo.html`]: `${shell}
 <link rel="stylesheet" href="/assets/${cssName}">
-<body><div id="theme">${group('demo')}</div>`,
-    parent: `${shell}
+<body><div id="theme">${group(list, 'demo')}</div>`,
+    [`/${prefix}`]: `${shell}
 <title>style check</title>
 <style>html, body { margin: 0; } iframe { display: block; width: 100%; height: 480px; border: 0; }</style>
-<iframe id="reference" src="/reference.html"></iframe>
-<iframe id="demo" src="/demo.html"></iframe>
+<iframe id="reference" src="/${prefix}reference.html"></iframe>
+<iframe id="demo" src="/${prefix}demo.html"></iframe>
 <script type="module">
 try {
 const SPEC = ${spec};
@@ -233,7 +244,7 @@ await Promise.all(Object.values(frames).map((frame) => new Promise((resolve) => 
 await Promise.all(Object.values(frames).map((frame) => frame.contentDocument.fonts.ready));
 const doc = (side) => frames[side].contentDocument;
 
-function applyTheme(id, width) {
+async function applyTheme(id, width) {
   const theme = SPEC.themes.find((item) => item.id === id);
   const shell = doc('reference').getElementById('shell');
   shell.dataset.theme = theme.reference;
@@ -249,6 +260,13 @@ function applyTheme(id, width) {
       output.replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
     }
   }
+  // A theme brings faces the page has not loaded yet, and fonts.ready settles
+  // at once until a layout has asked for them. Text sizes read before that are
+  // the fallback font's.
+  await Promise.all(Object.keys(frames).map((side) => {
+    doc(side).body.getBoundingClientRect();
+    return doc(side).fonts.ready;
+  }));
 }
 function stylesOf(props) {
   const out = {};
@@ -330,11 +348,15 @@ function centre(side, component, part) {
   const el = doc(side).querySelector('[data-component="' + component + '"] [data-part~="' + part + '"]');
   frames[side].scrollIntoView();
   el.scrollIntoView({ block: 'center' });
-  // an open popup of another component must not take the mouse from this part
-  only(side, component);
   const rect = el.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  // An open popup of another component must not take the mouse from this part.
+  // Hide the others only then: the toggle restyles the whole page, which takes
+  // seconds a press once the fixtures are large.
+  if (!el.contains(doc(side).elementFromPoint(x, y))) only(side, component);
   const frame = frames[side].getBoundingClientRect();
-  return { x: frame.left + rect.left + rect.width / 2, y: frame.top + rect.top + rect.height / 2 };
+  return { x: frame.left + x, y: frame.top + y };
 }
 function scaleOf(side, component, part) {
   const el = doc(side).querySelector('[data-component="' + component + '"] [data-part~="' + part + '"]');
@@ -355,7 +377,12 @@ window.__styleCheck = { centre, scaleOf, applyTheme, stylesOf, focused, media, s
   console.error(window.__bootError);
 }
 </script>`,
-  };
+  });
+  // The presses get pages of their own with only the parts that are pressed. On
+  // the full page every press paid for all the others: a fixed overlay covers
+  // the part, so they are hidden and shown again, and settle() waits on their
+  // animations.
+  return { ...build(selected, ''), ...(pressable.length ? build(pressable, 'press-') : {}) };
 }
 
 async function buildDemoCss() {
@@ -403,14 +430,9 @@ function startServer(cssName) {
         response.writeHead(204).end();
         return;
       }
-      if (url.pathname === '/' || url.pathname === '/reference.html' || url.pathname === '/demo.html') {
-        const page = url.pathname === '/reference.html'
-          ? pages.reference
-          : url.pathname === '/demo.html'
-            ? pages.demo
-            : pages.parent;
+      if (Object.hasOwn(pages, url.pathname)) {
         response.setHeader('content-type', 'text/html; charset=utf-8');
-        response.end(page);
+        response.end(pages[url.pathname]);
         return;
       }
       let file;
@@ -509,7 +531,7 @@ async function readStyles(page, client, props) {
 /** `scale` of each pressable part while the mouse holds it down. */
 async function pressed(page) {
   const out = {};
-  for (const component of selected) {
+  for (const component of pressable) {
     for (const part of component.parts.filter((p) => p.press)) {
       for (const side of ['reference', 'demo']) {
         const args = [side, component.name, part.part];
@@ -607,25 +629,47 @@ try {
   );
   run.watch(browser);
   browsers.push(browser);
-  const page = await browser.newPage();
-  page.on('pageerror', (error) => console.error('pageerror', error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') console.error('console', message.text());
-  });
-  const motion = (value) =>
+  /** A tab on one of the parent pages, with the motion preference pinned. */
+  const open = async (url) => {
+    const page = await browser.newPage();
+    page.on('pageerror', (error) => console.error('pageerror', error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') console.error('console', message.text());
+    });
+    // The host OS may prefer reduced motion. Pin both states or Tailwind's
+    // preflight zeroes every transition and the reading depends on the machine.
+    await motion(page, 'no-preference');
+    await page.goto(url, { waitUntil: 'load' });
+    await page.waitForFunction(
+      () => (window.__styleCheck && window.__styleCheck.ready) || window.__bootError,
+    );
+    const bootError = await page.evaluate(() => window.__bootError);
+    if (bootError) throw new Error(bootError);
+    return page;
+  };
+  const motion = (page, value) =>
     page.emulateMediaFeatures([
       { name: 'prefers-color-scheme', value: 'dark' },
       { name: 'prefers-reduced-motion', value },
     ]);
-  // The host OS may prefer reduced motion. Pin both states or Tailwind's
-  // preflight zeroes every transition and the reading depends on the machine.
-  await motion('no-preference');
-  await page.goto(server.url, { waitUntil: 'load' });
-  await page.waitForFunction(
-    () => (window.__styleCheck && window.__styleCheck.ready) || window.__bootError,
-  );
-  const bootError = await page.evaluate(() => window.__bootError);
-  if (bootError) throw new Error(bootError);
+  /** Puts a tab in front, at one width and theme. */
+  const show = async (page, viewport) => {
+    // Chrome may throttle a background tab.
+    await page.bringToFront();
+    await page.setViewport({ ...viewport, deviceScaleFactor: 1 });
+    // Mobile emulation reloads the page and drops the script.
+    await page.waitForFunction(() => window.__styleCheck && window.__styleCheck.ready);
+    await page.evaluate((id, width) => window.__styleCheck.applyTheme(id, width), theme.id, viewport.name);
+    await page.evaluate(() => window.__styleCheck.settle());
+    const media = await page.evaluate(() => window.__styleCheck.media());
+    const coarse = viewport.name === '390';
+    const expect = `pointer:coarse=${coarse} max-width:600px=${coarse}`;
+    if (media !== expect) {
+      throw new Error(`${theme.id} ${viewport.name} media is "${media}", expected "${expect}"`);
+    }
+  };
+  const page = await open(server.url);
+  const presser = pressable.length ? await open(`${server.url}press-`) : null;
 
   const client = await page.createCDPSession();
   await client.send('DOM.enable');
@@ -634,17 +678,7 @@ try {
     taken[theme.id] = {};
     for (const viewport of VIEWPORTS) {
       run.step(`${theme.id} ${viewport.name}`);
-      await page.setViewport({ ...viewport, deviceScaleFactor: 1 });
-      // Mobile emulation reloads the page and drops the script.
-      await page.waitForFunction(() => window.__styleCheck && window.__styleCheck.ready);
-      await page.evaluate((id, width) => window.__styleCheck.applyTheme(id, width), theme.id, viewport.name);
-      await page.evaluate(() => window.__styleCheck.settle());
-      const media = await page.evaluate(() => window.__styleCheck.media());
-      const coarse = viewport.name === '390';
-      const expect = `pointer:coarse=${coarse} max-width:600px=${coarse}`;
-      if (media !== expect) {
-        throw new Error(`${theme.id} ${viewport.name} media is "${media}", expected "${expect}"`);
-      }
+      await show(page, viewport);
       const key = `${theme.id} ${viewport.name}`;
       const raw = await timed(key, 'reading styles', () => readStyles(page, client, PROPS));
       await page.evaluate(() => {
@@ -673,13 +707,25 @@ try {
           focus[hit.component][hit.part][hit.side] ??= hit.outline;
         }
       });
-      const press = await timed(key, 'mouse press', () => pressed(page));
+      const press = await timed(key, 'mouse press', async () => {
+        if (!presser) return {};
+        await show(presser, viewport);
+        return pressed(presser);
+      });
       const { reduced, stillPress } = await timed(key, 'reduced motion', async () => {
-        await motion('reduce');
+        await page.bringToFront();
+        await motion(page, 'reduce');
         await page.evaluate(() => window.__styleCheck.settle());
         const reduced = await readStyles(page, client, REDUCED);
-        const stillPress = await pressed(page);
-        await motion('no-preference');
+        await motion(page, 'no-preference');
+        let stillPress = {};
+        if (presser) {
+          await presser.bringToFront();
+          await motion(presser, 'reduce');
+          await presser.evaluate(() => window.__styleCheck.settle());
+          stillPress = await pressed(presser);
+          await motion(presser, 'no-preference');
+        }
         return { reduced, stillPress };
       });
       taken[theme.id][viewport.name] = readingFrom(raw, focus, reduced, press, stillPress, viewport.name);

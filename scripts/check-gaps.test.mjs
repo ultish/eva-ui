@@ -55,7 +55,10 @@ test('a missing section is an error', () => {
 
 // Both fail if a component leaves CHECKED. compare() reports an undocumented gap for any
 // component, so the first asserts membership; the second needs it to see a stale row.
-for (const [title, component] of [['Scope', 'scope'], ['Phase Plot', 'phase-plot']]) {
+for (const [title, component] of [
+  ['Scope', 'scope'], ['Phase Plot', 'phase-plot'], ['Meter', 'meter'], ['Level Bars', 'level-bars'],
+  ['Stat Tile', 'stat-tile'], ['Status Plate', 'status-plate'], ['Hex Field', 'hex-field'], ['Waveform', 'waveform'],
+]) {
   test(`a ${title} gap with no coverage row is rejected`, () => {
     assert.ok(CHECKED.includes(component), `${component} is not a checked component`);
     const gaps = gapsOf(component, oracle({ frame: entry(side(), side({ lineHeight: '24px' })) }));
