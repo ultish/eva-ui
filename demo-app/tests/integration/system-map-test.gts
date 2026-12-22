@@ -321,13 +321,11 @@ module('Integration | Component | system map', function (hooks) {
         </div>
       </template>,
     );
-    if (reduced) {
-      assert.dom('.eu-sm-packet').doesNotExist();
-    } else {
-      await waitUntil(() => find('.eu-sm-packet'), { timeout: 3000 });
-      assert.ok(findAll('.eu-sm-packet').length >= 1);
-      assert.ok(findAll('.eu-sm-packet').length <= 3);
-    }
+    // with reduced motion no packet is ever drawn; otherwise one to three fly
+    await waitUntil(() => reduced || find('.eu-sm-packet'), { timeout: 3000 });
+    const packets = findAll('.eu-sm-packet').length;
+    assert.true(packets >= (reduced ? 0 : 1), `${packets} packets`);
+    assert.true(packets <= (reduced ? 0 : 3), `${packets} packets`);
   });
 
   test('compact: a shorter frame', async function (assert) {

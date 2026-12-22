@@ -386,11 +386,19 @@ module('Integration | Component | flow', function (hooks) {
       const framed = (when: string) => {
         const { fill, dx, dy } = sync();
         assert.true(
-          dx < 1 && dy < 1,
+          dx < 1,
           `${when}: SYNC is centred (${dx.toFixed(2)}, ${dy.toFixed(2)})`,
         );
         assert.true(
-          fill > 0.75 && fill < 0.95,
+          dy < 1,
+          `${when}: SYNC is centred (${dx.toFixed(2)}, ${dy.toFixed(2)})`,
+        );
+        assert.true(
+          fill > 0.75,
+          `${when}: SYNC fills the frame (${fill.toFixed(2)})`,
+        );
+        assert.true(
+          fill < 0.95,
           `${when}: SYNC fills the frame (${fill.toFixed(2)})`,
         );
       };
@@ -436,10 +444,19 @@ module('Integration | Component | flow', function (hooks) {
       );
       const icon = button.querySelector('svg')!.getBoundingClientRect();
       assert.true(
-        icon.width > 0 &&
-          icon.width <= 11 &&
-          icon.height > 0 &&
-          icon.height <= 11,
+        icon.width > 0,
+        `${label} icon is ${icon.width}x${icon.height}`,
+      );
+      assert.true(
+        icon.width <= 11,
+        `${label} icon is ${icon.width}x${icon.height}`,
+      );
+      assert.true(
+        icon.height > 0,
+        `${label} icon is ${icon.width}x${icon.height}`,
+      );
+      assert.true(
+        icon.height <= 11,
         `${label} icon is ${icon.width}x${icon.height}`,
       );
     }

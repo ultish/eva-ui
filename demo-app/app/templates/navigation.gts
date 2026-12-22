@@ -74,9 +74,9 @@ import Specimen from '../components/specimen.gts';
 
   <Specimen @name="menu" @title="Menu">
     <ul class="menu bg-base-200 w-56">
-      <li><a class="menu-active">Dashboard</a></li>
-      <li><a>Telemetry</a></li>
-      <li><a>Archive</a></li>
+      <li><a href="#menu" class="menu-active">Dashboard</a></li>
+      <li><a href="#menu">Telemetry</a></li>
+      <li><a href="#menu">Archive</a></li>
     </ul>
   </Specimen>
 

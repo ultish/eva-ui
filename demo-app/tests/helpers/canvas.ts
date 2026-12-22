@@ -28,9 +28,9 @@ export function ground(canvas: HTMLCanvasElement): Rgba {
 
 /** Says the user does or does not ask for reduced motion; returns the undo. */
 export function preferReducedMotion(reduce: boolean): () => void {
-  const real = window.matchMedia;
+  const real = window.matchMedia.bind(window);
   window.matchMedia = (query: string) => {
-    const list = real.call(window, query);
+    const list = real(query);
     if (!query.includes('prefers-reduced-motion')) return list;
     return Object.defineProperty(list, 'matches', { get: () => reduce });
   };

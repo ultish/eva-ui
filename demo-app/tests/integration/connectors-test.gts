@@ -1,3 +1,4 @@
+import { htmlSafe } from '@ember/template';
 import {
   click,
   render,
@@ -207,7 +208,8 @@ module('Integration | Component | connectors', function (hooks) {
 
     await render(<template><EvaConnectors @labels="codes" /></template>);
     const codes = document.querySelectorAll('.eu-cb-tx').length;
-    assert.true(codes < all && codes > 0);
+    assert.true(codes < all);
+    assert.true(codes > 0);
     assert.dom('.eu-cb-tx[data-kind="note"]').doesNotExist();
     assert.dom('.eu-cb-tx[data-kind="cap"]').doesNotExist();
     assert.dom('.eu-cb-tx[data-kind="num"]').exists();
@@ -267,9 +269,10 @@ module('Integration | Component | connectors', function (hooks) {
 
   test('bars, wiring and plate stay attached to each other at every width', async function (assert) {
     for (const width of [380, 720, 1100, 1700]) {
+      const sized = htmlSafe(`width: ${width}px`);
       await render(
         <template>
-          <div style="width: {{width}}px"><EvaConnectors /></div>
+          <div style={{sized}}><EvaConnectors /></div>
         </template>,
       );
       const wall = document.querySelector<HTMLElement>('.eu-cb-wall')!;

@@ -15,12 +15,10 @@ import {
 } from 'eva-ember-flow';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
-const frame = () => document.querySelector<HTMLElement>('.eu-flow')!;
 const viewport = () =>
   document.querySelector<HTMLElement>('.react-flow__viewport')!;
 const cell = (id: string) =>
   document.querySelector<HTMLElement>(`[data-cell-id="${id}"]`)!;
-const row = (id: string) => cell(id).closest<HTMLElement>('.eu-flow-row')!;
 const node = (id: string) =>
   document.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"]`)!;
 const edge = (id: string) =>
@@ -180,6 +178,7 @@ module('Integration | Component | flow interaction', function (hooks) {
       <template>
         <EvaFlow @graph={{graph}} @fitViewOptions={{fit}} /><input
           data-test-field
+          aria-label="Test field"
         />
       </template>,
     );
@@ -458,7 +457,11 @@ module('Integration | Component | flow interaction', function (hooks) {
     const at = centre(node('trace').getBoundingClientRect());
     const want = centre(flowEl().getBoundingClientRect());
     assert.true(
-      Math.abs(at.x - want.x) < 2 && Math.abs(at.y - want.y) < 2,
+      Math.abs(at.x - want.x) < 2,
+      `centred: ${at.x},${at.y} vs ${want.x},${want.y}`,
+    );
+    assert.true(
+      Math.abs(at.y - want.y) < 2,
       `centred: ${at.x},${at.y} vs ${want.x},${want.y}`,
     );
     assert.strictEqual(matrix().a, 4);

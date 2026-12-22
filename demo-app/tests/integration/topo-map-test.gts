@@ -470,12 +470,12 @@ module('Integration | Component | topo map', function (hooks) {
   });
 
   test('leaving the page stops the animation loop and loses the WebGL context', async function (assert) {
-    const raf = window.requestAnimationFrame;
+    const raf = window.requestAnimationFrame.bind(window);
     let scheduled = 0;
     let counting = false;
     window.requestAnimationFrame = (cb) => {
       if (counting) scheduled++;
-      return raf.call(window, cb);
+      return raf(cb);
     };
     try {
       await render(
@@ -489,9 +489,6 @@ module('Integration | Component | topo map', function (hooks) {
       );
       const canvas = canvasOf();
       await waitUntil(() => canvas.dataset['skin'], { timeout: 4000 });
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        assert.ok(true, 'reduced motion: no loop to stop');
-      }
       const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
       assert.ok(gl, 'the map drew with WebGL');
       assert.false(gl!.isContextLost(), 'context is live while mounted');
@@ -577,7 +574,7 @@ module('Integration | Component | topo map', function (hooks) {
 
   test('leaving fullscreen disposes its loop, renderer, geometry, materials and textures', async function (assert) {
     const { contexts, buffers, programs, textures, restore } = trackGL();
-    const raf = window.requestAnimationFrame;
+    const raf = window.requestAnimationFrame.bind(window);
     const zones: EvaTopoZone[] = [
       { id: 'z', label: 'Z', x: 0, z: 0, radius: 0.3 },
     ];
@@ -586,7 +583,7 @@ module('Integration | Component | topo map', function (hooks) {
       let scheduled = 0;
       window.requestAnimationFrame = (cb) => {
         scheduled++;
-        return raf.call(window, cb);
+        return raf(cb);
       };
       for (let i = 0; i < 10; i++) await frame();
       window.requestAnimationFrame = raf;
@@ -671,16 +668,17 @@ module('Integration | Component | topo map', function (hooks) {
       assert.strictEqual(t.fontSize, title.size);
       assert.strictEqual(t.lineHeight, title.line);
       const family = (el: Element) => getComputedStyle(el).fontFamily;
-      if (theme !== 'eva-original') {
+      // Original sets its own families on these two
+      for (const [selector, message] of theme === 'eva-original'
+        ? []
+        : [
+            ['.eu-tm-sub', 'sub inherits the sans family'],
+            ['.eu-tm-view-btn', 'buttons inherit the sans family'],
+          ]) {
         assert.strictEqual(
-          family(find('.eu-tm-sub')!),
+          family(find(selector!)!),
           family(find('.eu-tm')!),
-          'sub inherits the sans family',
-        );
-        assert.strictEqual(
-          family(find('.eu-tm-view-btn')!),
-          family(find('.eu-tm')!),
-          'buttons inherit the sans family',
+          message,
         );
       }
     });
@@ -835,9 +833,8 @@ module('Integration | Component | topo map', function (hooks) {
         <div style="width: 342px"><TopoMapDemo /></div>
       </template>,
     );
-    const matrix = find('[aria-label="Local elevation matrix"]');
+    const matrix = find('[aria-label="Local elevation matrix"]')!;
     assert.ok(matrix, 'the gallery offers a local matrix');
-    if (!matrix) return;
 
     assert.deepEqual(
       Array.from(matrix.querySelectorAll('.eu-tm-ruler-val'), (tick) =>
@@ -859,12 +856,14 @@ module('Integration | Component | topo map', function (hooks) {
         .getBoundingClientRect();
       const dx = box.x + box.width / 2 - (stage.x + stage.width / 2);
       const dy = box.y + box.height / 2 - (stage.y + stage.height / 2);
+      assert.true(direction * dx > 0, `${label} is in the correct column`);
       assert.true(
-        direction * dx > 0 && Math.abs(dx) < stage.width / 2,
+        Math.abs(dx) < stage.width / 2,
         `${label} is in the correct column`,
       );
+      assert.true(direction * dy < 0, `${label} is in the correct row`);
       assert.true(
-        direction * dy < 0 && Math.abs(dy) < stage.height / 2,
+        Math.abs(dy) < stage.height / 2,
         `${label} is in the correct row`,
       );
       await click(marker);
@@ -1440,7 +1439,7 @@ module('Integration | Component | topo map', function (hooks) {
   test('leaving the gallery deletes every zone texture, buffer and program it made', async function (assert) {
     const { contexts, buffers, programs, textures, uploaders, restore } =
       trackGL();
-    const raf = window.requestAnimationFrame;
+    const raf = window.requestAnimationFrame.bind(window);
     try {
       await render(<template><TopoMapDemo /></template>);
       for (const map of findAll('.eu-tm')) {
@@ -1467,7 +1466,7 @@ module('Integration | Component | topo map', function (hooks) {
       let scheduled = 0;
       window.requestAnimationFrame = (cb) => {
         scheduled++;
-        return raf.call(window, cb);
+        return raf(cb);
       };
       for (let i = 0; i < 3; i++) await frame();
       assert.strictEqual(scheduled, 0, 'no frame is requested');
@@ -1553,20 +1552,16 @@ module('Integration | Component | topo map', function (hooks) {
     await settledCamera();
     assert.deepEqual(legend(), ['MESH', 'HEAT']);
     assert.strictEqual(hues().green.count, 0, 'the hidden layer is not drawn');
-    assert.true(
-      hues().red.count > 200 && hues().blue.count > 200,
-      'the others are',
-    );
+    assert.true(hues().red.count > 200, 'the others are');
+    assert.true(hues().blue.count > 200, 'the others are');
     assert.dom('.eu-tm-telemetry').includesText('3 LAYERS');
 
     state.showLabels = false;
     await settled();
     await settledCamera();
     assert.dom('.eu-tm-layer-legend').doesNotExist('labels off');
-    assert.true(
-      hues().red.count > 200 && hues().blue.count > 200,
-      'the layers stay',
-    );
+    assert.true(hues().red.count > 200, 'the layers stay');
+    assert.true(hues().blue.count > 200, 'the layers stay');
 
     state.showLabels = true;
     state.layers = LAYERS.map((l) => ({ ...l, visible: false }));
@@ -1619,8 +1614,10 @@ module('Integration | Component | topo map', function (hooks) {
     );
     await drawn();
     const warm = mapColour(20, 20);
+    assert.true(warm.r > warm.g, `amber in Original: ${JSON.stringify(warm)}`);
+    assert.true(warm.g > warm.b, `amber in Original: ${JSON.stringify(warm)}`);
     assert.true(
-      warm.r > warm.g && warm.g > warm.b && warm.r - warm.b > 50,
+      warm.r - warm.b > 50,
       `amber in Original: ${JSON.stringify(warm)}`,
     );
     assert
@@ -1702,9 +1699,8 @@ module('Integration | Component | topo map', function (hooks) {
           <div style={{box}}><TopoMapDemo /></div>
         </template>,
       );
-      const map = find('[aria-label="Stacked layers"]');
+      const map = find('[aria-label="Stacked layers"]')!;
       assert.ok(map, 'the gallery offers a layered map');
-      if (!map) return;
       map.scrollIntoView();
       await waitUntil(() => map.querySelector('canvas[data-painted]'), {
         timeout: 4000,
@@ -1996,7 +1992,7 @@ module('Integration | Component | topo map', function (hooks) {
     const src = solid(gray(30));
     const images = holdImages(src);
     const gl = trackGL();
-    const raf = window.requestAnimationFrame;
+    const raf = window.requestAnimationFrame.bind(window);
     try {
       const calls = surfaceLog();
       const surface: TopoSurface = { type: 'heightmap', src };
@@ -2012,10 +2008,9 @@ module('Integration | Component | topo map', function (hooks) {
       );
       await waitUntil(() => images.has(src));
       await drawn();
-      assert.true(
-        gl.buffers.size > 0 && gl.programs.size > 0 && gl.textures.size > 0,
-        'resources are on the GPU',
-      );
+      assert.true(gl.buffers.size > 0, 'resources are on the GPU');
+      assert.true(gl.programs.size > 0, 'resources are on the GPU');
+      assert.true(gl.textures.size > 0, 'resources are on the GPU');
       await render(
         <template>
           {{! left the page }}
@@ -2025,7 +2020,7 @@ module('Integration | Component | topo map', function (hooks) {
       let scheduled = 0;
       window.requestAnimationFrame = (cb) => {
         scheduled++;
-        return raf.call(window, cb);
+        return raf(cb);
       };
       for (let i = 0; i < 3; i++) await frame();
       assert.strictEqual(scheduled, 0, 'no frame is requested');

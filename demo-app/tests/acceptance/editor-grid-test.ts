@@ -264,13 +264,11 @@ module('Acceptance | editor and data grid', function (hooks) {
       );
       // The highlighted tab and item stand out from the menu: the nested surface
       // in Original, Eva's 10% accent tint where that equals the menu fill.
+      const highlight =
+        name === 'eva-original' ? /^rgb\(18, 9, 10\)$/ : want.tint;
       for (const part of ['.tab-group li.selected', 'li[data-index].hover']) {
         const fill = style(`.milkdown-slash-menu ${part}`).backgroundColor;
-        if (name === 'eva-original') {
-          assert.strictEqual(fill, 'rgb(18, 9, 10)', part);
-        } else {
-          assert.true(want.tint.test(fill), `${part}: ${fill}`);
-        }
+        assert.true(highlight.test(fill), `${part}: ${fill}`);
       }
       assert.strictEqual(
         style('.milkdown-block-handle').backgroundColor,

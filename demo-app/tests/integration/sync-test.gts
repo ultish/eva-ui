@@ -301,7 +301,11 @@ module('Integration | sync', function (hooks) {
             getComputedStyle(stroke).clipPath.match(/^url\("#([^"]+)"\)$/)?.[1];
           const clip = clipId && document.getElementById(clipId);
           assert.true(
-            clip instanceof SVGClipPathElement && svg.contains(clip),
+            clip instanceof SVGClipPathElement,
+            `channel ${index + 1} resolves its ${name} clip`,
+          );
+          assert.true(
+            svg.contains(clip || null),
             `channel ${index + 1} resolves its ${name} clip`,
           );
           const shapes =

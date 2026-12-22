@@ -190,8 +190,8 @@ module('Acceptance | addons', function (hooks) {
         const tip = document.querySelector('[role="tooltip"]')!;
         assert.strictEqual(tip.id, button.getAttribute('aria-describedby'));
         assert.deepEqual(styles(tip, expected.surface), expected.surface);
-        const arrow = tip.querySelector('[data-floating-arrow]');
-        if (arrow) {
+        // not every tooltip trigger draws an arrow
+        for (const arrow of tip.querySelectorAll('[data-floating-arrow]')) {
           assert.strictEqual(
             getComputedStyle(arrow).fill,
             expected.surface['background-color'],
