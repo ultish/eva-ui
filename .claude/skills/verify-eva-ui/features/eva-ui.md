@@ -1,10 +1,10 @@
 # eva-ui as a whole
 
-A fresh checkout installs, passes its tests, types and token contract, matches the committed style oracle, and its popups work from the mouse and the keyboard.
+A fresh checkout installs, passes its tests, lint, types and token contract, matches the committed style oracle, and its popups work from the mouse and the keyboard.
 
 ## Sub-features
 
-- `build-and-tests` install, demo tests, `pnpm lint:types`, contract check.
+- `build-and-tests` install, demo tests, `pnpm --dir demo-app lint` (JavaScript, CSS, templates, formatting, types), `pnpm lint:types`, contract check.
 - `styles` `pnpm check:styles`: reference CSS against the compiled theme. See [compare-with-live.md](compare-with-live.md).
 - `popups-keyboard` popups open by mouse and keyboard, without gallery screenshots.
 - `phone` no demo page is wider than a 390px touch screen.
@@ -27,6 +27,7 @@ Expect, in order, and exit status 0:
 - the demo tests report `# fail  0` and end `# ok`;
   They include `Acceptance | touch behaviour`, which fails when a pressable control on a demo page (connector bars and `.btn` among them) loses `touch-action: manipulation` or the transparent tap highlight;
 - `progress: ok`, the last line of the demo tests: `scripts/progress.mjs` measures the track, fill and grey of the daisyUI progress bars from screenshot pixels in all three themes, one `ok` line each;
+- `pnpm --dir demo-app lint` exits 0: no line from it reports a problem, under any of its five `[lint:*]` prefixes;
 - `contract: ok (…)`;
 - `gaps: ok (…)`, from `scripts/check-gaps.mjs`;
 - `styles: ok`;
@@ -41,7 +42,7 @@ The style oracle is `fixtures/style/oracle/*.json`, already in the repo. prove.s
 
 ## Scoping: run only what the change affects
 
-`prove.sh` diffs the working tree against the base (`git merge-base HEAD origin/main`) and runs only the Chrome steps the change affects. Install, the scope test, the gap check's tests (`scripts/check-gaps.test.mjs`), types, the contract check and the gap check (`scripts/check-gaps.mjs`) always run. After install, and before every other step, it prints the plan: each changed file and where it was attributed (the list stops at the first file that makes everything run, which is named on the `everything runs:` line), then `RUN` or `SKIP` for demo tests, style check, popups and phone, with the reason. Each step prints its time, and the last lines list them.
+`prove.sh` diffs the working tree against the base (`git merge-base HEAD origin/main`) and runs only the Chrome steps the change affects. Install, the scope test, the gap check's tests (`scripts/check-gaps.test.mjs`), lint, types, the contract check and the gap check (`scripts/check-gaps.mjs`) always run. After install, and before every other step, it prints the plan: each changed file and where it was attributed (the list stops at the first file that makes everything run, which is named on the `everything runs:` line), then `RUN` or `SKIP` for demo tests, style check, popups and phone, with the reason. Each step prints its time, and the last lines list them.
 
 ```sh
 sh .claude/skills/verify-eva-ui/prove.sh                      # what the diff affects
