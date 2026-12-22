@@ -1,0 +1,29 @@
+# Packages and bundle size
+
+Each of the five packages can be packed and understood on its own, and `docs/BUNDLE-SIZE.md` records what the built demo weighs. Nothing is published.
+
+## Run
+
+From the repo root:
+
+```sh
+sh -c 'pnpm install --offline --frozen-lockfile &&
+node scripts/check-packages.mjs &&
+pnpm --dir demo-app build &&
+node scripts/bundle-size.mjs --check docs/BUNDLE-SIZE.md'
+```
+
+Under yagura: `yagura evidence run --page packages --timeout 900 -- sh -c '…'` with the same command.
+
+## Expect
+
+- `packages: ok`. The script runs `pnpm pack` for eva-daisyui, eva-ember, eva-ember-flow, eva-ember-topo and eva-ember-post into a temporary directory and checks each archive: `README.md`; a `LICENSE` that credits EVA-UI and holds the MIT permission text; description, licence, keywords, homepage, bugs and repository in `package.json`; every `exports` target present; README "Install" and "Setup" sections; and at least one example whose imports (named ones too) resolve inside the archive. It also checks `PLAN.md`: the README, licence and bundle size entries are ticked, and every open entry in Phase 6 and Housekeeping says `Owner:` or `Open:`.
+- Two tables, then `bundle-size: ok`: raw and gzip sizes of JavaScript, CSS and fonts (Shippori Mincho apart), and the Shippori chunks each gallery page downloads in each theme. File and chunk counts must equal the document's; sizes may differ by 5%. If they differ because the app changed, record the new tables in `docs/BUNDLE-SIZE.md`.
+
+Any line naming a package, `PLAN.md` or a table row, with exit 1, is a failure.
+
+Needs Google Chrome (or `CHROME_PATH`). The script serves `demo-app/dist` itself on a free port.
+
+## Not checked by the script
+
+Read each README once: what the package is for, and that the CSS and setup it names are what the package needs.
