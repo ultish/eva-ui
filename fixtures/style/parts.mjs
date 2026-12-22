@@ -490,7 +490,7 @@ const SURFACES = [
 // Only the marked element may take Tab: the loop in check-styles has a fixed budget.
 const quiet = (html) =>
   html.replace(/<button\b[^>]*>|<[^>]*tabindex="0"[^>]*>/g, (tag) => (tag.includes(' %') ? tag : tag.replace(/ tabindex="0"/, '').replace(/^<(\w+)/, '<$1 tabindex="-1"')));
-const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'scope', 'phase-plot', 'topo-map', 'meter', 'level-bars', 'stat-tile', 'status-plate', 'hex-field', 'waveform'].map((n) => `[data-component="${n}"]`).join(', ');
+const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'scope', 'phase-plot', 'topo-map', 'meter', 'level-bars', 'stat-tile', 'status-plate', 'hex-field', 'waveform', 'area-chart', 'bar-chart', 'line-chart'].map((n) => `[data-component="${n}"]`).join(', ');
 // Scoped to these components, so the other oracles read what they read before.
 // The page's reset: border-box, buttons inherit type. The reference page also has the
 // browser's 8px body margin, which the demo's reset removes; undo it there so a width in
@@ -1537,7 +1537,167 @@ const WAVEFORM = {
   ],
 };
 
-const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS, SCOPE, PHASE_PLOT, TOPO_MAP, FLOW, METER, LEVEL_BARS, STAT_TILE, STATUS_PLATE, HEX_FIELD, WAVEFORM];
+// ---- Area, Bar and Line Chart: Eva's own class names and markup, with fixed
+// geometry (the components compute it from data; the rendering tests cover that).
+// Each component is one specimen whose elements carry the part names, so the page
+// holds a few cards and not one per part.
+const CH_ROOT = ['position', 'display', 'flexDirection', 'rowGap', 'minWidth', ...BOXED, 'borderTopStyle', 'borderLeftWidth', 'borderLeftColor', 'color', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing'];
+const CH_TEXT = [...TEXT, 'textShadow', 'display'];
+const CH_STROKE = ['stroke', 'strokeWidth', 'strokeDasharray', 'strokeLinecap', 'strokeLinejoin', 'filter', 'opacity', 'display'];
+const CH_SVG_TEXT = ['fill', 'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'display'];
+const CH_BOXES = ['display', 'flexDirection', 'alignItems', 'justifyContent', 'columnGap', 'rowGap', 'flexWrap'];
+const CH_TAG = ['display', 'alignItems', 'columnGap', ...TEXT, ...BOXED, 'borderLeftWidth', 'textShadow', 'boxHeight'];
+const CH_TRANSITION = ['transitionProperty', 'transitionDuration', 'transitionTimingFunction', 'transitionDelay'];
+const CH_TONES = ['amber', 'red', 'blue', 'mint', 'grey'];
+
+const chHead = (m, { title = 'title', status = false, ranges = false } = {}) =>
+  `<div class="eu-ac-head"${m('head')}><div class="eu-ac-titles"${m('titles')}><div class="eu-ac-title"${m(title)}>Sync ratio<span class="eu-ac-jp"${m('jp')}>同調率</span></div><div class="eu-ac-desc"${m('desc')}>Last six months</div></div>${
+    status
+      ? `<ul class="eu-chart-status" aria-label="Status"${m('status')}>${['amber', 'red', 'mint'].map((tone, i) => `<li data-tone="${tone}" style="--i: ${i}"${m('status-' + tone)}><span${m('status-label-' + tone)}>RADIATION</span><b${m('status-value-' + tone)}>NEGATIVE</b></li>`).join('')}</ul>`
+      : ''
+  }${
+    ranges
+      ? `<div class="eu-ac-ranges" role="group" aria-label="Range"${m('ranges')}><button type="button" class="eu-ac-range" aria-pressed="true"${m('range-pressed')}>6M</button><button type="button" class="eu-ac-range" aria-pressed="false"${m('range')}>3M</button></div>`
+      : ''
+  }</div>`;
+const chTip = (m) =>
+  `<div class="eu-ac-tip" style="left: 60px"${m('tip')}><div class="eu-ac-tip-x"${m('tip-x')}>APR</div><div class="eu-ac-tip-row" data-tone="blue"${m('tip-row')}><i${m('tip-swatch')}></i><span>Sync</span><b${m('tip-value')}>186</b></div></div>`;
+const chLegend = (m) =>
+  `<div class="eu-ac-legend"${m('legend')}>${CH_TONES.map((tone) => `<span data-tone="${tone}"${m('legend-item-' + tone)}><i${m('legend-swatch-' + tone)}></i>${tone}</span>`).join('')}</div>`;
+const chFoot = (m) =>
+  `<div class="eu-ac-foot"${m('foot')}><div class="eu-ac-foot-main"${m('foot-main')}>Trending up by 5.2% this month</div><div class="eu-ac-foot-note"${m('foot-note')}>JAN to JUN</div></div>`;
+const chCursor = (m, tone = 'amber') =>
+  `<g class="eu-ac-cursor"><line x1="200" x2="200" y1="10" y2="134"${m('cursor')}></line><circle cx="200" cy="60" r="3.5" data-tone="${tone}"${m('cursor-dot')}></circle></g>`;
+const chSvg = (m, inner) =>
+  `<svg width="480" height="160" viewBox="0 0 480 160" role="img" aria-label="Chart"${m('svg')}>${inner}</svg>`;
+const ch = (part, props, extra = {}) => ({ part, props, ...extra });
+/** A specimen component: `build(m)` returns cards, `m(name)` marks a part.
+ *  `also` names further parts read from the same element (a pseudo-element). */
+function chart(name, width, parts, build, also = {}) {
+  const names = new Set(parts.map((p) => p.part));
+  const m = (n) => (names.has(n) ? ` data-part="${[n, ...(also[n] ?? [])].join(' ')}"` : '');
+  const cards = `<div style="width: ${width}px; max-width: 100%">${build(m)}</div>`;
+  return { name, specimens: { reference: PAUSE_REFERENCE + cards, demo: PAUSE + cards }, parts };
+}
+const chGrid = (m, cls = 'eu-ac-grid') => `<line class="${cls}" x1="40" x2="472" y1="40" y2="40"${m('grid')}></line>`;
+
+/** The parts every card shares: card, head, tooltip, legend and footer. */
+const chShared = () => [
+  ch('root', CH_ROOT),
+  ch('head', CH_BOXES),
+  ch('titles', ['display', 'minWidth']),
+  ch('title', [...CH_BOXES, ...BOXED, 'borderTopStyle', 'borderLeftWidth', 'textShadow', ...TEXT, 'boxHeight']),
+  ch('jp', [...CH_TEXT, 'opacity']),
+  ch('desc', [...CH_TEXT, 'marginTop', 'paddingLeft']),
+  ch('tip', ['position', 'top', 'left', 'minWidth', 'pointerEvents', ...BOXED, ...TEXT]),
+  ch('tip-x', [...TEXT, 'marginBottom']),
+  ch('tip-row', ['display', 'gridTemplateColumns', 'alignItems', 'columnGap', 'color']),
+  ch('tip-swatch', [...BOX, 'display', 'backgroundColor']),
+  ch('tip-value', ['color', 'fontWeight', 'fontVariantNumeric']),
+  ch('legend', [...CH_BOXES, ...TEXT]),
+  ...CH_TONES.flatMap((tone) => [
+    ch(`legend-item-${tone}`, ['display', 'alignItems', 'columnGap']),
+    ch(`legend-swatch-${tone}`, [...BOX, 'display', 'backgroundColor']),
+  ]),
+  ch('foot', ['display', 'flexDirection', 'rowGap', 'paddingTop']),
+  ch('foot-main', CH_TEXT),
+  ch('foot-note', CH_TEXT),
+  ch('plot', ['position', 'width']),
+  ch('svg', ['display', 'overflow', 'touchAction', 'width', 'height']),
+  ch('grid', CH_STROKE),
+  ch('cursor', CH_STROKE),
+  ch('cursor-dot', ['fill', 'stroke', 'strokeWidth']),
+];
+
+const areaDoc = (m) =>
+  `<div class="eu-ac"${m('root')}>${chHead(m, { ranges: true })}<div class="eu-ac-plot"${m('plot')}>${chSvg(m, `${chGrid(m)}<text class="eu-ac-tick" x="32" y="40" text-anchor="end" dominant-baseline="central"${m('tick')}>200</text>${CH_TONES.map((tone) => `<g class="eu-ac-series" data-tone="${tone}"><path class="eu-ac-area" d="M40 80L472 40L472 134L40 134Z"${m('area-' + tone)}></path><path class="eu-ac-line" d="M40 80L472 40"${m('line-' + tone)}></path></g>`).join('')}${chCursor(m)}`)}${chTip(m)}</div>${chLegend(m)}${chFoot(m)}</div>`;
+const galleryDoc = (m) =>
+  `<div class="eu-ac-gallery"${m('gallery')}><div class="eu-ac eu-ac-wide"${m('wide')}>A</div><div class="eu-ac">B</div></div>`;
+const RANGE = ['appearance', 'display', 'borderLeftWidth', 'borderLeftStyle', 'borderLeftColor', 'webkitTapHighlightColor', 'boxHeight', 'fontVariantNumeric'];
+const AREA_CHART = chart('area-chart', 560, [
+  ...chShared(),
+  ch('ranges', ['display', 'borderTopStyle']),
+  ch('range', RANGE, { focus: true, press: true }),
+  ch('range-pressed', RANGE, { focus: true }),
+  ch('tick', CH_SVG_TEXT),
+  ...CH_TONES.flatMap((tone) => [
+    ch(`area-${tone}`, ['fill', 'fillOpacity']),
+    ch(`line-${tone}`, ['fill', ...CH_STROKE]),
+  ]),
+  ch('gallery', ['display', 'gridTemplateColumns', 'columnGap', 'rowGap', 'width']),
+  ch('wide', ['gridColumn', 'width']),
+], (m) => areaDoc(m) + galleryDoc(m));
+
+// ---- Bar Chart
+const barRects = (m, spike) =>
+  [undefined, 'warn', 'alert'].map((level) => `<rect class="eu-bc-step" x="60" width="30" fill="currentColor"${level ? ` data-level="${level}"` : ''} style="y: 40px; height: 60px; --i: 2"${m(`${spike}step${level ? '-' + level : ''}`)}></rect>`).join('') +
+  [...CH_TONES.map((tone) => [tone]), ['mint', 'warn'], ['mint', 'alert']].map(([tone, level]) => `<rect class="eu-bc-bar" data-tone="${tone}"${level ? ` data-level="${level}"` : ''} x="100" width="30" rx="4" style="y: 40px; height: 60px; --i: 2"${m(`${spike}bar-${level ?? tone}`)}></rect>`).join('');
+const barDoc = ({ spike = false, hit = false } = {}) => (m) =>
+  `<div class="eu-ac eu-bc"${spike ? ' data-spike=""' : ''}${m('root')}>${chHead(m, { status: true })}<div class="eu-ac-plot"${m('plot')}>${chSvg(m, `<defs><linearGradient id="bc-g">${CH_TONES.map((tone) => `<stop offset="0" class="eu-bc-stop-top" data-tone="${tone}"${m('stop-top-' + tone)}></stop><stop offset="1" class="eu-bc-stop-low" data-tone="${tone}"${m('stop-low-' + tone)}></stop>`).join('')}</linearGradient></defs>${chGrid(m)}<text class="eu-ac-tick" x="32" y="40" text-anchor="end"${m('tick')}>200</text><rect class="eu-bc-hover" x="40" y="6" width="40" height="114"${m('hover')}></rect><g class="eu-bc-bars"${m('bars')}>${barRects(m, spike ? 'spike-' : '')}</g><g class="eu-bc-plate"${m('plate')}><g class="eu-bc-guides"><line x1="40" x2="40" y1="22" y2="120"${m('guide')}></line></g><g class="eu-bc-ruler"><line x1="44" x2="44" y1="6" y2="17"${m('ruler')}></line></g><g class="eu-bc-rise"${m('rise')}><rect x="0" y="0" width="1" height="1"></rect></g><g class="eu-bc-caps"><rect class="eu-bc-cap" x="150" y="100" width="36" height="11" rx="5.5" style="--j: 2"${m('cap')}></rect></g></g><rect class="eu-bc-impact" x="60" width="30" y="0" height="15"${m('impact')}></rect><line class="eu-bc-ceiling"${hit ? ' data-hit=""' : ''} x1="40" x2="472" y1="6" y2="6"${m('ceiling')}></line><g class="eu-bc-axis"><line class="eu-bc-axis-line" x1="40" x2="472" y1="121" y2="121"${m('axis-line')}></line><line class="eu-bc-axis-line2" x1="40" x2="472" y1="132" y2="132"${m('axis-line2')}></line><line class="eu-bc-axis-tick" x1="46" x2="46" y1="125" y2="129"${m('axis-tick')}></line><line class="eu-bc-axis-tick" data-major="" x1="40" x2="40" y1="122" y2="132"${m('axis-tick-major')}></line></g><text class="eu-ac-tick eu-bc-xlabel" x="80" y="152" text-anchor="middle"${m('xlabel')}>00</text>${chCursor(m)}`)}${chTip(m)}</div><ul class="eu-chart-tags"${m('tags')}><li${m('tag')}>SHIFT A</li></ul>${chLegend(m)}${chFoot(m)}</div>`;
+const BAR_MARK = ['display', 'fill', 'filter', 'opacity', 'transformBox', 'transformOrigin', ...CH_TRANSITION, ...ANIM];
+const chStatus = () => [
+  ch('status', [...CH_BOXES, 'marginLeft', 'listStyleType', 'paddingLeft']),
+  ...['amber', 'red', 'mint'].flatMap((tone) => [
+    ch(`status-${tone}`, [...CH_TAG, ...ANIM]),
+    ch(`status-label-${tone}`, CH_TEXT),
+    ch(`status-value-${tone}`, CH_TEXT),
+  ]),
+];
+const BAR_CHART = chart('bar-chart', 560, [
+  ...chShared(),
+  ...chStatus(),
+  ch('status-dot', [...BOX, 'content', 'display', 'backgroundColor', 'borderRadius'], { pseudo: { reference: '::before', demo: '::before' } }),
+  ch('status-colon', ['content'], { pseudo: { reference: '::after', demo: '::after' } }),
+  ch('tags', [...CH_BOXES, 'listStyleType', 'paddingLeft', 'marginTop', 'marginBottom']),
+  ch('tag', CH_TAG),
+  ch('tick', CH_SVG_TEXT),
+  ch('xlabel', CH_SVG_TEXT),
+  ch('hover', ['fill', 'fillOpacity']),
+  ch('bars', ['display']),
+  ch('plate', ['display']),
+  ch('guide', CH_STROKE),
+  ch('ruler', CH_STROKE),
+  ch('rise', ['transformBox', 'transformOrigin', ...ANIM]),
+  ch('cap', BAR_MARK),
+  ch('impact', ['fill', 'filter', 'pointerEvents']),
+  ...['ceiling', 'ceiling-spike', 'ceiling-hit', 'axis-line', 'axis-line2', 'axis-tick', 'axis-tick-major'].map((name) => ch(name, CH_STROKE)),
+  ...CH_TONES.flatMap((tone) => [
+    ch(`stop-top-${tone}`, ['stopColor']),
+    ch(`stop-low-${tone}`, ['stopColor']),
+    ch(`bar-${tone}`, BAR_MARK),
+  ]),
+  ...['bar-warn', 'bar-alert', 'step', 'step-warn', 'step-alert', 'spike-step', 'spike-step-alert', 'spike-bar-mint', 'spike-bar-alert'].map((name) => ch(name, BAR_MARK)),
+], (m) =>
+  barDoc()(m) +
+  // a spiking card for the marks and the ceiling, and one with the ceiling struck
+  barDoc({ spike: true })((n) => (n === 'ceiling' ? m('ceiling-spike') : n.startsWith('spike-') ? m(n) : '')) +
+  barDoc({ spike: true, hit: true })((n) => (n === 'ceiling' ? m('ceiling-hit') : '')),
+{ 'status-amber': ['status-dot'], 'status-label-amber': ['status-colon'] });
+
+// ---- Line Chart
+const lineDoc = (m) =>
+  `<div class="eu-ac eu-lc"${m('root')}>${chHead(m, { status: true })}<div class="eu-ac-plot"${m('plot')}>${chSvg(m, `${chGrid(m, 'eu-ac-grid eu-lc-row')}<g class="eu-lc-cols"><line x1="46" x2="46" y1="4" y2="134"${m('col')}></line></g><g class="eu-lc-cross"><path d="M96 40H104M100 36V44"${m('cross')}></path></g><g class="eu-lc-ruler"${m('ruler')}><line class="eu-lc-ruler-spine" x1="38" x2="38" y1="4" y2="134"${m('spine')}></line><line class="eu-lc-ruler-tick" x1="34" x2="38" y1="40" y2="40"${m('ruler-tick')}></line></g><text class="eu-ac-tick eu-lc-ylabel" x="32" y="40" text-anchor="end" dominant-baseline="central"${m('ylabel')}>12</text><line class="eu-lc-floor" x1="38" x2="470" y1="134" y2="134"${m('floor')}></line><text class="eu-ac-tick eu-lc-xlabel" x="46" y="154"${m('xlabel')}>JAN</text><line class="eu-lc-limit" x1="46" x2="470" y1="30" y2="30"${m('limit')}></line>${CH_TONES.map((tone, k) => `<g class="eu-ac-series" data-tone="${tone}"><path class="eu-lc-line" d="M46 100L470 40" pathLength="1" style="--k: ${k}"${m('line-' + tone)}></path><circle class="eu-lc-dot" cx="46" cy="100" r="3"${m('dot-' + tone)}></circle></g>`).join('')}${chCursor(m)}`)}<div class="eu-lc-alarm" aria-live="polite"${m('alarm')}><span${m('alarm-first')}>NEAR LIMIT</span><span${m('alarm-last')}>DANGER</span></div>${chTip(m)}</div>${chLegend(m)}${chFoot(m)}</div>`;
+const LINE_CHART = chart('line-chart', 560, [
+  ...chShared(),
+  ...chStatus(),
+  ch('col', CH_STROKE),
+  ch('cross', ['fill', ...CH_STROKE]),
+  ch('ruler', ['display']),
+  ch('spine', CH_STROKE),
+  ch('ruler-tick', CH_STROKE),
+  ch('ylabel', CH_SVG_TEXT),
+  ch('xlabel', CH_SVG_TEXT),
+  ch('floor', CH_STROKE),
+  ch('limit', CH_STROKE),
+  ...CH_TONES.flatMap((tone) => [
+    ch(`line-${tone}`, ['fill', 'strokeDashoffset', ...CH_STROKE, ...ANIM]),
+    ch(`dot-${tone}`, ['fill', 'stroke', 'strokeWidth']),
+  ]),
+  ch('alarm', ['position', 'top', 'right', 'bottom', 'pointerEvents', ...CH_BOXES]),
+  ...['alarm-first', 'alarm-last'].map((name) => ch(name, [...CH_TAG, 'borderTopStyle', ...ANIM])),
+], lineDoc);
+
+const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS, SCOPE, PHASE_PLOT, TOPO_MAP, FLOW, METER, LEVEL_BARS, STAT_TILE, STATUS_PLATE, HEX_FIELD, WAVEFORM, AREA_CHART, BAR_CHART, LINE_CHART];
 
 const COMPONENTS = [
   {

@@ -22,6 +22,8 @@ export const EXTRA = new Set([
   'outlineColor', 'fontStretch', 'textShadow', 'writingMode', 'flexGrow', 'flexShrink', 'flexWrap', 'verticalAlign', 'strokeWidth', 'stroke',
   'bottom', 'right', 'borderRightWidth', 'borderRightColor', 'strokeDasharray', 'strokeDashoffset', 'textDecorationLine',
   'textDecorationThickness', 'textUnderlineOffset',
+  // the charts: SVG gradient stops, rect entry and settle, list markers
+  'fillOpacity', 'stopColor', 'transformBox', 'transitionDelay', 'listStyleType',
   'content', 'overflowX', 'overflowY', 'left', 'top', 'appearance', 'transitionTimingFunction', 'transition',
 ]);
 

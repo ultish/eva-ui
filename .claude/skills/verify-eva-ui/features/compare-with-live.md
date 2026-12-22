@@ -34,7 +34,7 @@ node scripts/check-gaps.mjs
 - It exits 1 with `no oracle` until you run `--update` for a new component.
 - Three headless Chromes run at once, one per theme, each with two iframes (reference CSS and compiled demo CSS). `--serial` (or `EVA_SERIAL=1`) runs one browser at a time and takes well over twice as long. Themes `eva-original`, `eva-modern`, `eva-mono`, viewports 1440 and 390 with touch. Focus comes from real Tab presses. Reduced motion is emulated, and the resting read is pinned to `prefers-reduced-motion: no-preference`.
 - `--update` rewrites the oracle and prints each gap in background colour and image, `color`, top border colour and width, radius, type (with `line-height`), padding, sizes (`min-height`, box height, and a part's `width`, `height` or `min-width`), `display`, opacity, shadow, focus, transform, `cursor`, `white-space`, row and column gap, `user-select`, touch action and tap highlight, press scale, transition and reduced motion. A gap is a difference to explain. The check itself fails only when a later run drifts from the committed oracle.
-- Covered now: `button`, `badge`, the form controls, and `alert`, `hazard`, `progress`, `tooltip`, `toast`, `dialog`, `alert-dialog`, `popover`, `dropdown`, `tabs`, `accordion`, `collapsible`, `card`, `table`, `stat`, `kbd`, `navbar`, `link`, `divider` (`docs/COVERAGE.md` §G), and the instruments `alert-flash`, `emergency-hex`, `emergency`, `countdown`, `connectors`, `sync-block`, `offset-strips`, `scope`, `phase-plot`, `topo-map`, `flow`, and the static parts of `meter`, `level-bars`, `stat-tile`, `status-plate`, `hex-field`, `waveform` (the two canvases are read by box only, their drawing is `scripts/canvases.mjs`) (§H; `node scripts/check-gaps.mjs` fails when a gap those oracles hold has no row there, or a row's gap is gone). The whole run takes under two minutes with 47 components (92s to 108s measured; mouse press and reduced motion dominate, and a loaded machine takes longer). The script stops itself after a limit that it prints first, `step: time limit <n>s`: 180s plus 18s for each selected component, three times that with `--serial` (47 components: 1026s, serial 3078s; one: 198s, serial 594s). `--deadline <seconds>` replaces it. `node --test scripts/style-limit.test.mjs` ends `fail 0` and holds these numbers, without Chrome. It prints nothing new for long stretches, so do not stop it early. `yagura evidence run` stops a command at 300s by default, which holds a parallel run on a quiet machine; give it `--timeout 1500` (`--timeout 3000` with `--serial`) so that a loaded one can finish. Naming components (`pnpm check:styles topo-map`) takes seconds. Parts with no counterpart in the reference are frozen, not compared, and the gaps left are listed with reasons in `docs/COVERAGE.md` §F. Add a component by appending to `fixtures/style/parts.mjs` (the class names have to appear in that file, or daisyUI omits the component CSS), then `--update`.
+- Covered now: `button`, `badge`, the form controls, and `alert`, `hazard`, `progress`, `tooltip`, `toast`, `dialog`, `alert-dialog`, `popover`, `dropdown`, `tabs`, `accordion`, `collapsible`, `card`, `table`, `stat`, `kbd`, `navbar`, `link`, `divider` (`docs/COVERAGE.md` §G), and the instruments `alert-flash`, `emergency-hex`, `emergency`, `countdown`, `connectors`, `sync-block`, `offset-strips`, `scope`, `phase-plot`, `topo-map`, `flow`, and the static parts of `meter`, `level-bars`, `stat-tile`, `status-plate`, `hex-field`, `waveform` (the two canvases are read by box only, their drawing is `scripts/canvases.mjs`), and the static parts of `area-chart`, `bar-chart`, `line-chart` (§H; `node scripts/check-gaps.mjs` fails when a gap those oracles hold has no row there, or a row's gap is gone). The whole run takes under two minutes with 50 components (107s measured; 92s to 108s with 47; mouse press and reduced motion dominate, and a loaded machine takes longer). The script stops itself after a limit that it prints first, `step: time limit <n>s`: 180s plus 18s for each selected component, three times that with `--serial` (47 components: 1026s, serial 3078s; one: 198s, serial 594s). `--deadline <seconds>` replaces it. `node --test scripts/style-limit.test.mjs` ends `fail 0` and holds these numbers, without Chrome. It prints nothing new for long stretches, so do not stop it early. `yagura evidence run` stops a command at 300s by default, which holds a parallel run on a quiet machine; give it `--timeout 1500` (`--timeout 3000` with `--serial`) so that a loaded one can finish. Naming components (`pnpm check:styles topo-map`) takes seconds. Parts with no counterpart in the reference are frozen, not compared, and the gaps left are listed with reasons in `docs/COVERAGE.md` §F. Add a component by appending to `fixtures/style/parts.mjs` (the class names have to appear in that file, or daisyUI omits the component CSS), then `--update`.
 - Before `compare` it prints one `time <phase>` line each for reading styles, Tab focus, mouse press and reduced motion: `total` is the sum over the six theme and width runs (themes run side by side), `longest run` the slowest single run. The presses run in a second tab whose pages hold only the components with press parts, so a press costs the same however many other components are selected. `settle()` must not wait on scroll-driven animations (they never finish, and each wait cost the full 1s cap).
 - The reference page loads `evangelion-connectors.css`, which also holds Eva's phone and touch rules for tables, segmented controls and tabs, so those parts are read with them.
 - Both sides use the demo's bundled `@fontsource` faces. The reference variables are bound in `fixtures/style/reference-fonts.css`. A computed family name is what is compared. The loaded-face check stays in `pnpm screenshots`.
@@ -99,6 +99,44 @@ git diff --exit-code -- "$css"
 ```
 
 - Ends with `styles: ok` and exit status 0. `gaps: ok` is printed on the way. `mutated.log` holds `styles: failed` with a `hex-field eva-<theme> <width> plate-outer demo bottom` line for all six theme and width pairs.
+
+### Area, Bar and Line charts
+
+The three chart fixtures pass, their gaps are documented, and one drifted rule per chart fails in every theme and width. The block edits `packages/eva-daisyui/src/charts.css` and restores it on exit, so run it alone.
+
+```sh
+set -eu
+out=${YAGURA_EVIDENCE:-$(mktemp -d)}
+charts='area-chart bar-chart line-chart'
+css=packages/eva-daisyui/src/charts.css
+pnpm check:styles $charts | tee "$out/charts.log"
+test "$(tail -n 1 "$out/charts.log")" = 'styles: ok'
+node scripts/check-gaps.mjs
+cp "$css" "$out/charts.css.orig"
+trap 'cp "$out/charts.css.orig" "$css"' EXIT
+for rule in 'gap: 18px;' 'stroke-dasharray: 0 10;' 'stroke-width: 1.6;'; do
+  test "$(grep -c "$rule" "$css")" = 1
+done
+sed -e 's/gap: 18px;/gap: 19px;/' -e 's/stroke-dasharray: 0 10;/stroke-dasharray: 0 11;/' \
+  -e 's/stroke-width: 1.6;/stroke-width: 1.7;/' "$out/charts.css.orig" >"$css"
+# one component a run: the failure list stops after 40 lines
+for drift in 'area-chart legend columnGap' 'bar-chart guide strokeDasharray' 'line-chart col strokeWidth'; do
+  set -- $drift
+  if pnpm check:styles "$1" >"$out/$1-mutated.log" 2>&1; then echo "the $1 mutation passed"; exit 1; fi
+  for theme in original modern mono; do
+    for width in 1440 390; do
+      grep -q "^$1 eva-$theme $width $2 demo $3\$" "$out/$1-mutated.log"
+    done
+  done
+done
+cp "$out/charts.css.orig" "$css"
+pnpm check:styles $charts | tee "$out/charts-restored.log"
+test "$(tail -n 1 "$out/charts-restored.log")" = 'styles: ok'
+git diff --exit-code -- "$css"
+```
+
+- Ends with `styles: ok` and exit status 0. `gaps: ok` is printed on the way. Each `<chart>-mutated.log` holds `styles: failed` with its drifted line for all six theme and width pairs.
+- A chart fixture is one specimen card per state with many marked elements, not one card per part: about 190 separate cards made the page reload at 390px pass puppeteer's 30s limit.
 
 ### Logic Flow
 

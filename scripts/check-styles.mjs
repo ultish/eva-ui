@@ -117,8 +117,9 @@ function visibleShadow(value) {
   }
   layers.push(value.slice(start).trim());
   const visible = layers.filter((layer) => {
-    const colors = layer.match(/rgba?\([^)]*\)|transparent/gi) ?? [];
-    return colors.some((color) => color !== 'transparent' && !/, 0\)$/.test(color));
+    // color() is what color-mix() computes to
+    const colors = layer.match(/(?:rgba?|color|oklab|oklch|lab|lch)\([^)]*\)|transparent/gi) ?? [];
+    return colors.some((color) => color !== 'transparent' && !/(?:, | \/ )0\)$/.test(color));
   });
   return visible.length ? visible.join(', ') : 'none';
 }
@@ -195,6 +196,9 @@ function documents(cssName) {
   const waveCSS = selected.some(({ name }) => name === 'waveform')
     ? '<link rel="stylesheet" href="/reference/evangelion-waveform.css">'
     : '';
+  const chartCSS = selected.some(({ name }) => ['area-chart', 'bar-chart', 'line-chart'].includes(name))
+    ? '<link rel="stylesheet" href="/reference/evangelion-area-chart.css">\n<link rel="stylesheet" href="/reference/evangelion-charts.css">'
+    : '';
   const spec = JSON.stringify({ themes: THEMES, meta });
   const group = (list, side) =>
     list
@@ -220,6 +224,7 @@ ${topoCSS}
 ${flowCSS}
 ${hexCSS}
 ${waveCSS}
+${chartCSS}
 <body><div class="eva-root"><div class="eu-shell" id="shell">${group(list, 'reference')}</div></div>`,
     [`/${prefix}demo.html`]: `${shell}
 <link rel="stylesheet" href="/assets/${cssName}">

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { reportsGap } from './gap-props.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-export const CHECKED = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'scope', 'phase-plot', 'topo-map', 'flow', 'meter', 'level-bars', 'stat-tile', 'status-plate', 'hex-field', 'waveform'];
+export const CHECKED = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'scope', 'phase-plot', 'topo-map', 'flow', 'meter', 'level-bars', 'stat-tile', 'status-plate', 'hex-field', 'waveform', 'area-chart', 'bar-chart', 'line-chart'];
 const SECTION = /^## H\. /m;
 
 /** Set of "component prop" for every printed property where reference and demo differ. */
