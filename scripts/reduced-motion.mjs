@@ -62,6 +62,7 @@ try {
     const page = await browser.newPage();
     await page.setViewport({ width: 1440, height: 900 });
     page.setDefaultTimeout(20_000);
+    page.setDefaultNavigationTimeout(90_000);
     const moving = {};
     const reader = await browser.newPage();
     await page.bringToFront();
