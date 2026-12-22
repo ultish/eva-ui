@@ -152,12 +152,12 @@ test "$(tail -n 1 "$out/sysmap.log")" = 'styles: ok'
 node scripts/check-gaps.mjs
 cp "$css" "$out/system-map.css.orig"
 trap 'cp "$out/system-map.css.orig" "$css"' EXIT
-test "$(grep -c 'cursor: pointer;' "$css")" = 1
-sed 's/cursor: pointer;/cursor: help;/' "$out/system-map.css.orig" >"$css"
+test "$(grep -c 'overflow-x: auto;' "$css")" = 1
+sed 's/overflow-x: auto;/overflow-x: scroll;/' "$out/system-map.css.orig" >"$css"
 if pnpm check:styles system-map >"$out/sysmap-mutated.log" 2>&1; then echo 'the mutation passed'; exit 1; fi
 for theme in original modern mono; do
   for width in 1440 390; do
-    grep -q "^system-map eva-$theme $width slab-ok demo cursor\$" "$out/sysmap-mutated.log"
+    grep -q "^system-map eva-$theme $width root-triad demo overflowX\$" "$out/sysmap-mutated.log"
   done
 done
 cp "$out/system-map.css.orig" "$css"
@@ -166,7 +166,7 @@ test "$(tail -n 1 "$out/sysmap-restored.log")" = 'styles: ok'
 git diff --exit-code -- "$css"
 ```
 
-- Ends with `styles: ok` and exit status 0. `gaps: ok` is printed on the way. `sysmap-mutated.log` holds `styles: failed` with a `slab-ok demo cursor` line for all six theme and width pairs.
+- Ends with `styles: ok` and exit status 0. `gaps: ok` is printed on the way. `sysmap-mutated.log` holds `styles: failed` with a `root-triad demo overflowX` line for all six theme and width pairs.
 - A part with `states` in `parts.mjs` is also read while the mouse is over it (`hover`) and while Tab has focused it (`focused`), on a descendant shape.
 
 ### Logic Flow
