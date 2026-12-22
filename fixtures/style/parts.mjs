@@ -490,7 +490,7 @@ const SURFACES = [
 // Only the marked element may take Tab: the loop in check-styles has a fixed budget.
 const quiet = (html) =>
   html.replace(/<button\b[^>]*>|<[^>]*tabindex="0"[^>]*>/g, (tag) => (tag.includes(' %') ? tag : tag.replace(/ tabindex="0"/, '').replace(/^<(\w+)/, '<$1 tabindex="-1"')));
-const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'scope', 'topo-map'].map((n) => `[data-component="${n}"]`).join(', ');
+const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'scope', 'phase-plot', 'topo-map'].map((n) => `[data-component="${n}"]`).join(', ');
 // Scoped to these components, so the other oracles read what they read before.
 // The page's reset: border-box, buttons inherit type. The reference page also has the
 // browser's 8px body margin, which the demo's reset removes; undo it there so a width in
@@ -927,6 +927,55 @@ const SCOPE = {
   }).map(([part, props]) => ({ part, props })),
 };
 
+// ---- Standalone Phase Plot: one lead per state, past the limit on both sides
+function phasePlot(m) {
+  const fx = (deg) => 243 + (deg / 90) * 227;
+  const rows = [['lock', 4], ['drift', -20], ['out', 45]].map(([state, deg], k) => {
+    const y = 38 + k * 24;
+    const x = fx(deg);
+    return `<g class="eu-sync-fan-row" data-state="${state}">
+      <text class="eu-sync-lbl" x="0" y="${y + 4}"${m('label-' + state)}>LINK 0${k + 1}</text>
+      <path class="eu-sync-fan" data-sync-fan d="M84 ${y}H${150 + k * 6}L${x.toFixed(1)} 226"${m('lead-' + state)}></path>
+      <rect class="eu-sync-end" data-sync-end x="${(x - 3.5).toFixed(1)}" y="222.5" width="7" height="7"${m('end-' + state)}></rect>
+    </g>`;
+  }).join('');
+  const ticks = [[-90, 'major'], [-75, 'minor'], [0, 'zero']].map(([deg, kind]) =>
+    `<line class="eu-sync-tick"${kind === 'minor' ? '' : ' data-major=""'}${kind === 'zero' ? ' data-zero=""' : ''} x1="${fx(deg)}" x2="${fx(deg)}" y1="226" y2="${226 + (kind === 'zero' ? 10 : kind === 'major' ? 7 : 4)}"${m('tick-' + kind)}></line>`,
+  ).join('');
+  return `<svg role="img" class="eu-sync-svg eu-sync-part eu-sync-phase" viewBox="0 0 470 266" data-state="out"${m('phase')}>
+    <text class="eu-sync-cap" x="0" y="12"${m('caption')}>PHASE CONVERGENCE <tspan class="eu-sync-cap-jp"${m('caption-jp')}>位相収束</tspan></text>
+    <rect class="eu-sync-band" x="${fx(-30)}" y="216" width="${fx(30) - fx(-30)}" height="10"${m('band')}></rect>
+    <line class="eu-sync-limit" x1="${fx(-30)}" x2="${fx(-30)}" y1="216" y2="232"${m('limit')}></line>
+    <line class="eu-sync-limit" x1="${fx(30)}" x2="${fx(30)}" y1="216" y2="232"></line>
+    ${rows}
+    <line class="eu-sync-axis" x1="16" x2="470" y1="226" y2="226"${m('axis')}></line>
+    ${ticks}
+    <text class="eu-sync-num" x="16" y="248" text-anchor="middle"${m('number')}>−90</text>
+    <text class="eu-sync-num" data-zero="" x="243" y="248" text-anchor="middle"${m('number-zero')}>±0</text>
+    <text class="eu-sync-unit" x="470" y="12" text-anchor="end"${m('unit')}>OFFSET Δφ °</text>
+  </svg>`;
+}
+
+const PHASE_PLOT = {
+  name: 'phase-plot',
+  specimens: syncSpecimens(
+    (width) => `<div style="max-width: min(${width ?? 560}px, calc(100vw - 48px))">${phasePlot(markSync)}</div>`,
+    [['amber modern mono', 342]],
+  ),
+  parts: Object.entries({
+    phase: [...BOX, 'display', 'overflow', 'attr.data-state'],
+    caption: SYNC_TEXT_PAINT, 'caption-jp': SYNC_TEXT_PAINT, unit: SYNC_TEXT_PAINT,
+    number: SYNC_TEXT_PAINT, 'number-zero': SYNC_TEXT_PAINT,
+    band: ['fill', ...BOX], limit: SYNC_STROKE, axis: SYNC_STROKE,
+    'tick-major': SYNC_STROKE, 'tick-minor': SYNC_STROKE, 'tick-zero': SYNC_STROKE,
+    ...Object.fromEntries(['lock', 'drift', 'out'].flatMap((state) => [
+      ['label-' + state, SYNC_TEXT_PAINT],
+      ['lead-' + state, [...SYNC_STROKE, 'strokeLinejoin', 'strokeLinecap']],
+      ['end-' + state, [...SYNC_STROKE, ...BOX]],
+    ])),
+  }).map(([part, props]) => ({ part, props })),
+};
+
 const FLOW_PARTS = [];
 const FLOW_FRAME = '<div class="eu-flow-demo"><div class="eu-flow" data-interactive style="height: 240px">';
 const FLOW_REFERENCE_RESET = `<style>
@@ -1291,7 +1340,7 @@ const TOPO_MAP = {
   ],
 };
 
-const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS, SCOPE, TOPO_MAP, FLOW];
+const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS, SCOPE, PHASE_PLOT, TOPO_MAP, FLOW];
 
 const COMPONENTS = [
   {

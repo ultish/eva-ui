@@ -174,7 +174,7 @@ function documents(cssName) {
       ),
     ]),
   );
-  const syncCSS = selected.some(({ name }) => ['sync-block', 'offset-strips', 'scope'].includes(name))
+  const syncCSS = selected.some(({ name }) => ['sync-block', 'offset-strips', 'scope', 'phase-plot'].includes(name))
     ? '<link rel="stylesheet" href="/reference/evangelion-sync.css">'
     : '';
   const topoCSS = selected.some(({ name }) => name === 'topo-map')
