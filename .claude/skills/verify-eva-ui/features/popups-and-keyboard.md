@@ -46,3 +46,19 @@ node scripts/theme-switcher.mjs --out "${YAGURA_EVIDENCE:-$(mktemp -d)}"
 ```
 
 Expect exit status 0 and `theme-switcher: ok` last, in under a minute. In all three themes at 1440px and 390px touch it Tabs forward and back over the theme buttons, checks that no ancestor or the viewport cuts any side of the ring, and that `/actions` and `/instruments` are no wider than the screen. Look at `theme-switcher/sheet-1440.png` and `sheet-390.png`: each button must show its ring on all four sides.
+
+## Tab through every page
+
+```sh
+node scripts/a11y.mjs
+```
+
+Expect exit status 0 and `a11y: ok` last, in about a minute. It fails, with a `FAIL` line naming theme, page, component and element, when a tab stop has no accessible name, when its ring is not the one in `docs/COVERAGE.md` §I or paints no pixels, or when a control or a pointer-cursor element cannot be reached with Tab. `--list` prints every stop. Name pages to run only those.
+
+## Reduced motion
+
+```sh
+node scripts/reduced-motion.mjs
+```
+
+Expect exit status 0 and `reduced-motion: ok` last, after about eight minutes. One line per section and theme shows what moves without the setting and with it. Only `countdown` may still move under reduce.
