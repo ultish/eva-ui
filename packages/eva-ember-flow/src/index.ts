@@ -10,3 +10,4 @@ export {
   type EvaFlowNodeSpec,
   type EvaFlowStackNode,
 } from './model.ts';
+export { EvaFlowIntrusion } from './intrusion.ts';

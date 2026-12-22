@@ -17,6 +17,7 @@ import {
   type Viewport,
 } from '@xyflow/system';
 import {
+  evaFlowLinkTravel,
   GEOMETRY,
   LISTING_LINE,
   makeListing,
@@ -56,6 +57,11 @@ interface Signature {
     height?: number | string;
     fitView?: boolean;
     fitViewOptions?: EvaFlowFitOptions;
+    /**
+     * At 600px and under, frame only the leftmost stack of the fitted nodes so
+     * the type stays readable; the rest is a pan away. Default true.
+     */
+    phoneFit?: boolean;
     /** Receives the camera after the first measurement. */
     onInit?: (flow: EvaFlowInstance) => void;
   };
@@ -66,10 +72,33 @@ const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 4;
 const ZOOM_STEP = 1.2;
 const INITIAL_VIEW: Viewport = { x: 0, y: 0, zoom: 1 };
+const NARROW_QUERY = '(max-width: 600px)';
 const NO_EXTENT: [[number, number], [number, number]] = [
   [-Infinity, -Infinity],
   [Infinity, Infinity],
 ];
+
+/**
+ * React Flow reads a padding number as a fraction of the frame. This version of
+ * @xyflow/system reads it as pixels, so hand it React Flow's pixels.
+ */
+function paddingPx(fraction: number, size: number): `${number}px` {
+  return `${Math.floor((size - size / (1 + fraction)) * 0.5)}px`;
+}
+
+/** Eva's phoneFit: with three or more candidates, only the leftmost stack. */
+function phoneFitOptions(
+  graph: EvaFlowGraph,
+  base: EvaFlowFitOptions | undefined,
+): EvaFlowFitOptions | undefined {
+  const pool = base?.nodes?.length ? new Set(base.nodes.map(({ id }) => id)) : undefined;
+  const candidates = graph.nodes
+    .filter((node) => !pool || pool.has(node.id))
+    .sort((a, b) => a.position.x - b.position.x);
+  const first = candidates.find((node) => node.type === 'stack') ?? candidates[0];
+  if (candidates.length < 3 || !first) return base;
+  return { padding: 0.1, nodes: [{ id: first.id }] };
+}
 
 interface EdgeView {
   id: string;
@@ -77,6 +106,7 @@ interface EdgeView {
   d2: string | undefined;
   weight: 1 | 2 | 3;
   breach: boolean;
+  packet?: { path: string; direction: 'fwd' | 'rev'; style: ReturnType<typeof htmlSafe> };
 }
 
 const CellHandles = <template>
@@ -247,7 +277,10 @@ export default class EvaFlow extends Component<Signature> {
             rows: s.rows ?? [],
             style: htmlSafe(`top: ${s.at * LISTING_LINE}px`),
           })),
-          lines: makeListing(spec.seed ?? 11, count),
+          lines: makeListing(spec.seed ?? 11, count + 12).map((text, index) => ({
+            text,
+            style: htmlSafe(`--l: ${Math.min(index, count)}`),
+          })),
           ports: (spec.ports ?? []).map((p) => ({
             id: p.id,
             breach: breached.has(p.id),
@@ -303,7 +336,14 @@ export default class EvaFlow extends Component<Signature> {
       const source = breached.has(sc);
       const target = breached.has(tc);
       const breach = rule === 'source' ? source : rule === 'either' ? source || target : source && target;
-      out.push({ id: l.id, d, d2, weight, breach });
+      const packet = this.interactive && source !== target
+        ? {
+            path,
+            direction: source ? 'fwd' as const : 'rev' as const,
+            style: htmlSafe(`--eu-flow-travel: ${evaFlowLinkTravel(sc, tc)}ms`),
+          }
+        : undefined;
+      out.push({ id: l.id, d, d2, weight, breach, packet });
     }
     return out;
   }
@@ -316,22 +356,24 @@ export default class EvaFlow extends Component<Signature> {
     const ids = options?.nodes?.length ? new Set(options.nodes.map(({ id }) => id)) : undefined;
     const fittedNodes = ids ? new Map([...nodes].filter(([id]) => ids.has(id))) : nodes;
     if (!fittedNodes.size || !frame.clientWidth || !frame.clientHeight) return undefined;
+    const padding = options?.padding ?? DEFAULT_PADDING;
     return getViewportForBounds(
       getInternalNodesBounds(fittedNodes),
       frame.clientWidth,
       frame.clientHeight,
       MIN_ZOOM,
       MAX_ZOOM,
-      options?.padding ?? DEFAULT_PADDING,
+      { x: paddingPx(padding, frame.clientWidth), y: paddingPx(padding, frame.clientHeight) },
     );
   }
 
   measure = modifier((
     root: HTMLDivElement,
-    [graph, fit, fitView, interactive]: [
-      EvaFlowGraph, EvaFlowFitOptions | undefined, boolean | undefined, boolean,
+    [graph, fit, fitView, interactive, phoneFit]: [
+      EvaFlowGraph, EvaFlowFitOptions | undefined, boolean | undefined, boolean, boolean | undefined,
     ],
   ) => {
+    const narrow = window.matchMedia(NARROW_QUERY);
     const panZoom = XYPanZoom({
       domNode: root,
       viewport: INITIAL_VIEW,
@@ -397,7 +439,8 @@ export default class EvaFlow extends Component<Signature> {
 
       this.measuredNodes = measuredNodes;
       const wasFitted = this.viewport === this.fittedViewport;
-      this.fittedViewport = this.viewportForFit(root, measuredNodes, fit) ?? INITIAL_VIEW;
+      const framing = narrow.matches && phoneFit !== false ? phoneFitOptions(graph, fit) : fit;
+      this.fittedViewport = this.viewportForFit(root, measuredNodes, framing) ?? INITIAL_VIEW;
       if (initialMeasure) {
         this.setViewport(fitView === false ? INITIAL_VIEW : this.fittedViewport);
       } else if (wasFitted) {
@@ -410,6 +453,12 @@ export default class EvaFlow extends Component<Signature> {
       }
     };
 
+    // Crossing the breakpoint starts from the fitted view again, as Eva remounts.
+    const refit = () => {
+      initialMeasure = true;
+      measure();
+    };
+    narrow.addEventListener('change', refit);
     const sizes = new ResizeObserver(measure);
     sizes.observe(root);
     for (const el of elements.values()) sizes.observe(el);
@@ -420,6 +469,7 @@ export default class EvaFlow extends Component<Signature> {
       panZoom.destroy();
       this.panZoom = undefined;
       this.frame = undefined;
+      narrow.removeEventListener('change', refit);
       sizes.disconnect();
       themes.disconnect();
       document.fonts.removeEventListener('loadingdone', measure);
@@ -427,159 +477,171 @@ export default class EvaFlow extends Component<Signature> {
   });
 
   <template>
-    <div class="eu-flow" style={{this.frameStyle}} ...attributes {{this.measure @graph @fitViewOptions @fitView this.interactive}}>
-      <div
-        class="react-flow__viewport"
-        style={{this.viewportStyle}}
-        data-ready={{if this.ready "true" "false"}}
-      >
-        <svg class="react-flow__edges" aria-hidden="true">
-          {{#each this.edges key="id" as |e|}}
-            <g class="react-flow__edge" data-id={{e.id}}>
-              <path class="react-flow__edge-path eu-flow-edge" d={{e.d}} fill="none" data-weight={{e.weight}} data-state={{if e.breach "breach" "ok"}}></path>
-              {{#if e.d2}}
-                <path class="react-flow__edge-path eu-flow-edge" d={{e.d2}} fill="none" data-weight={{e.weight}} data-state={{if e.breach "breach" "ok"}}></path>
-              {{/if}}
-            </g>
-          {{/each}}
-        </svg>
-        <div class="react-flow__nodes">
-          {{#each this.nodes key="id" as |n|}}
-            <div
-              class="react-flow__node nopan react-flow__node-{{if n.stack "evaStack" "evaListing"}}"
-              data-id={{n.id}}
-              style={{this.nodeStyle n.spec.position}}
-              role="group"
-              aria-roledescription="node"
-            >
-              {{#if n.stack}}
-                {{#let n.stack as |s|}}
-                  <div
-                    class="eu-flow-stack"
-                    data-size={{s.size}}
-                    data-hot={{s.hot}}
-                    style={{s.style}}
-                  >
-                    {{#if s.nameTop}}
-                      {{#if s.spec.name}}<div class="eu-flow-name">{{s.spec.name}}</div>{{/if}}
-                    {{/if}}
-                    <div class="eu-flow-body">
-                      <div class="eu-flow-gutter" aria-hidden="true">
-                        {{#each s.tags key="key" as |t|}}
-                          <span class="eu-flow-tag" style={{t.style}}>{{t.label}}</span>
-                        {{/each}}
-                      </div>
-                      <div class="eu-flow-rows">
-                        {{#each s.rows key="cell.id" as |r|}}
-                          <div
-                            class="eu-flow-row"
-                            data-state={{if r.breach "breach" "ok"}}
-                            data-index={{r.index}}
-                          >
-                            <CellHandles @id={{r.cell.id}} @node={{n.id}} @left={{true}} />
-                            <span class="eu-flow-row-gutter" aria-hidden="true"></span>
-                            <span
-                              class="eu-flow-cell"
-                              data-bloom
-                              data-cell-id={{r.cell.id}}
-                              role={{if this.toggleable "switch"}}
-                              tabindex={{if this.toggleable "0"}}
-                              aria-checked={{if this.toggleable (if r.breach "true" "false")}}
-                              aria-label={{if this.toggleable r.label}}
-                              {{on "click" (fn this.cellClick r.cell.id)}}
-                              {{on "keydown" (fn this.cellKey r.cell.id)}}
-                            ></span>
-                            {{#if r.cell.label}}
-                              <span class="eu-flow-label">{{r.cell.label}}<CellHandles
-                                  @id={{r.cell.id}}
-                                  @node={{n.id}}
-                                /></span>
-                            {{else}}
-                              <span class="eu-flow-label-anchor"><CellHandles
-                                  @id={{r.cell.id}}
-                                  @node={{n.id}}
-                                /></span>
-                            {{/if}}
-                          </div>
-                        {{/each}}
-                      </div>
-                    </div>
-                    {{#unless s.nameTop}}
-                      {{#if s.spec.name}}<div class="eu-flow-name">{{s.spec.name}}</div>{{/if}}
-                    {{/unless}}
-                    {{#if s.banner}}
-                      <div class="eu-flow-banner">
-                        <div class="eu-flow-banner-word">
-                          {{#each s.banner.letters as |ch|}}<span>{{ch}}</span>{{/each}}
+    <div class="eu-flow" data-interactive={{if this.interactive ""}} data-still={{unless this.interactive ""}} style={{this.frameStyle}} ...attributes {{this.measure @graph @fitViewOptions @fitView this.interactive @phoneFit}}>
+      <div class="react-flow">
+        <div
+          class="react-flow__viewport"
+          style={{this.viewportStyle}}
+          data-ready={{if this.ready "true" "false"}}
+        >
+          <svg class="react-flow__edges" aria-hidden="true">
+            {{#each this.edges key="id" as |e|}}
+              <g class="react-flow__edge" data-id={{e.id}}>
+                <path class="react-flow__edge-path eu-flow-edge" d={{e.d}} fill="none" data-weight={{e.weight}} data-state={{if e.breach "breach" "ok"}}></path>
+                {{#if e.d2}}
+                  <path class="react-flow__edge-path eu-flow-edge" d={{e.d2}} fill="none" data-weight={{e.weight}} data-state={{if e.breach "breach" "ok"}}></path>
+                {{/if}}
+                {{#if e.packet}}
+                  <path class="eu-flow-packet" d={{e.packet.path}} pathLength="1"
+                    fill="none" data-dir={{e.packet.direction}} data-weight={{e.weight}}
+                    style={{e.packet.style}}></path>
+                {{/if}}
+              </g>
+            {{/each}}
+          </svg>
+          <div class="react-flow__nodes">
+            {{#each this.nodes key="id" as |n|}}
+              <div
+                class="react-flow__node nopan react-flow__node-{{if n.stack "evaStack" "evaListing"}}"
+                data-id={{n.id}}
+                style={{this.nodeStyle n.spec.position}}
+                role="group"
+                aria-roledescription="node"
+              >
+                {{#if n.stack}}
+                  {{#let n.stack as |s|}}
+                    <div
+                      class="eu-flow-stack"
+                      data-size={{s.size}}
+                      data-hot={{s.hot}}
+                      style={{s.style}}
+                    >
+                      {{#if s.nameTop}}
+                        {{#if s.spec.name}}<div class="eu-flow-name">{{s.spec.name}}</div>{{/if}}
+                      {{/if}}
+                      <div class="eu-flow-body">
+                        <div class="eu-flow-gutter" aria-hidden="true">
+                          {{#each s.tags key="key" as |t|}}
+                            <span class="eu-flow-tag" style={{t.style}}>{{t.label}}</span>
+                          {{/each}}
                         </div>
-                        {{#if s.banner.sub.length}}
-                          <div class="eu-flow-banner-sub">
-                            {{#each s.banner.sub as |line|}}<span>{{line}}</span>{{/each}}
-                          </div>
-                        {{/if}}
-                      </div>
-                    {{/if}}
-                  </div>
-                {{/let}}
-              {{else}}
-                {{#let n.listing as |l|}}
-                  <div
-                    class="eu-flow-listing"
-                    data-state={{if l.breach "breach" "ok"}}
-                    style={{l.style}}
-                  >
-                    {{#if l.spec.title}}<div class="eu-flow-listing-title">{{l.spec.title}}</div>{{/if}}
-                    <div class="eu-flow-listing-main">
-                      {{#if l.side}}
-                        <div class="eu-flow-listing-side" style={{l.sideStyle}}>
-                          {{#each l.sections key="key" as |s|}}
-                            <div class="eu-flow-section" style={{s.style}}>
-                              <span class="eu-flow-section-label">{{s.label}}</span>
-                              {{#each s.rows as |r|}}<span class="eu-flow-section-row">{{r}}</span>{{/each}}
+                        <div class="eu-flow-column" aria-hidden="true"></div>
+                        <div class="eu-flow-rows">
+                          {{#each s.rows key="cell.id" as |r|}}
+                            <div
+                              class="eu-flow-row"
+                              data-state={{if r.breach "breach" "ok"}}
+                              data-index={{r.index}}
+                            >
+                              <CellHandles @id={{r.cell.id}} @node={{n.id}} @left={{true}} />
+                              <span class="eu-flow-row-gutter" aria-hidden="true"></span>
+                              <span
+                                class="eu-flow-cell"
+                                data-bloom
+                                data-cell-id={{r.cell.id}}
+                                role={{if this.toggleable "switch"}}
+                                tabindex={{if this.toggleable "0"}}
+                                aria-checked={{if this.toggleable (if r.breach "true" "false")}}
+                                aria-label={{if this.toggleable r.label}}
+                                {{on "click" (fn this.cellClick r.cell.id)}}
+                                {{on "keydown" (fn this.cellKey r.cell.id)}}
+                              ></span>
+                              {{#if r.cell.label}}
+                                <span class="eu-flow-label">{{r.cell.label}}<CellHandles
+                                    @id={{r.cell.id}}
+                                    @node={{n.id}}
+                                  /></span>
+                              {{else}}
+                                <span class="eu-flow-label-anchor"><CellHandles
+                                    @id={{r.cell.id}}
+                                    @node={{n.id}}
+                                  /></span>
+                              {{/if}}
                             </div>
                           {{/each}}
                         </div>
+                      </div>
+                      {{#unless s.nameTop}}
+                        {{#if s.spec.name}}<div class="eu-flow-name">{{s.spec.name}}</div>{{/if}}
+                      {{/unless}}
+                      {{#if s.banner}}
+                        <div class="eu-flow-banner">
+                          <div class="eu-flow-banner-word">
+                            {{#each s.banner.letters as |ch|}}<span>{{ch}}</span>{{/each}}
+                          </div>
+                          {{#if s.banner.sub.length}}
+                            <div class="eu-flow-banner-sub">
+                              {{#each s.banner.sub as |line|}}<span>{{line}}</span>{{/each}}
+                            </div>
+                          {{/if}}
+                        </div>
                       {{/if}}
-                      <div class="eu-flow-listing-box" style={{l.boxStyle}}>
-                        <div class="eu-flow-lines" style={{l.linesStyle}}>
-                          {{#each l.lines key="@index" as |line|}}
-                            <div class="eu-flow-line">{{line}}</div>
+                    </div>
+                  {{/let}}
+                {{else}}
+                  {{#let n.listing as |l|}}
+                    <div
+                      class="eu-flow-listing"
+                      data-state={{if l.breach "breach" "ok"}}
+                      style={{l.style}}
+                    >
+                      {{#if l.spec.title}}<div class="eu-flow-listing-title">{{l.spec.title}}</div>{{/if}}
+                      <div class="eu-flow-listing-main">
+                        {{#if l.side}}
+                          <div class="eu-flow-listing-side" style={{l.sideStyle}}>
+                            {{#each l.sections key="key" as |s|}}
+                              <div class="eu-flow-section" style={{s.style}}>
+                                <span class="eu-flow-section-label">{{s.label}}</span>
+                                {{#each s.rows as |r|}}<span class="eu-flow-section-row">{{r}}</span>{{/each}}
+                              </div>
+                            {{/each}}
+                          </div>
+                        {{/if}}
+                        <div class="eu-flow-listing-box" style={{l.boxStyle}}>
+                          <div class="eu-flow-lines" style={{l.linesStyle}}>
+                            <div class="eu-flow-lines-roll">
+                              {{#each l.lines key="@index" as |line|}}
+                                <div class="eu-flow-line" style={{line.style}}>{{line.text}}</div>
+                              {{/each}}
+                            </div>
+                          </div>
+                          {{#each l.ports key="id" as |p|}}
+                            <span
+                              class="eu-flow-port"
+                              data-cell-id={{p.id}}
+                              data-state={{if p.breach "breach" "ok"}}
+                              style={{p.style}}
+                            >
+                              <CellHandles @id={{p.id}} @node={{n.id}} @left={{true}} />
+                              <CellHandles @id={{p.id}} @node={{n.id}} />
+                            </span>
                           {{/each}}
                         </div>
-                        {{#each l.ports key="id" as |p|}}
-                          <span
-                            class="eu-flow-port"
-                            data-cell-id={{p.id}}
-                            data-state={{if p.breach "breach" "ok"}}
-                            style={{p.style}}
-                          >
-                            <CellHandles @id={{p.id}} @node={{n.id}} @left={{true}} />
-                            <CellHandles @id={{p.id}} @node={{n.id}} />
-                          </span>
-                        {{/each}}
                       </div>
                     </div>
-                  </div>
-                {{/let}}
-              {{/if}}
-            </div>
-          {{/each}}
+                  {{/let}}
+                {{/if}}
+              </div>
+            {{/each}}
+          </div>
         </div>
+        {{#if this.showControls}}
+          <div
+            class="react-flow__panel react-flow__controls eu-flow-controls vertical top right nopan nowheel"
+            role="group"
+            aria-label="Control Panel"
+          >
+            <button type="button" class="react-flow__controls-button react-flow__controls-zoomin"
+              aria-label="Zoom In" disabled={{this.cannotZoomIn}} {{on "click" this.zoomIn}}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M32 18.133H18.133V32h-4.266V18.133H0v-4.266h13.867V0h4.266v13.867H32z"></path></svg></button>
+            <button type="button" class="react-flow__controls-button react-flow__controls-zoomout"
+              aria-label="Zoom Out" disabled={{this.cannotZoomOut}} {{on "click" this.zoomOut}}><svg viewBox="0 0 32 5" aria-hidden="true"><path d="M0 0h32v4.2H0z"></path></svg></button>
+            <button type="button" class="react-flow__controls-button react-flow__controls-fitview"
+              aria-label="Fit View" disabled={{if this.ready false true}} {{on "click" this.fitCamera}}>
+              <svg viewBox="0 0 32 30" aria-hidden="true"><path d="M3.692 4.63c0-.53.4-.938.939-.938h5.215V0H4.708C2.13 0 0 2.054 0 4.63v5.216h3.692V4.631zM27.354 0h-5.2v3.692h5.17c.53 0 .984.4.984.939v5.215H32V4.631A4.624 4.624 0 0027.354 0zm.954 24.83c0 .532-.4.94-.939.94h-5.215v3.768h5.215c2.577 0 4.631-2.13 4.631-4.707v-5.139h-3.692v5.139zm-23.677.94c-.531 0-.939-.4-.939-.94v-5.138H0v5.139c0 2.577 2.13 4.707 4.708 4.707h5.138V25.77H4.631z"></path></svg>
+            </button>
+          </div>
+        {{/if}}
       </div>
-      {{#if this.showControls}}
-        <div
-          class="react-flow__panel react-flow__controls eu-flow-controls vertical top right nopan nowheel"
-          role="group"
-          aria-label="Control Panel"
-        >
-          <button type="button" class="react-flow__controls-button react-flow__controls-zoomin"
-            aria-label="Zoom In" disabled={{this.cannotZoomIn}} {{on "click" this.zoomIn}}>+</button>
-          <button type="button" class="react-flow__controls-button react-flow__controls-zoomout"
-            aria-label="Zoom Out" disabled={{this.cannotZoomOut}} {{on "click" this.zoomOut}}>−</button>
-          <button type="button" class="react-flow__controls-button react-flow__controls-fitview"
-            aria-label="Fit View" disabled={{if this.ready false true}} {{on "click" this.fitCamera}}>FIT</button>
-        </div>
-      {{/if}}
     </div>
   </template>
 }

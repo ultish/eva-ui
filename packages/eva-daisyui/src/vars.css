@@ -12,6 +12,7 @@
 
 /* ---------------------------------------------------------------- Original */
 [data-theme="eva-original"] {
+  --eu-flow-strike: #ffffff;
   --eu-bg: #060405;
   --eu-surface: #0b0607;
   --eu-surface-2: #12090a;
@@ -212,6 +213,7 @@
 
 /* ------------------------------------------------------- Modern (data-fui) */
 [data-theme="eva-modern"] {
+  --eu-flow-strike: var(--fx-white);
   --fx-ink: #09090b;
   --fx-white: #fafafa;
   --fx-grey: #9f9fa9;
@@ -400,6 +402,7 @@
 
 /* ------------------------------------------------------------------- Mono */
 [data-theme="eva-mono"] {
+  --eu-flow-strike: var(--fx-white);
   --fx-ink: #0a0a0a;
   --fx-white: #ffffff;
   --fx-grey: #9c9c9c;
@@ -590,6 +593,21 @@
 }
 
 [data-theme^="eva-"] {
+  --eu-flow-mint: #93eeb1;
+  --eu-flow-mint-ink: #8eeab0;
+  --eu-flow-mint-line: #86e3a8;
+  --eu-flow-mint-glow: rgba(110, 255, 170, 0.6);
+  --eu-flow-mint-inset: rgba(110, 255, 170, 0.18);
+  --eu-flow-mint-inset-box: rgba(110, 255, 170, 0.15);
+  --eu-flow-select: rgba(110, 255, 170, 0.06);
+  --eu-flow-red: #e23a2b;
+  --eu-flow-red-ink: #e0473a;
+  --eu-flow-red-line: #c9352a;
+  --eu-flow-red-glow: rgba(255, 60, 40, 0.5);
+  --eu-flow-red-inset: rgba(255, 60, 40, 0.18);
+  --eu-flow-ground: #010302;
+  --eu-flow-tint: rgba(40, 90, 60, 0.07);
+  --eu-flow-vignette: rgba(0, 0, 0, 0.3);
   --eu-emg-ground: #000;
   --eu-emg-gutter: #5e0905;
   --eu-emg-haze: rgba(120, 16, 10, 0.6);
