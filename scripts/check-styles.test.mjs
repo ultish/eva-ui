@@ -18,12 +18,15 @@ const HELD = `data:text/javascript,${encodeURIComponent(
   "import { spawn } from 'node:child_process'; spawn('cat', { stdio: ['pipe', 'ignore', 'ignore'] });",
 )}`;
 
+const SLOW_FONTS = new URL('./slow-fonts.mjs', import.meta.url).href;
+
 /** Runs the check with piped output. `after` is the time from the verdict to the
  *  exit; a process still alive 10s after its verdict is killed. */
-function check(args, { held = false } = {}) {
+function check(args, { held = false, slowFonts = false, components = ['button'] } = {}) {
+  const imports = [...(held ? [HELD] : []), ...(slowFonts ? [SLOW_FONTS] : [])];
   const child = spawn(
     process.execPath,
-    [...(held ? ['--import', HELD] : []), 'scripts/check-styles.mjs', 'button', ...args],
+    [...imports.flatMap((url) => ['--import', url]), 'scripts/check-styles.mjs', ...components, ...args],
     { cwd: ROOT },
   );
   let stdout = '';
@@ -71,6 +74,13 @@ for (const [mode, args] of [['default', []], ['--serial', ['--serial']]]) {
     assert.match(run.stdout, /^ok {3}button$/m);
   });
 }
+
+// Each theme brings faces the page has not loaded yet, and these six size parts
+// by their text.
+test('text sizes are read after the fonts of each theme have loaded', async () => {
+  const components = ['meter', 'level-bars', 'stat-tile', 'status-plate', 'hex-field', 'waveform'];
+  assertOk(await check([], { slowFonts: true, components }));
+});
 
 test('the run is under the default limit of its mode and component count', async () => {
   for (const [args, seconds] of [[[], 198], [['--serial'], 594]]) {

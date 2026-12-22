@@ -63,7 +63,8 @@ node --test scripts/check-styles.test.mjs
 git diff --exit-code -- fixtures/style/oracle/button.json
 ```
 
-- Ends with `pass 7`, `fail 0` and exit status 0, in under two minutes. Output is piped.
+- Ends with `pass 8`, `fail 0` and exit status 0, in under two minutes. Output is piped.
+- With every font response held back 300ms (`scripts/slow-fonts.mjs`), the six static parts still end `styles: ok`: each theme waits for its own fonts before anything is read. `FONT_DELAY=<ms>` changes the delay, and `node --import ./scripts/slow-fonts.mjs scripts/check-styles.mjs` runs the whole check that way.
 - In the default and `--serial` modes, three runs of `button` each end with `styles: ok` as the last line and exit 0 within 10 seconds of it, and so does one run with a live child process left open.
 - `button` prints `step: time limit 198s`, and `594s` with `--serial`. With `--deadline 0.5` it exits 1 with `check-styles: deadline of 0.5s passed during step: <step>`.
 - With that child open, a drifted oracle still prints `styles: failed` with its differences and exits 1, and `--update` writes the oracle back byte for byte and exits 0.
