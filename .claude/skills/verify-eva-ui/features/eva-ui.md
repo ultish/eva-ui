@@ -7,6 +7,7 @@ A fresh checkout installs, passes its tests, types and token contract, matches t
 - `build-and-tests` install, demo tests, `pnpm lint:types`, contract check.
 - `styles` `pnpm check:styles`: reference CSS against the compiled theme. See [compare-with-live.md](compare-with-live.md).
 - `popups-keyboard` popups open by mouse and keyboard, without gallery screenshots.
+- `states` `node scripts/states.mjs`: hover on buttons, connector bars, System Map slabs, map controls and chart plots, and the open accordion, collapsible, emergency takeover and Topo Map fullscreen, in all three themes. It ends `states: ok`.
 - `phone` no demo page is wider than a 390px touch screen.
 - `serial` the three browser scripts run the themes in parallel; `--serial` runs them one at a time (see below).
 
@@ -31,6 +32,7 @@ Expect, in order, and exit status 0:
 - `gaps: ok (…)`, from `scripts/check-gaps.mjs`;
 - `styles: ok`;
 - `popups: ok`, after the check lines described in [popups-and-keyboard.md](popups-and-keyboard.md). prove.sh passes `--no-shots`, so there are no gallery PNGs;
+- `states: ok`, after one `ok` line for each hover and open check in each theme (prove.sh runs it whenever it runs popups);
 - `phone: ok`, after one `ok` line for each page in each theme;
 - `ok   the dev server that was running is still up` (absent if a server you started earlier already held vite's lock);
 - `verify-eva-ui: ok`.
