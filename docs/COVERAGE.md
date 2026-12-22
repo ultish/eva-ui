@@ -378,7 +378,7 @@ The System Map fixture reads two drawings in Eva's class names at fixed coordina
 
 ## I. Accessibility: keyboard, focus and reduced motion (2026-12-23)
 
-`node scripts/a11y.mjs` tabs through every gallery page and the opened dialogs, menus, popover, toast, emergency takeover and Topo Map fullscreen, in all three themes at 1440px. `node scripts/reduced-motion.mjs` watches every `[data-component]` section with and without reduced motion.
+`node scripts/a11y.mjs` tabs through every gallery page and the opened dialogs, menus, popover, toast, emergency takeover and Topo Map fullscreen, in all three themes at 1440px. `node scripts/reduced-motion.mjs` watches every `[data-component]` section with and without reduced motion, then what the charts do on entry and on SPIKE and what the Emergency takeover does once raised.
 
 ### Focus ring
 
@@ -406,14 +406,26 @@ The reference declares an amber ring on `.eu-ac-range`, but `.eu-shell button:fo
 
 ### Reduced motion
 
+At rest, with nothing clicked:
+
 | Component | Without the setting | Reduced |
 |---|---|---|
 | alert-flash, connectors, phase-plot, scope, offset-strips, sync-block, system-map, topo-map, hex-field, waveform | moves | still |
+| line-chart | Original: the alarm boxes blink. Modern and Mono: still, as their alarm does not blink | still |
 | countdown | counts | still counts: it is a clock, and the reference gives its numerals no reduced-motion rule. The countdown engine is not in `reference/`, so this is judged from the CSS |
-| every other section | still | still |
+| every other section | still at rest | still at rest |
 
-The line chart's alarm boxes blink only once a value passes the threshold, which is not on screen when the page loads; `charts.css` stops that blink under reduce (`.eu-lc-alarm span`).
+On entry or once triggered, the same in all three themes unless noted:
 
-The check rasterises in software (`--disable-gpu-rasterization`). On the GPU, Chrome sometimes anti-aliased the same text and 1px lines differently from one screenshot to the next in Original's connectors, offset strips and sync block, with no animation running and no DOM change, which read as movement. It also fails when a component in the first two rows stops moving without the setting.
+| Component | Without the setting | Reduced | Checked by |
+|---|---|---|---|
+| Bar chart, on entry | columns rise, readouts switch on; Modern and Mono also grow the columns | none starts | `reduced-motion.mjs` (`bar-chart entry`) |
+| Bar chart, SPIKE | columns surge and the alert columns blink | no animation, the pixels hold | `reduced-motion.mjs` (`bar-chart spike`) |
+| Line chart, on entry | the lines draw in; in Original the readouts switch on and the alarm blinks | none starts | `reduced-motion.mjs` (`line-chart entry`) |
+| Area chart, on entry | still: it has no entry animation | still | `reduced-motion.mjs` (the at-rest row) |
+| Emergency takeover, once raised | the wall fills, plates cut on and strobe, the dock slides in | no animation, the pixels hold | `reduced-motion.mjs` (`emergency takeover`) |
+| Logic Flow, after INTRUSION | packets travel, cells strike, the Q-prog listing scans and its lines fall | no animation starts, packets and lines have `animation-name: none` | `flow-motion.mjs`, at 1440px and 390px |
+
+The check rasterises in software (`--disable-gpu-rasterization`). On the GPU, Chrome sometimes anti-aliased the same text and 1px lines differently from one screenshot to the next in Original's connectors, offset strips and sync block, with no animation running and no DOM change, which read as movement. It also fails when the countdown or a component in the first row stops moving without the setting, or when a triggered animation above does not start without it. `flow-motion.mjs` takes the URL of a running demo server.
 
 Press and hover transitions are compared by `pnpm check:styles` (`reducedMotion:` lines) and `node scripts/popups.mjs`.

@@ -61,4 +61,4 @@ Expect exit status 0 and `a11y: ok` last, in about a minute. It fails, with a `F
 node scripts/reduced-motion.mjs
 ```
 
-Expect exit status 0 and `reduced-motion: ok` last, after about eight minutes. One line per section and theme shows what moves without the setting and with it. Only `countdown` may still move under reduce.
+Expect exit status 0 and `reduced-motion: ok` last, after about eight minutes. One line per section and theme shows what moves without the setting and with it. Only `countdown` may still move under reduce. It also prints `bar-chart entry`, `line-chart entry`, `bar-chart spike` and `emergency takeover` lines, which fail when the named animation does not start without the setting or when anything moves under reduce. Logic Flow after INTRUSION is `node scripts/flow-motion.mjs <url of a running demo>`, which ends `flow motion: ok`.
