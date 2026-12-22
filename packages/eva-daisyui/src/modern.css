@@ -1060,8 +1060,6 @@
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-core:focus-visible .eu-sm-core-shape { stroke: var(--fx-white); }
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-core[data-status="fail"] .eu-sm-core-shape { fill: var(--fx-red-fill); stroke: var(--fx-red); }
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-core[data-status="fail"] .eu-sm-core-label { fill: var(--fx-white); }
-  /* Eva quiets the ring of buttons, links and fields only: the nodes keep the 2px ink one */
-  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap [tabindex="0"]:focus-visible { outline: 2px solid var(--eu-ink); }
 
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-verdict rect {
     fill: var(--fx-card);

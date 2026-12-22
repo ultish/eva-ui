@@ -385,6 +385,8 @@ export default class EvaFlow extends Component<Signature> {
     return this.args.graph.nodes.filter((spec) => !removed.has(spec.id)).map((spec) => ({
       spec,
       id: spec.id,
+      // React Flow leaves a node unnamed; its group is a tab stop, so name it
+      name: (spec.type === 'stack' ? (spec.name ?? spec.banner?.text) : spec.title) ?? spec.id,
       stack: stacks.get(spec.id),
       listing: listings.get(spec.id),
     }));
@@ -910,6 +912,7 @@ export default class EvaFlow extends Component<Signature> {
                 tabindex="0"
                 role="group"
                 aria-roledescription="node"
+                aria-label={{n.name}}
                 aria-describedby={{this.helpId}}
                 {{this.nodeElement n.id}}
                 {{on "focusin" this.nodeFocus}}

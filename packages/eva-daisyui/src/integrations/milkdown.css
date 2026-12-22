@@ -37,6 +37,13 @@
     --milkdown-ember-image-operation-text: var(--color-neutral-content);
     --prosemirror-virtual-cursor-color: var(--eu-accent);
 
+    /* the editor is a field, so its frame takes the ring Eva gives a textarea;
+       a ring on the text itself would be covered by its blocks */
+    [data-milkdown-ember-editor]:has(.ProseMirror:focus-visible) {
+      outline: 2px solid var(--eu-ink);
+      outline-offset: 2px;
+    }
+
     /* The editor is a field: framed on the page colour, like Eva's textarea. */
     [data-milkdown-ember-editor] {
       background: var(--color-base-100);
@@ -186,5 +193,8 @@
       border: 1px solid var(--eu-border-soft);
       box-shadow: var(--milkdown-ember-shadow);
     }
+  }
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) [data-milkdown-ember-editor]:has(.ProseMirror:focus-visible) {
+    outline: 1px solid var(--fx-yellow);
   }
 }

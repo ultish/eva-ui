@@ -4,4 +4,11 @@
   [data-theme^="eva-"] .eva-grid {
     --eva-grid-selection: color-mix(in srgb, var(--eu-accent) 10%, transparent);
   }
+  /* the grid's tab stop is a focusable div that its canvas covers, and its own
+     unlayered `outline: none` beats any layer: the frame shows Eva's
+     [tabindex="0"] ring */
+  [data-theme^="eva-"] .eva-grid:has(.gdg-root:focus-visible) {
+    outline: 2px solid var(--eu-ink);
+    outline-offset: 2px;
+  }
 }

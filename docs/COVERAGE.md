@@ -375,3 +375,57 @@ The System Map fixture reads two drawings in Eva's class names at fixed coordina
 | meter | `animationName`, `animationDuration`, `animationIterationCount`, `animationTimingFunction`, `opacity`, `width` | Eva's `data-indeterminate` fill (a 32% block that sweeps the track, 0.35 opacity and full width under reduced motion) belongs to Eva's Progress. The demo draws progress with daisyUI's `progress` (§G), and `EvaMeter` has no indeterminate mode, so the fixture's `fill-indeterminate` part has no counterpart. The demo reading is a full-width fallback because the indeterminate fixture supplies no determinate width (328px, equal to the track in Original at 1440px). |
 | area-chart, bar-chart, line-chart | `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing` | The reference card inherits the fixture page's type (16px / 400 / normal). `charts.css` sets 14px / 460 / 20px / -0.09px on `.eu-ac` to reproduce the live page's inherited type (§D). Wrappers and paint-only SVG shapes inherit all four. Text parts set their own size and weight and match; those that leave `letterSpacing` unset take the -0.09px. The gallery grid sits outside the card and takes the demo page's 24px line-height. |
 | area-chart, bar-chart, line-chart | `gridTemplateColumns` | The tooltip row is `9px 1fr auto`. The -0.09px tracking above narrows the value, so the label track is about 0.27px wider and the value track that much narrower. |
+
+## I. Accessibility: keyboard, focus and reduced motion (2026-12-23)
+
+`node scripts/a11y.mjs` tabs through every gallery page and the opened dialogs, menus, popover, toast, emergency takeover and Topo Map fullscreen, in all three themes at 1440px. `node scripts/reduced-motion.mjs` watches every `[data-component]` section with and without reduced motion, then what the charts do on entry and on SPIKE and what the Emergency takeover does once raised.
+
+### Focus ring
+
+The ring is what the reference CSS cascade gives. Eva's ring is 2px `--eu-ink`, offset 2px, on `button`, `a`, `input`, `textarea` and `[tabindex="0"]`. Modern and Mono narrow it to 1px `--fx-yellow` on the first four only, so a focusable div or SVG group keeps the 2px ink ring there.
+
+| Part | Original | Modern and Mono |
+|---|---|---|
+| Connector wall | 2px `#fff`, offset -2px | same |
+| Connector bar | 2px `#fff`, offset 2px | 1px yellow, offset 1px |
+| Countdown lamps, Toggle Group, Segmented Control, chart range | 2px ink | 1px yellow |
+| Logic Flow node | 1px mint line round the box, offset 4px | 1px yellow-mid |
+| Logic Flow cell switch | 2px ink | 2px ink |
+| System Map slab and core | 2px ink, plus the select stroke | 2px ink, plus the white stroke |
+
+The reference declares an amber ring on `.eu-ac-range`, but `.eu-shell button:focus-visible` outranks it, so the range buttons show the ink ring. `--eu-chart-focus` is therefore never seen in the gallery.
+
+### Differences from the reference
+
+- Logic Flow nodes have an accessible name (the stack name or listing title). React Flow gives them none.
+- Accordion and collapsible: daisyUI's toggle is an invisible input over the item, so the ring is on the whole item, not on a header button.
+- Third-party widgets have no Eva counterpart. The data grid and the Markdown editor show the ring on their frame, because their content covers a ring on the focused element. The demo names them, the Choices selects and the popover.
+- Ring edges cut by the connector wall, the flow canvas or the Topo Map stage are Eva's own geometry. The check fails only when at most one side can be left.
+- Not fixed: Milkdown Crepe's controls inside the editor (table handles, code language and copy buttons) are not all reachable with Tab. They are part of the editor's content.
+- Not checked: area and line chart scrubbing and the Topo Map orbit drag are pointer gestures with no keyboard form, as in the reference.
+
+### Reduced motion
+
+At rest, with nothing clicked:
+
+| Component | Without the setting | Reduced |
+|---|---|---|
+| alert-flash, connectors, phase-plot, scope, offset-strips, sync-block, system-map, topo-map, hex-field, waveform | moves | still |
+| line-chart | Original: the alarm boxes blink. Modern and Mono: still, as their alarm does not blink | still |
+| countdown | counts | still counts: it is a clock, and the reference gives its numerals no reduced-motion rule. The countdown engine is not in `reference/`, so this is judged from the CSS |
+| every other section | still at rest | still at rest |
+
+On entry or once triggered, the same in all three themes unless noted:
+
+| Component | Without the setting | Reduced | Checked by |
+|---|---|---|---|
+| Bar chart, on entry | columns rise, readouts switch on; Modern and Mono also grow the columns | none starts | `reduced-motion.mjs` (`bar-chart entry`) |
+| Bar chart, SPIKE | columns surge and the alert columns blink | no animation, the pixels hold | `reduced-motion.mjs` (`bar-chart spike`) |
+| Line chart, on entry | the lines draw in; in Original the readouts switch on and the alarm blinks | none starts | `reduced-motion.mjs` (`line-chart entry`) |
+| Area chart, on entry | still: it has no entry animation | still | `reduced-motion.mjs` (the at-rest row) |
+| Emergency takeover, once raised | the wall fills, plates cut on and strobe, the dock slides in | no animation, the pixels hold | `reduced-motion.mjs` (`emergency takeover`) |
+| Logic Flow, after INTRUSION | packets travel, cells strike, the Q-prog listing scans and its lines fall | no animation starts, packets and lines have `animation-name: none` | `flow-motion.mjs`, at 1440px and 390px |
+
+The check rasterises in software (`--disable-gpu-rasterization`). On the GPU, Chrome sometimes anti-aliased the same text and 1px lines differently from one screenshot to the next in Original's connectors, offset strips and sync block, with no animation running and no DOM change, which read as movement. It also fails when the countdown or a component in the first row stops moving without the setting, or when a triggered animation above does not start without it. `flow-motion.mjs` takes the URL of a running demo server.
+
+Press and hover transitions are compared by `pnpm check:styles` (`reducedMotion:` lines) and `node scripts/popups.mjs`.
