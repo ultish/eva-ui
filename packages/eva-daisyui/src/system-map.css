@@ -124,6 +124,9 @@
     cursor: pointer;
     outline: none;
   }
+  /* .eu-shell's [tabindex="0"] ring outranks the line above, in every theme:
+     Modern and Mono quiet the ring of buttons, links and fields only */
+  .eu-sysmap [tabindex="0"]:focus-visible { outline: 2px solid var(--eu-ink); outline-offset: 2px; }
   .eu-sm-slab-shape {
     fill: var(--sm-ok);
     stroke: var(--sm-frame);

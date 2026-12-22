@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import Choices from 'choices-ember/components/choices';
+import namePart from '../modifiers/name-part.ts';
 
 const SECTORS = [
   { value: 'geofront', label: 'Geofront' },
@@ -33,7 +34,7 @@ export default class ChoicesDemo extends Component {
   };
 
   <template>
-    <div data-test-choices="single">
+    <div data-test-choices="single" {{namePart ".choices" "Sector"}}>
       <Choices
         @options={{SECTORS}}
         @value={{this.sector}}
@@ -42,7 +43,10 @@ export default class ChoicesDemo extends Component {
       />
     </div>
     <p class="label">Picked: <span data-test-picked>{{this.sector}}</span></p>
-    <div data-test-choices="multiple">
+    <div
+      data-test-choices="multiple"
+      {{namePart ".choices__input--cloned" "Units"}}
+    >
       <Choices
         @type="multiple"
         @options={{UNITS}}

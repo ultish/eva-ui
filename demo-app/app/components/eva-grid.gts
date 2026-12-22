@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
+import namePart from '../modifiers/name-part.ts';
 import GlideDataGrid from 'glide-data-grid-ember/components/glide-data-grid';
 import {
   resolveCssColor,
@@ -136,7 +137,10 @@ export default class EvaGrid extends Component {
         <thead><tr><th></th></tr></thead>
         <tbody><tr><td></td></tr></tbody>
       </table>
-      <div class="h-[10.625rem]">
+      <div
+        class="h-[10.625rem]"
+        {{namePart ".gdg-root" "Pilot sync data" role="group"}}
+      >
         {{#if this.theme}}
           <GlideDataGrid
             @columns={{COLUMNS}}

@@ -185,6 +185,16 @@ async function widgets(page, theme, open, shot, equal) {
   );
   await shot(`${theme}-input-group`);
 
+  // Eva's chip has a bare ×: choices-ember's divider and fill must stay unseen
+  equal(
+    `${theme} chip remove button at rest`,
+    await page.$eval('[data-test-choices="multiple"] .choices__button', (el) => {
+      const style = getComputedStyle(el);
+      return `border ${style.borderLeftColor}, fill ${style.backgroundColor}`;
+    }),
+    'border rgba(0, 0, 0, 0), fill rgba(0, 0, 0, 0)',
+  );
+
   // Topo Map fullscreen, keyboard only: the first map's button opens a modal
   // dialog, Tab stays inside it, Escape closes it and focus returns.
   await open('instruments', theme);
@@ -358,6 +368,8 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1100, height: 800, deviceScaleFactor: 1 });
   page.setDefaultTimeout(20_000);
+  // a cold dev server on a loaded machine takes longer to serve the first page
+  page.setDefaultNavigationTimeout(90_000);
 
   const open = async (route, theme) => {
     await page.goto(`${demo.url}/${route}?theme=${theme}`);
