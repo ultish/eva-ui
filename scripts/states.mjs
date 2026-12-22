@@ -16,20 +16,27 @@ const { values } = parseArgs({
 });
 
 const section = (name) => `[data-component="${name}"]`;
-// page, name, element to hover, element to read, property, expected in Original and
-// in Modern and Mono: a value, 'changes' or 'same'. Where Modern and Mono differ,
-// the reference's own rules do: its status strokes outrank the node hover, and
-// the hovered map control changes type colour only in Modern.
+// page, name, element to hover, element to read, what to read, expected in Original
+// and in Modern and Mono: 'same' (nothing painted changes) or the reference CSS's
+// own hover declarations, with its tokens resolved on the element. Where Modern
+// and Mono differ, the reference's rules do: its status strokes outrank the node hover.
+const FLOW = { color: '#010302', backgroundColor: 'var(--eu-flow-mint)' };
+const FLOW_FUI = { color: 'var(--fx-white)', backgroundColor: 'var(--fx-grey-dim)' };
+const MAP_VIEW = { color: 'var(--tm-ink)', backgroundColor: 'rgba(240, 135, 36, 0.14)' };
 const HOVER = [
-  ['actions', 'button', `${section('button')} .btn:not(:disabled)`, null, 'filter', 'brightness(1.12)'],
-  ['actions', 'toggle-group', `${section('toggle-group')} .btn`, null, 'filter', 'same'],
-  ['actions', 'segmented-control', `${section('segmented-control')} .eva-seg-item`, null, 'filter', 'same'],
-  ['navigation', 'tabs', `${section('tabs')} .tab:not(.tab-active)`, null, 'filter', 'same'],
-  ['instruments', 'connectors', `${section('connectors')} .eu-cb-bar:not(:disabled)`, null, 'filter', 'brightness(1.2)'],
-  ['instruments', 'system-map', `${section('system-map')} .eu-sm-slab`, '.eu-sm-slab-shape', 'stroke', 'changes', 'same'],
-  ['instruments', 'flow', `${section('flow')} .react-flow__controls-button:not(:disabled)`, null, 'all', 'changes'],
-  ['instruments', 'topo-map', `${section('topo-map')} .eu-tm-view-btn:not([aria-pressed="true"])`, null, 'all', 'changes'],
+  ['actions', 'button', `${section('button')} .btn:not(:disabled)`, null, 'filter', { filter: 'brightness(1.12)' }],
+  ['actions', 'toggle-group', `${section('toggle-group')} .btn`, null, 'paint', 'same'],
+  ['actions', 'segmented-control', `${section('segmented-control')} .eva-seg-item`, null, 'paint', 'same'],
+  ['navigation', 'tabs', `${section('tabs')} .tab:not(.tab-active)`, null, 'paint', 'same'],
+  ['instruments', 'connectors', `${section('connectors')} .eu-cb-bar:not(:disabled)`, null, 'filter', { filter: 'brightness(1.2)' }],
+  ['instruments', 'system-map', `${section('system-map')} .eu-sm-slab`, '.eu-sm-slab-shape', 'paint', { stroke: 'var(--sm-select)' }, 'same'],
+  ['instruments', 'flow', `${section('flow')} .react-flow__controls-button:not(:disabled)`, null, 'paint', FLOW, FLOW_FUI],
+  ['instruments', 'topo-map', `${section('topo-map')} .eu-tm-view-btn:not([aria-pressed="true"])`, null, 'paint', MAP_VIEW],
 ];
+// everything a hover rule could visibly change, on the element and what it holds
+const PAINT = ['filter', 'color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderBottomColor',
+  'borderLeftColor', 'borderRightColor', 'boxShadow', 'outlineStyle', 'opacity', 'transform', 'scale',
+  'textDecorationLine', 'stroke', 'strokeWidth', 'fill'];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const run = deadline('states', Number(values.deadline));
@@ -63,17 +70,40 @@ try {
       await page.waitForSelector('nav[aria-label="Component groups"]');
       await sleep(800);
     };
-    const read = (target, child, prop) =>
+    const paint = (target, child) =>
       page.$eval(
         target,
-        (el, child, prop) => {
-          const style = getComputedStyle(child ? el.querySelector(child) : el);
-          return prop === 'all'
-            ? [style.filter, style.color, style.backgroundColor, style.borderTopColor].join(' ')
-            : style[prop];
+        (el, child, props) => {
+          const root = child ? el.querySelector(child) : el;
+          return JSON.stringify([root, ...root.querySelectorAll('*')].map((node) => props.map((p) => getComputedStyle(node)[p])));
         },
         child,
-        prop,
+        PAINT,
+      );
+    // the computed value of each expected declaration, beside what the element has
+    const declared = (target, child, expected) =>
+      page.$eval(
+        target,
+        (el, child, expected) => {
+          const node = child ? el.querySelector(child) : el;
+          const probe = document.body.appendChild(document.createElement('span'));
+          const out = Object.entries(expected).map(([prop, value]) => {
+            probe.style[prop] = value.replace(/var\((--[\w-]+)\)/g, (_, token) => getComputedStyle(node).getPropertyValue(token));
+            return [prop, getComputedStyle(node)[prop], getComputedStyle(probe)[prop] || `unresolved ${value}`];
+          });
+          probe.remove();
+          return out;
+        },
+        child,
+        expected,
+      );
+    // how many of these a person can see: rendered, not hidden or transparent, and with a size
+    const shown = (selector) =>
+      page.$$eval(selector, (all) =>
+        all.filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 1 && r.height > 1 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+        }).length,
       );
     const visible = async (selector) => {
       await page.waitForSelector(selector);
@@ -81,7 +111,7 @@ try {
       await sleep(400);
     };
 
-    for (const [route, name, all, child, prop, original, fui] of HOVER) {
+    for (const [route, name, all, child, what, original, fui] of HOVER) {
       const expected = theme === 'eva-original' ? original : (fui ?? original);
       run.step(`${theme} hover ${name}`);
       await open(route);
@@ -100,15 +130,17 @@ try {
       });
       const target = `${all}[data-states]`;
       await visible(target);
-      const before = await read(target, child, prop);
+      const before = await paint(target, child);
       await (await page.$(target)).hover();
       await sleep(400);
-      const after = await read(target, child, prop);
+      const after = await paint(target, child);
       const hit = await page.$eval(target, (el) => el.matches(':hover'));
       equal(`${name} hover reaches it`, hit, true);
-      if (expected === 'same') equal(`${name} hover changes nothing`, after, before);
-      else if (expected === 'changes') equal(`${name} hover changes ${prop}`, after !== before, true);
-      else equal(`${name} hover ${prop}`, after, expected);
+      if (expected === 'same') equal(`${name} hover changes nothing`, after === before, true);
+      else {
+        if (what === 'paint') equal(`${name} hover changes the paint`, after !== before, true);
+        for (const [prop, actual, wanted] of await declared(target, child, expected)) equal(`${name} hover ${prop}`, actual, wanted);
+      }
     }
 
     // a chart plot mounts its tooltip under the pointer and drops it on leave
@@ -116,7 +148,7 @@ try {
       run.step(`${theme} hover ${name}`);
       await open('instruments');
       const plot = `${section(name)} .eu-ac-plot`;
-      const tips = () => page.$$eval(`${section(name)} .eu-ac-tip`, (all) => all.length);
+      const tips = () => shown(`${section(name)} .eu-ac-tip`);
       await page.mouse.move(0, 0);
       await visible(plot);
       await (await page.$(plot)).hover();
@@ -142,10 +174,14 @@ try {
         await page.click(input);
         await sleep(600);
       }
+      const content = `${item} > .collapse-content`;
       const closed = await height(item);
+      const hidden = await shown(content);
       await page.click(input);
       await sleep(600);
+      equal(`${name} body hidden while closed`, hidden, 0);
       equal(`${name} opens`, (await isOpen()) && (await height(item)) > closed + 10, true);
+      equal(`${name} body seen when open`, await shown(content), 1);
     }
 
     run.step(`${theme} emergency`);
@@ -153,22 +189,21 @@ try {
     const raise = `${section('emergency')} button`;
     await visible(raise);
     await page.click(raise);
-    await page.waitForSelector('dialog.eu-emg[open]');
-    equal('emergency opens', await page.$$eval('dialog.eu-emg[open]', (all) => all.length), 1);
     await sleep(2000);
+    equal('emergency opens', await shown('dialog.eu-emg[open]'), 1);
     await page.click('.eu-emg-ack');
     await sleep(800);
-    equal('emergency closes', await page.$$eval('dialog.eu-emg[open]', (all) => all.length), 0);
+    equal('emergency closes', await shown('dialog.eu-emg'), 0);
 
     run.step(`${theme} topo fullscreen`);
     const enter = `${section('topo-map')} .eu-tm-fs-btn`;
     await visible(enter);
     await page.click(enter);
     await sleep(800);
-    equal('topo-map fullscreen opens', await page.$$eval('dialog.eu-tm-fs-dialog[open]', (all) => all.length), 1);
+    equal('topo-map fullscreen opens', await shown('dialog.eu-tm-fs-dialog[open]'), 1);
     await page.keyboard.press('Escape');
     await sleep(800);
-    equal('topo-map fullscreen closes', await page.$$eval('dialog.eu-tm-fs-dialog[open]', (all) => all.length), 0);
+    equal('topo-map fullscreen closes', await shown('dialog.eu-tm-fs-dialog'), 0);
   });
 } finally {
   for (const browser of browsers) await browser.close();

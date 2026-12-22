@@ -163,7 +163,8 @@ const FORMS = [
           {
             focus: true,
             press: true,
-            states: { target: 'span', props: ['filter', 'color', 'backgroundColor'] },
+            // no target: the button itself, which is what a hover rule would paint
+            states: { props: ['filter', 'color', 'backgroundColor', 'borderTopColor', 'boxShadow', 'opacity', 'transform'] },
             props: ['boxHeight', 'touchAction', 'webkitTapHighlightColor', 'filter'],
           },
         );
