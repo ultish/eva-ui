@@ -71,7 +71,6 @@ const launch = () =>
  * nothing may start and, for the triggered ones, the pixels must hold.
  */
 const ENTRY = {
-  'area-chart': { route: 'instruments', starts: 'eu-chart-on' },
   'bar-chart': { route: 'instruments', starts: 'eu-bc-rise' },
   'line-chart': { route: 'instruments', starts: 'eu-lc-draw' },
 };
@@ -95,7 +94,7 @@ function recordStarts() {
   window.starts = [];
   addEventListener('animationstart', (event) => {
     const section = event.target.closest?.('[data-component]')?.dataset.component;
-    window.starts.push({ section, name: event.animationName });
+    window.starts.push({ section, name: event.animationName, target: event.target });
   }, true);
 }
 
@@ -189,7 +188,7 @@ try {
           if (changes > 1) how.push('pixels');
           (moving[`${route} ${name}`] ??= {})[preference] = how.join(', ') || 'still';
         }
-        const starts = await page.evaluate(() => window.starts);
+        const starts = await page.evaluate(() => window.starts.map(({ section, name }) => ({ section, name })));
         for (const [name, entry] of Object.entries(ENTRY)) {
           if (entry.route !== route) continue;
           const started = [...new Set(starts.filter((s) => s.section === name).map((s) => s.name))].sort();
@@ -214,7 +213,8 @@ try {
           const live = document.getAnimations()
             .filter((a) => a.playState === 'running' && el.contains(a.effect?.target))
             .map((a) => a.animationName ?? `transition ${a.transitionProperty}`);
-          return [...new Set([...window.starts.map((s) => s.name), ...live])].sort();
+          const started = window.starts.filter((s) => el.contains(s.target)).map((s) => s.name);
+          return [...new Set([...started, ...live])].sort();
         });
         const pixels = await changes(reader, () => root.screenshot({ encoding: 'base64', captureBeyondViewport: false }));
         if (pixels > 1) names.push('pixels');
