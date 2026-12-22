@@ -26,12 +26,11 @@ for name in \
   'the camera controls are icons that stay inside their buttons'; do
   grep -Eq "^ok .*flow.*$name$" "$log"
 done
-grep -Eq '^# pass +10$' "$log"
+grep -Eq '^# pass +28$' "$log"
 grep -Eq '^# fail +0$' "$log"
 grep -Fxq '# ok' "$log"
 grep -Fxq 'progress: ok' "$log"
-grep -F -- '- [ ] Logic Flow (' PLAN.md
-test "$(grep -Ec '^- \[x\] Logic Flow \(' PLAN.md)" -eq 0
+grep -F -- '- [x] Logic Flow (' PLAN.md
 ```
 
 The render test checks six nodes, 90 cells, seven SVG links, two listings and the
@@ -61,8 +60,9 @@ scale. The test also uses the camera returned by `@onInit` to fit DMA alone.
 DMA must be centered in the frame, and the reported zoom must match the
 rendered scale.
 
-Expect ten passing tests, `progress: ok`, and the unchecked Logic Flow entry
-in `PLAN.md`. The rendering tests use the compiled Flow stylesheet.
+Expect 28 passing tests (ten here and 18 from
+[logic-flow-interaction.md](logic-flow-interaction.md), which the filter also
+matches), `progress: ok`, and the ticked Logic Flow entry in `PLAN.md`. The rendering tests use the compiled Flow stylesheet.
 
 ## Instruments
 
@@ -122,4 +122,4 @@ settled gallery section for each theme and width.
 ## Ownership
 
 - U124 owns the Instruments examples, theme CSS, motion proof and visual oracle.
-- U54 owns node dragging, selection, deletion, keyboard navigation and the Logic Flow item in `PLAN.md`.
+- Node dragging, selection, deletion and keyboard navigation are on [logic-flow-interaction.md](logic-flow-interaction.md).

@@ -24,6 +24,31 @@
     .eu-flow [role="switch"]:focus-visible { outline: 2px solid var(--eu-ink); outline-offset: 2px; }
     .eu-flow[data-interactive] { cursor: grab; }
     .eu-flow.dragging { cursor: grabbing; }
+    .eu-flow .react-flow__pane { position: absolute; inset: 0; }
+    .eu-flow .react-flow__pane.draggable { cursor: grab; }
+    .eu-flow.dragging .react-flow__pane { cursor: grabbing; }
+    .eu-flow .react-flow__pane.selection { cursor: pointer; }
+    .eu-flow .react-flow__edge-interaction { pointer-events: stroke; }
+    .eu-flow .react-flow__edge.inactive .react-flow__edge-interaction { pointer-events: none; }
+    /* a finger drags the node, not the page */
+    .eu-flow .react-flow__node.draggable { cursor: grab; touch-action: none; }
+    .eu-flow .react-flow__node.draggable :is(.eu-flow-stack, .eu-flow-listing) { cursor: grab; }
+    .eu-flow .react-flow__nodesselection { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; }
+    .eu-flow .react-flow__selection { position: absolute; top: 0; left: 0; z-index: 6; pointer-events: none; }
+    .eu-flow .react-flow__nodesselection-rect { position: absolute; top: 0; left: 0; pointer-events: all; cursor: grab; touch-action: none; outline: none; }
+    .eu-flow :is(.react-flow__selection, .react-flow__nodesselection-rect) {
+      background: var(--xy-selection-background-color);
+      border: var(--xy-selection-border);
+    }
+    .eu-flow .react-flow__node.selected :is(.eu-flow-column, .eu-flow-listing-box) {
+      outline: 1px dashed var(--eu-flow-mint-line);
+      outline-offset: 4px;
+    }
+    .eu-flow .react-flow__node:focus-visible { outline: none; }
+    .eu-flow .react-flow__node:focus-visible :is(.eu-flow-column, .eu-flow-listing-box) {
+      outline: 1px solid var(--eu-flow-mint-line);
+      outline-offset: 4px;
+    }
 
     /* ============================================================================
        1 · ORIGINAL
