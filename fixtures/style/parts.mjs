@@ -490,7 +490,7 @@ const SURFACES = [
 // Only the marked element may take Tab: the loop in check-styles has a fixed budget.
 const quiet = (html) =>
   html.replace(/<button\b[^>]*>|<[^>]*tabindex="0"[^>]*>/g, (tag) => (tag.includes(' %') ? tag : tag.replace(/ tabindex="0"/, '').replace(/^<(\w+)/, '<$1 tabindex="-1"')));
-const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips'].map((n) => `[data-component="${n}"]`).join(', ');
+const OWN = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'scope'].map((n) => `[data-component="${n}"]`).join(', ');
 // Scoped to these components, so the other oracles read what they read before.
 // The page's reset: border-box, buttons inherit type. The reference page also has the
 // browser's 8px body margin, which the demo's reset removes; undo it there so a width in
@@ -882,7 +882,52 @@ const OFFSET_STRIPS = {
   })),
 };
 
-const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS];
+// ---- Standalone Scope: an alarmed scope, and a locked one whose plate stays hidden
+function scope(m, state) {
+  const out = state === 'out';
+  const only = out ? m : (name) => (name === 'alarm' ? m('alarm-lock') : '');
+  const wave = (lag) => Array.from({ length: 25 }, (_, j) => `${j ? 'L' : 'M'}${j * 20} ${(128 - 70 * Math.sin((j * Math.PI) / 3 + lag)).toFixed(1)}`).join('');
+  return `<svg role="img" class="eu-sync-svg eu-sync-part eu-sync-scope" viewBox="0 0 480 266" data-state="${state}"${only('scope')}>
+    <text class="eu-sync-cap" x="0" y="12"${only('caption')}>REFERENCE SCOPE <tspan class="eu-sync-cap-jp"${only('caption-jp')}>基準波形</tspan></text>
+    <rect class="eu-sync-scope-bg" x="0" y="30" width="480" height="196"${only('bg')}></rect>
+    <line class="eu-sync-grid" x1="60" x2="60" y1="30" y2="226"${only('grid')}></line>
+    <line class="eu-sync-grid" data-zero="" x1="240" x2="240" y1="30" y2="226"${only('grid-zero')}></line>
+    <path class="eu-sync-ref" d="${wave(0)}"${only('reference')}></path>
+    ${(out ? ['lock', 'drift', 'out'] : ['lock']).map((trace, k) => `<path class="eu-sync-trace" data-sync-scope data-ch="${k}" data-state="${trace}" d="${wave(0.4 * (k + 1))}"${only('trace-' + trace)}></path>`).join('')}
+    <rect class="eu-sync-scope-frame" x="0" y="30" width="480" height="196"${only('frame')}></rect>
+    <text class="eu-sync-num" x="0" y="248" text-anchor="start"${only('number')}>−360</text>
+    <text class="eu-sync-num" data-zero="" x="240" y="248" text-anchor="middle"${only('number-zero')}>0</text>
+    <text class="eu-sync-unit" x="480" y="12" text-anchor="end"${only('unit')}>REF PHASE °</text>
+    <g class="eu-sync-alarm" transform="translate(12 42)"${only('alarm')}>
+      <rect width="182" height="50"${only('alarm-plate')}></rect>
+      <text x="10" y="22"${only('alarm-text')}>OUT OF PHASE</text>
+      <text class="eu-sync-alarm-jp" x="10" y="42"${only('alarm-jp')}>位相逸脱</text>
+    </g>
+  </svg>`;
+}
+
+const SCOPE = {
+  name: 'scope',
+  specimens: syncSpecimens(
+    (width) => ['out', 'lock'].map((state) => `<div style="max-width: min(${width ?? 560}px, calc(100vw - 48px))">${scope(markSync, state)}</div>`).join(''),
+    [['amber modern mono', 342]],
+  ),
+  parts: Object.entries({
+    scope: [...BOX, 'display', 'overflow', 'attr.data-state'],
+    caption: SYNC_TEXT_PAINT, 'caption-jp': SYNC_TEXT_PAINT, unit: SYNC_TEXT_PAINT,
+    number: SYNC_TEXT_PAINT, 'number-zero': SYNC_TEXT_PAINT,
+    bg: ['fill', ...BOX], frame: [...SYNC_STROKE, ...BOX],
+    grid: SYNC_STROKE, 'grid-zero': SYNC_STROKE,
+    reference: [...SYNC_STROKE, 'strokeLinejoin'],
+    ...Object.fromEntries(['lock', 'drift', 'out'].map((state) => ['trace-' + state, [...SYNC_STROKE, 'strokeLinejoin', 'strokeLinecap', 'attr.data-state']])),
+    alarm: ['display', ...ANIM],
+    'alarm-plate': [...SYNC_STROKE, ...BOX],
+    'alarm-text': SYNC_TEXT_PAINT, 'alarm-jp': SYNC_TEXT_PAINT,
+    'alarm-lock': ['display', ...ANIM],
+  }).map(([part, props]) => ({ part, props })),
+};
+
+const INSTRUMENTS = [ALERT_FLASH, EMERGENCY_HEX, EMERGENCY, COUNTDOWN, CONNECTORS, SYNC_BLOCK, OFFSET_STRIPS, SCOPE];
 
 const COMPONENTS = [
   {

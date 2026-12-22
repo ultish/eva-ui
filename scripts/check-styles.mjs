@@ -174,7 +174,7 @@ function documents(cssName) {
       ),
     ]),
   );
-  const syncCSS = selected.some(({ name }) => name === 'sync-block' || name === 'offset-strips')
+  const syncCSS = selected.some(({ name }) => ['sync-block', 'offset-strips', 'scope'].includes(name))
     ? '<link rel="stylesheet" href="/reference/evangelion-sync.css">'
     : '';
   const spec = JSON.stringify({ themes: THEMES, meta });
