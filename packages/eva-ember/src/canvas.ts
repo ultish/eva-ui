@@ -55,7 +55,7 @@ export function canvasLoop(box: Element, host: CanvasHost): CanvasLoop {
   resized.observe(box);
   const seen = new IntersectionObserver(
     (entries) => {
-      inView = entries[0]?.isIntersecting ?? true;
+      inView = entries.at(-1)?.isIntersecting ?? true;
       refresh();
     },
     { threshold: 0.02 },
