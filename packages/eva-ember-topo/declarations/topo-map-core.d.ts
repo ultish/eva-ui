@@ -333,6 +333,24 @@ export declare function planeHalfDims(aspect?: number): [number, number];
 export declare function computeMaxDist(pitchRad: number, aspect: number, allowLayerZoomOut: boolean, topLayerCeiling: number, halfW?: number, halfD?: number): number;
 /** Zoom-scaled tactical pan clamp inside the real terrain bounds. */
 export declare function computePanLimit(dist: number, maxDist: number, aspect: number, halfW?: number, halfD?: number): [number, number];
+/** The DEM tiles `sampleGeoElevation` loads for a patch. */
+export declare function geoTiles(surface: Omit<TopoGeoSurface, "tileUrl">): {
+    z: number;
+    x: number;
+    y: number;
+}[];
+/** Places latitude, longitude and kilometres in a geo surface's plane space; null for other surfaces. */
+export declare function geoProjection(surface: TopoSurface): {
+    toPlaneXZ: (lat: number, lng: number) => [number, number];
+    kmToPlaneRadius: (km: number) => number;
+} | null;
+/** Plane position of a marker or spike: its lat / lng on a geo surface, else its x / z. */
+export declare function planePosition(at: {
+    x?: number;
+    z?: number;
+    lat?: number;
+    lng?: number;
+}, projection: ReturnType<typeof geoProjection>): [number, number];
 /** Fetch and seamlessly stitch N real-world Earth DEM tiles around `(lat, lng)` with cross-tile bilinear interpolation. */
 export declare function sampleGeoElevation(surface: TopoGeoSurface, sampleSize?: number): Promise<{
     data: number[][];
@@ -486,7 +504,7 @@ export interface ResolvedZone {
 }
 /** Bakes up to 8 arbitrary custom polygon / circle / radial zone SDFs into two RGBA16F DataTextures. */
 export declare function bakeZoneSdfBuffers(zones: ResolvedZone[], bufA: Uint16Array, bufB: Uint16Array, size?: number): void;
-/** Resolves up to 8 zones into plane space. `lat` / `lng` belong to the geographic surfaces, which are not drawn yet. */
+/** Resolves up to 8 zones into plane space. */
 export declare function resolveZones(zones: EvaTopoZone[], surface: TopoSurface): ResolvedZone[];
 export interface StackedLayer {
     layer: EvaTopoLayer;

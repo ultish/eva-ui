@@ -142,6 +142,10 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     get surface(): import("../topo-map-core.ts").ResolvedSurface;
     get elevSpan(): number;
     get elevMax(): number;
+    get projection(): {
+        toPlaneXZ: (lat: number, lng: number) => [number, number];
+        kmToPlaneRadius: (km: number) => number;
+    } | null;
     get markers(): {
         px: number;
         pz: number;

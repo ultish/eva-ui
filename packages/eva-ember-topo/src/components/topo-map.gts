@@ -10,6 +10,8 @@ import {
   MAX_SPIKES,
   asyncElevation,
   formatLatLng,
+  geoProjection,
+  planePosition,
   resolveLoadedSurface,
   planeHalfDims,
   resolveSyncSurface,
@@ -274,8 +276,15 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
     return this.surface.range[1];
   }
 
+  @cached get projection() {
+    return geoProjection(this.args.surface);
+  }
+
   @cached get markers() {
-    return (this.args.markers ?? []).map((m) => ({ ...m, px: m.x ?? 0, pz: m.z ?? 0 }));
+    return (this.args.markers ?? []).map((m) => {
+      const [px, pz] = planePosition(m, this.projection);
+      return { ...m, px, pz };
+    });
   }
 
   get pinnedId(): string | null {
@@ -302,6 +311,10 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
   get metaLine() {
     const m = this.displayed;
     if (!m) return '';
+    if (this.projection && m.lat !== undefined && m.lng !== undefined) {
+      const total = Math.round(this.surface.valueAt(m.px, m.pz)) + Math.round(m.altitude ?? 0);
+      return `${formatLatLng(m.lat, m.lng)} · ${total.toLocaleString('en-US')}${this.unit}`;
+    }
     const grid = `${signed(m.px)}, ${signed(m.pz)}`;
     const alt = Math.round(m.altitude ?? 0);
     if (this.surface.isFlat) return `GRID ${grid} · ALT ${alt >= 0 ? '+' : ''}${alt}${this.unit}`;
@@ -318,9 +331,11 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
 
   @cached get spikes(): NormalizedSpike[] {
     const [halfW, halfD] = planeHalfDims(this.surface.aspect);
-    return (this.args.spikes ?? []).slice(0, MAX_SPIKES).map((sp) => ({
-      wx: (sp.x ?? 0) * halfW,
-      wz: (sp.z ?? 0) * halfD,
+    return (this.args.spikes ?? []).slice(0, MAX_SPIKES).map((sp) => {
+      const [px, pz] = planePosition(sp, this.projection);
+      return {
+      wx: px * halfW,
+      wz: pz * halfD,
       amplitude: sp.amplitude ?? 1.35,
       radiusWorld: (sp.radius ?? 0.24) * Math.min(halfW, halfD),
       sharpness: sp.sharpness ?? 0.78,
@@ -328,7 +343,8 @@ export default class EvaTopoMap extends Component<EvaTopoMapSignature> {
       gauge: sp.gauge !== false,
       label: sp.label,
       tone: (sp.tone ?? 'red') as TopoTone,
-    }));
+      };
+    });
   }
 
   @cached get zones() {

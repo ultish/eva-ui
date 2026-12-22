@@ -1,6 +1,7 @@
 import { hash } from '@ember/helper';
 import { EvaTopoMap, type EvaTopoLayer, type EvaTopoMarker, type EvaTopoSpike, type EvaTopoZone, type TopoGridSurface, type TopoSurface } from 'eva-ember-topo';
 import Specimen from './specimen.gts';
+import TopoRegionDemo from './topo-region-demo.gts';
 
 const TERRAIN: TopoSurface = {
   type: 'custom',
@@ -78,6 +79,7 @@ const LAYERS: EvaTopoLayer[] = [
 
 <template>
   <Specimen @name="topo-map" @title="Topo Map">
+    <TopoRegionDemo />
     <div class="w-full flex flex-col gap-2">
       <h3 class="text-xs uppercase tracking-widest text-base-content/60">
         Procedural terrain, header, markers, spike, readouts

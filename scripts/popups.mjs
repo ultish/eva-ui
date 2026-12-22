@@ -184,6 +184,36 @@ async function widgets(page, theme, open, shot, equal) {
     true,
   );
   await shot(`${theme}-input-group`);
+
+  // The Topo Map region controls, found by accessible name.
+  await open('instruments', theme);
+  const where = () => text('[aria-label="Region map"] .eu-tm-telemetry');
+  const settles = async (name, read, pattern) => {
+    for (let i = 0; i < 40 && !pattern.test(await read()); i++) await sleep(100);
+    equal(`${theme} ${name}`, pattern.test(await read()), true);
+  };
+  equal(`${theme} region select reachable`, await tabTo(page, '::-p-aria([name="REGION"][role="combobox"])', 900), true);
+  await press('Space');
+  await press('ArrowDown');
+  await press('Enter');
+  await settles('region chosen by keyboard', where, /35\.25°N 139\.82°E|35\.25°N 139\.83°E/);
+  const hotspots = () => count('[aria-label="Region map"] .eu-tm-hotspot');
+  for (const name of ['MARKERS', 'SPIKES', 'ZONES', 'THERMAL', 'ISOLINES', 'INDEX GRID']) {
+    const box = `::-p-aria([name="${name}"][role="checkbox"])`;
+    await reach(`${name} toggle`, box);
+    await press('Space');
+    equal(`${theme} ${name} toggles off`, await page.$eval(box, (el) => el.checked), false);
+    if (name === 'MARKERS') equal(`${theme} markers hidden`, await hotspots(), 0);
+  }
+  for (const [label, value] of [['LATITUDE', '35.31'], ['LONGITUDE', '139.66']]) {
+    await reach(`${label} field`, `::-p-aria([name="${label}"][role="textbox"])`);
+    await page.evaluate(() => document.activeElement.select());
+    await page.keyboard.type(value);
+  }
+  await press('Enter');
+  await settles('coordinates submitted by keyboard', where, /35\.31°N 139\.66°E/);
+  await reach('Recentre button', '::-p-aria([name="RECENTRE"][role="button"])');
+  await shot(`${theme}-topo-region`);
 }
 
 /**
@@ -255,8 +285,8 @@ function reporter(log) {
 }
 
 /** Presses Tab until the element has focus, so it gets :focus-visible. */
-async function tabTo(page, selector) {
-  for (let i = 0; i < 150; i++) {
+async function tabTo(page, selector, limit = 150) {
+  for (let i = 0; i < limit; i++) {
     await page.keyboard.press('Tab');
     if (await page.$eval(selector, (el) => el === document.activeElement)) {
       return true;
