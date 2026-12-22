@@ -185,6 +185,30 @@ async function widgets(page, theme, open, shot, equal) {
   );
   await shot(`${theme}-input-group`);
 
+  // Topo Map fullscreen, keyboard only: the first map's button opens a modal
+  // dialog, Tab stays inside it, Escape closes it and focus returns.
+  await open('instruments', theme);
+  const expand = '[data-component="topo-map"] [aria-label="Open fullscreen"]';
+  equal(`${theme} fullscreen reachable`, await tabTo(page, expand, 900), true);
+  await press('Enter');
+  const inside = () => page.evaluate(() => !!document.activeElement.closest('.eu-tm-fs-dialog:modal'));
+  equal(`${theme} fullscreen opens`, await count('.eu-tm-fs-dialog:modal'), 1);
+  equal(`${theme} fullscreen takes focus`, await inside(), true);
+  for (let i = 0; i < 12; i++) await page.keyboard.press('Tab');
+  equal(
+    `${theme} fullscreen keeps focus`,
+    await page.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest('.eu-tm-fs-dialog')),
+    true,
+  );
+  await shot(`${theme}-topo-fullscreen`);
+  await press('Escape');
+  equal(`${theme} fullscreen closes`, await count('.eu-tm-fs-dialog'), 0);
+  equal(
+    `${theme} fullscreen returns focus`,
+    await page.evaluate((s) => document.activeElement === document.querySelector(s), expand),
+    true,
+  );
+
   // The Topo Map region controls, found by accessible name.
   await open('instruments', theme);
   const where = () => text('[aria-label="Region map"] .eu-tm-telemetry');

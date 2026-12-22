@@ -359,6 +359,84 @@ module('Integration | Component | topo map', function (hooks) {
     }
   });
 
+  const openButton = () => find('[aria-label="Open fullscreen"]') as HTMLButtonElement;
+  const dialog = () => find('.eu-tm-fs-dialog') as HTMLDialogElement | null;
+  const painted = () => waitUntil(() => canvasOf()?.dataset['painted'] !== undefined, { timeout: 4000 });
+
+  test('the fullscreen button moves the map into a modal dialog and back', async function (assert) {
+    await render(
+      <template>
+        <EvaTopoMap @surface={{SURFACE}} @header={{hdr}} @height={{240}} @ariaLabel="Sector">
+          <:fullscreenFooter><span class="hint">ESC TO CLOSE</span></:fullscreenFooter>
+        </EvaTopoMap>
+      </template>,
+    );
+    assert.dom('.hint').doesNotExist('no footer inline');
+    await click(openButton());
+    assert.true(dialog()!.matches(':modal'), 'a modal dialog is open');
+    assert.dom(dialog()).hasAttribute('aria-label', 'TOPOLOGY');
+    assert.dom('.eu-tm').exists({ count: 1 });
+    assert.dom('.eu-tm-fs-dialog > .eu-tm.eu-tm--fs').exists();
+    assert.dom('.eu-tm-fs-dialog .hint').hasText('ESC TO CLOSE');
+    assert.dom('.eu-tm-placeholder').hasStyle({ height: '296px' });
+    assert.true(dialog()!.contains(document.activeElement), 'focus moved into the dialog');
+    await painted();
+    const stage = find('.eu-tm-stage') as HTMLElement;
+    assert.strictEqual(canvasOf().clientHeight, stage.clientHeight, 'the canvas fills the stage');
+    assert.true(stage.clientHeight > 240, 'the stage grew past its inline height');
+
+    await click('[aria-label="Exit fullscreen"]');
+    await waitUntil(() => !dialog());
+    await settled();
+    assert.dom('.eu-tm-placeholder').doesNotExist();
+    assert.dom('.hint').doesNotExist();
+    assert.strictEqual(document.activeElement, openButton(), 'focus returned to the open button');
+  });
+
+  test('leaving fullscreen disposes its loop, renderer, geometry, materials and textures', async function (assert) {
+    const { contexts, buffers, programs, textures, restore } = trackGL();
+    const raf = window.requestAnimationFrame;
+    const zones: EvaTopoZone[] = [{ id: 'z', label: 'Z', x: 0, z: 0, radius: 0.3 }];
+    /** Frames requested over ten frames: one spinning map asks for one each. */
+    const rate = async () => {
+      let scheduled = 0;
+      window.requestAnimationFrame = (cb) => { scheduled++; return raf.call(window, cb); };
+      for (let i = 0; i < 10; i++) await frame();
+      window.requestAnimationFrame = raf;
+      return scheduled;
+    };
+    try {
+      await render(
+        <template>
+          <EvaTopoMap @surface={{SURFACE}} @markers={{MARKERS}} @zones={{zones}} @autoRotate={{true}} @height={{240}} />
+        </template>,
+      );
+      await painted();
+      const held = () => [buffers.size, programs.size, textures.size];
+      const inline = held();
+      const looping = await rate();
+      for (const round of [1, 2]) {
+        await click(openButton());
+        await painted();
+        assert.deepEqual(held(), inline, `round ${round}: fullscreen holds one map's resources`);
+        const fullscreen = [...contexts].at(-1)!;
+        assert.false(fullscreen.isContextLost());
+        await click('[aria-label="Exit fullscreen"]');
+        await waitUntil(() => !dialog());
+        await painted();
+        assert.true(fullscreen.isContextLost(), `round ${round}: the fullscreen renderer is gone`);
+        assert.deepEqual(held(), inline, `round ${round}: and so are its buffers, programs and textures`);
+        assert.strictEqual([...contexts].filter((c) => !c.isContextLost()).length, 1, 'one live context');
+        assert.true(Math.abs((await rate()) - looping) <= 1, `round ${round}: one animation loop`);
+      }
+      await render(<template>{{! left }}</template>);
+      assert.deepEqual(held(), [0, 0, 0]);
+    } finally {
+      window.requestAnimationFrame = raf;
+      restore();
+    }
+  });
+
   for (const [theme, title] of [
     ['eva-original', { size: '15px', line: '16.5px' }],
     ['eva-modern', { size: '14px', line: '20px' }],
