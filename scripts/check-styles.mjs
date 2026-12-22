@@ -244,7 +244,7 @@ await Promise.all(Object.values(frames).map((frame) => new Promise((resolve) => 
 await Promise.all(Object.values(frames).map((frame) => frame.contentDocument.fonts.ready));
 const doc = (side) => frames[side].contentDocument;
 
-function applyTheme(id, width) {
+async function applyTheme(id, width) {
   const theme = SPEC.themes.find((item) => item.id === id);
   const shell = doc('reference').getElementById('shell');
   shell.dataset.theme = theme.reference;
@@ -260,6 +260,13 @@ function applyTheme(id, width) {
       output.replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
     }
   }
+  // A theme brings faces the page has not loaded yet, and fonts.ready settles
+  // at once until a layout has asked for them. Text sizes read before that are
+  // the fallback font's.
+  await Promise.all(Object.keys(frames).map((side) => {
+    doc(side).body.getBoundingClientRect();
+    return doc(side).fonts.ready;
+  }));
 }
 function stylesOf(props) {
   const out = {};
