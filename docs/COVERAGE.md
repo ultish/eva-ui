@@ -408,8 +408,12 @@ The reference declares an amber ring on `.eu-ac-range`, but `.eu-shell button:fo
 
 | Component | Without the setting | Reduced |
 |---|---|---|
-| alert-flash, connectors, line-chart (alarm), phase-plot, scope, offset-strips, sync-block, system-map, topo-map, hex-field, waveform | moves | still |
+| alert-flash, connectors, phase-plot, scope, offset-strips, sync-block, system-map, topo-map, hex-field, waveform | moves | still |
 | countdown | counts | still counts: it is a clock, and the reference gives its numerals no reduced-motion rule. The countdown engine is not in `reference/`, so this is judged from the CSS |
 | every other section | still | still |
+
+The line chart's alarm boxes blink only once a value passes the threshold, which is not on screen when the page loads; `charts.css` stops that blink under reduce (`.eu-lc-alarm span`).
+
+The check rasterises in software (`--disable-gpu-rasterization`). On the GPU, Chrome sometimes anti-aliased the same text and 1px lines differently from one screenshot to the next in Original's connectors, offset strips and sync block, with no animation running and no DOM change, which read as movement. It also fails when a component in the first two rows stops moving without the setting.
 
 Press and hover transitions are compared by `pnpm check:styles` (`reducedMotion:` lines) and `node scripts/popups.mjs`.
