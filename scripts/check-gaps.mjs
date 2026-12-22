@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { reportsGap } from './gap-props.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-export const CHECKED = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'scope', 'phase-plot', 'topo-map', 'flow', 'meter', 'level-bars', 'stat-tile', 'status-plate', 'hex-field', 'waveform', 'area-chart', 'bar-chart', 'line-chart'];
+export const CHECKED = ['alert-flash', 'emergency-hex', 'emergency', 'countdown', 'connectors', 'sync-block', 'offset-strips', 'scope', 'phase-plot', 'topo-map', 'flow', 'meter', 'level-bars', 'stat-tile', 'status-plate', 'hex-field', 'waveform', 'area-chart', 'bar-chart', 'line-chart', 'system-map'];
 const SECTION = /^## H\. /m;
 
 /** Set of "component prop" for every printed property where reference and demo differ. */
@@ -28,6 +28,11 @@ export function gapsOf(component, oracle) {
         if (entry.focus) pairs.push(['focus', entry.focus.reference, entry.focus.demo]);
         for (const key of ['press', 'pressReduced']) {
           if (entry[key]) pairs.push([key, entry[key].reference, entry[key].demo]);
+        }
+        for (const key of ['hover', 'focused']) {
+          for (const [prop, value] of Object.entries(entry[key]?.reference ?? {})) {
+            pairs.push([`${key}.${prop}`, value, entry[key].demo[prop]]);
+          }
         }
         for (const [prop, value] of Object.entries(entry.reduced?.reference ?? {})) {
           pairs.push([`reduced.${prop}`, value, entry.reduced.demo[prop]]);

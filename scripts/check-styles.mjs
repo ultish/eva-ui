@@ -170,14 +170,14 @@ function flatten(oracle, actual, trail, out) {
   }
 }
 
-const pressable = selected.filter((component) => component.parts.some((part) => part.press));
+const pressable = selected.filter((component) => component.parts.some((part) => part.press || part.states));
 
 function documents(cssName) {
   const meta = Object.fromEntries(
     selected.map((c) => [
       c.name,
       Object.fromEntries(
-        c.parts.map(({ part, pseudo, props, shadow, focus, referenceFrom }) => [part, { pseudo, props, shadow, focus, referenceFrom }]),
+        c.parts.map(({ part, pseudo, props, shadow, focus, referenceFrom, states }) => [part, { pseudo, props, shadow, focus, referenceFrom, states }]),
       ),
     ]),
   );
@@ -189,6 +189,9 @@ function documents(cssName) {
     : '';
   const flowCSS = selected.some(({ name }) => name === 'flow')
     ? '<link rel="stylesheet" href="/reference/evangelion-flow.css">'
+    : '';
+  const sysmapCSS = selected.some(({ name }) => name === 'system-map')
+    ? '<link rel="stylesheet" href="/reference/evangelion-system-map.css">'
     : '';
   const hexCSS = selected.some(({ name }) => name === 'hex-field')
     ? '<link rel="stylesheet" href="/reference/evangelion-hex-field.css">'
@@ -223,6 +226,7 @@ ${syncCSS}
 ${topoCSS}
 ${flowCSS}
 ${hexCSS}
+${sysmapCSS}
 ${waveCSS}
 ${chartCSS}
 <body><div class="eva-root"><div class="eu-shell" id="shell">${group(list, 'reference')}</div></div>`,
@@ -319,7 +323,15 @@ function focused() {
     component,
     part: name,
     outline: style.outlineStyle + ' ' + style.outlineWidth + ' ' + style.outlineColor + ' +' + style.outlineOffset,
+    state: stateOf(frame.id, component, name),
   };
+}
+function stateOf(side, component, part) {
+  const states = SPEC.meta[component][part].states;
+  if (!states) return null;
+  const el = doc(side).querySelector('[data-component="' + component + '"] [data-part~="' + part + '"]');
+  const style = frames[side].contentWindow.getComputedStyle(el.querySelector(states.target));
+  return Object.fromEntries(states.props.map((prop) => [prop, style[prop]]));
 }
 function media() {
   const view = frames.demo.contentWindow;
@@ -376,7 +388,7 @@ function scaleOf(side, component, part) {
   }
   return style.scale;
 }
-window.__styleCheck = { centre, scaleOf, applyTheme, stylesOf, focused, media, settle, ready: true };
+window.__styleCheck = { centre, scaleOf, stateOf, only, applyTheme, stylesOf, focused, media, settle, ready: true };
 } catch (error) {
   window.__bootError = String(error && error.stack || error);
   console.error(window.__bootError);
@@ -564,13 +576,37 @@ async function pressed(page) {
   return out;
 }
 
+/** The `states` properties of each such part while the mouse is over it. */
+async function hovered(page) {
+  const out = {};
+  for (const component of pressable) {
+    for (const part of component.parts.filter((p) => p.states)) {
+      for (const side of ['reference', 'demo']) {
+        const args = [side, component.name, part.part];
+        const at = await page.evaluate((a) => {
+          document.getElementById(a[0]).contentDocument.activeElement?.blur();
+          return window.__styleCheck.centre(...a);
+        }, args);
+        await page.mouse.move(at.x, at.y);
+        await page.evaluate(() => window.__styleCheck.settle());
+        out[component.name] ??= {};
+        out[component.name][part.part] ??= {};
+        out[component.name][part.part][side] = await page.evaluate((a) => window.__styleCheck.stateOf(...a), args);
+        await page.mouse.move(0, 0);
+        await page.evaluate((a) => window.__styleCheck.only(a), side);
+      }
+    }
+  }
+  return out;
+}
+
 function normSide(raw) {
   return Object.fromEntries(
     Object.entries(raw).map(([prop, value]) => [prop, normalize(prop, value)]),
   );
 }
 
-function readingFrom(raw, focus, reduced, press, stillPress, width) {
+function readingFrom(raw, focus, reduced, press, stillPress, hover, focusState, width) {
   const reading = {};
   for (const component of selected) {
     reading[component.name] = {};
@@ -586,6 +622,10 @@ function readingFrom(raw, focus, reduced, press, stillPress, width) {
       const entry = bySide((side) => normSide(got[side]));
       if (part.focus) {
         entry.focus = bySide((side) => normalize('outline', focus[component.name]?.[part.part]?.[side] ?? 'missing'));
+      }
+      if (part.states) {
+        entry.hover = bySide((side) => normSide(hover[component.name][part.part][side]));
+        entry.focused = bySide((side) => normSide(focusState[component.name]?.[part.part]?.[side] ?? {}));
       }
       if (part.press) {
         entry.press = bySide((side) => press[component.name][part.part][side]);
@@ -691,6 +731,7 @@ try {
         if (active && active !== document.body) active.blur();
       });
       const focus = {};
+      const focusState = {};
       const want = selected
         .flatMap((component) => component.parts.filter((part) => part.focus && !(part.desktopOnly && viewport.name === '390'))
           .map((part) => component.specimens?.reference || part.reference ? 2 : 1))
@@ -710,6 +751,11 @@ try {
           focus[hit.component] ??= {};
           focus[hit.component][hit.part] ??= {};
           focus[hit.component][hit.part][hit.side] ??= hit.outline;
+          if (hit.state) {
+            focusState[hit.component] ??= {};
+            focusState[hit.component][hit.part] ??= {};
+            focusState[hit.component][hit.part][hit.side] ??= hit.state;
+          }
         }
       });
       const press = await timed(key, 'mouse press', async () => {
@@ -717,6 +763,7 @@ try {
         await show(presser, viewport);
         return pressed(presser);
       });
+      const hover = await timed(key, 'mouse hover', async () => (presser ? hovered(presser) : {}));
       const { reduced, stillPress } = await timed(key, 'reduced motion', async () => {
         await page.bringToFront();
         await motion(page, 'reduce');
@@ -733,7 +780,7 @@ try {
         }
         return { reduced, stillPress };
       });
-      taken[theme.id][viewport.name] = readingFrom(raw, focus, reduced, press, stillPress, viewport.name);
+      taken[theme.id][viewport.name] = readingFrom(raw, focus, reduced, press, stillPress, hover, focusState, viewport.name);
     }
   await browser.close();
   });
@@ -774,6 +821,11 @@ try {
             if (entry.focus) pairs.push(['focus', entry.focus.reference, entry.focus.demo]);
             for (const key of ['press', 'pressReduced']) {
               if (entry[key]) pairs.push([key, entry[key].reference, entry[key].demo]);
+            }
+            for (const key of ['hover', 'focused']) {
+              for (const prop of Object.keys(entry[key]?.reference ?? {})) {
+                pairs.push([`${key}.${prop}`, entry[key].reference[prop], entry[key].demo[prop]]);
+              }
             }
             for (const prop of Object.keys(entry.reduced.reference)) {
               pairs.push([

@@ -1060,6 +1060,8 @@
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-core:focus-visible .eu-sm-core-shape { stroke: var(--fx-white); }
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-core[data-status="fail"] .eu-sm-core-shape { fill: var(--fx-red-fill); stroke: var(--fx-red); }
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-core[data-status="fail"] .eu-sm-core-label { fill: var(--fx-white); }
+  /* Eva quiets the ring of buttons, links and fields only: the nodes keep the 2px ink one */
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap [tabindex="0"]:focus-visible { outline: 2px solid var(--eu-ink); }
 
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-verdict rect {
     fill: var(--fx-card);
@@ -1108,6 +1110,9 @@
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-result[data-tone="warn"] rect { stroke: var(--fx-yellow-mid); }
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sm-result[data-tone="warn"] text { fill: var(--fx-yellow); }
 
+  :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-dash-sysmap {
+    padding: 12px 32px 24px;
+  }
   :is([data-theme="eva-modern"], [data-theme="eva-mono"]):is([data-theme]) .eu-sysmap-demo-meta {
     font: 500 11px/1 var(--eva-mono), monospace;
     letter-spacing: 0.04em;
