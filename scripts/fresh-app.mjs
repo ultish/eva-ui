@@ -76,7 +76,7 @@ try {
   if (screen) {
     await page.type('#pilot', 'IKARI');
     await page.click('button[type="submit"]');
-    await page.waitForFunction(() => document.querySelector('[aria-live="polite"]')?.textContent.includes('IKARI'), { timeout: 5000 });
+    await page.waitForFunction(() => document.querySelector('.toast')?.textContent.includes('IKARI'), { timeout: 5000 });
     state = {
       meter: true,
       ...(await page.evaluate(() => ({
@@ -86,7 +86,7 @@ try {
         form: document.querySelector('form .input, form input#pilot') !== null,
         meterShown: document.querySelector('[role="meter"], meter') !== null,
         chart: document.querySelectorAll('svg path, svg polyline').length,
-        toast: document.querySelector('[aria-live="polite"]').textContent.replace(/\s+/g, ' ').trim(),
+        toast: document.querySelector('.toast').textContent.replace(/\s+/g, ' ').trim(),
       }))),
     };
   }

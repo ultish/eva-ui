@@ -17,8 +17,8 @@ Needs Google Chrome (or `CHROME_PATH`). Sizes are KiB (1024 bytes); gzip is Node
 
 | group | files | raw KiB | gzip KiB |
 |---|---|---|---|
-| JavaScript | 122 | 4604.2 | 1470.0 |
-| CSS | 3 | 629.9 | 152.7 |
+| JavaScript | 122 | 5090.0 | 1583.8 |
+| CSS | 3 | 637.2 | 153.5 |
 | fonts, without Shippori Mincho | 128 | 2161.0 | 1961.7 |
 | Shippori Mincho woff2 | 114 | 5278.1 | 5281.9 |
 | Shippori Mincho woff | 116 | 6436.0 | 6430.0 |
@@ -55,6 +55,6 @@ Each row is a first visit with an empty cache at 1440×900, without opening popu
 - Shippori Mincho is 11,714 of the 13,875 KiB of font files. About half is the `.woff` fallback, which no browser with woff2 support fetches.
 - The build holds 122 woff2 chunks: 114 files and 8 inlined into the CSS. A gallery page downloads at most 26 of them (479 KiB, `/instruments` in Original), and `/actions` none.
 - Vite inlines assets under 4 KiB into the CSS, including 14 small Shippori subsets (8 woff2, 6 woff; 34 KiB as base64). They make no request, but every visit pays for them in the CSS figure.
-- Most JavaScript is one chunk, `main-*.js` (about 3.3 MiB raw), because the demo imports every component up front.
+- Most JavaScript is one chunk, `main-*.js` (about 3.7 MiB raw), because the demo imports every component up front.
 
 Fonts stay bundled: the target runs air-gapped.
