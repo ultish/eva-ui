@@ -85,6 +85,16 @@ test('a hand-edited markdown file fails as stale, and write repairs it', () => {
   assert.equal(run('check', root).status, 0);
 });
 
+test('a signature whose type resolves to any fails the check', () => {
+  const root = copy();
+  const file = 'packages/eva-ember/src/connectors-wall.ts';
+  edit(root, file, 'CONNECTORS_TOTAL: number =', 'CONNECTORS_TOTAL =');
+  run('write', root);
+  const { status, text } = run('check', root);
+  assert.equal(status, 1, text);
+  assert.match(text, /connectors: CONNECTORS_TOTAL is documented as any/);
+});
+
 test('generated arguments carry type, required, default and description', () => {
   const md = readFileSync(join(ROOT, 'packages/eva-ember/docs/meter.md'), 'utf8');
   assert.match(md, /- `@value` \(`number`, required\)/);

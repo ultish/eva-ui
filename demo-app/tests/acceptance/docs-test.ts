@@ -146,6 +146,14 @@ module('Acceptance | component docs', function (hooks) {
     });
   }
 
+  test('the waveform example shows a readout with its own label, value and unit', async function (assert) {
+    await visit('/components/waveform');
+    const live = '[data-example="waveform-live"] [data-example-preview]';
+    assert.dom(live).includesText('PHASE ERROR');
+    assert.dom(live).includesText('deg');
+    assert.dom(`${live} canvas`).exists({ count: 1 });
+  });
+
   test('the theme service page is linked from the overview', async function (assert) {
     await visit('/');
     await click('a[href="/components/theme"]');
