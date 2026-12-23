@@ -1,4 +1,5 @@
-import { fillIn, find, render } from '@ember/test-helpers';
+import { fillIn, find, render, settled } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import { rangeFill } from 'eva-ember';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'demo-app/tests/helpers';
@@ -28,6 +29,37 @@ module('Integration | Modifier | range-fill', function (hooks) {
 
     await fillIn('input', '10');
     assert.strictEqual(fill(), '0%');
+  });
+
+  test('a value passed in moves the fill when code changes it', async function (assert) {
+    class State {
+      @tracked value = 15;
+    }
+    const state = new State();
+    await render(
+      <template>
+        <input
+          type="range"
+          aria-label="Range"
+          min="10"
+          max="30"
+          value={{state.value}}
+          {{rangeFill state.value}}
+        />
+      </template>,
+    );
+    assert.strictEqual(fill(), '25%');
+
+    state.value = 25;
+    await settled();
+    assert.strictEqual(fill(), '75%');
+
+    await fillIn('input', '30');
+    assert.strictEqual(fill(), '100%', 'still follows input events');
+
+    state.value = 20;
+    await settled();
+    assert.strictEqual(fill(), '50%', 'code wins again after input');
   });
 
   test('min and max default to 0 and 100', async function (assert) {

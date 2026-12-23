@@ -6,7 +6,7 @@ A range input with a thin track fill, drawn with the `range-fill` modifier. Pack
 
 Use a slider to pick a number where the position matters more than the digits.
 
-The fill needs `{{rangeFill}}`: without it the track shows no fill in WebKit and Chromium. If code changes `value` without an `input` event the fill stays where it was.
+The fill needs `{{rangeFill}}`: without it the track shows no fill in WebKit and Chromium. When code changes the value, pass it as in `{{rangeFill this.value}}`, with the same property bound to `value={{this.value}}`, and the fill follows.
 
 ## Install and setup
 
@@ -69,7 +69,7 @@ import { rangeFill } from 'eva-ember';
 
 ### Helpers
 
-- `{{rangeFill}} on an HTMLInputElement`: Keeps `--eva-pct` in sync with a range input, so that the Eva track fill draws. It reads `min`, `max` and `value` when it is installed and on every `input` event; it takes no arguments.
+- `{{rangeFill ...}} on an HTMLInputElement`: Keeps `--eva-pct` in sync with a range input, so that the Eva track fill draws. It reads `min`, `max` and `value` from the input when it is installed and on every `input` event. To follow a value that code changes, pass the value bound to the input, as in `{{rangeFill this.value}}`: the optional argument (`number` or `string`) reruns the modifier when it changes. The fill is still computed from the input, so changing only `min` or `max` does not move it.
 
 ## Accessibility and keyboard
 

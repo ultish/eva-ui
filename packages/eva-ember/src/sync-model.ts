@@ -12,8 +12,11 @@
  *   write SVG attributes directly.
  *
  * The clock runs on requestAnimationFrame only while something observed is on
- * screen and the tab is visible; under prefers-reduced-motion (and when paused)
- * it draws still frames and scenario changes jump to their end.
+ * screen and the tab is visible. With reduced motion or `paused` the clock does
+ * not loop: a frame is drawn only when something changes. With reduced motion a
+ * scenario change jumps to its end. `paused` does not: the change draws one
+ * frame, near the old offsets. The transition is timed from the change and
+ * shows when unpaused.
  */
 import { tracked } from '@glimmer/tracking';
 

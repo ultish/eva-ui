@@ -821,7 +821,7 @@
             "type": "boolean",
             "required": false,
             "default": "true",
-            "description": "False stops the loop and shows `target` as it is. Read by `connectorsAutoplayFrame` only: the `ConnectorsAutoplay` class ignores it here, so set `autoplay.running = false` on the instance."
+            "description": "False stops the loop and shows `target` as it is. The `ConnectorsAutoplay` class takes it as the starting value of `autoplay.running`."
           },
           {
             "name": "stepMs",
@@ -884,7 +884,7 @@
       {
         "name": "ConnectorsAutoplay",
         "signature": "new ConnectorsAutoplay(owner: object, target: readonly string[], options?: ConnectorsAutoplayOptions)",
-        "description": "Plays the wall by itself. Starting from `target` (the ids seated at rest), `seated` severs them one by one in wall order, rests, seats them again in the same order, rests, and loops. Pass it to `EvaConnectors` as `@value`. The loop waits while the tab is hidden and does not run under prefers-reduced-motion. Create it with the owner (a component) that should stop it; set `running = false` to hold the wall on `target`.",
+        "description": "Plays the wall by itself. Starting from `target` (the ids seated at rest), `seated` severs them one by one in wall order, rests, seats them again in the same order, rests, and loops. Pass it to `EvaConnectors` as `@value`. The loop waits while the tab is hidden and does not run under prefers-reduced-motion. Create it with the owner (a component) that should stop it. Pass `running: false`, or set `running` to false later, to hold the wall on `target`.",
         "members": [
           {
             "name": "target",
@@ -3341,8 +3341,8 @@
     "functions": [
       {
         "name": "rangeFill",
-        "signature": "{{rangeFill}} on an HTMLInputElement",
-        "description": "Keeps `--eva-pct` in sync with a range input, so that the Eva track fill draws. It reads `min`, `max` and `value` when it is installed and on every `input` event; it takes no arguments."
+        "signature": "{{rangeFill ...}} on an HTMLInputElement",
+        "description": "Keeps `--eva-pct` in sync with a range input, so that the Eva track fill draws. It reads `min`, `max` and `value` from the input when it is installed and on every `input` event. To follow a value that code changes, pass the value bound to the input, as in `{{rangeFill this.value}}`: the optional argument (`number` or `string`) reruns the modifier when it changes. The fill is still computed from the input, so changing only `min` or `max` does not move it."
       }
     ]
   },
