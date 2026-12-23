@@ -20,7 +20,9 @@ if (typeof module !== 'undefined') {
           process.env.CI ? '--no-sandbox' : null,
           '--headless',
           '--disable-dev-shm-usage',
-          '--disable-software-rasterizer',
+          // without a GPU (a CI runner) WebGL needs SwiftShader, which Chrome
+          // only hands out on request
+          '--enable-unsafe-swiftshader',
           '--mute-audio',
           '--remote-debugging-port=0',
           '--window-size=1440,900',

@@ -33,6 +33,9 @@ const EVA = {
     md: { track: 12, fill: 10 },
     lg: { track: 18, fill: 16 },
     grey: '153,145,138',
+    // --eu-muted is 62% over the background (about 153.6,145.4,138.3), so the
+    // painted byte depends on how the rasteriser rounds
+    greyTolerance: 1,
   },
   'eva-modern': { ...HAIRLINE, grey: '113,113,123' },
   'eva-mono': { ...HAIRLINE, grey: '74,74,74' },
@@ -71,12 +74,22 @@ async function measure(page, selector) {
 }
 
 const failures = [];
-const equal = (name, got, expected) => {
-  const ok = got === expected;
+const check = (name, ok, got, expected) => {
   if (!ok) failures.push(name);
   console.log(
     `${ok ? 'ok  ' : 'FAIL'} ${name}: ${got}${ok ? '' : `, expected ${expected}`}`,
   );
+};
+const equal = (name, got, expected) =>
+  check(name, got === expected, got, expected);
+// "r,g,b" strings, each channel within the tolerance
+const nearColour = (name, got, expected, tolerance = 0) => {
+  const want = expected.split(',').map(Number);
+  const channels = got?.split(',').map(Number) ?? [];
+  const ok =
+    channels.length === want.length &&
+    channels.every((c, i) => Math.abs(c - want[i]) <= tolerance);
+  check(name, ok, got, expected);
 };
 
 const run = deadline('progress', Number(values.deadline));
@@ -108,7 +121,13 @@ try {
       equal(`${theme} ${size} track height`, bar.track, eva[size].track);
       equal(`${theme} ${size} fill height`, bar.fill, eva[size].fill);
       // the demo's small bar is the grey one
-      if (size === 'sm') equal(`${theme} grey fill`, bar.colour, eva.grey);
+      if (size === 'sm')
+        nearColour(
+          `${theme} grey fill`,
+          bar.colour,
+          eva.grey,
+          eva.greyTolerance,
+        );
     }
   }
 } finally {

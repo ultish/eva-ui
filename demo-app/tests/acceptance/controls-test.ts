@@ -50,7 +50,9 @@ const pressedScale = (selector: string, reducedMotion: boolean) => {
 const primary = '[data-component="button"] .btn-primary';
 const toggle = '[data-component="toggle-group"] .btn';
 const joinItem = '[data-component="join"] .join-item';
-const switchOff = '.toggle:not(:checked)';
+// a bare `.toggle` also matches the header's Post FX switch
+const demoSwitch = '.toggle:not([data-post-switch])';
+const switchOff = `${demoSwitch}:not(:checked)`;
 
 const THEMES = [
   {
@@ -306,7 +308,7 @@ module('Acceptance | controls', function (hooks) {
         forms: [
           '.checkbox',
           '.radio',
-          '.toggle',
+          demoSwitch,
           '.range',
           '[data-component="input"] .input',
           '.textarea',
