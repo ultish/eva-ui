@@ -16,6 +16,7 @@
   },
   "scripts": {
     "build": "pnpm --filter eva-ember --filter eva-ember-flow --filter eva-ember-topo --filter eva-ember-post build && node ../scripts/docs.mjs build && vite build",
+    "build:pages": "pnpm build && node ../scripts/pages-routes.mjs",
     "format": "prettier . --cache --write",
     "lint": "concurrently \"pnpm:lint:*(!fix)\" --names \"lint:\" --prefixColors auto",
     "lint:css": "stylelint \"**/*.css\"",

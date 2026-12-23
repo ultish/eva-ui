@@ -17,4 +17,6 @@ Router.map(function () {
     this.route('getting-started');
     this.route('component', { path: '/:slug' });
   });
+  // any other address; on GitHub Pages it arrives through 404.html
+  this.route('not-found', { path: '/*path' });
 });

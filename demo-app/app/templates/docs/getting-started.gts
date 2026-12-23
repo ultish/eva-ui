@@ -1,4 +1,5 @@
 import { pageTitle } from 'ember-page-title';
+import { asset } from '../../asset.ts';
 import DocCode from '../../components/doc-code.gts';
 import Prose from '../../components/doc-prose.gts';
 import guide from '../../docs/getting-started.json';
@@ -11,8 +12,10 @@ import guide from '../../docs/getting-started.json';
         class="text-xl font-bold uppercase tracking-widest"
       >{{guide.title}}</h2>
       <p>{{guide.summary}}</p>
-      <p><a class="link link-primary" href="/docs/getting-started.md">This page
-          as markdown</a></p>
+      <p><a
+          class="link link-primary"
+          href={{asset "docs/getting-started.md"}}
+        >This page as markdown</a></p>
     </header>
     {{#each guide.steps as |step|}}
       <section class="min-w-0 space-y-2">
