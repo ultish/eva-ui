@@ -113,6 +113,43 @@ try {
     expect(count > 0 && copied === count, `${slug}: Tab and Enter copy the shown source (${copied}/${count})`);
   }
 
+  // Following a link from part way down a page starts at the title of the next
+  // one, and Back returns to where the reader was.
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 500));
+  async function follow(link, slug, label) {
+    await page.$eval(link, (el) => el.scrollIntoView({ block: 'center' }));
+    await settle();
+    const from = await page.evaluate(() => window.scrollY);
+    await page.click(link);
+    await page.waitForSelector(`[data-doc="${slug}"]`, { timeout: 5000 });
+    await settle();
+    const title = await page.$eval(`[data-doc="${slug}"] h2`, (h) => {
+      const { top, bottom } = h.getBoundingClientRect();
+      return { top: Math.round(top), seen: top >= 0 && bottom <= window.innerHeight };
+    });
+    expect(from > 0 && title.seen, `${label}: from scrollY ${from}, the ${slug} title is in view (top ${title.top})`);
+    return from;
+  }
+  async function back(from, label) {
+    await page.goBack();
+    await settle();
+    const now = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(now - from) <= 2, `${label}: Back returns to scrollY ${from} (at ${now})`);
+  }
+  for (const width of [1440, 390]) {
+    await page.setViewport({ width, height: 700, hasTouch: width === 390 });
+    for (const [slug, [gallery]] of Object.entries(PAGES)) {
+      await page.goto(`${base}/${gallery}`, { waitUntil: 'networkidle0' });
+      // the button and meter specimens are near the top; leave room to scroll
+      await page.addStyleTag({ content: 'main { padding-top: 800px }' });
+      const label = `${slug} ${width} from the gallery`;
+      await back(await follow(`[data-component="${slug}"] a[data-doc-link]`, slug, label), label);
+    }
+    await page.goto(`${base}/components/button`, { waitUntil: 'networkidle0' });
+    const label = `related link ${width}`;
+    await back(await follow('[data-doc-section="related"] a[href^="/components/toast"]', 'toast', label), label);
+  }
+
   const get = async (path) => {
     const res = await fetch(base + path);
     return res.ok ? res.text() : null;

@@ -79,3 +79,11 @@ test('generated arguments carry type, required, default and description', () => 
   assert.match(md, /- `@value` \(`number`, required\)/);
   assert.match(md, /- `@max` \(`number`, optional, default `100`\): \S/);
 });
+
+test('every page says to set the theme, which the colours need', () => {
+  for (const file of ['eva-daisyui/docs/button.md', 'eva-ember/docs/meter.md', 'eva-ember/docs/toast.md']) {
+    const md = readFileSync(join(ROOT, 'packages', file), 'utf8');
+    const setup = md.split('## Install and setup')[1].split('## Examples')[0];
+    assert.match(setup, /<html data-theme="eva-original">/, file);
+  }
+});
