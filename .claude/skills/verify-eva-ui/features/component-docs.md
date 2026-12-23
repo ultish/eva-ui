@@ -92,26 +92,13 @@ Expect the last command to exit 0, after `fault exit 1, throw exit 1, processes 
 
 ## A passing run exits at once
 
-Chrome starts helpers (crash handler, updater) that can outlive it and keep the script's end of the browser's stderr open. The script must not wait for them. Here a `sleep` that each Chrome leaves behind, holding that pipe, stands in for them. After `pnpm --dir demo-app build`:
+Chrome starts helpers (crash handler, updater) that can outlive it and keep the script's end of the browser's stderr open. The script must not wait for them. `exits.sh` stands a `sleep` that each Chrome leaves behind, holding that pipe, in for them, and pipes the output to a file. It is shared: every script in `scripts/` that launches Chrome can be driven with it. After `pnpm --dir demo-app build`:
 
 ```sh
-T=$(mktemp -d)
-cat >"$T/chrome" <<EOF
-#!/bin/sh
-perl -MPOSIX -e 'fork and exit; POSIX::setsid(); exec "sh", "-c", q(echo \$\$ >>$T/holders; exec sleep 120)'
-exec "${CHROME_PATH:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}" "\$@"
-EOF
-chmod +x "$T/chrome"
-{ CHROME_PATH="$T/chrome" node scripts/component-docs.mjs kbd --out "$T/shots"; echo $? >"$T/code"; } 2>&1 | cat >"$T/log" &
-until grep -q '^component-docs: ' "$T/log" 2>/dev/null || test -f "$T/code"; do sleep 1; done
-sleep 10
-exited=$(cat "$T/code" 2>/dev/null || echo 'still running')
-echo "10s after the last line: $exited; $(grep -c . "$T/holders") pipe holder(s); $(tail -1 "$T/log")"
-kill $(cat "$T/holders") 2>/dev/null; wait
-test "$exited" = 0 && test -s "$T/holders" && test "$(tail -1 "$T/log")" = 'component-docs: ok'
+sh .claude/skills/verify-eva-ui/exits.sh 0 'component-docs: ok' node scripts/component-docs.mjs kbd --out "$(mktemp -d)"
 ```
 
-Expect the last command to exit 0, after a line starting `10s after the last line: 0;` and ending `component-docs: ok`.
+Expect exit 0, after a line `== …: 10s after the last line: 0; … pipe holder(s); component-docs: ok`. `still running` there is the failure.
 
 ## Sidebar and picker navigation
 

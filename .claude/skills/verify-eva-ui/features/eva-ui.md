@@ -157,3 +157,13 @@ grep -F -- '- [x] Logic Flow (' PLAN.md
 The [standalone Logic Flow harness](logic-flow.md) covers the exported sample
 and its link geometry. That page lists the behavior, gallery and node interaction
 checks and their owners.
+
+## Every browser script ends itself
+
+Every script in `scripts/` that launches Chrome ends a passing run with an explicit exit, from the write callback of its last output, so piped output is complete and a helper Chrome leaves behind cannot keep it alive. The drives are `exits.sh` ([component-docs.md](component-docs.md), "A passing run exits at once"): `pages-check` in [pages.md](pages.md), `progress` and `flow-motion` (passing and failing) in [logic-flow.md](logic-flow.md), `first-visit`, `bundle-size` and `fresh-app` in [packages.md](packages.md). Together:
+
+```sh
+sh .claude/skills/verify-eva-ui/exits.sh all
+```
+
+Expect exit 0, one `10s after the last line:` line per run, and `exits: ok` last. Needs Chrome and the npm registry. `screenshots.mjs` and `controls.mjs` compare with the live page and are not driven: read their last lines.

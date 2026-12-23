@@ -119,6 +119,33 @@ FIT buttons return to it. With reduced motion, Q-prog still breaches and all fou
 animations are disabled. With `YAGURA_EVIDENCE` set, the check saves the
 settled gallery section for each theme and width.
 
+## The browser checks exit at once
+
+`progress.mjs` and `flow-motion.mjs` must not wait for a helper Chrome leaves behind ([component-docs.md](component-docs.md), "A passing run exits at once"). `flow-motion.mjs` must also still fail, and promptly, when a check fails (a server answering 404) or it throws (nothing listening).
+
+```sh
+set -eu
+pnpm install --offline --frozen-lockfile
+pnpm --dir demo-app build
+exits=.claude/skills/verify-eva-ui/exits.sh
+freeport() { node -e "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})"; }
+port=$(freeport)
+(cd demo-app && exec node_modules/.bin/vite preview --host 127.0.0.1 --port "$port" --strictPort) >/dev/null 2>&1 &
+server=$!
+lost=$(freeport)
+node -e "require('http').createServer((q,r)=>r.writeHead(404).end()).listen($lost,'127.0.0.1')" &
+notfound=$!
+closed=$(freeport)
+trap 'kill "$server" "$notfound" 2>/dev/null || true' EXIT
+for p in "$port" "$lost"; do until curl -sS "http://127.0.0.1:$p/" >/dev/null 2>&1; do sleep 1; done; done
+sh "$exits" 0 'progress: ok' node scripts/progress.mjs
+sh "$exits" 0 'flow motion: ok' node scripts/flow-motion.mjs "http://127.0.0.1:$port"
+sh "$exits" 1 'Node.js v' node scripts/flow-motion.mjs "http://127.0.0.1:$lost"
+sh "$exits" 1 'Node.js v' node scripts/flow-motion.mjs "http://127.0.0.1:$closed"
+```
+
+Expect exit 0 and four `10s after the last line:` lines: `0` with `progress: ok`, `0` with `flow motion: ok`, and twice `1` after Node's error report (`HTTP 404`, then `ERR_CONNECTION_REFUSED`).
+
 ## Ownership
 
 - U124 owns the Instruments examples, theme CSS, motion proof and visual oracle.
