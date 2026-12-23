@@ -344,19 +344,28 @@ module('Integration | Component | topo map geo gallery', function (hooks) {
     await click(control('Spikes'));
     await drawn([map()]);
     const plain = pixels(map()).data;
+    // On this bare, level surface only the spike's gauge shows, and it blinks,
+    // so one frame proves nothing: watch for a few of its 520 ms periods.
+    // Returns the pixels differing from `plain` in the first frame past `over`,
+    // or in the most different frame seen.
+    async function watch(ms: number, over: number) {
+      let most = 0;
+      const end = performance.now() + ms;
+      while (most <= over && performance.now() < end) {
+        await frame();
+        const now = pixels(map()).data;
+        let differ = 0;
+        for (let i = 0; i < plain.length; i += 4)
+          if (Math.abs(plain[i]! - now[i]!) > 40) differ++;
+        most = Math.max(most, differ);
+      }
+      return most;
+    }
+    const still = await watch(1200, 100);
+    assert.true(still <= 100, `Spikes off draws no spike (${still} pixels)`);
     await click(control('Spikes'));
     await drawn([map()]);
-    // On this bare, level surface only the spike's gauge shows, and it blinks:
-    // look at frames until a lit one, for a few of its 520 ms periods.
-    let differ = 0;
-    const end = performance.now() + 2000;
-    while (differ <= 100 && performance.now() < end) {
-      await frame();
-      const spiked = pixels(map()).data;
-      differ = 0;
-      for (let i = 0; i < plain.length; i += 4)
-        if (Math.abs(plain[i]! - spiked[i]!) > 40) differ++;
-    }
+    const differ = await watch(2000, 100);
     assert.true(
       differ > 100,
       `the spike toggle changes the drawing (${differ} pixels)`,
