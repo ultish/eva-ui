@@ -43,8 +43,7 @@ const tab = (name: string) =>
     (el) => el.textContent.trim() === name,
   )!;
 
-const code = () =>
-  find('[data-doc-part="preview"] pre code')!.textContent;
+const code = () => find('[data-doc-part="preview"] pre code')!.textContent;
 
 module('Acceptance | component docs', function (hooks) {
   setupApplicationTest(hooks);
@@ -101,12 +100,26 @@ module('Acceptance | component docs', function (hooks) {
     assert.true(hrefs.length >= 38, `${hrefs.length} pages listed`);
     for (const href of hrefs) {
       await visit(href);
-      assert.dom('[data-doc-part="preview"] [data-example-preview]').exists({ count: 1 }, href);
+      assert
+        .dom('[data-doc-part="preview"] [data-example-preview]')
+        .exists({ count: 1 }, href);
       assert.deepEqual(sections(), SECTIONS, href);
-      assert.strictEqual(find(USAGE)!.querySelectorAll(LIVE).length, 0, `${href}: nothing live in how to use`);
-      assert.deepEqual(navLinks(), hrefs, `${href}: every page is one click away`);
-      assert.dom('[data-docs-nav] [aria-current="page"]').exists({ count: 1 }, href);
-      assert.dom('[data-docs-nav] [aria-current="page"]').hasAttribute('href', href);
+      assert.strictEqual(
+        find(USAGE)!.querySelectorAll(LIVE).length,
+        0,
+        `${href}: nothing live in how to use`,
+      );
+      assert.deepEqual(
+        navLinks(),
+        hrefs,
+        `${href}: every page is one click away`,
+      );
+      assert
+        .dom('[data-docs-nav] [aria-current="page"]')
+        .exists({ count: 1 }, href);
+      assert
+        .dom('[data-docs-nav] [aria-current="page"]')
+        .hasAttribute('href', href);
     }
   });
 
@@ -130,7 +143,11 @@ module('Acceptance | component docs', function (hooks) {
     assert.deepEqual(navLinks(), ['/components/toggle-group']);
     await triggerKeyEvent('[data-docs-filter]', 'keydown', 'Enter');
     assert.strictEqual(currentURL(), '/components/toggle-group');
-    assert.strictEqual(find('[data-docs-nav]'), nav, 'the sidebar is not redrawn');
+    assert.strictEqual(
+      find('[data-docs-nav]'),
+      nav,
+      'the sidebar is not redrawn',
+    );
     assert.dom('[data-docs-filter]').hasValue('TOG');
 
     await fillIn('[data-docs-filter]', 'zzz');
@@ -143,25 +160,43 @@ module('Acceptance | component docs', function (hooks) {
 
   test('the picker button opens and closes the component list', async function (assert) {
     await visit('/components/meter');
-    assert.dom('[data-docs-picker]').hasAttribute('aria-expanded', 'false').includesText('Meter');
+    assert
+      .dom('[data-docs-picker]')
+      .hasAttribute('aria-expanded', 'false')
+      .includesText('Meter');
     await click('[data-docs-picker]');
     assert.dom('[data-docs-picker]').hasAttribute('aria-expanded', 'true');
     await click('[data-docs-nav] a[href="/components/toast"]');
-    assert.dom('[data-docs-picker]').hasAttribute('aria-expanded', 'false').includesText('Toast');
+    assert
+      .dom('[data-docs-picker]')
+      .hasAttribute('aria-expanded', 'false')
+      .includesText('Toast');
   });
 
   test('one example shows at a time, chosen by pointer or arrow keys', async function (assert) {
     await visit('/components/button');
     assert.dom(tab('Variants')).hasAttribute('aria-selected', 'true');
-    assert.dom('[data-example="button-variants"] [data-example-preview]').isVisible();
+    assert
+      .dom('[data-example="button-variants"] [data-example-preview]')
+      .isVisible();
     await click(tab('Disabled and toggle'));
-    assert.dom(tab('Disabled and toggle')).hasAttribute('aria-selected', 'true');
-    assert.dom(tab('Variants')).hasAttribute('aria-selected', 'false').hasAttribute('tabindex', '-1');
+    assert
+      .dom(tab('Disabled and toggle'))
+      .hasAttribute('aria-selected', 'true');
+    assert
+      .dom(tab('Variants'))
+      .hasAttribute('aria-selected', 'false')
+      .hasAttribute('tabindex', '-1');
     assert.dom('[data-example-preview]').exists({ count: 1 });
-    assert.dom('[data-example="button-states"] [data-example-preview]').isVisible();
+    assert
+      .dom('[data-example="button-states"] [data-example-preview]')
+      .isVisible();
 
     await triggerKeyEvent(tab('Disabled and toggle'), 'keydown', 'ArrowRight');
-    assert.dom(tab('Variants')).hasAttribute('aria-selected', 'true').isFocused();
+    assert
+      .dom(tab('Variants'))
+      .hasAttribute('aria-selected', 'true')
+      .isFocused();
 
     // a different component starts again from its first example and Preview
     await click(tab('Code'));
@@ -183,7 +218,9 @@ module('Acceptance | component docs', function (hooks) {
 
   test('how to use shows the import and the basic usage code', async function (assert) {
     await visit('/components/meter');
-    assert.dom('[data-doc-section="import"] pre code').hasText("import { EvaMeter } from 'eva-ember';");
+    assert
+      .dom('[data-doc-section="import"] pre code')
+      .hasText("import { EvaMeter } from 'eva-ember';");
     assert.dom('[data-doc-section="usage"] pre code').includesText('<EvaMeter');
     await visit('/components/button');
     assert.dom('[data-doc-section="import"]').includesText('Nothing to import');
@@ -200,7 +237,11 @@ module('Acceptance | component docs', function (hooks) {
     await click(links[4]!);
     assert.dom('#api').isFocused();
     assert.strictEqual(window.location.hash, '#api');
-    history.replaceState(history.state, '', window.location.pathname + window.location.search + before);
+    history.replaceState(
+      history.state,
+      '',
+      window.location.pathname + window.location.search + before,
+    );
   });
 
   test('the theme service page is linked from the overview', async function (assert) {
@@ -276,7 +317,9 @@ module('Acceptance | component docs', function (hooks) {
       await click(tab('Code'));
       await click('[data-doc-part="preview"] [data-copy]');
       assert.deepEqual(written, [code()]);
-      assert.dom('[data-doc-part="preview"] [data-copy-status]').hasText('Copied');
+      assert
+        .dom('[data-doc-part="preview"] [data-copy-status]')
+        .hasText('Copied');
     } finally {
       navigator.clipboard.writeText = original;
     }

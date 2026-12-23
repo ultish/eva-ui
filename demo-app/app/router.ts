@@ -11,6 +11,9 @@ Router.map(function () {
   for (const page of PAGES) {
     this.route(page.route);
   }
-  // one detail page per documented component (app/docs)
-  this.route('component', { path: '/components/:slug' });
+  // the docs area (app/docs): a sidebar beside one detail page per component.
+  // Not /docs, which is the folder the markdown files are served from.
+  this.route('components', function () {
+    this.route('component', { path: '/:slug' });
+  });
 });
