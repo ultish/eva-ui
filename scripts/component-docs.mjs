@@ -13,7 +13,7 @@ const PAGES = { button: ['actions', 'eva-daisyui'], meter: ['instruments', 'eva-
 const GALLERIES = ['actions', 'forms', 'feedback', 'data', 'navigation'];
 const CONTENT = 'demo-app/app/docs/content';
 const THEMES = ['eva-original', 'eva-modern', 'eva-mono'];
-const SECTIONS = ['purpose', 'install', 'examples', 'api', 'accessibility', 'themes', 'related'];
+const SECTIONS = ['purpose', 'install', 'import', 'usage', 'api', 'accessibility', 'themes', 'related'];
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 
 const flag = process.argv.indexOf('--out');
@@ -104,25 +104,38 @@ try {
         const state = await page.evaluate(
           (sections) => ({
             missing: sections.filter((s) => !document.querySelector(`[data-doc-section="${s}"]`)?.textContent.trim()),
+            live: document.querySelectorAll('[data-doc-part="usage"] :is(input, select, textarea, canvas, [role="tab"], button:not([data-copy]), [data-example-preview])').length,
+            preview: document.querySelectorAll('[data-doc-part="preview"] [data-example-preview]').length,
             over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             theme: document.documentElement.dataset.theme,
           }),
           SECTIONS,
         );
-        expect(state.theme === theme && state.missing.length === 0 && state.over <= 0, `${slug} ${theme} ${width}: sections (missing: ${state.missing}), overflow ${state.over}px`);
+        expect(state.theme === theme && state.missing.length === 0 && state.preview === 1 && state.live === 0 && state.over <= 0, `${slug} ${theme} ${width}: sections (missing: ${state.missing}), ${state.preview} preview, ${state.live} live in how-to-use, overflow ${state.over}px`);
         await page.screenshot({ path: join(out, `${slug}-${theme}-${width}.png`), fullPage: true });
+
+        // every other page is one click away: in the sidebar, or through the picker
+        const reach = () =>
+          page.evaluate(() =>
+            [...document.querySelectorAll('[data-docs-nav] a')].filter((a) => a.checkVisibility()).length,
+          );
+        const before = await reach();
+        if (width === 390) await page.click('[data-docs-picker]').catch(() => {});
+        const after = await reach();
+        expect(
+          width === 390 ? before === 0 && after >= found.size : before >= found.size,
+          `${slug} ${theme} ${width}: ${before} links listed, ${after} with the picker`,
+        );
       }
     }
 
     await page.setViewport({ width: 1440, height: 900 });
     await page.goto(`${base}/components/${slug}`, { waitUntil: 'networkidle0' });
-    const count = await page.$$eval('[data-copy]', (els) => els.length);
-    let copied = 0;
-    for (let i = 0; i < count; i++) {
+    const copiesShownSource = async () => {
       await page.evaluate(() => navigator.clipboard.writeText(''));
-      if (!(await tabTo(page, '[data-copy]'))) break;
+      if (!(await tabTo(page, '[data-copy]'))) return false;
       await page.keyboard.press('Enter');
-      const same = await page
+      return page
         .waitForFunction(
           async () => {
             const code = document.activeElement.closest('[data-source]').querySelector('pre code').textContent;
@@ -130,10 +143,30 @@ try {
           },
           { timeout: 3000 },
         )
-        .catch(() => null);
-      if (same) copied++;
-    }
+        .then(() => true, () => false);
+    };
+    // the how-to-use blocks, in Tab order
+    const count = await page.$$eval('[data-doc-part="usage"] [data-copy]', (els) => els.length);
+    let copied = 0;
+    for (let i = 0; i < count; i++) if (await copiesShownSource()) copied++;
     expect(count > 0 && copied === count, `${slug}: Tab and Enter copy the shown source (${copied}/${count})`);
+
+    // each example: reach its tab and Code by keyboard, then copy
+    await page.goto(`${base}/components/${slug}`, { waitUntil: 'networkidle0' });
+    const examples = JSON.parse(readFileSync(join(CONTENT, `${slug}.json`), 'utf8')).examples;
+    let shownCount = 0;
+    for (let i = 0; i < examples.length; i++) {
+      await page.goto(`${base}/components/${slug}`, { waitUntil: 'networkidle0' });
+      if (examples.length > 1) {
+        await tabTo(page, '[data-doc-tabs="examples"] [role="tab"]');
+        for (let j = 0; j < i; j++) await page.keyboard.press('ArrowRight');
+      }
+      await tabTo(page, '[data-doc-tabs="view"] [role="tab"]');
+      await page.keyboard.press('ArrowRight');
+      const file = await page.$eval('[data-example]', (el) => el.dataset.example);
+      if (file === examples[i].file && (await copiesShownSource())) shownCount++;
+    }
+    expect(shownCount === examples.length, `${slug}: every example's source is reached and copied by keyboard (${shownCount}/${examples.length})`);
   }
 
   // Following a link from part way down a page starts at the title of the next
@@ -171,6 +204,62 @@ try {
     await page.goto(`${base}/components/button`, { waitUntil: 'networkidle0' });
     const label = `related link ${width}`;
     await back(await follow('[data-doc-section="related"] a[href^="/components/toast"]', 'toast', label), label);
+  }
+
+  // the sidebar keeps its place from one component to the next
+  await page.setViewport({ width: 1440, height: 500 });
+  await page.goto(`${base}/components/button`, { waitUntil: 'networkidle0' });
+  await page.$eval('[data-docs-nav] a[href="/components/toggle-group"]', (a) => a.scrollIntoView({ block: 'nearest' }));
+  const scroller = () => page.$eval('[data-docs-scroll]', (el) => el.scrollTop);
+  await page.$eval('[data-docs-scroll]', (el) => (el.scrollTop = 200));
+  const held = await scroller();
+  const visibleLink = await page.$eval('[data-docs-scroll]', (el) => {
+    const box = el.getBoundingClientRect();
+    return [...el.querySelectorAll('a')].find((a) => {
+      const r = a.getBoundingClientRect();
+      return r.top > box.top + 40 && r.bottom < box.bottom - 40 && !a.hasAttribute('aria-current');
+    })?.getAttribute('href');
+  });
+  await page.click(`[data-docs-nav] a[href="${visibleLink}"]`);
+  await settle();
+  expect(held > 0 && (await scroller()) === held, `sidebar scroll is kept (${held}, then ${await scroller()})`);
+
+  // a section has its own address, and the on-this-page links use it
+  const sectionTop = (id) => page.$eval(`#${id}`, (el) => Math.round(el.getBoundingClientRect().top));
+  for (const width of [1440, 390]) {
+    await page.setViewport({ width, height: 700, hasTouch: width === 390 });
+    for (const id of SECTIONS) {
+      await page.goto('about:blank');
+      await page.goto(`${base}/components/meter#${id}`, { waitUntil: 'networkidle0' });
+      await settle();
+      const top = await sectionTop(id);
+      const atEnd = await page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2);
+      expect(top >= -2 && (top < 120 || atEnd), `direct link #${id} at ${width} (top ${top})`);
+    }
+    await page.goto(`${base}/actions`, { waitUntil: 'networkidle0' });
+    await page.click('[data-component="button"] a[data-doc-link]');
+    await page.waitForSelector('[data-doc="button"]');
+    for (const id of SECTIONS) {
+      await page.$eval(`nav[aria-label="On this page"] a[href="#${id}"]`, (a) => a.click());
+      await settle();
+      const top = await sectionTop(id);
+      const atEnd = await page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2);
+      expect(top >= -2 && (top < 120 || atEnd) && new URL(page.url()).hash === `#${id}`, `on this page #${id} at ${width} (top ${top}, ${new URL(page.url()).hash})`);
+    }
+    await page.goBack();
+    await settle();
+    expect(new URL(page.url()).pathname === '/actions', `Back from section links leaves the component at ${width} (${page.url()})`);
+  }
+
+  // the landing page, in every theme and width
+  for (const theme of THEMES) {
+    for (const width of [1440, 390]) {
+      await page.setViewport({ width, height: 900, hasTouch: width === 390 });
+      await page.goto(`${base}/components?theme=${theme}`, { waitUntil: 'networkidle0' });
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect((await page.$('[data-docs-landing]')) !== null && over <= 0, `landing ${theme} ${width}: overflow ${over}px`);
+      await page.screenshot({ path: join(out, `landing-${theme}-${width}.png`), fullPage: true });
+    }
   }
 
   const get = async (path) => {
