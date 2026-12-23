@@ -24,3 +24,13 @@ Under yagura: `yagura evidence run --page component-docs --timeout 1500 -- sh -c
 - Screenshots of each page, theme and width are in the output directory. Look at them.
 
 The drive takes about ten to fifteen minutes. Needs Google Chrome (or `CHROME_PATH`). No network.
+
+## Sidebar and picker navigation
+
+The whole drive runs these first. To run them alone, with the drive's other checks that need no walk through every page (among them the sidebar keeping its scroll position and Back returning to the page's), after `pnpm --dir demo-app build`:
+
+```sh
+node scripts/component-docs.mjs --nav --out "${YAGURA_EVIDENCE:-$(mktemp -d)}"
+```
+
+Expect exit status 0 and `component-docs: ok` last, in a few minutes. In all three themes at 1440x900, every `/components/<slug>` opened directly has its `aria-current` sidebar entry inside both the screen and the list's scroll box, with the page at the top; so do Topo Map and the sync model reached from the foot of Instruments. At 390x844, choosing a page in the picker, by Enter on a link or by Enter in the filter, closes the picker and focuses the new page's title, in view. That includes choosing the page already shown.

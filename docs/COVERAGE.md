@@ -402,6 +402,7 @@ The reference declares an amber ring on `.eu-ac-range`, but `.eu-shell button:fo
 - Third-party widgets have no Eva counterpart. The data grid and the Markdown editor show the ring on their frame, because their content covers a ring on the focused element. The demo names them, the Choices selects and the popover.
 - Ring edges cut by the connector wall, the flow canvas or the Topo Map stage are Eva's own geometry. The check fails only when at most one side can be left.
 - Not fixed: Milkdown Crepe's controls inside the editor (table handles, code language and copy buttons) are not all reachable with Tab. They are part of the editor's content.
+- The gallery's Markdown editor takes Tab and Shift+Tab away from Milkdown, so keyboard users can leave it: Tab cannot indent list items or code, or move between table cells. Tab passes the code block's and table's buttons on the way out; Shift+Tab leaves in one press.
 - Not checked: area and line chart scrubbing and the Topo Map orbit drag are pointer gestures with no keyboard form, as in the reference.
 
 ### Reduced motion

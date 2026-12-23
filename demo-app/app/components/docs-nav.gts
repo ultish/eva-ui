@@ -1,3 +1,4 @@
+import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
 import type RouterService from '@ember/routing/router-service';
@@ -6,18 +7,30 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { DOC_GROUPS } from '../docs/pages.ts';
+import { focusDocTitle } from '../modifiers/doc-title.ts';
 
 const eq = (a: string, b: string | undefined) => a === b;
 
-/** Opened on a component far down the list, the list starts where it is. */
+/**
+ * Opened on a component far down the list, the list starts where it can be seen.
+ * At the top of the page the foot of the sticky list is below the screen, so the
+ * list is measured against the screen and padded by the part that is cut off,
+ * which lets its last entries scroll up into view.
+ */
 const showCurrent = modifier((list: HTMLElement) => {
-  const current = list.querySelector('[aria-current="page"]');
-  if (!current) return;
-  const { top, bottom } = current.getBoundingClientRect();
-  const box = list.getBoundingClientRect();
-  if (top < box.top || bottom > box.bottom) {
-    list.scrollTop += top - box.top - box.height / 2;
-  }
+  // a frame later: a link from far down a gallery has not scrolled to the top yet
+  const frame = requestAnimationFrame(() => {
+    const current = list.querySelector('[aria-current="page"]');
+    if (!current) return;
+    const { top, bottom } = current.getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    const edge = Math.min(box.bottom, window.innerHeight);
+    if (top < box.top || bottom > edge) {
+      list.style.paddingBottom = `${box.bottom - edge}px`;
+      list.scrollTop += top - (box.top + edge) / 2;
+    }
+  });
+  return () => cancelAnimationFrame(frame);
 });
 
 /**
@@ -55,7 +68,20 @@ export default class DocsNav extends Component {
   }
 
   toggle = () => (this.open = !this.open);
-  close = () => (this.open = false);
+
+  /**
+   * A choice made in the narrow screen's picker closes it, which would drop
+   * focus to the body: it goes to the chosen page's title instead. A modified
+   * click opens another tab, so focus stays.
+   */
+  choose = (slug: string, event: Event) => {
+    if (!this.open) return;
+    this.open = false;
+    const { metaKey, ctrlKey, shiftKey } = event as MouseEvent;
+    const elsewhere =
+      event.type === 'click' && (metaKey || ctrlKey || shiftKey);
+    if (!elsewhere) focusDocTitle(slug);
+  };
 
   type = (event: Event) =>
     (this.filter = (event.target as HTMLInputElement).value);
@@ -68,7 +94,7 @@ export default class DocsNav extends Component {
     }
     const first = this.groups[0]?.pages[0];
     if (key === 'Enter' && first) {
-      this.close();
+      this.choose(first.slug, event);
       this.router.transitionTo('docs.component', first.slug);
     }
   };
@@ -118,7 +144,7 @@ export default class DocsNav extends Component {
                       @model={{page.slug}}
                       @activeClass="menu-active"
                       aria-current={{if (eq page.slug this.current) "page"}}
-                      {{on "click" this.close}}
+                      {{on "click" (fn this.choose page.slug)}}
                     >{{page.title}}</LinkTo></li>
                 {{/each}}
               </ul>

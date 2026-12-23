@@ -3,6 +3,7 @@ import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
 import type { TOC } from '@ember/component/template-only';
 import type { DocPage, Member } from '../docs/pages.ts';
+import docTitle from '../modifiers/doc-title.ts';
 import DocCode from './doc-code.gts';
 import DocPreview from './doc-preview.gts';
 import Prose from './doc-prose.gts';
@@ -141,6 +142,8 @@ export default <template>
     <header class="space-y-1">
       <h2
         class="text-xl font-bold uppercase tracking-widest"
+        tabindex="-1"
+        {{docTitle @page.slug}}
       >{{@page.title}}</h2>
       <p><Prose @text={{@page.summary}} />
         Package:
