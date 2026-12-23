@@ -10,7 +10,7 @@ const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'
 const list = (rel) => readdirSync(new URL(`../${rel}`, import.meta.url));
 
 /** The steps of scripts/popups.mjs, each a separate flow. */
-export const POPUP_STEPS = ['modal', 'tooltip', 'dropdown', 'select', 'widgets'];
+export const POPUP_STEPS = ['modal', 'tooltip', 'dropdown', 'select', 'widgets', 'editor'];
 /** Which popup step a component's behaviour belongs to. A component not here has no popup. */
 export const POPUP_COMPONENT = {
   dialog: 'modal',
@@ -22,6 +22,7 @@ export const POPUP_COMPONENT = {
   toast: 'widgets',
   choices: 'widgets',
   input: 'widgets',
+  'markdown-editor': 'editor',
 };
 /** Demo test modules that look at every component; a scoped test run keeps them. */
 export const TEST_ALWAYS = ['Acceptance | gallery', 'Acceptance | touch behaviour', 'Acceptance | fonts'];

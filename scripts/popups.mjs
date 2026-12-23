@@ -251,6 +251,46 @@ async function widgets(page, theme, open, shot, equal) {
 }
 
 /**
+ * The gallery's Markdown editor is left by Tab and Shift+Tab, from the places
+ * where it would keep the key: a list item, a table cell and a code block. The
+ * code block and table bring controls of their own, which Tab passes on the way.
+ */
+async function editor(page, theme, open, equal) {
+  const root = '[data-component="markdown-editor"]';
+  for (const [name, target, index] of [['list item', '.ProseMirror li p', 1], ['table cell', '.ProseMirror td p', 0], ['code block', '.cm-content', 0]]) {
+    for (const [key, outside] of [['Tab', 'past the editor'], ['Shift+Tab', 'the How to use link']]) {
+      await open('forms', theme);
+      await page.$eval(`${root} .ProseMirror`, (el) => el.scrollIntoView({ block: 'center' }));
+      await page.waitForSelector(`${root} .cm-content`);
+      const start = (await page.$$(`${root} ${target}`))[index];
+      await start.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await sleep(500);
+      await start.click();
+      const count = () => page.$eval(`${root} .ProseMirror`, (el) => el.querySelectorAll('ul, ol').length);
+      const lists = await count();
+      let left = 'still inside';
+      let presses = 0;
+      for (let i = 0; i < 12 && left === 'still inside'; i++) {
+        if (key === 'Shift+Tab') await page.keyboard.down('Shift');
+        await page.keyboard.press('Tab');
+        presses++;
+        if (key === 'Shift+Tab') await page.keyboard.up('Shift');
+        await sleep(100);
+        left = await page.evaluate((s) => {
+          const active = document.activeElement;
+          if (active === document.body || active.closest('header')) return 'past the editor';
+          if (active.closest(`${s} .milkdown`)) return 'still inside';
+          return active.matches(`${s} a[data-doc-link]`) ? 'the How to use link' : active.outerHTML.slice(0, 80);
+        }, root);
+      }
+      // back out takes one press; forward passes the editor's own buttons
+      const once = key === 'Shift+Tab' ? `, ${presses} press` : '';
+      equal(`${theme} editor ${key} from a ${name}`, `${left}${once}, ${(await count()) - lists} lists added`, `${outside}${key === 'Shift+Tab' ? ', 1 press' : ''}, 0 lists added`);
+    }
+  }
+}
+
+/**
  * The element's visibility, and the WCAG contrast of its text against the first
  * opaque background under it. Colours are painted on a canvas so that every CSS
  * colour syntax resolves to sRGB.
@@ -524,6 +564,10 @@ try {
         document.querySelector('select.select').matches(':open'),
       );
 
+    }
+    if (want('editor')) {
+      run.step(`${theme} editor keyboard`);
+      await editor(page, theme, open, equal);
     }
     if (want('widgets')) {
       run.step(`${theme} widgets keyboard`);

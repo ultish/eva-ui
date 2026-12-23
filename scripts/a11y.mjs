@@ -266,6 +266,8 @@ try {
         if (visited.has(found.stop)) break;
         visited.add(found.stop);
         count++;
+        // Crepe's own in-content controls, as in unreached() (docs/COVERAGE.md)
+        if (await page.evaluate(() => !!document.activeElement.parentElement?.closest('.ProseMirror'))) continue;
         await check(route, found, looked);
       }
       for (const control of await page.evaluate(unreached)) fail(`${route} not reached with Tab: ${control}`);
