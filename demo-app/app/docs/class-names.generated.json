@@ -1,0 +1,672 @@
+{
+  "title": "Eva class names",
+  "summary": "Every class name eva-daisyui adds beyond standard daisyUI v5, and a CSS block that makes the aliases and variants work in a standard daisyUI theme.",
+  "intro": [
+    "The component rules of `eva-daisyui` are scoped to `[data-theme^=\"eva-\"]`, so the names on this page have no Eva styling under a standard theme such as `light` or `dark`.",
+    "Classes that daisyUI v5 already has (`btn-success`, `badge-neutral`, `progress-error`) are not listed: they work in every theme."
+  ],
+  "port": "For the aliases and variants, paste this block into your own stylesheet after `@plugin \"daisyui\";`. It uses only daisyUI's theme variables and component hooks, and it leaves the Eva themes as they are.",
+  "aliases": [
+    {
+      "name": "btn-nominal",
+      "daisy": "btn-success",
+      "differs": "Nothing visible.",
+      "description": "A safe or nominal action."
+    },
+    {
+      "name": "btn-emergency",
+      "daisy": "btn-error",
+      "differs": "Nothing visible.",
+      "description": "A destructive or emergency action."
+    },
+    {
+      "name": "btn-monolith",
+      "daisy": "btn-neutral",
+      "differs": "The solid button looks the same. With `btn-outline` or `btn-soft`, `btn-monolith` draws its label in near-black, while `btn-neutral` uses the theme's `--color-neutral`.",
+      "description": "The black monolith button, in the serif or wide face."
+    },
+    {
+      "name": "badge-nominal",
+      "daisy": "badge-success",
+      "differs": "Nothing visible.",
+      "description": "Nominal or ok."
+    },
+    {
+      "name": "badge-emergency",
+      "daisy": "badge-error",
+      "differs": "Nothing visible.",
+      "description": "Alarm."
+    },
+    {
+      "name": "badge-monolith",
+      "daisy": "badge-neutral",
+      "differs": "Nothing visible.",
+      "description": "Ivory on black."
+    }
+  ],
+  "variants": [
+    {
+      "name": "badge-plate",
+      "component": "badge",
+      "nearest": "`badge-error`. In the Eva themes that one is outlined in Original; in standard themes it is already filled, so the block gives both the same look.",
+      "description": "A solid alarm plate in Original; bare alarm-coloured type in Modern and Mono."
+    },
+    {
+      "name": "progress-grey",
+      "component": "progress",
+      "nearest": "None. `progress-neutral` is the closest; the block mixes the text colour into the page colour.",
+      "description": "A grey bar, for a reading with no state."
+    },
+    {
+      "name": "progress-sm",
+      "component": "progress",
+      "nearest": "None: daisyUI has no progress sizes. A height utility such as `h-1` does the same.",
+      "description": "A thinner bar, half the height of the plain one in Original."
+    },
+    {
+      "name": "progress-lg",
+      "component": "progress",
+      "nearest": "None. A height utility such as `h-3` does the same.",
+      "description": "A taller bar, one and a half times the height of the plain one in Original."
+    }
+  ],
+  "parts": [
+    {
+      "component": "Rows and captions",
+      "docs": "checkbox",
+      "classes": [
+        {
+          "name": "eva-row",
+          "on": "A `label` around a checkbox, radio or toggle",
+          "description": "The strip that holds control and label.",
+          "reads": [
+            "--eu-border-soft",
+            "--fx-card-2"
+          ]
+        },
+        {
+          "name": "eva-row-label",
+          "on": "A `span` in `.eva-row`",
+          "description": "The label text.",
+          "reads": [
+            "--eva-telop"
+          ]
+        },
+        {
+          "name": "eva-jp",
+          "on": "A `span` in a row, alert, accordion title or hazard block, or on its own",
+          "description": "A Japanese caption in the mincho face.",
+          "reads": [
+            "--eu-accent",
+            "--eu-muted",
+            "--eva-mincho",
+            "--fx-yellow-mid"
+          ]
+        }
+      ],
+      "package": "eva-daisyui"
+    },
+    {
+      "component": "Hazard bar",
+      "docs": "hazard",
+      "classes": [
+        {
+          "name": "eva-hazard",
+          "on": "An empty `div`; first child of `.modal-box` in an alarm dialog",
+          "description": "The stripe.",
+          "reads": [
+            "--eu-alert",
+            "--eu-bg",
+            "--fx-line",
+            "--fx-red"
+          ]
+        }
+      ],
+      "package": "eva-daisyui"
+    },
+    {
+      "component": "Alert",
+      "docs": "alert",
+      "classes": [
+        {
+          "name": "eva-alert-head",
+          "on": "A `div` inside `.alert > div`",
+          "description": "Heading row.",
+          "reads": []
+        },
+        {
+          "name": "eva-alert-title",
+          "on": "A `span` in `.eva-alert-head`",
+          "description": "Title.",
+          "reads": [
+            "--eva-telop"
+          ]
+        }
+      ],
+      "package": "eva-daisyui"
+    },
+    {
+      "component": "Dialog",
+      "docs": "dialog",
+      "classes": [
+        {
+          "name": "eva-dialog-jp",
+          "on": "A `span` above the title in `.modal-box`",
+          "description": "Kanji above the title.",
+          "reads": [
+            "--eu-alert",
+            "--eva-mincho"
+          ]
+        }
+      ],
+      "package": "eva-daisyui"
+    },
+    {
+      "component": "Alert dialog",
+      "docs": "alert-dialog",
+      "classes": [
+        {
+          "name": "eva-emergency",
+          "on": "`.modal-box`",
+          "description": "The alarm frame.",
+          "reads": [
+            "--eu-alert",
+            "--eu-alert-glow",
+            "--fx-overlay",
+            "--fx-red",
+            "--fx-red-fill"
+          ]
+        }
+      ],
+      "package": "eva-ember"
+    },
+    {
+      "component": "Cards",
+      "docs": "card",
+      "classes": [
+        {
+          "name": "eva-card-episode",
+          "on": "`.card`",
+          "description": "Episode title card.",
+          "reads": [
+            "--fx-ink",
+            "--fx-line-2",
+            "--fx-white"
+          ]
+        },
+        {
+          "name": "eva-ep-kicker",
+          "on": "A `div` in `.eva-card-episode`",
+          "description": "The episode number.",
+          "reads": [
+            "--eva-serif"
+          ]
+        },
+        {
+          "name": "eva-ep-jp",
+          "on": "A `div` in `.eva-card-episode`",
+          "description": "Stacked kanji, one `span` per line.",
+          "reads": [
+            "--eva-mincho"
+          ]
+        },
+        {
+          "name": "eva-ep-sub",
+          "on": "A `div` in `.eva-card-episode`",
+          "description": "The rule-topped subtitle.",
+          "reads": [
+            "--eva-telop"
+          ]
+        },
+        {
+          "name": "eva-card-monolith",
+          "on": "`.card`",
+          "description": "Council monolith card.",
+          "reads": [
+            "--fx-ink",
+            "--fx-line-2",
+            "--fx-white"
+          ]
+        },
+        {
+          "name": "eva-mono-top",
+          "on": "A `div` in `.eva-card-monolith`",
+          "description": "The monolith’s top line.",
+          "reads": [
+            "--eva-mono"
+          ]
+        },
+        {
+          "name": "eva-mono-num",
+          "on": "A `div` in `.eva-card-monolith`",
+          "description": "Its outlined numeral.",
+          "reads": [
+            "--eva-display"
+          ]
+        },
+        {
+          "name": "eva-mono-label",
+          "on": "A `div` in `.eva-card-monolith`",
+          "description": "Its red-ruled label.",
+          "reads": [
+            "--eu-alert",
+            "--eva-telop",
+            "--fx-red",
+            "--fx-white"
+          ]
+        },
+        {
+          "name": "eva-card-chamber",
+          "on": "`.card`, with `data-vote` for the other two fills",
+          "description": "Clipped vote card.",
+          "reads": [
+            "--eu-accent",
+            "--fx-blue",
+            "--fx-blue-lit",
+            "--fx-ink",
+            "--fx-overlay",
+            "--fx-red",
+            "--fx-red-fill",
+            "--fx-yellow"
+          ]
+        },
+        {
+          "name": "eva-chamber-code",
+          "on": "A `div` in `.eva-card-chamber`",
+          "description": "The vote card’s code line.",
+          "reads": [
+            "--eva-mono"
+          ]
+        },
+        {
+          "name": "eva-chamber-name",
+          "on": "A `div` in `.eva-card-chamber`",
+          "description": "Its name line.",
+          "reads": [
+            "--eva-telop"
+          ]
+        },
+        {
+          "name": "eva-chamber-verdict",
+          "on": "A `div` in `.eva-card-chamber`",
+          "description": "Its verdict line.",
+          "reads": [
+            "--eva-mono",
+            "--eva-telop"
+          ]
+        }
+      ],
+      "package": "eva-daisyui"
+    },
+    {
+      "component": "Segmented control",
+      "docs": "segmented-control",
+      "classes": [
+        {
+          "name": "eva-seg",
+          "on": "A `div` with `role=\"radiogroup\"`",
+          "description": "The frame. The component renders it.",
+          "reads": [
+            "--eu-accent",
+            "--eu-bg",
+            "--fx-card-2"
+          ]
+        },
+        {
+          "name": "eva-seg-item",
+          "on": "A `button` with `role=\"radio\"` in `.eva-seg`, with `data-tone` for mint or alarm",
+          "description": "One segment.",
+          "reads": [
+            "--eu-accent",
+            "--eu-accent-ink",
+            "--eu-alert",
+            "--eu-alert-lift",
+            "--eu-border-soft",
+            "--eu-ease-out",
+            "--eu-mint",
+            "--eu-muted",
+            "--eva-telop",
+            "--fx-grey",
+            "--fx-line-2",
+            "--fx-red",
+            "--fx-red-fill",
+            "--fx-white"
+          ]
+        }
+      ],
+      "package": "eva-ember"
+    },
+    {
+      "component": "Toggle group",
+      "docs": "toggle-group",
+      "classes": [
+        {
+          "name": "eva-toggle-group",
+          "on": "A `div` around `.btn[aria-pressed]` buttons",
+          "description": "The wrapping row. The component renders it.",
+          "reads": []
+        }
+      ],
+      "package": "eva-ember"
+    },
+    {
+      "component": "Tabs",
+      "docs": "tabs",
+      "classes": [
+        {
+          "name": "eva-tabs",
+          "on": "A `div` around `.tabs.tabs-box` and the panel",
+          "description": "The frame.",
+          "reads": [
+            "--eu-border",
+            "--fx-card",
+            "--fx-line"
+          ]
+        },
+        {
+          "name": "eva-tabpanel",
+          "on": "A `div` in `.eva-tabs`, after the tab list",
+          "description": "The panel.",
+          "reads": [
+            "--eva-mono"
+          ]
+        }
+      ],
+      "package": "eva-daisyui"
+    },
+    {
+      "component": "Field and input group",
+      "docs": "input",
+      "classes": [
+        {
+          "name": "eva-field",
+          "on": "A `div` around a label and its control",
+          "description": "The field wrapper.",
+          "reads": []
+        },
+        {
+          "name": "eva-field-label",
+          "on": "The `label` in `.eva-field`",
+          "description": "The caps label.",
+          "reads": [
+            "--eu-accent",
+            "--eva-telop"
+          ]
+        },
+        {
+          "name": "eva-input-group",
+          "on": "A `div` around `.input` and the clear button",
+          "description": "The framed row.",
+          "reads": [
+            "--eu-bg",
+            "--eu-border",
+            "--fx-line-2"
+          ]
+        },
+        {
+          "name": "eva-input-clear",
+          "on": "A `button` after `.input` in `.eva-input-group`",
+          "description": "The CLR button.",
+          "reads": [
+            "--eu-accent",
+            "--eu-border-soft",
+            "--eu-surface",
+            "--eva-mono"
+          ]
+        }
+      ],
+      "package": "eva-ember"
+    },
+    {
+      "component": "Toast",
+      "docs": "toast",
+      "classes": [
+        {
+          "name": "eva-toast-stack",
+          "on": "A `div`, often inside daisyUI's `.toast` for position",
+          "description": "The column the toasts stack in.",
+          "reads": []
+        },
+        {
+          "name": "eva-toast",
+          "on": "A `div` in `.eva-toast-stack`",
+          "description": "One telop message, with `data-variant` for mint or emergency.",
+          "reads": [
+            "--eu-accent",
+            "--eu-alert",
+            "--eu-alert-glow",
+            "--eu-ease-out",
+            "--eu-mint",
+            "--eu-surface",
+            "--fx-line",
+            "--fx-overlay",
+            "--fx-red",
+            "--fx-red-fill"
+          ]
+        },
+        {
+          "name": "eva-toast-jp",
+          "on": "A `span` in `.eva-toast`",
+          "description": "Its kanji.",
+          "reads": [
+            "--eu-accent",
+            "--eu-alert",
+            "--eu-mint",
+            "--eva-mincho"
+          ]
+        },
+        {
+          "name": "eva-toast-msg",
+          "on": "A `span` in `.eva-toast`",
+          "description": "Its message.",
+          "reads": [
+            "--eu-ink",
+            "--eva-mono",
+            "--eva-telop"
+          ]
+        },
+        {
+          "name": "eva-toast-x",
+          "on": "A `button` in `.eva-toast`",
+          "description": "Its dismiss button.",
+          "reads": [
+            "--eu-border-soft",
+            "--eu-muted"
+          ]
+        }
+      ],
+      "package": "eva-ember"
+    },
+    {
+      "component": "Popover",
+      "docs": "floating-tooltip",
+      "classes": [
+        {
+          "name": "eva-popover",
+          "on": "`.dropdown-content`, or the content of a floating popover",
+          "description": "Pass as `@contentClass` for a popover.",
+          "reads": [
+            "--fx-overlay"
+          ]
+        },
+        {
+          "name": "eva-pop-jp",
+          "on": "A `div` in `.eva-popover`",
+          "description": "Kanji inside a popover.",
+          "reads": [
+            "--eu-alert",
+            "--eva-mincho"
+          ]
+        },
+        {
+          "name": "eva-pop-title",
+          "on": "A heading in `.eva-popover`",
+          "description": "The popover’s title.",
+          "reads": [
+            "--eu-accent",
+            "--eva-telop"
+          ]
+        },
+        {
+          "name": "eva-pop-desc",
+          "on": "A `p` in `.eva-popover`",
+          "description": "The popover’s description.",
+          "reads": [
+            "--eu-muted",
+            "--eva-mono"
+          ]
+        }
+      ],
+      "package": "eva-daisyui"
+    },
+    {
+      "component": "Accordion",
+      "docs": "accordion",
+      "classes": [
+        {
+          "name": "eva-accordion",
+          "on": "A `div` around `.collapse` items",
+          "description": "The frame.",
+          "reads": [
+            "--eu-accent",
+            "--eu-border",
+            "--eu-border-soft",
+            "--eu-ease-out",
+            "--eva-frame",
+            "--fx-card-2"
+          ]
+        },
+        {
+          "name": "eva-acc-num",
+          "on": "A `span` in `.collapse-title`",
+          "description": "The number column.",
+          "reads": [
+            "--eu-accent",
+            "--eva-mono"
+          ]
+        }
+      ],
+      "package": "eva-daisyui"
+    },
+    {
+      "component": "Collapsible",
+      "docs": "collapsible",
+      "classes": [
+        {
+          "name": "eva-collapsible",
+          "on": "`.collapse`",
+          "description": "Eva's header layout.",
+          "reads": [
+            "--eu-border",
+            "--eu-border-soft",
+            "--eu-ink",
+            "--eva-frame",
+            "--fx-card-2",
+            "--fx-white"
+          ]
+        },
+        {
+          "name": "eva-coll-jp",
+          "on": "A `div` in `.collapse-title`",
+          "description": "Kanji above the title.",
+          "reads": [
+            "--eu-accent",
+            "--eva-mincho"
+          ]
+        },
+        {
+          "name": "eva-when-open",
+          "on": "A `span` in the header button",
+          "description": "A label shown only while open.",
+          "reads": []
+        },
+        {
+          "name": "eva-when-closed",
+          "on": "A `span` in the header button",
+          "description": "A label shown only while closed.",
+          "reads": []
+        },
+        {
+          "name": "eva-kv-row",
+          "on": "A `div` in `.collapse-content`, with the value in `strong`",
+          "description": "A label and value row.",
+          "reads": [
+            "--eu-ink",
+            "--eu-muted",
+            "--eva-mono"
+          ]
+        }
+      ],
+      "package": "eva-daisyui"
+    },
+    {
+      "component": "Data grid",
+      "docs": "data-grid",
+      "classes": [
+        {
+          "name": "eva-grid",
+          "on": "A wrapper around the grid",
+          "description": "Put it around the grid: it defines the selection colour and the focus ring.",
+          "reads": [
+            "--eu-accent",
+            "--eu-ink"
+          ]
+        }
+      ],
+      "package": "eva-daisyui"
+    }
+  ],
+  "internal": "Classes that start with `eu-` are rendered by the Ember components themselves (instruments, charts, connectors, flow and maps). You do not write them by hand, so they are not listed. Third-party class names that the integration files restyle (Choices, Milkdown and its editor, React Flow style names and the data grid) belong to those libraries and are not listed either.",
+  "variables": "A port of the `eva-*` parts needs these custom properties, including the ones they are built from. The values for each Eva theme are in `eva-daisyui/vars.css`. No ready-made CSS is given for these parts: copy the rules you need from `eva-daisyui`'s source and define the variables for your theme.",
+  "needed": [
+    {
+      "title": "Colours and effects",
+      "names": [
+        "--eu-accent",
+        "--eu-accent-ink",
+        "--eu-alert",
+        "--eu-alert-glow",
+        "--eu-alert-lift",
+        "--eu-bg",
+        "--eu-border",
+        "--eu-border-soft",
+        "--eu-ease-out",
+        "--eu-ink",
+        "--eu-mint",
+        "--eu-muted",
+        "--eu-surface"
+      ]
+    },
+    {
+      "title": "Fonts and label type",
+      "names": [
+        "--eva-display",
+        "--eva-frame",
+        "--eva-mincho",
+        "--eva-mono",
+        "--eva-serif",
+        "--eva-telop"
+      ]
+    },
+    {
+      "title": "Modern and Mono structure",
+      "names": [
+        "--fx-blue",
+        "--fx-blue-lit",
+        "--fx-card",
+        "--fx-card-2",
+        "--fx-grey",
+        "--fx-ink",
+        "--fx-line",
+        "--fx-line-2",
+        "--fx-overlay",
+        "--fx-red",
+        "--fx-red-fill",
+        "--fx-white",
+        "--fx-yellow",
+        "--fx-yellow-mid"
+      ]
+    }
+  ],
+  "block": "/*\n * eva-daisyui's alias and variant class names for the standard daisyUI themes.\n * Paste after `@plugin \"daisyui\";`. Each rule skips the Eva themes, so it\n * changes nothing where eva-daisyui styles these names itself.\n */\n@layer utilities {\n  /* daisyUI's own layer for its colour and size modifiers */\n  @layer daisyui.l1.l2 {\n    .btn-nominal:where(:not([data-theme^=\"eva-\"] *)) {\n      --btn-color: var(--color-success);\n      --btn-fg: var(--color-success-content);\n      --btn-soft-bg: initial;\n    }\n\n    .btn-emergency:where(:not([data-theme^=\"eva-\"] *)) {\n      --btn-color: var(--color-error);\n      --btn-fg: var(--color-error-content);\n      --btn-soft-bg: initial;\n    }\n\n    .btn-monolith:where(:not([data-theme^=\"eva-\"] *)) {\n      --btn-color: var(--color-neutral);\n      --btn-fg: var(--color-neutral-content);\n      --btn-soft-bg: var(--color-neutral-content) 80%;\n      --btn-rest-fg: initial;\n    }\n\n    .badge-nominal:where(:not([data-theme^=\"eva-\"] *)) {\n      --badge-color: var(--color-success);\n      --badge-fg: var(--color-success-content);\n    }\n\n    .badge-emergency:where(:not([data-theme^=\"eva-\"] *)) {\n      --badge-color: var(--color-error);\n      --badge-fg: var(--color-error-content);\n    }\n\n    .badge-monolith:where(:not([data-theme^=\"eva-\"] *)) {\n      --badge-color: var(--color-neutral);\n      --badge-fg: var(--color-neutral-content);\n    }\n\n    .badge-plate:where(:not([data-theme^=\"eva-\"] *)) {\n      --badge-color: var(--color-error);\n      --badge-fg: var(--color-error-content);\n    }\n\n    .progress-grey:where(:not([data-theme^=\"eva-\"] *)) {\n      color: color-mix(\n        in oklab,\n        var(--color-base-content) 45%,\n        var(--color-base-100)\n      );\n    }\n\n    .progress-sm:where(:not([data-theme^=\"eva-\"] *)) {\n      height: 0.25rem;\n    }\n\n    .progress-lg:where(:not([data-theme^=\"eva-\"] *)) {\n      height: 0.75rem;\n    }\n  }\n}\n"
+}

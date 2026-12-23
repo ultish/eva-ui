@@ -12,6 +12,7 @@ Read `../SKILL.md` first, then the page for what you changed.
 | [pages.md](pages.md) | the GitHub Pages build under `/eva-ui/`: deep links, 404 page, Topo Map images, markdown links, llms.txt |
 | [post-layer.md](post-layer.md) | the WebGPU bloom, grain and vignette, its switch, and the page without WebGPU |
 | [component-docs.md](component-docs.md) | the per-component detail pages, their copy buttons, the generated markdown and llms.txt, and the docs check |
+| [class-names.md](class-names.md) | the Eva class names page, the CSS block it shows (standard and Eva themes), and the check that keeps the list in step with the CSS |
 | [logic-flow.md](logic-flow.md) | standalone Ember tests for sample geometry, breach updates and camera controls; the Instruments gallery tests; motion in the built demo |
 | [logic-flow-interaction.md](logic-flow-interaction.md) | Logic Flow drag, selection, delete, keyboard, Space and zoom limits, by mouse and touch |
 

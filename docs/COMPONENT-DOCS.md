@@ -19,6 +19,8 @@ Nothing in the content files is new for this layout:
 
 The index at `/components` searches titles, specimen names and exported names. Getting started (`/components/getting-started`, `docs/getting-started.md`) is written in `demo-app/app/docs/getting-started.json`; `node scripts/fresh-app.mjs` follows it in a new app.
 
+Eva class names (`/components/class-names`, `docs/class-names.md`) lists what `eva-daisyui` adds beyond daisyUI. Its lists are `demo-app/app/docs/class-names.json`, its copyable CSS is `port-classes.css` beside it, and `scripts/class-names-data.mjs` fills in the variables each class reads. After adding or removing a class in `packages/eva-daisyui/src`, list it or remove it there: `pnpm check:docs` names what is missing. A description comes from a component page's `css.classes` (`from`) where there is one.
+
 ## Add a page
 
 1. **Prose:** `demo-app/app/docs/content/<slug>.json`. Copy `button.json` (CSS classes), `meter.json` (component) or `toast.json` (component and service).
