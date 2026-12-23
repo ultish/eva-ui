@@ -5113,28 +5113,28 @@
         "members": [
           {
             "name": "title",
-            "type": "ReactNode",
+            "type": "string | number | null | undefined",
             "required": false,
             "default": null,
             "description": "Title."
           },
           {
             "name": "jp",
-            "type": "ReactNode",
+            "type": "string | number | null | undefined",
             "required": false,
             "default": null,
             "description": "Large kanji."
           },
           {
             "name": "subtitle",
-            "type": "ReactNode",
+            "type": "string | number | null | undefined",
             "required": false,
             "default": null,
             "description": "Line under the title."
           },
           {
             "name": "badge",
-            "type": "ReactNode",
+            "type": "string | number | null | undefined",
             "required": false,
             "default": null,
             "description": "Boxed word at the right."

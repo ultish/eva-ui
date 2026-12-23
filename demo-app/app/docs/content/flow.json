@@ -41,6 +41,7 @@
   ],
   "accessibility": [
     "Nodes are focusable groups. Enter or Space selects one, Escape deselects, the arrow keys move a selection (with Shift in bigger steps) and Backspace removes it.",
+    "With a pointer, drag the background to pan and use the wheel to zoom; holding Space pans from anywhere, and Shift-drag selects a box.",
     "Cells are switches while `@interactive` is on: Enter or Space breaches or restores one.",
     "The zoom and fit controls are named buttons. A move is announced to screen readers.",
     "With reduced motion `EvaFlowIntrusion` jumps to the end."

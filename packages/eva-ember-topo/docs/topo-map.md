@@ -168,10 +168,10 @@ Blocks:
 
 The title strip.
 
-- `title` (`ReactNode`, optional): Title.
-- `jp` (`ReactNode`, optional): Large kanji.
-- `subtitle` (`ReactNode`, optional): Line under the title.
-- `badge` (`ReactNode`, optional): Boxed word at the right.
+- `title` (`string | number | null | undefined`, optional): Title.
+- `jp` (`string | number | null | undefined`, optional): Large kanji.
+- `subtitle` (`string | number | null | undefined`, optional): Line under the title.
+- `badge` (`string | number | null | undefined`, optional): Boxed word at the right.
 - `badgeTone` (`TopoTone`, optional): Colour of the badge. Default `red`.
 
 #### `EvaTopoLayer`

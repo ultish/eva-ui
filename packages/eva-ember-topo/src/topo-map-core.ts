@@ -297,13 +297,13 @@ export interface EvaTopoReadout {
 /** The title strip. */
 export interface EvaTopoHeader {
   /** Title. */
-  title?: ReactNode;
+  title?: string | number | null | undefined;
   /** Large kanji. */
-  jp?: ReactNode;
+  jp?: string | number | null | undefined;
   /** Line under the title. */
-  subtitle?: ReactNode;
+  subtitle?: string | number | null | undefined;
   /** Boxed word at the right. */
-  badge?: ReactNode;
+  badge?: string | number | null | undefined;
   /** Colour of the badge. Default `red`. */
   badgeTone?: TopoTone;
 }
