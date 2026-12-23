@@ -82,6 +82,24 @@ module('Acceptance | component docs', function (hooks) {
     assert.dom('[data-api="select"]').includesText('(theme: Theme) => void');
   });
 
+  test('the theme page gives the controller step the service needs', async function (assert) {
+    await visit('/components/theme');
+    assert
+      .dom('[data-doc-section="install"]')
+      .includesText("queryParams = ['theme'];")
+      .includesText('@tracked theme: string | null = null;');
+  });
+
+  test('the checkbox page shows an indeterminate native checkbox', async function (assert) {
+    await visit('/components/checkbox');
+    const boxes = findAll(
+      '[data-example-preview] input[type="checkbox"]',
+    ) as HTMLInputElement[];
+    const mixed = boxes.filter((box) => box.indeterminate);
+    assert.strictEqual(mixed.length, 1);
+    assert.dom(mixed[0]).doesNotHaveAttribute('aria-checked');
+  });
+
   test('the four addon pages show the Eva CSS and a working example', async function (assert) {
     const setup = () => find('[data-doc-section="install"]')!.textContent;
     const preview = (selector: string) => `[data-example-preview] ${selector}`;
