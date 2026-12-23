@@ -3,10 +3,10 @@ import {
   currentURL,
   find,
   findAll,
-  focus,
   visit,
   waitFor,
 } from '@ember/test-helpers';
+import { openTooltip } from 'floating-ember/test-support';
 import { module, test } from 'qunit';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
 
@@ -96,7 +96,7 @@ module('Acceptance | component docs', function (hooks) {
 
     await visit('/components/floating-tooltip');
     assert.true(setup().includes('floating-ember/styles/floating.css'));
-    await focus(preview('[data-example-tooltip]'));
+    await openTooltip(find(preview('[data-example-tooltip]'))!);
     await waitFor('[role="tooltip"][data-state="open"]');
     assert.dom('[role="tooltip"]', document.body).hasText('Sync ratio 41.3%');
 
