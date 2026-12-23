@@ -25,6 +25,14 @@ Under yagura: `yagura evidence run --page class-names --timeout 900 -- sh -c 'â€
 - Screenshots of the page and of the block under `light` and `dark` are in the output directory. Look at them.
 - `node scripts/component-docs.mjs --nav` also checks that `pnpm pack` of `eva-daisyui` lists `class-names.md` (features/component-docs.md), and `node scripts/pages-check.mjs` opens the page under `/eva-ui/` (features/pages.md).
 
+## The tarball holds the markdown
+
+```sh
+sh -c 'T=$(mktemp -d); (cd packages/eva-daisyui && pnpm pack --pack-destination "$T" >/dev/null) && tar -xzOf "$T"/*.tgz package/docs/class-names.md | cmp - packages/eva-daisyui/docs/class-names.md && echo "packed: ok"; s=$?; rm -rf "$T"; exit $s'
+```
+
+Expect `packed: ok` and exit 0.
+
 ## A fault fails the check
 
 ```sh
