@@ -88,7 +88,9 @@ const namesDialog = modifier((title: Element) => {
 ### Classes
 
 - `eva-popover`: Pass as `@contentClass` for a popover.
-- `eva-pop-jp / eva-pop-title / eva-pop-desc`: Kanji, title and description inside it.
+- `eva-pop-jp`: Kanji inside a popover.
+- `eva-pop-title`: The popover’s title.
+- `eva-pop-desc`: The popover’s description.
 
 ### Required markup
 

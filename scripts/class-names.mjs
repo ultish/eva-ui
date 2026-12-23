@@ -4,7 +4,7 @@
 //   node scripts/class-names.mjs [--out <dir>]
 // Build first: pnpm --dir demo-app build. See
 // .claude/skills/verify-eva-ui/features/class-names.md.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -99,7 +99,7 @@ async function thePage() {
 /** A reader's stylesheet, compiled as Tailwind compiles it for them. */
 async function compile(imports, block) {
   const root = resolve('demo-app');
-  const vite = createRequire(join(root, 'node_modules/@tailwindcss/vite/package.json'));
+  const vite = createRequire(realpathSync(join(root, 'node_modules/@tailwindcss/vite/package.json')));
   const { compile } = await import(vite.resolve('@tailwindcss/node'));
   const built = await compile(`@import "tailwindcss" source(none);\n@plugin "daisyui";\n${imports}\n${block}`, { base: root, onDependency() {} });
   const classes = ['btn', 'badge', 'progress', 'btn-outline', 'btn-soft', 'btn-disabled', 'badge-outline', 'badge-soft'];
@@ -189,6 +189,15 @@ try {
       COMBOS[base].filter((combo) => differing(without[`${alias}--${combo}`], without[`${daisy}--${combo}`], COLOURS).length).map((combo) => `${alias} ${combo || 'plain'}`),
     );
     console.log(`note ${theme}: alias and daisyUI class differ in: ${seen.join(', ') || 'nothing'}`);
+    // and in anything else they compute, custom properties aside
+    for (const id of Object.keys(without)) {
+      const [name, combo] = id.split('--');
+      const pair = ALIASES.find((a) => a[1] === name);
+      if (!pair) continue;
+      const other = without[`${pair[2]}--${combo}`];
+      const props = Object.keys(without[id]).filter((p) => !p.replace(/^::\w+/, '').startsWith('--') && without[id][p] !== other[p]);
+      if (props.length) console.log(`note ${theme}: ${name} ${combo || 'plain'} differs in ${props.slice(0, 6).join(', ')}`);
+    }
     expect(!seen.some((d) => d.endsWith(' plain')), `${theme}: a plain alias looks like its daisyUI class`);
   }
 } finally {

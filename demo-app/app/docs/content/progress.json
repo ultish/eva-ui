@@ -32,12 +32,20 @@
         "description": "Required; amber by default."
       },
       {
-        "name": "progress-success / progress-error / progress-grey",
-        "description": "Mint, red, grey."
+        "name": "progress-success / progress-error",
+        "description": "Mint, red."
       },
       {
-        "name": "progress-sm / progress-lg",
-        "description": "Height."
+        "name": "progress-grey",
+        "description": "A grey bar, for a reading with no state."
+      },
+      {
+        "name": "progress-sm",
+        "description": "A thinner bar, half the height of the plain one in Original."
+      },
+      {
+        "name": "progress-lg",
+        "description": "A taller bar, one and a half times the height of the plain one in Original."
       }
     ],
     "attributes": [

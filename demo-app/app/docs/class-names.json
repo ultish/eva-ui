@@ -1,0 +1,458 @@
+{
+  "title": "Eva class names",
+  "summary": "Every class name eva-daisyui adds beyond standard daisyUI v5, and a CSS block that makes the aliases and variants work in a standard daisyUI theme.",
+  "intro": [
+    "The component rules of `eva-daisyui` are scoped to `[data-theme^=\"eva-\"]`, so the names on this page have no Eva styling under a standard theme such as `light` or `dark`.",
+    "Classes that daisyUI v5 already has (`btn-success`, `badge-neutral`, `progress-error`) are not listed: they work in every theme."
+  ],
+  "port": "For the aliases and variants, paste this block into your own stylesheet after `@plugin \"daisyui\";`. It uses only daisyUI's theme variables and component hooks, and it leaves the Eva themes as they are.",
+  "aliases": [
+    {
+      "name": "btn-nominal",
+      "daisy": "btn-success",
+      "from": "button",
+      "differs": "Nothing visible."
+    },
+    {
+      "name": "btn-emergency",
+      "daisy": "btn-error",
+      "from": "button",
+      "differs": "Nothing visible."
+    },
+    {
+      "name": "btn-monolith",
+      "daisy": "btn-neutral",
+      "from": "button",
+      "differs": "The solid button looks the same. With `btn-outline` or `btn-soft`, `btn-monolith` draws its label in near-black, while `btn-neutral` uses the theme's `--color-neutral`."
+    },
+    {
+      "name": "badge-nominal",
+      "daisy": "badge-success",
+      "from": "badge",
+      "differs": "Nothing visible."
+    },
+    {
+      "name": "badge-emergency",
+      "daisy": "badge-error",
+      "from": "badge",
+      "differs": "Nothing visible."
+    },
+    {
+      "name": "badge-monolith",
+      "daisy": "badge-neutral",
+      "from": "badge",
+      "differs": "Nothing visible."
+    }
+  ],
+  "variants": [
+    {
+      "name": "badge-plate",
+      "component": "badge",
+      "from": "badge",
+      "nearest": "`badge-error`. In the Eva themes that one is outlined in Original; in standard themes it is already filled, so the block gives both the same look."
+    },
+    {
+      "name": "progress-grey",
+      "component": "progress",
+      "from": "progress",
+      "nearest": "None. `progress-neutral` is the closest; the block mixes the text colour into the page colour."
+    },
+    {
+      "name": "progress-sm",
+      "component": "progress",
+      "from": "progress",
+      "nearest": "None: daisyUI has no progress sizes. A height utility such as `h-1` does the same."
+    },
+    {
+      "name": "progress-lg",
+      "component": "progress",
+      "from": "progress",
+      "nearest": "None. A height utility such as `h-3` does the same."
+    }
+  ],
+  "parts": [
+    {
+      "component": "Rows and captions",
+      "docs": "checkbox",
+      "classes": [
+        {
+          "name": "eva-row",
+          "from": "checkbox",
+          "on": "A `label` around a checkbox, radio or toggle"
+        },
+        {
+          "name": "eva-row-label",
+          "from": "checkbox",
+          "on": "A `span` in `.eva-row`"
+        },
+        {
+          "name": "eva-jp",
+          "description": "A Japanese caption in the mincho face.",
+          "on": "A `span` in a row, alert, accordion title or hazard block, or on its own"
+        }
+      ]
+    },
+    {
+      "component": "Hazard bar",
+      "docs": "hazard",
+      "classes": [
+        {
+          "name": "eva-hazard",
+          "from": "hazard",
+          "on": "An empty `div`; first child of `.modal-box` in an alarm dialog"
+        }
+      ]
+    },
+    {
+      "component": "Alert",
+      "docs": "alert",
+      "classes": [
+        {
+          "name": "eva-alert-head",
+          "from": "alert",
+          "on": "A `div` inside `.alert > div`"
+        },
+        {
+          "name": "eva-alert-title",
+          "from": "alert",
+          "on": "A `span` in `.eva-alert-head`"
+        }
+      ]
+    },
+    {
+      "component": "Dialog and alert dialog",
+      "docs": "dialog",
+      "classes": [
+        {
+          "name": "eva-dialog-jp",
+          "from": "dialog",
+          "on": "A `span` above the title in `.modal-box`"
+        },
+        {
+          "name": "eva-emergency",
+          "from": "alert-dialog",
+          "on": "`.modal-box`"
+        }
+      ]
+    },
+    {
+      "component": "Cards",
+      "docs": "card",
+      "classes": [
+        { "name": "eva-card-episode", "from": "card", "on": "`.card`" },
+        {
+          "name": "eva-ep-kicker",
+          "from": "card",
+          "on": "A `div` in `.eva-card-episode`"
+        },
+        {
+          "name": "eva-ep-jp",
+          "from": "card",
+          "on": "A `div` in `.eva-card-episode`"
+        },
+        {
+          "name": "eva-ep-sub",
+          "from": "card",
+          "on": "A `div` in `.eva-card-episode`"
+        },
+        { "name": "eva-card-monolith", "from": "card", "on": "`.card`" },
+        {
+          "name": "eva-mono-top",
+          "from": "card",
+          "on": "A `div` in `.eva-card-monolith`"
+        },
+        {
+          "name": "eva-mono-num",
+          "from": "card",
+          "on": "A `div` in `.eva-card-monolith`"
+        },
+        {
+          "name": "eva-mono-label",
+          "from": "card",
+          "on": "A `div` in `.eva-card-monolith`"
+        },
+        {
+          "name": "eva-card-chamber",
+          "from": "card",
+          "on": "`.card`, with `data-vote` for the other two fills"
+        },
+        {
+          "name": "eva-chamber-code",
+          "from": "card",
+          "on": "A `div` in `.eva-card-chamber`"
+        },
+        {
+          "name": "eva-chamber-name",
+          "from": "card",
+          "on": "A `div` in `.eva-card-chamber`"
+        },
+        {
+          "name": "eva-chamber-verdict",
+          "from": "card",
+          "on": "A `div` in `.eva-card-chamber`"
+        }
+      ]
+    },
+    {
+      "component": "Segmented control",
+      "docs": "segmented-control",
+      "classes": [
+        {
+          "name": "eva-seg",
+          "from": "segmented-control",
+          "on": "A `div` with `role=\"radiogroup\"`"
+        },
+        {
+          "name": "eva-seg-item",
+          "from": "segmented-control",
+          "on": "A `button` with `role=\"radio\"` in `.eva-seg`, with `data-tone` for mint or alarm"
+        }
+      ]
+    },
+    {
+      "component": "Toggle group",
+      "docs": "toggle-group",
+      "classes": [
+        {
+          "name": "eva-toggle-group",
+          "from": "toggle-group",
+          "on": "A `div` around `.btn[aria-pressed]` buttons"
+        }
+      ]
+    },
+    {
+      "component": "Tabs",
+      "docs": "tabs",
+      "classes": [
+        {
+          "name": "eva-tabs",
+          "from": "tabs",
+          "on": "A `div` around `.tabs.tabs-box` and the panel"
+        },
+        {
+          "name": "eva-tabpanel",
+          "from": "tabs",
+          "on": "A `div` in `.eva-tabs`, after the tab list"
+        }
+      ]
+    },
+    {
+      "component": "Field and input group",
+      "docs": "input",
+      "classes": [
+        {
+          "name": "eva-field",
+          "from": "input",
+          "on": "A `div` around a label and its control"
+        },
+        {
+          "name": "eva-field-label",
+          "from": "input",
+          "on": "The `label` in `.eva-field`"
+        },
+        {
+          "name": "eva-input-group",
+          "from": "input",
+          "on": "A `div` around `.input` and the clear button"
+        },
+        {
+          "name": "eva-input-clear",
+          "from": "input",
+          "on": "A `button` after `.input` in `.eva-input-group`"
+        }
+      ]
+    },
+    {
+      "component": "Toast",
+      "docs": "toast",
+      "classes": [
+        {
+          "name": "eva-toast-stack",
+          "description": "The column the toasts stack in.",
+          "on": "A `div`, often inside daisyUI's `.toast` for position"
+        },
+        {
+          "name": "eva-toast",
+          "description": "One telop message, with `data-variant` for mint or emergency.",
+          "on": "A `div` in `.eva-toast-stack`"
+        },
+        {
+          "name": "eva-toast-jp",
+          "description": "Its kanji.",
+          "on": "A `span` in `.eva-toast`"
+        },
+        {
+          "name": "eva-toast-msg",
+          "description": "Its message.",
+          "on": "A `span` in `.eva-toast`"
+        },
+        {
+          "name": "eva-toast-x",
+          "description": "Its dismiss button.",
+          "on": "A `button` in `.eva-toast`"
+        }
+      ]
+    },
+    {
+      "component": "Popover",
+      "docs": "floating-tooltip",
+      "classes": [
+        {
+          "name": "eva-popover",
+          "from": "floating-tooltip",
+          "on": "`.dropdown-content`, or the content of a floating popover"
+        },
+        {
+          "name": "eva-pop-jp",
+          "from": "floating-tooltip",
+          "on": "A `div` in `.eva-popover`"
+        },
+        {
+          "name": "eva-pop-title",
+          "from": "floating-tooltip",
+          "on": "A heading in `.eva-popover`"
+        },
+        {
+          "name": "eva-pop-desc",
+          "from": "floating-tooltip",
+          "on": "A `p` in `.eva-popover`"
+        }
+      ]
+    },
+    {
+      "component": "Accordion",
+      "docs": "accordion",
+      "classes": [
+        {
+          "name": "eva-accordion",
+          "from": "accordion",
+          "on": "A `div` around `.collapse` items"
+        },
+        {
+          "name": "eva-acc-num",
+          "from": "accordion",
+          "on": "A `span` in `.collapse-title`"
+        }
+      ]
+    },
+    {
+      "component": "Collapsible",
+      "docs": "collapsible",
+      "classes": [
+        {
+          "name": "eva-collapsible",
+          "from": "collapsible",
+          "on": "`.collapse`"
+        },
+        {
+          "name": "eva-coll-jp",
+          "from": "collapsible",
+          "on": "A `div` in `.collapse-title`"
+        },
+        {
+          "name": "eva-when-open",
+          "from": "collapsible",
+          "on": "A `span` in the header button"
+        },
+        {
+          "name": "eva-when-closed",
+          "from": "collapsible",
+          "on": "A `span` in the header button"
+        },
+        {
+          "name": "eva-kv-row",
+          "from": "collapsible",
+          "on": "A `div` in `.collapse-content`, with the value in `strong`"
+        }
+      ]
+    },
+    {
+      "component": "Data grid",
+      "docs": "data-grid",
+      "classes": [
+        {
+          "name": "eva-grid",
+          "from": "data-grid",
+          "on": "A wrapper around the grid"
+        }
+      ]
+    }
+  ],
+  "internal": "Classes that start with `eu-` are rendered by the Ember components themselves (instruments, charts, connectors, flow and maps). You do not write them by hand, so they are not listed. Third-party class names that the integration files restyle (Choices, Milkdown and its editor, React Flow style names and the data grid) belong to those libraries and are not listed either.",
+  "excluded": {
+    "prefixes": ["eu-"],
+    "names": [
+      "ProseMirror",
+      "active",
+      "add-button",
+      "button-group",
+      "cell-handle",
+      "choices",
+      "choices__button",
+      "choices__heading",
+      "choices__inner",
+      "choices__input",
+      "choices__item",
+      "choices__item--choice",
+      "choices__item--selectable",
+      "choices__list",
+      "choices__list--dropdown",
+      "choices__list--multiple",
+      "choices__list--single",
+      "choices__placeholder",
+      "cm-activeLine",
+      "cm-activeLineGutter",
+      "cm-content",
+      "cm-cursor",
+      "cm-editor",
+      "cm-gutters",
+      "cm-line",
+      "cm-scroller",
+      "cm-selectionBackground",
+      "cm-selectionMatch",
+      "column-resize-handle",
+      "drag-preview",
+      "draggable",
+      "dragging",
+      "gdg-root",
+      "image-icon",
+      "inactive",
+      "is-highlighted",
+      "line-handle",
+      "link-edit",
+      "link-preview",
+      "list-wrapper",
+      "milkdown",
+      "milkdown-block-handle",
+      "milkdown-code-block",
+      "milkdown-latex-inline-edit",
+      "milkdown-slash-menu",
+      "milkdown-table-block",
+      "milkdown-toolbar",
+      "operation-item",
+      "react-flow",
+      "react-flow__controls",
+      "react-flow__controls-button",
+      "react-flow__edge",
+      "react-flow__edge-interaction",
+      "react-flow__edges",
+      "react-flow__handle",
+      "react-flow__handle-left",
+      "react-flow__handle-right",
+      "react-flow__node",
+      "react-flow__nodesselection",
+      "react-flow__nodesselection-rect",
+      "react-flow__pane",
+      "react-flow__panel",
+      "react-flow__selection",
+      "react-flow__viewport",
+      "selected",
+      "selectedCell",
+      "selection",
+      "toolbar-item",
+      "top-bar-heading-dropdown",
+      "top-bar-item"
+    ]
+  },
+  "variables": "A port of the `eva-*` parts needs these custom properties, including the ones they are built from. The values for each Eva theme are in `eva-daisyui/vars.css`. No ready-made CSS is given for these parts: copy the rules you need from `eva-daisyui`'s source and define the variables for your theme."
+}

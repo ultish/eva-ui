@@ -63,7 +63,8 @@ A checkbox holds the open state.
 - `eva-collapsible`: Eva's header layout.
 - `collapse-title / collapse-content`: Header and body.
 - `eva-coll-jp`: Kanji above the title.
-- `eva-when-open / eva-when-closed`: Show one of two labels by state.
+- `eva-when-open`: A label shown only while open.
+- `eva-when-closed`: A label shown only while closed.
 - `eva-kv-row`: A label and value row.
 - `btn`: The look of the header's label.
 

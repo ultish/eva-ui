@@ -488,7 +488,7 @@ async function packed({ expect }) {
     await run('pnpm', ['pack', '--pack-destination', dest], { cwd: join('packages', pkg) });
     const [tgz] = readdirSync(dest);
     const listed = (await run('tar', ['-tzf', join(dest, tgz)])).stdout.split('\n').filter((f) => /^package\/docs\/.*\.md$/.test(f)).map((f) => f.slice('package/docs/'.length)).sort();
-    const own = readdirSync(CONTENT).map((f) => JSON.parse(readFileSync(join(CONTENT, f), 'utf8'))).filter((c) => c.package === pkg).map((c) => `${c.slug}.md`).concat(pkg === 'eva-daisyui' ? ['getting-started.md'] : []).sort();
+    const own = readdirSync(CONTENT).map((f) => JSON.parse(readFileSync(join(CONTENT, f), 'utf8'))).filter((c) => c.package === pkg).map((c) => `${c.slug}.md`).concat(pkg === 'eva-daisyui' ? ['class-names.md', 'getting-started.md'] : []).sort();
     expect(JSON.stringify(listed) === JSON.stringify(own), `pnpm pack ${pkg} lists ${own} (got ${listed})`);
     rmSync(dest, { recursive: true, force: true });
   }
