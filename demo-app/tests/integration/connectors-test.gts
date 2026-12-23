@@ -1,3 +1,4 @@
+import { destroy } from '@ember/destroyable';
 import { htmlSafe } from '@ember/template';
 import {
   click,
@@ -11,6 +12,7 @@ import {
   CONNECTORS_ORDER,
   CONNECTORS_SWEEP_MS,
   CONNECTORS_TOTAL,
+  ConnectorsAutoplay,
   EvaConnectors,
   connectorsAutoplayFrame,
   connectorsPreset,
@@ -335,5 +337,43 @@ module('Integration | Component | connectors', function (hooks) {
       connectorsAutoplayFrame(target, 3, { ...opts, running: false }),
       ['a0', 'a1', 'k11'],
     );
+  });
+
+  const fast = { stepMs: 5, holdMs: 10, severedHoldMs: 10 };
+  const target = ['k11', 'a1', 'a0'];
+  const full = ['a0', 'a1', 'k11'];
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  /** Whether any connector is severed at some point within the next second. */
+  const severs = async (autoplay: ConnectorsAutoplay) => {
+    for (let i = 0; i < 200; i++) {
+      if (autoplay.seated.length < target.length) return true;
+      await sleep(5);
+    }
+    return false;
+  };
+
+  test('autoplay built with running: false holds the target until running is set', async function (assert) {
+    const owner = {};
+    const autoplay = new ConnectorsAutoplay(owner, target, {
+      ...fast,
+      running: false,
+    });
+    assert.false(autoplay.running);
+    for (let i = 0; i < 20; i++) {
+      await sleep(10);
+      assert.deepEqual(autoplay.seated, full);
+    }
+
+    autoplay.running = true;
+    assert.true(await severs(autoplay), 'the loop runs');
+    destroy(owner);
+  });
+
+  test('autoplay runs when the running option is omitted', async function (assert) {
+    const owner = {};
+    const autoplay = new ConnectorsAutoplay(owner, target, fast);
+    assert.true(autoplay.running);
+    assert.true(await severs(autoplay));
+    destroy(owner);
   });
 });
