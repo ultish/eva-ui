@@ -594,6 +594,8 @@ try {
     parts = scrollParts;
   } else {
     parts = [
+      // first: it takes longest of the parts that are not pages
+      ['packed docs', packed],
       ...scrollParts,
       ['picker navigation', picker],
       ...THEMES.map((theme) => [`sidebar ${theme}`, (at) => openedDirectly(at, theme)]),
@@ -601,7 +603,6 @@ try {
       ...(navOnly ? [] : [...found.keys()].map(pagePart)),
       ['landing', landing],
       ['served markdown', served],
-      ['packed docs', packed],
     ];
   }
   if (!aborted) await runParts(parts);
