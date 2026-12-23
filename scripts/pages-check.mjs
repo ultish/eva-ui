@@ -112,6 +112,14 @@ try {
   const bare = await fetch(`${origin}/`);
   expect(bare.status === 404, `nothing is served at / (${bare.status})`);
 
+  // an app that does not boot would only time out on every route below
+  try {
+    await open(page, '');
+  } catch (e) {
+    expect(false, `the overview renders at ${BASE} (${e.message}; ${problems.slice(0, 4).join(' | ')})`);
+    throw new Error('pages-check: the app does not boot under the subpath, stopping');
+  }
+
   // every known route, asked for directly
   const app = isFile(join(DIST, 'index.html')) ? readFileSync(join(DIST, 'index.html'), 'utf8') : '';
   const bad = [];
