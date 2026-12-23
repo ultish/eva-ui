@@ -306,6 +306,26 @@ try {
     await back(await follow('[data-doc-section="related"] a[href^="/components/toast"]', 'toast', label), label);
   }
 
+  // a reload, and Back from another document, return to where the reader was,
+  // although the page renders only once its data has arrived
+  await page.setViewport({ width: 1440, height: 700 });
+  for (const path of ['/components/button', '/components/meter', '/components']) {
+    await page.goto(`${base}${path}`, { waitUntil: 'networkidle0' });
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await settle();
+    const from = await page.evaluate(() => window.scrollY);
+    const returned = async (how) => {
+      await settle();
+      const now = await page.evaluate(() => window.scrollY);
+      expect(from > 0 && Math.abs(now - from) <= 2, `${path}: ${how} returns to scrollY ${from} (at ${now})`);
+    };
+    await page.reload({ waitUntil: 'networkidle0' });
+    await returned('a reload');
+    await page.goto(`${base}/llms.txt`);
+    await page.goBack({ waitUntil: 'networkidle0' });
+    await returned('Back from another document');
+  }
+
   // the sidebar keeps its place from one component to the next
   await page.setViewport({ width: 1440, height: 500 });
   await page.goto(`${base}/components/button`, { waitUntil: 'networkidle0' });
