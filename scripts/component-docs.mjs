@@ -46,6 +46,8 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
+  // Back from another document must load the page again, not wake a kept one
+  args: ['--disable-features=BackForwardCache'],
 });
 
 /**
