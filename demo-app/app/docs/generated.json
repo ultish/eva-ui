@@ -72,16 +72,609 @@
     "types": [],
     "functions": []
   },
+  "alert-flash": {
+    "components": [
+      {
+        "name": "EvaAlertFlash",
+        "args": [
+          {
+            "name": "variant",
+            "type": "AlertFlashVariant",
+            "required": false,
+            "default": "'emergency'",
+            "description": "Which alarm card: the hex-plate emergency, the red danger or the amber alert."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Shown or not; a change to true restarts the card."
+          },
+          {
+            "name": "word",
+            "type": "string",
+            "required": false,
+            "default": "'EMERGENCY', 'DANGER' or 'ALERT', by variant",
+            "description": "The big word; defaults to the variant name in capitals."
+          },
+          {
+            "name": "jp",
+            "type": "string",
+            "required": false,
+            "default": "'非常事態', '危険' or '警報', by variant",
+            "description": "The kanji on the plates."
+          },
+          {
+            "name": "tag",
+            "type": "string",
+            "required": false,
+            "default": "'EMERGENCY', 'ALERT' or 'CAUTION', by variant",
+            "description": "The danger corner tags and the alert caution bar."
+          },
+          {
+            "name": "speed",
+            "type": "number",
+            "required": false,
+            "default": "0.55, 0.18 or 0.3, by variant",
+            "description": "Word lengths scrolled per second; 0 holds the word still."
+          },
+          {
+            "name": "align",
+            "type": "'marquee' | 'center'",
+            "required": false,
+            "default": "'marquee'",
+            "description": "One still word in the middle, or the word scrolling across the band."
+          },
+          {
+            "name": "rate",
+            "type": "number",
+            "required": false,
+            "default": "2, 2 or 1, by variant",
+            "description": "Blinks per second, held between 0.2 and 3."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "`onDone` is called after this many ms. 0 or omitted: the card stays."
+          },
+          {
+            "name": "onDone",
+            "type": "() => void",
+            "required": false,
+            "default": null,
+            "description": "Called when `@duration` ends, and on Escape when the card is full screen. Set `@open` to false in it."
+          },
+          {
+            "name": "contained",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draw inside the parent box instead of over the whole screen."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The card, `role=\"alert\"`, named by the word and the kanji."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "AlertFlashVariant",
+        "definition": "'emergency' | 'danger' | 'alert'",
+        "description": "Which of the three alarm cards.",
+        "members": []
+      }
+    ],
+    "functions": []
+  },
   "alert": {
     "components": [],
     "services": [],
     "types": [],
     "functions": []
   },
+  "area-chart": {
+    "components": [
+      {
+        "name": "EvaAreaChart",
+        "args": [
+          {
+            "name": "data",
+            "type": "ChartDatum[]",
+            "required": true,
+            "default": null,
+            "description": "Rows in x order. Each row has the x field and one number per series key."
+          },
+          {
+            "name": "xKey",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The field of each row that holds the x label."
+          },
+          {
+            "name": "series",
+            "type": "ChartSeries[]",
+            "required": true,
+            "default": null,
+            "description": "The fields to draw, with their legend names and tones."
+          },
+          {
+            "name": "curve",
+            "type": "ChartCurve",
+            "required": false,
+            "default": "'natural'",
+            "description": "How the points are joined."
+          },
+          {
+            "name": "stacked",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Stack the areas on top of each other."
+          },
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Stack and scale to 100% at every x."
+          },
+          {
+            "name": "axes",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Show y ticks; x labels always show."
+          },
+          {
+            "name": "legend",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Show the series names under the plot."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "required": false,
+            "default": "220",
+            "description": "Plot height in px."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Heading of the card, and the accessible name of the chart."
+          },
+          {
+            "name": "titleJp",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Secondary heading beside the title; needs `@title`."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Line under the title."
+          },
+          {
+            "name": "footer",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Main line under the plot."
+          },
+          {
+            "name": "footerNote",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Muted line under the footer."
+          },
+          {
+            "name": "ranges",
+            "type": "ChartRange[]",
+            "required": false,
+            "default": null,
+            "description": "Buttons that keep the last `points` rows. The first one starts pressed."
+          },
+          {
+            "name": "formatX",
+            "type": "(v: number | string) => string",
+            "required": false,
+            "default": "String",
+            "description": "Writes an x label."
+          },
+          {
+            "name": "formatY",
+            "type": "(v: number) => string",
+            "required": false,
+            "default": "1234 as \"1.2k\", else rounded",
+            "description": "Writes a value in ticks and the tooltip."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The chart card."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "ChartCurve",
+        "definition": "'natural' | 'linear' | 'step'",
+        "description": "How points are joined: smooth (never overshoots), straight or stepped.",
+        "members": []
+      },
+      {
+        "name": "ChartDatum",
+        "definition": "Record<string, number | string>",
+        "description": "One row: the x field and a number per series key. A missing or non-numeric value draws as 0.",
+        "members": []
+      },
+      {
+        "name": "ChartRange",
+        "definition": null,
+        "description": "A button that narrows the chart to the newest rows.",
+        "members": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Text on the button."
+          },
+          {
+            "name": "points",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "How many rows from the end to keep."
+          }
+        ]
+      },
+      {
+        "name": "ChartSeries",
+        "definition": null,
+        "description": "Series colours come from tones, so each theme keeps to its own palette.",
+        "members": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The field of each row that holds this series’ values."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Name in the legend and tooltip."
+          },
+          {
+            "name": "tone",
+            "type": "ChartTone",
+            "required": false,
+            "default": "the next of the chart’s own tones",
+            "description": "Colour of the series or readout value."
+          }
+        ]
+      },
+      {
+        "name": "ChartStatus",
+        "definition": null,
+        "description": "A readout in the card head.",
+        "members": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "What is read, e.g. \"SOURCE\"."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Its value, already formatted."
+          },
+          {
+            "name": "tone",
+            "type": "'amber' | 'red' | 'mint'",
+            "required": false,
+            "default": "'amber'",
+            "description": "Colour of the series or readout value."
+          }
+        ]
+      },
+      {
+        "name": "ChartTone",
+        "definition": "'amber' | 'red' | 'blue' | 'mint' | 'grey'",
+        "description": "A series colour, resolved by the theme.",
+        "members": []
+      }
+    ],
+    "functions": []
+  },
   "badge": {
     "components": [],
     "services": [],
     "types": [],
+    "functions": []
+  },
+  "bar-chart": {
+    "components": [
+      {
+        "name": "EvaBarChart",
+        "args": [
+          {
+            "name": "data",
+            "type": "ChartDatum[]",
+            "required": true,
+            "default": null,
+            "description": "Rows in x order. Each row has the x field and one number per series key."
+          },
+          {
+            "name": "xKey",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The field of each row that holds the x label."
+          },
+          {
+            "name": "series",
+            "type": "ChartSeries[]",
+            "required": true,
+            "default": null,
+            "description": "The fields to draw, stacked bottom to top in order."
+          },
+          {
+            "name": "highlight",
+            "type": "number[]",
+            "required": false,
+            "default": null,
+            "description": "Column indexes in `@data` drawn as capsule stacks (Original) or accent bars."
+          },
+          {
+            "name": "warn",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "a column total at or past this turns amber"
+          },
+          {
+            "name": "alert",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "a column total at or past this turns red"
+          },
+          {
+            "name": "spike",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "True slams every column to the ceiling. Passing true or false keeps headroom for it."
+          },
+          {
+            "name": "spikeScale",
+            "type": "number",
+            "required": false,
+            "default": "2.8",
+            "description": "the tallest resting column sits at 1/spikeScale of the plot"
+          },
+          {
+            "name": "status",
+            "type": "ChartStatus[]",
+            "required": false,
+            "default": null,
+            "description": "Readouts in the card head; the head needs `@title` or `@status`."
+          },
+          {
+            "name": "tags",
+            "type": "string[]",
+            "required": false,
+            "default": null,
+            "description": "outlined tags under the plot"
+          },
+          {
+            "name": "axes",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Show y ticks."
+          },
+          {
+            "name": "legend",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Show the series names under the plot."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "required": false,
+            "default": "240",
+            "description": "Plot height in px."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Heading of the card, and the accessible name of the chart."
+          },
+          {
+            "name": "titleJp",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Secondary heading beside the title; needs `@title`."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Line under the title."
+          },
+          {
+            "name": "footer",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Main line under the plot."
+          },
+          {
+            "name": "footerNote",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Muted line under the footer."
+          },
+          {
+            "name": "ranges",
+            "type": "ChartRange[]",
+            "required": false,
+            "default": null,
+            "description": "Buttons that keep the last `points` rows. The first one starts pressed."
+          },
+          {
+            "name": "formatX",
+            "type": "(v: number | string) => string",
+            "required": false,
+            "default": "String",
+            "description": "Writes an x label."
+          },
+          {
+            "name": "formatY",
+            "type": "(v: number) => string",
+            "required": false,
+            "default": "1234 as \"1.2k\", else rounded",
+            "description": "Writes a value in ticks and the tooltip."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The chart card."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "ChartCurve",
+        "definition": "'natural' | 'linear' | 'step'",
+        "description": "How points are joined: smooth (never overshoots), straight or stepped.",
+        "members": []
+      },
+      {
+        "name": "ChartDatum",
+        "definition": "Record<string, number | string>",
+        "description": "One row: the x field and a number per series key. A missing or non-numeric value draws as 0.",
+        "members": []
+      },
+      {
+        "name": "ChartRange",
+        "definition": null,
+        "description": "A button that narrows the chart to the newest rows.",
+        "members": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Text on the button."
+          },
+          {
+            "name": "points",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "How many rows from the end to keep."
+          }
+        ]
+      },
+      {
+        "name": "ChartSeries",
+        "definition": null,
+        "description": "Series colours come from tones, so each theme keeps to its own palette.",
+        "members": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The field of each row that holds this series’ values."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Name in the legend and tooltip."
+          },
+          {
+            "name": "tone",
+            "type": "ChartTone",
+            "required": false,
+            "default": "the next of the chart’s own tones",
+            "description": "Colour of the series or readout value."
+          }
+        ]
+      },
+      {
+        "name": "ChartStatus",
+        "definition": null,
+        "description": "A readout in the card head.",
+        "members": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "What is read, e.g. \"SOURCE\"."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Its value, already formatted."
+          },
+          {
+            "name": "tone",
+            "type": "'amber' | 'red' | 'mint'",
+            "required": false,
+            "default": "'amber'",
+            "description": "Colour of the series or readout value."
+          }
+        ]
+      },
+      {
+        "name": "ChartTone",
+        "definition": "'amber' | 'red' | 'blue' | 'mint' | 'grey'",
+        "description": "A series colour, resolved by the theme.",
+        "members": []
+      }
+    ],
     "functions": []
   },
   "button": {
@@ -114,6 +707,286 @@
     "types": [],
     "functions": []
   },
+  "connectors": {
+    "components": [
+      {
+        "name": "EvaConnectors",
+        "args": [
+          {
+            "name": "value",
+            "type": "readonly string[]",
+            "required": false,
+            "default": null,
+            "description": "Ids of the seated connectors. Uncontrolled when omitted."
+          },
+          {
+            "name": "defaultValue",
+            "type": "readonly string[]",
+            "required": false,
+            "default": "connectorsPreset('critical')",
+            "description": "Seated ids when uncontrolled; the critical level when omitted."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(ids: string[]) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with the new seated ids after a click."
+          },
+          {
+            "name": "sweepKey",
+            "type": "string | number",
+            "required": false,
+            "default": "0",
+            "description": "Change it to replay the sweep."
+          },
+          {
+            "name": "sweepOnMount",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Also play the sweep once on mount."
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Let a click seat or sever a single connector."
+          },
+          {
+            "name": "variant",
+            "type": "ConnectorsVariant",
+            "required": false,
+            "default": "'slab'",
+            "description": "`coupling` splits each bar into a plug and a socket."
+          },
+          {
+            "name": "traces",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "The amber wiring behind the wall."
+          },
+          {
+            "name": "borderLine",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "The BORDER-LINE plate across column c."
+          },
+          {
+            "name": "absoluteLines",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "The red ABSOLUTE-LINE leads and feeder, with their captions."
+          },
+          {
+            "name": "labels",
+            "type": "ConnectorsLabels",
+            "required": false,
+            "default": "'all'",
+            "description": "Which text to print: everything, only the row numbers and codes, or none."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The scrolling wrapper, a focusable group named \"Connector wall\"."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "ConnectorsLabels",
+        "definition": "'all' | 'codes' | 'none'",
+        "description": "How much text the wall prints.",
+        "members": []
+      },
+      {
+        "name": "ConnectorsVariant",
+        "definition": "'slab' | 'coupling'",
+        "description": "One bar per connector, or a plug and a socket.",
+        "members": []
+      },
+      {
+        "name": "ConnectorsAutoplayOptions",
+        "definition": null,
+        "description": "Timing of the autoplay loop, in ms.",
+        "members": [
+          {
+            "name": "running",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "False stops the loop and shows `target` as it is. Read by `connectorsAutoplayFrame` only: the `ConnectorsAutoplay` class ignores it here, so set `autoplay.running = false` on the instance."
+          },
+          {
+            "name": "stepMs",
+            "type": "number",
+            "required": false,
+            "default": "60",
+            "description": "time between two connectors (ms)"
+          },
+          {
+            "name": "holdMs",
+            "type": "number",
+            "required": false,
+            "default": "2600",
+            "description": "how long the wall rests fully seated before it starts severing (ms)"
+          },
+          {
+            "name": "severedHoldMs",
+            "type": "number",
+            "required": false,
+            "default": "900",
+            "description": "how long it rests fully severed before it starts seating (ms)"
+          }
+        ]
+      },
+      {
+        "name": "ConnectorsLevel",
+        "definition": "\"standby\" | \"contact\" | \"critical\" | \"berserk\"",
+        "description": "An alert level, from every connector seated to mostly severed.",
+        "members": []
+      }
+    ],
+    "functions": [
+      {
+        "name": "CONNECTORS_ORDER",
+        "signature": "const CONNECTORS_ORDER: readonly string[]",
+        "description": "Every connector id in wall order: column by column from the left, top to bottom inside a column."
+      },
+      {
+        "name": "CONNECTORS_SWEEP_MS",
+        "signature": "const CONNECTORS_SWEEP_MS: number",
+        "description": "How long the whole sweep takes, ms."
+      },
+      {
+        "name": "CONNECTORS_TOTAL",
+        "signature": "const CONNECTORS_TOTAL: number",
+        "description": "How many connectors the wall has."
+      },
+      {
+        "name": "connectorsAutoplayFrame",
+        "signature": "connectorsAutoplayFrame(target: readonly string[], tick: number, input?: ConnectorsAutoplayOptions): string[]",
+        "description": "The ids seated at `tick` of the autoplay loop. Starting from `target` (the ids seated at rest), the loop severs them one by one in wall order, rests, seats them again in the same order, rests, and starts over."
+      },
+      {
+        "name": "connectorsPreset",
+        "signature": "connectorsPreset(level: ConnectorsLevel): string[]",
+        "description": "Which connectors are seated at each alert level. The right-hand bank is the hostile one."
+      }
+    ],
+    "classes": [
+      {
+        "name": "ConnectorsAutoplay",
+        "signature": "new ConnectorsAutoplay(owner: object, target: readonly string[], options?: ConnectorsAutoplayOptions)",
+        "description": "Plays the wall by itself. Starting from `target` (the ids seated at rest), `seated` severs them one by one in wall order, rests, seats them again in the same order, rests, and loops. Pass it to `EvaConnectors` as `@value`. The loop waits while the tab is hidden and does not run under prefers-reduced-motion. Create it with the owner (a component) that should stop it; set `running = false` to hold the wall on `target`.",
+        "members": [
+          {
+            "name": "target",
+            "type": "readonly string[]",
+            "description": "The ids seated at rest, where each loop starts."
+          },
+          {
+            "name": "running",
+            "type": "boolean",
+            "description": "False holds the wall on `target`."
+          },
+          {
+            "name": "seated",
+            "type": "string[]",
+            "description": "The ids seated right now."
+          }
+        ]
+      }
+    ]
+  },
+  "countdown": {
+    "components": [
+      {
+        "name": "EvaCountdown",
+        "args": [
+          {
+            "name": "seconds",
+            "type": "number",
+            "required": false,
+            "default": "294.08",
+            "description": "Where the clock starts, in seconds. Read once."
+          },
+          {
+            "name": "tempo",
+            "type": "CountdownTempo",
+            "required": false,
+            "default": "'racing'",
+            "description": "Which drain lamp starts selected. Read once."
+          },
+          {
+            "name": "power",
+            "type": "CountdownPower",
+            "required": false,
+            "default": "'internal'",
+            "description": "Which supply starts on: internal drains, external recharges. Read once."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The chassis around the digits, lamps and switches."
+        }
+      },
+      {
+        "name": "EvaCountdownDigits",
+        "args": [
+          {
+            "name": "mins",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Minutes, one character: a digit, \"-\" or \" \"."
+          },
+          {
+            "name": "secs",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Seconds, two characters."
+          },
+          {
+            "name": "centis",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Hundredths, two characters."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "SVGSVGElement",
+          "description": "The SVG, an image named \"M:SS.cc\"."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "CountdownPower",
+        "definition": "'internal' | 'external'",
+        "description": "Internal power drains the clock; external recharges it.",
+        "members": []
+      },
+      {
+        "name": "CountdownTempo",
+        "definition": "'stop' | 'slow' | 'normal' | 'racing' | 'danger'",
+        "description": "A drain lamp: how many seconds pass per second (0, 0.45, 1, 1.4 and 2.8).",
+        "members": []
+      }
+    ],
+    "functions": []
+  },
   "data-grid": {
     "components": [],
     "services": [],
@@ -138,6 +1011,274 @@
     "types": [],
     "functions": []
   },
+  "emergency-hex": {
+    "components": [
+      {
+        "name": "EvaEmergencyHex",
+        "args": [
+          {
+            "name": "word",
+            "type": "string",
+            "required": false,
+            "default": "'EMERGENCY'",
+            "description": "The word across the middle; also the tile's accessible name."
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "required": false,
+            "default": "200",
+            "description": "Width in px; the height follows."
+          },
+          {
+            "name": "tone",
+            "type": "'red' | 'amber' | 'grey'",
+            "required": false,
+            "default": "'red'",
+            "description": "Plate colour in Original; Modern and Mono draw every tone alike."
+          },
+          {
+            "name": "lit",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Modern and Mono fill a lit tile instead of drawing it in outline."
+          },
+          {
+            "name": "ignite",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Flash hot once on mount and settle."
+          },
+          {
+            "name": "grain",
+            "type": "boolean | number",
+            "required": false,
+            "default": "true (0.26)",
+            "description": "Film grain: true, false, or an amount from 0 to 1."
+          },
+          {
+            "name": "decorative",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Hide from assistive technology (one tile of a wall)."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "SVGSVGElement",
+          "description": "The tile, an image named by the word unless `@decorative`."
+        }
+      }
+    ],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "emergency": {
+    "components": [
+      {
+        "name": "EvaEmergency",
+        "args": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": "'EMERGENCY'",
+            "description": "Word printed on every tile, and the dialog's accessible name."
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Short operator message in the dock; the dialog description."
+          },
+          {
+            "name": "code",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Incident code in the dock."
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Allow Escape and show ACKNOWLEDGE. When false, only the parent closes it."
+          },
+          {
+            "name": "onAcknowledge",
+            "type": "() => void",
+            "required": false,
+            "default": null,
+            "description": "Called when ACKNOWLEDGE is pressed, before `onOpenChange`."
+          },
+          {
+            "name": "seed",
+            "type": "number",
+            "required": false,
+            "default": "1995",
+            "description": "Seed for the tile ignition jitter."
+          },
+          {
+            "name": "from",
+            "type": "EmergencyFrom",
+            "required": false,
+            "default": "'scatter'",
+            "description": "How the wall fills."
+          },
+          {
+            "name": "igniteMs",
+            "type": "number",
+            "required": false,
+            "default": "2800",
+            "description": "How long the wall takes to fill, ms."
+          },
+          {
+            "name": "pulse",
+            "type": "EmergencyPulse",
+            "required": false,
+            "default": "'strobe'",
+            "description": "What the full wall does."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": true,
+            "default": null,
+            "description": "The takeover is raised while true."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with false on Escape and ACKNOWLEDGE."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDialogElement",
+          "description": "The dialog, `role=\"alertdialog\"`, rendered while open or fading out."
+        }
+      },
+      {
+        "name": "EvaEmergencyTrigger",
+        "args": [
+          {
+            "name": "emergency",
+            "type": "EmergencyOptions",
+            "required": false,
+            "default": null,
+            "description": "Passed to the takeover: label, message, code, pulse and the rest."
+          }
+        ],
+        "blocks": [
+          {
+            "name": "default",
+            "type": "[]",
+            "required": true,
+            "default": null,
+            "description": "The button's text; \"RAISE EMERGENCY\" without it."
+          }
+        ],
+        "element": {
+          "type": "HTMLButtonElement",
+          "description": "The trigger button; give it a class such as `btn btn-emergency`."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "EmergencyOptions",
+        "definition": null,
+        "description": "What the takeover takes besides being open or closed.",
+        "members": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": "'EMERGENCY'",
+            "description": "Word printed on every tile, and the dialog's accessible name."
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Short operator message in the dock; the dialog description."
+          },
+          {
+            "name": "code",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Incident code in the dock."
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Allow Escape and show ACKNOWLEDGE. When false, only the parent closes it."
+          },
+          {
+            "name": "onAcknowledge",
+            "type": "() => void",
+            "required": false,
+            "default": null,
+            "description": "Called when ACKNOWLEDGE is pressed, before `onOpenChange`."
+          },
+          {
+            "name": "seed",
+            "type": "number",
+            "required": false,
+            "default": "1995",
+            "description": "Seed for the tile ignition jitter."
+          },
+          {
+            "name": "from",
+            "type": "EmergencyFrom",
+            "required": false,
+            "default": "'scatter'",
+            "description": "How the wall fills."
+          },
+          {
+            "name": "igniteMs",
+            "type": "number",
+            "required": false,
+            "default": "2800",
+            "description": "How long the wall takes to fill, ms."
+          },
+          {
+            "name": "pulse",
+            "type": "EmergencyPulse",
+            "required": false,
+            "default": "'strobe'",
+            "description": "What the full wall does."
+          }
+        ]
+      },
+      {
+        "name": "EmergencyPulse",
+        "definition": "'strobe' | 'steady' | 'breathe' | 'blink'",
+        "description": "What the full wall does: flash, hold, dim slowly or blink.",
+        "members": []
+      },
+      {
+        "name": "EmergencyFrom",
+        "definition": "'scatter' | 'right' | 'left' | 'center'",
+        "description": "How the wall fills: scattered clusters, or a sweep from a side or the centre.",
+        "members": []
+      }
+    ],
+    "functions": []
+  },
   "fieldset": {
     "components": [],
     "services": [],
@@ -160,6 +1301,176 @@
     "components": [],
     "services": [],
     "types": [],
+    "functions": []
+  },
+  "hex-field": {
+    "components": [
+      {
+        "name": "EvaHexField",
+        "args": [
+          {
+            "name": "mode",
+            "type": "HexFieldMode",
+            "required": false,
+            "default": "'operation'",
+            "description": "A centred ember cluster, a red breach, or a front spreading over the field."
+          },
+          {
+            "name": "intensity",
+            "type": "number",
+            "required": false,
+            "default": "74",
+            "description": "0 to 100: how strong the field reads."
+          },
+          {
+            "name": "label",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "false removes the plate, tags and alarm."
+          },
+          {
+            "name": "eyebrow",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Small line at the top of the plate."
+          },
+          {
+            "name": "title",
+            "type": "string | null",
+            "required": false,
+            "default": "'FIELD ACTIVE'",
+            "description": "The plate's main line; null drops it."
+          },
+          {
+            "name": "subtitle",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Line under the title."
+          },
+          {
+            "name": "nameplate",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Text in the plate on the top band; omit for a plain band."
+          },
+          {
+            "name": "bands",
+            "type": "boolean | 'top' | 'bottom'",
+            "required": false,
+            "default": "true",
+            "description": "Caution bands above and below the field."
+          },
+          {
+            "name": "frame",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Draw the outer frame."
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Pointer glow and click ripples."
+          },
+          {
+            "name": "tags",
+            "type": "HexFieldTag[]",
+            "required": false,
+            "default": null,
+            "description": "Callouts at the top left of the field."
+          },
+          {
+            "name": "alarm",
+            "type": "{ line?: string; word: string; } | null",
+            "required": false,
+            "default": null,
+            "description": "A large warning at the bottom of the field: an optional small line and the word."
+          },
+          {
+            "name": "spreadDuration",
+            "type": "number",
+            "required": false,
+            "default": "8",
+            "description": "Spread mode: seconds for the front to cover the field."
+          },
+          {
+            "name": "spreadCurve",
+            "type": "HexFieldCurve",
+            "required": false,
+            "default": "'linear'",
+            "description": "Spread mode: how the front advances over time."
+          },
+          {
+            "name": "spreadLoop",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "When covered, hold and start again."
+          },
+          {
+            "name": "spreadProgress",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Spread mode: drive the front yourself, 0 to 1."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"Hex field, <mode>, <intensity>%\"",
+            "description": "Accessible name of the drawing."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The root around the bands and the canvas."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "HexFieldCurve",
+        "definition": "'linear' | 'exponential' | 'logistic' | 'ease-out' | ((t: number) => number)",
+        "description": "How the spread front advances over time; a function maps 0..1 time to 0..1 reach.",
+        "members": []
+      },
+      {
+        "name": "HexFieldMode",
+        "definition": "'operation' | 'breach' | 'spread'",
+        "description": "What the field shows.",
+        "members": []
+      },
+      {
+        "name": "HexFieldTag",
+        "definition": null,
+        "description": "A callout tag drawn at the top left of the field.",
+        "members": [
+          {
+            "name": "code",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Short code; tags are keyed by it."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "What the code names."
+          }
+        ]
+      }
+    ],
     "functions": []
   },
   "input": {
@@ -228,6 +1539,375 @@
     "components": [],
     "services": [],
     "types": [],
+    "functions": []
+  },
+  "level-bars": {
+    "components": [
+      {
+        "name": "EvaLevelBars",
+        "args": [
+          {
+            "name": "columns",
+            "type": "LevelBarsColumn[]",
+            "required": true,
+            "default": null,
+            "description": "One entry per column."
+          },
+          {
+            "name": "segments",
+            "type": "number",
+            "required": false,
+            "default": "8",
+            "description": "Cells per column."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": false,
+            "default": "100",
+            "description": "Top of every column that sets no `max` of its own."
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "A level in max units: columns below it turn red, and a line marks it."
+          },
+          {
+            "name": "thresholdLine",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "false keeps the red columns but hides the line."
+          },
+          {
+            "name": "thresholdLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Text at the right of the heading, e.g. \"MIN 55%\"."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Heading over the columns, and the accessible name of the group."
+          },
+          {
+            "name": "labels",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show the column labels row."
+          },
+          {
+            "name": "box",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draw a frame around the gauge."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The root, `role=\"group\"`."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "LevelBarsColumn",
+        "definition": null,
+        "description": "One column of `EvaLevelBars`.",
+        "members": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Unique key, and the name when there is no label."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Text under the column, and its accessible name."
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "The level, in the units of `max`."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Top of this column's scale; defaults to `@max`."
+          },
+          {
+            "name": "tone",
+            "type": "GaugeTone",
+            "required": false,
+            "default": null,
+            "description": "Fixed colour: `mint`, `amber`, `red` or `grey`. Omit it for `mint` that turns `red` below the threshold."
+          }
+        ]
+      }
+    ],
+    "functions": []
+  },
+  "line-chart": {
+    "components": [
+      {
+        "name": "EvaLineChart",
+        "args": [
+          {
+            "name": "data",
+            "type": "ChartDatum[]",
+            "required": true,
+            "default": null,
+            "description": "Rows in x order. Each row has the x field and one number per series key."
+          },
+          {
+            "name": "xKey",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The field of each row that holds the x label."
+          },
+          {
+            "name": "series",
+            "type": "ChartSeries[]",
+            "required": true,
+            "default": null,
+            "description": "The fields to draw, with their legend names and tones."
+          },
+          {
+            "name": "curve",
+            "type": "ChartCurve",
+            "required": false,
+            "default": "'natural'",
+            "description": "How the points are joined."
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "a value line; reaching it raises the alarm boxes"
+          },
+          {
+            "name": "alarm",
+            "type": "string[]",
+            "required": false,
+            "default": "['NEAR LIMIT', 'DANGER']",
+            "description": "alarm box words"
+          },
+          {
+            "name": "status",
+            "type": "ChartStatus[]",
+            "required": false,
+            "default": null,
+            "description": "Readouts in the card head; the head needs `@title` or `@status`."
+          },
+          {
+            "name": "ticks",
+            "type": "number",
+            "required": false,
+            "default": "6",
+            "description": "Number of y steps."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Fixed y maximum; without it the data and the limit set it."
+          },
+          {
+            "name": "dots",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Mark each point."
+          },
+          {
+            "name": "legend",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Show the series names under the plot."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "required": false,
+            "default": "260",
+            "description": "Plot height in px."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Heading of the card, and the accessible name of the chart."
+          },
+          {
+            "name": "titleJp",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Secondary heading beside the title; needs `@title`."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Line under the title."
+          },
+          {
+            "name": "footer",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Main line under the plot."
+          },
+          {
+            "name": "footerNote",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Muted line under the footer."
+          },
+          {
+            "name": "formatX",
+            "type": "(v: number | string) => string",
+            "required": false,
+            "default": "String",
+            "description": "Writes an x label."
+          },
+          {
+            "name": "formatY",
+            "type": "(v: number) => string",
+            "required": false,
+            "default": "1234 as \"1.2k\", else up to one decimal",
+            "description": "Writes a value in ticks and the tooltip."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The chart card."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "ChartCurve",
+        "definition": "'natural' | 'linear' | 'step'",
+        "description": "How points are joined: smooth (never overshoots), straight or stepped.",
+        "members": []
+      },
+      {
+        "name": "ChartDatum",
+        "definition": "Record<string, number | string>",
+        "description": "One row: the x field and a number per series key. A missing or non-numeric value draws as 0.",
+        "members": []
+      },
+      {
+        "name": "ChartRange",
+        "definition": null,
+        "description": "A button that narrows the chart to the newest rows.",
+        "members": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Text on the button."
+          },
+          {
+            "name": "points",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "How many rows from the end to keep."
+          }
+        ]
+      },
+      {
+        "name": "ChartSeries",
+        "definition": null,
+        "description": "Series colours come from tones, so each theme keeps to its own palette.",
+        "members": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The field of each row that holds this series’ values."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Name in the legend and tooltip."
+          },
+          {
+            "name": "tone",
+            "type": "ChartTone",
+            "required": false,
+            "default": "the next of the chart’s own tones",
+            "description": "Colour of the series or readout value."
+          }
+        ]
+      },
+      {
+        "name": "ChartStatus",
+        "definition": null,
+        "description": "A readout in the card head.",
+        "members": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "What is read, e.g. \"SOURCE\"."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Its value, already formatted."
+          },
+          {
+            "name": "tone",
+            "type": "'amber' | 'red' | 'mint'",
+            "required": false,
+            "default": "'amber'",
+            "description": "Colour of the series or readout value."
+          }
+        ]
+      },
+      {
+        "name": "ChartTone",
+        "definition": "'amber' | 'red' | 'blue' | 'mint' | 'grey'",
+        "description": "A series colour, resolved by the theme.",
+        "members": []
+      }
+    ],
     "functions": []
   },
   "link": {
@@ -429,6 +2109,327 @@
     "types": [],
     "functions": []
   },
+  "offset-strips": {
+    "components": [
+      {
+        "name": "EvaOffsetStrips",
+        "args": [
+          {
+            "name": "model",
+            "type": "SyncModel",
+            "required": false,
+            "default": null,
+            "description": "A shared model. With it, the channels and the model options are ignored."
+          },
+          {
+            "name": "channels",
+            "type": "SyncChannel[]",
+            "required": false,
+            "default": null,
+            "description": "The channels of the part's own model, when no `model` is given."
+          },
+          {
+            "name": "scenario",
+            "type": "SyncScenario",
+            "required": false,
+            "default": "'locked'",
+            "description": "Where the channels are heading: `locked`, `drifting` or `lost`. A change starts a transition."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "default": "6000",
+            "description": "How long a scenario change takes, ms."
+          },
+          {
+            "name": "offsets",
+            "type": "Record<string, number>",
+            "required": false,
+            "default": null,
+            "description": "Exact offsets by channel id, degrees. Overrides scenario and noise."
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "required": false,
+            "default": "30",
+            "description": "Past it a channel is out; past half of it, drifting. Fixed when the model is made."
+          },
+          {
+            "name": "range",
+            "type": "number",
+            "required": false,
+            "default": "90",
+            "description": "The offset scales run from -range to +range. Fixed when the model is made."
+          },
+          {
+            "name": "frequency",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Reference frequency, Hz. Fixed when the model is made."
+          },
+          {
+            "name": "history",
+            "type": "number",
+            "required": false,
+            "default": "12",
+            "description": "Seconds of offset history kept. Fixed when the model is made."
+          },
+          {
+            "name": "paused",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Freeze on the current frame."
+          },
+          {
+            "name": "spread",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Scales how far the channels fan apart."
+          },
+          {
+            "name": "onStateChange",
+            "type": "(reading: SyncReading) => void",
+            "required": false,
+            "default": null,
+            "description": "Called when any channel state, or the worst one, changes."
+          },
+          {
+            "name": "caption",
+            "type": "string | null",
+            "required": false,
+            "default": "'OFFSET HISTORY'",
+            "description": "Caption at the top left; null or \"\" hides it."
+          },
+          {
+            "name": "captionJp",
+            "type": "string | null",
+            "required": false,
+            "default": "'位相偏差履歴'",
+            "description": "Second part of the caption; null hides it."
+          },
+          {
+            "name": "unit",
+            "type": "string | null",
+            "required": false,
+            "default": "\"±<range>° · LAST <history> s\"",
+            "description": "Text at the top right; null hides it."
+          },
+          {
+            "name": "showLabels",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show channel names."
+          },
+          {
+            "name": "showValues",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show the current offset."
+          },
+          {
+            "name": "showTags",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show the state tag."
+          },
+          {
+            "name": "showTimeAxis",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show seconds under the strips."
+          },
+          {
+            "name": "tags",
+            "type": "OffsetStripTags",
+            "required": false,
+            "default": null,
+            "description": "Tag wording per state."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"<caption>: N channels over the last H seconds, …\"",
+            "description": "Accessible name of the drawing."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "SVGSVGElement",
+          "description": "The SVG, an image with a summary as its name."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "OffsetStripTags",
+        "definition": "Partial<Record<SyncState, { label: string; jp?: string; }>>",
+        "description": "The tag wording for each channel state (`lock`, `drift`, `out`); `jp` is the small second word.",
+        "members": []
+      }
+    ],
+    "functions": []
+  },
+  "phase-plot": {
+    "components": [
+      {
+        "name": "EvaPhasePlot",
+        "args": [
+          {
+            "name": "model",
+            "type": "SyncModel",
+            "required": false,
+            "default": null,
+            "description": "A shared model. With it, the channels and the model options are ignored."
+          },
+          {
+            "name": "channels",
+            "type": "SyncChannel[]",
+            "required": false,
+            "default": null,
+            "description": "The channels of the part's own model, when no `model` is given."
+          },
+          {
+            "name": "scenario",
+            "type": "SyncScenario",
+            "required": false,
+            "default": "'locked'",
+            "description": "Where the channels are heading: `locked`, `drifting` or `lost`. A change starts a transition."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "default": "6000",
+            "description": "How long a scenario change takes, ms."
+          },
+          {
+            "name": "offsets",
+            "type": "Record<string, number>",
+            "required": false,
+            "default": null,
+            "description": "Exact offsets by channel id, degrees. Overrides scenario and noise."
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "required": false,
+            "default": "30",
+            "description": "Past it a channel is out; past half of it, drifting. Fixed when the model is made."
+          },
+          {
+            "name": "range",
+            "type": "number",
+            "required": false,
+            "default": "90",
+            "description": "The offset scales run from -range to +range. Fixed when the model is made."
+          },
+          {
+            "name": "frequency",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Reference frequency, Hz. Fixed when the model is made."
+          },
+          {
+            "name": "history",
+            "type": "number",
+            "required": false,
+            "default": "12",
+            "description": "Seconds of offset history kept. Fixed when the model is made."
+          },
+          {
+            "name": "paused",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Freeze on the current frame."
+          },
+          {
+            "name": "spread",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Scales how far the channels fan apart."
+          },
+          {
+            "name": "onStateChange",
+            "type": "(reading: SyncReading) => void",
+            "required": false,
+            "default": null,
+            "description": "Called when any channel state, or the worst one, changes."
+          },
+          {
+            "name": "caption",
+            "type": "string | null",
+            "required": false,
+            "default": "'PHASE CONVERGENCE'",
+            "description": "Caption at the top left; null or \"\" hides it."
+          },
+          {
+            "name": "captionJp",
+            "type": "string | null",
+            "required": false,
+            "default": "'位相収束'",
+            "description": "Second part of the caption; null hides it."
+          },
+          {
+            "name": "unit",
+            "type": "string | null",
+            "required": false,
+            "default": "'OFFSET Δφ °'",
+            "description": "Text at the top right; null hides it."
+          },
+          {
+            "name": "showLabels",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show channel names."
+          },
+          {
+            "name": "showScale",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Number the offset axis."
+          },
+          {
+            "name": "showLimit",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Draw the limit band."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"<caption>: N channels, limit ±T degrees\"",
+            "description": "Accessible name of the drawing."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "SVGSVGElement",
+          "description": "The SVG, an image with a summary as its name."
+        }
+      }
+    ],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
   "progress": {
     "components": [],
     "services": [],
@@ -437,6 +2438,170 @@
   },
   "radio": {
     "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "scope": {
+    "components": [
+      {
+        "name": "EvaScope",
+        "args": [
+          {
+            "name": "model",
+            "type": "SyncModel",
+            "required": false,
+            "default": null,
+            "description": "A shared model. With it, the channels and the model options are ignored."
+          },
+          {
+            "name": "channels",
+            "type": "SyncChannel[]",
+            "required": false,
+            "default": null,
+            "description": "The channels of the part's own model, when no `model` is given."
+          },
+          {
+            "name": "scenario",
+            "type": "SyncScenario",
+            "required": false,
+            "default": "'locked'",
+            "description": "Where the channels are heading: `locked`, `drifting` or `lost`. A change starts a transition."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "default": "6000",
+            "description": "How long a scenario change takes, ms."
+          },
+          {
+            "name": "offsets",
+            "type": "Record<string, number>",
+            "required": false,
+            "default": null,
+            "description": "Exact offsets by channel id, degrees. Overrides scenario and noise."
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "required": false,
+            "default": "30",
+            "description": "Past it a channel is out; past half of it, drifting. Fixed when the model is made."
+          },
+          {
+            "name": "range",
+            "type": "number",
+            "required": false,
+            "default": "90",
+            "description": "The offset scales run from -range to +range. Fixed when the model is made."
+          },
+          {
+            "name": "frequency",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Reference frequency, Hz. Fixed when the model is made."
+          },
+          {
+            "name": "history",
+            "type": "number",
+            "required": false,
+            "default": "12",
+            "description": "Seconds of offset history kept. Fixed when the model is made."
+          },
+          {
+            "name": "paused",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Freeze on the current frame."
+          },
+          {
+            "name": "spread",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Scales how far the channels fan apart."
+          },
+          {
+            "name": "onStateChange",
+            "type": "(reading: SyncReading) => void",
+            "required": false,
+            "default": null,
+            "description": "Called when any channel state, or the worst one, changes."
+          },
+          {
+            "name": "caption",
+            "type": "string | null",
+            "required": false,
+            "default": "'REFERENCE SCOPE'",
+            "description": "Caption at the top left; null or \"\" hides it."
+          },
+          {
+            "name": "captionJp",
+            "type": "string | null",
+            "required": false,
+            "default": "'基準波形'",
+            "description": "Second part of the caption; null hides it."
+          },
+          {
+            "name": "unit",
+            "type": "string | null",
+            "required": false,
+            "default": "'REF PHASE °'",
+            "description": "Text at the top right; null hides it."
+          },
+          {
+            "name": "showReference",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Draw the reference wave."
+          },
+          {
+            "name": "showGrid",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Draw the grid."
+          },
+          {
+            "name": "showScale",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Number the phase axis."
+          },
+          {
+            "name": "alarm",
+            "type": "string | null",
+            "required": false,
+            "default": "'OUT OF PHASE'",
+            "description": "Plate shown while any channel is past the limit; null or \"\" hides it."
+          },
+          {
+            "name": "alarmJp",
+            "type": "string | null",
+            "required": false,
+            "default": "'位相逸脱'",
+            "description": "Second line of the alarm plate."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"<caption>: N channels against a reference\"",
+            "description": "Accessible name of the drawing."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "SVGSVGElement",
+          "description": "The SVG, an image with a summary as its name."
+        }
+      }
+    ],
     "services": [],
     "types": [],
     "functions": []
@@ -533,10 +2698,128 @@
       }
     ]
   },
+  "stat-tile": {
+    "components": [
+      {
+        "name": "EvaStatTile",
+        "args": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Key line, e.g. \"SYNC RATIO\"."
+          },
+          {
+            "name": "labelJp",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Secondary key text, smaller and muted."
+          },
+          {
+            "name": "value",
+            "type": "string | number",
+            "required": false,
+            "default": null,
+            "description": "The value, already formatted."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Small text after the value, e.g. \"%\"."
+          },
+          {
+            "name": "caption",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Small line under the value; \"\" keeps its height."
+          },
+          {
+            "name": "tone",
+            "type": "StatTone",
+            "required": false,
+            "default": "'default'",
+            "description": "Colours the value."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The tile."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "StatTone",
+        "definition": "'default' | 'ok' | 'warn' | 'alert'",
+        "description": "The colour of the value.",
+        "members": []
+      }
+    ],
+    "functions": []
+  },
   "stat": {
     "components": [],
     "services": [],
     "types": [],
+    "functions": []
+  },
+  "status-plate": {
+    "components": [
+      {
+        "name": "EvaStatusPlate",
+        "args": [
+          {
+            "name": "tone",
+            "type": "StatusTone",
+            "required": false,
+            "default": "'neutral'",
+            "description": "Colour and default word."
+          },
+          {
+            "name": "label",
+            "type": "string | null",
+            "required": false,
+            "default": "a word for the tone",
+            "description": "Main text; defaults to a word for the tone. null hides it."
+          },
+          {
+            "name": "labelJp",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Secondary text after the label, e.g. \"同期\"."
+          },
+          {
+            "name": "live",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "role=\"status\" with aria-live=\"polite\"; false for a static badge."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The plate."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "StatusTone",
+        "definition": "'neutral' | 'ok' | 'warn' | 'alert'",
+        "description": "The state a plate shows.",
+        "members": []
+      }
+    ],
     "functions": []
   },
   "switch": {
@@ -544,6 +2827,635 @@
     "services": [],
     "types": [],
     "functions": []
+  },
+  "sync-block": {
+    "components": [
+      {
+        "name": "EvaSyncBlock",
+        "args": [
+          {
+            "name": "model",
+            "type": "SyncModel",
+            "required": false,
+            "default": null,
+            "description": "A shared model. With it, the channels and the model options are ignored."
+          },
+          {
+            "name": "channels",
+            "type": "SyncChannel[]",
+            "required": false,
+            "default": null,
+            "description": "The channels of the part's own model, when no `model` is given."
+          },
+          {
+            "name": "scenario",
+            "type": "SyncScenario",
+            "required": false,
+            "default": "'locked'",
+            "description": "Where the channels are heading: `locked`, `drifting` or `lost`. A change starts a transition."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "default": "6000",
+            "description": "How long a scenario change takes, ms."
+          },
+          {
+            "name": "offsets",
+            "type": "Record<string, number>",
+            "required": false,
+            "default": null,
+            "description": "Exact offsets by channel id, degrees. Overrides scenario and noise."
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "required": false,
+            "default": "30",
+            "description": "Past it a channel is out; past half of it, drifting. Fixed when the model is made."
+          },
+          {
+            "name": "range",
+            "type": "number",
+            "required": false,
+            "default": "90",
+            "description": "The offset scales run from -range to +range. Fixed when the model is made."
+          },
+          {
+            "name": "frequency",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Reference frequency, Hz. Fixed when the model is made."
+          },
+          {
+            "name": "history",
+            "type": "number",
+            "required": false,
+            "default": "12",
+            "description": "Seconds of offset history kept. Fixed when the model is made."
+          },
+          {
+            "name": "paused",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Freeze on the current frame."
+          },
+          {
+            "name": "spread",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Scales how far the channels fan apart."
+          },
+          {
+            "name": "onStateChange",
+            "type": "(reading: SyncReading) => void",
+            "required": false,
+            "default": null,
+            "description": "Called when any channel state, or the worst one, changes."
+          },
+          {
+            "name": "title",
+            "type": "string | null",
+            "required": false,
+            "default": "'SYNCHRONIZATION'",
+            "description": "Title plate; null hides it."
+          },
+          {
+            "name": "titleJp",
+            "type": "string | null",
+            "required": false,
+            "default": "'同期'",
+            "description": "Second title; null hides it."
+          },
+          {
+            "name": "source",
+            "type": "string | null",
+            "required": false,
+            "default": "'KESTREL-04 · PHASE MONITOR'",
+            "description": "Shown beside the title; null hides it."
+          },
+          {
+            "name": "meta",
+            "type": "string | null",
+            "required": false,
+            "default": null,
+            "description": "Line under the source; defaults to channels, reference and limit; null hides it."
+          },
+          {
+            "name": "showHeader",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show the title row."
+          },
+          {
+            "name": "showStatus",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show the state plate in the header."
+          },
+          {
+            "name": "scopeAlarm",
+            "type": "string | null",
+            "required": false,
+            "default": "'OUT OF PHASE'",
+            "description": "The scope's alarm plate; null hides it."
+          },
+          {
+            "name": "scopeAlarmJp",
+            "type": "string | null",
+            "required": false,
+            "default": "'位相逸脱'",
+            "description": "Second line of the scope alarm plate; null hides it."
+          },
+          {
+            "name": "showReadouts",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show the four readout tiles."
+          },
+          {
+            "name": "showPlot",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show the phase plot."
+          },
+          {
+            "name": "showScope",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show the reference scope."
+          },
+          {
+            "name": "showStrips",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show the offset history."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The dashboard root."
+        }
+      }
+    ],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "sync-model": {
+    "components": [],
+    "services": [],
+    "types": [
+      {
+        "name": "ResolvedSyncChannel",
+        "definition": "Required<SyncChannel>",
+        "description": "A channel with every default filled in, as `model.channels` holds it.",
+        "members": []
+      },
+      {
+        "name": "SyncAlert",
+        "definition": "'standby' | 'contact' | 'critical' | 'berserk'",
+        "description": "A preset level for `syncPreset`.",
+        "members": []
+      },
+      {
+        "name": "SyncChannel",
+        "definition": null,
+        "description": "One line measured against the reference.",
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Unique key; `offsets` and `reading` use it."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "shown at the left of its row, e.g. \"LINK 03\""
+          },
+          {
+            "name": "frequency",
+            "type": "number",
+            "required": false,
+            "default": "the reference frequency",
+            "description": "Hz. Only changes the trace shape and the ms conversion."
+          },
+          {
+            "name": "amplitude",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "0 to 1 of the scope's half height."
+          },
+          {
+            "name": "phase",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": "Fixed offset from the reference in every scenario."
+          },
+          {
+            "name": "noise",
+            "type": "number",
+            "required": false,
+            "default": "1.2",
+            "description": "Jitter on the offset, degrees."
+          },
+          {
+            "name": "target",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": "Offset the channel eases to when drifting or lost."
+          },
+          {
+            "name": "drift",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": "Slip once lost, degrees per second."
+          }
+        ]
+      },
+      {
+        "name": "SyncFrame",
+        "definition": null,
+        "description": "one frame of the clock, handed to subscribers",
+        "members": [
+          {
+            "name": "t",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "seconds"
+          },
+          {
+            "name": "offsets",
+            "type": "number[]",
+            "required": true,
+            "default": null,
+            "description": "offsets by channel index, degrees in -180..180"
+          },
+          {
+            "name": "states",
+            "type": "SyncState[]",
+            "required": true,
+            "default": null,
+            "description": "State by channel index."
+          },
+          {
+            "name": "loss",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "0..1: how far into the \"lost\" scenario the channels are (tangles the scope)"
+          },
+          {
+            "name": "controlled",
+            "type": "boolean",
+            "required": true,
+            "default": null,
+            "description": "true when the offsets are controlled (no noise)"
+          },
+          {
+            "name": "history",
+            "type": "Float32Array[]",
+            "required": true,
+            "default": null,
+            "description": "per channel, oldest to newest, one sample every SYNC_STEP seconds"
+          }
+        ]
+      },
+      {
+        "name": "SyncModelOptions",
+        "definition": null,
+        "description": "How a model behaves. Angles are in degrees.",
+        "members": [
+          {
+            "name": "scenario",
+            "type": "SyncScenario",
+            "required": false,
+            "default": "'locked'",
+            "description": "Where the channels are heading: `locked`, `drifting` or `lost`. A change starts a transition."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "default": "6000",
+            "description": "How long a scenario change takes, ms."
+          },
+          {
+            "name": "offsets",
+            "type": "Record<string, number>",
+            "required": false,
+            "default": null,
+            "description": "Exact offsets by channel id, degrees. Overrides scenario and noise."
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "required": false,
+            "default": "30",
+            "description": "Past it a channel is out; past half of it, drifting. Fixed when the model is made."
+          },
+          {
+            "name": "range",
+            "type": "number",
+            "required": false,
+            "default": "90",
+            "description": "The offset scales run from -range to +range. Fixed when the model is made."
+          },
+          {
+            "name": "frequency",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Reference frequency, Hz. Fixed when the model is made."
+          },
+          {
+            "name": "history",
+            "type": "number",
+            "required": false,
+            "default": "12",
+            "description": "Seconds of offset history kept. Fixed when the model is made."
+          },
+          {
+            "name": "paused",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Freeze on the current frame."
+          },
+          {
+            "name": "spread",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Scales how far the channels fan apart."
+          },
+          {
+            "name": "onStateChange",
+            "type": "(reading: SyncReading) => void",
+            "required": false,
+            "default": null,
+            "description": "Called when any channel state, or the worst one, changes."
+          }
+        ]
+      },
+      {
+        "name": "SyncReading",
+        "definition": null,
+        "description": "The numbers behind the readouts and state colours.",
+        "members": [
+          {
+            "name": "ratio",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "0 to 100: the mean of max(0, cos offset) over the channels."
+          },
+          {
+            "name": "worst",
+            "type": "{ id: string; label: string; offset: number; ms: number }",
+            "required": true,
+            "default": null,
+            "description": "The channel furthest from the reference: id, label, offset in degrees and in ms."
+          },
+          {
+            "name": "drift",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "The fastest offset change over the last second, degrees per second."
+          },
+          {
+            "name": "fastest",
+            "type": "{ id: string; label: string }",
+            "required": true,
+            "default": null,
+            "description": "The channel that change belongs to."
+          },
+          {
+            "name": "out",
+            "type": "string[]",
+            "required": true,
+            "default": null,
+            "description": "Ids of the channels past the limit."
+          },
+          {
+            "name": "state",
+            "type": "SyncState",
+            "required": true,
+            "default": null,
+            "description": "The worst channel state."
+          },
+          {
+            "name": "states",
+            "type": "Record<string, SyncState>",
+            "required": true,
+            "default": null,
+            "description": "State by channel id."
+          },
+          {
+            "name": "offsets",
+            "type": "Record<string, number>",
+            "required": true,
+            "default": null,
+            "description": "Offset by channel id, degrees in -180 to 180."
+          }
+        ]
+      },
+      {
+        "name": "SyncScenario",
+        "definition": "'locked' | 'drifting' | 'lost'",
+        "description": "Where the channels head: in phase, apart, or slipping away.",
+        "members": []
+      },
+      {
+        "name": "SyncSourceArgs",
+        "definition": null,
+        "description": "What a part takes: a shared model, or channels and model options to run its own.",
+        "members": [
+          {
+            "name": "model",
+            "type": "SyncModel",
+            "required": false,
+            "default": null,
+            "description": "A shared model. With it, the channels and the model options are ignored."
+          },
+          {
+            "name": "channels",
+            "type": "SyncChannel[]",
+            "required": false,
+            "default": null,
+            "description": "The channels of the part's own model, when no `model` is given."
+          },
+          {
+            "name": "scenario",
+            "type": "SyncScenario",
+            "required": false,
+            "default": "'locked'",
+            "description": "Where the channels are heading: `locked`, `drifting` or `lost`. A change starts a transition."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "default": "6000",
+            "description": "How long a scenario change takes, ms."
+          },
+          {
+            "name": "offsets",
+            "type": "Record<string, number>",
+            "required": false,
+            "default": null,
+            "description": "Exact offsets by channel id, degrees. Overrides scenario and noise."
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "required": false,
+            "default": "30",
+            "description": "Past it a channel is out; past half of it, drifting. Fixed when the model is made."
+          },
+          {
+            "name": "range",
+            "type": "number",
+            "required": false,
+            "default": "90",
+            "description": "The offset scales run from -range to +range. Fixed when the model is made."
+          },
+          {
+            "name": "frequency",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Reference frequency, Hz. Fixed when the model is made."
+          },
+          {
+            "name": "history",
+            "type": "number",
+            "required": false,
+            "default": "12",
+            "description": "Seconds of offset history kept. Fixed when the model is made."
+          },
+          {
+            "name": "paused",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Freeze on the current frame."
+          },
+          {
+            "name": "spread",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Scales how far the channels fan apart."
+          },
+          {
+            "name": "onStateChange",
+            "type": "(reading: SyncReading) => void",
+            "required": false,
+            "default": null,
+            "description": "Called when any channel state, or the worst one, changes."
+          }
+        ]
+      },
+      {
+        "name": "SyncState",
+        "definition": "'lock' | 'drift' | 'out'",
+        "description": "A channel: within half the limit, past half of it, or past it.",
+        "members": []
+      }
+    ],
+    "functions": [
+      {
+        "name": "syncPreset",
+        "signature": "syncPreset(alert: SyncAlert): { channels: SyncChannel[]; scenario: SyncScenario; threshold: number; duration: number; }",
+        "description": "Channels, scenario and limit for an alert level, from all locked to all lost."
+      },
+      {
+        "name": "SYNC_STEP",
+        "signature": "const SYNC_STEP = 0.05",
+        "description": "The history sample period, in seconds."
+      }
+    ],
+    "classes": [
+      {
+        "name": "SyncModel",
+        "signature": "new SyncModel(channels: SyncChannel[], options?: SyncModelOptions, now?: () => number)",
+        "description": "Eases channel offsets between scenarios, or follows offsets you give it. Pass one to several instruments as `@model` and they run on one clock.",
+        "members": [
+          {
+            "name": "reading",
+            "type": "SyncReading",
+            "description": "live readings, refreshed a few times a second and on every state change"
+          },
+          {
+            "name": "channels",
+            "type": "ResolvedSyncChannel[]",
+            "description": "The channels with every default filled in."
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "description": "The limit, degrees."
+          },
+          {
+            "name": "range",
+            "type": "number",
+            "description": "The offset scale, plus and minus, degrees."
+          },
+          {
+            "name": "frequency",
+            "type": "number",
+            "description": "Reference frequency, Hz."
+          },
+          {
+            "name": "history",
+            "type": "number",
+            "description": "seconds of history"
+          },
+          {
+            "name": "update",
+            "type": "(options: SyncModelOptions) => void",
+            "description": "New options: a scenario change starts a transition from where the channels are now."
+          },
+          {
+            "name": "frame",
+            "type": "(force = false) => void",
+            "description": "Advances to the clock's time, draws one frame and refreshes the readings."
+          },
+          {
+            "name": "subscribe",
+            "type": "(fn: (frame: SyncFrame) => void) => (() => void)",
+            "description": "every frame; called at once with the latest frame if there is one"
+          },
+          {
+            "name": "observe",
+            "type": "(el: Element) => (() => void)",
+            "description": "run the clock only while at least one observed element is on screen"
+          }
+        ]
+      }
+    ]
   },
   "table": {
     "components": [],
@@ -786,6 +3698,317 @@
     "components": [],
     "services": [],
     "types": [],
+    "functions": []
+  },
+  "waveform": {
+    "components": [
+      {
+        "name": "EvaWaveform",
+        "args": [
+          {
+            "name": "phase",
+            "type": "number",
+            "required": false,
+            "default": "12",
+            "description": "Separation of the offset tube from the signal, -50 to +50."
+          },
+          {
+            "name": "tolerance",
+            "type": "number",
+            "required": false,
+            "default": "22",
+            "description": "|phase| above this paints the offset tube in its alert colour."
+          },
+          {
+            "name": "reference",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "One steady reference tube instead of signal and offset."
+          },
+          {
+            "name": "amplitude",
+            "type": "number",
+            "required": false,
+            "default": "0.36",
+            "description": "Share of the plot height, 0 to 0.5."
+          },
+          {
+            "name": "speed",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Time multiplier; 0 holds the wave still."
+          },
+          {
+            "name": "cycles",
+            "type": "number",
+            "required": false,
+            "default": "1.25",
+            "description": "Wavelengths across the plot."
+          },
+          {
+            "name": "paused",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Hold the current frame."
+          },
+          {
+            "name": "axis",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show the scale under the plot."
+          },
+          {
+            "name": "ticks",
+            "type": "WaveformTicks",
+            "required": false,
+            "default": "-5 to 5 by 1",
+            "description": "The scale under the plot."
+          },
+          {
+            "name": "grid",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show the crosses."
+          },
+          {
+            "name": "rails",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Show the two rails."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Heading over the plot, also part of the accessible name."
+          },
+          {
+            "name": "subtitle",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Line under the title."
+          },
+          {
+            "name": "readout",
+            "type": "boolean | WaveformReadout",
+            "required": false,
+            "default": "false",
+            "description": "A value box in the header; true shows the signed phase."
+          },
+          {
+            "name": "legend",
+            "type": "boolean | WaveformLegendItem[]",
+            "required": false,
+            "default": "false",
+            "description": "Items under the plot; true lists the visible tubes."
+          },
+          {
+            "name": "header",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "False hides the header even with a title or readout."
+          },
+          {
+            "name": "colors",
+            "type": "WaveformColors",
+            "required": false,
+            "default": null,
+            "description": "Colour overrides for this instance."
+          },
+          {
+            "name": "height",
+            "type": "number | string",
+            "required": false,
+            "default": null,
+            "description": "Plot height in px (or any CSS length)."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"<title>: live waveform\"",
+            "description": "Accessible name of the drawing."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The root, which fills its parent when bare."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "WaveformColors",
+        "definition": null,
+        "description": "Colour overrides; each also reads from a --wf-* property on the root.",
+        "members": [
+          {
+            "name": "background",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Plot background."
+          },
+          {
+            "name": "grid",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The crosses."
+          },
+          {
+            "name": "carrier",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The dim tube behind."
+          },
+          {
+            "name": "signal",
+            "type": "string | [string, string, string]",
+            "required": false,
+            "default": null,
+            "description": "The signal tube: one colour, or three across the tube."
+          },
+          {
+            "name": "offset",
+            "type": "string | [string, string]",
+            "required": false,
+            "default": null,
+            "description": "The offset tube: one colour, or [normal, out of tolerance]."
+          },
+          {
+            "name": "reference",
+            "type": "string | [string, string]",
+            "required": false,
+            "default": null,
+            "description": "The reference tube: one colour, or two across it."
+          },
+          {
+            "name": "rail",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The rails."
+          },
+          {
+            "name": "scale",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Scale ticks and numbers."
+          }
+        ]
+      },
+      {
+        "name": "WaveformLegendItem",
+        "definition": null,
+        "description": "One item under the plot.",
+        "members": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Text of the item."
+          },
+          {
+            "name": "tone",
+            "type": "WaveformTone",
+            "required": false,
+            "default": null,
+            "description": "Which tube the swatch borrows its colour from; default \"signal\"."
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Any CSS colour; wins over `tone`."
+          }
+        ]
+      },
+      {
+        "name": "WaveformReadout",
+        "definition": null,
+        "description": "The value box in the header.",
+        "members": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Small text over the value."
+          },
+          {
+            "name": "value",
+            "type": "string | number",
+            "required": false,
+            "default": null,
+            "description": "Defaults to the signed phase."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Small text after the value."
+          }
+        ]
+      },
+      {
+        "name": "WaveformTicks",
+        "definition": null,
+        "description": "The scale under the plot.",
+        "members": [
+          {
+            "name": "min",
+            "type": "number",
+            "required": false,
+            "default": "-5",
+            "description": "First tick."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": false,
+            "default": "5",
+            "description": "Last tick."
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "Distance between ticks."
+          },
+          {
+            "name": "format",
+            "type": "(n: number) => string",
+            "required": false,
+            "default": "signed, \"+3\"",
+            "description": "Writes a tick label."
+          }
+        ]
+      },
+      {
+        "name": "WaveformTone",
+        "definition": "'signal' | 'offset' | 'carrier' | 'reference'",
+        "description": "Which tube a legend swatch is coloured after.",
+        "members": []
+      }
+    ],
     "functions": []
   }
 }

@@ -86,10 +86,23 @@ function indexExports(pkg) {
 
 /** A parameter as a caller sees it: a destructured one has no name of its own. */
 const parameter = (p) =>
-  ts.isIdentifier(p.name) ? p.getText() : `input: ${p.type.getText()}`;
+  ts.isIdentifier(p.name)
+    ? p.getText()
+    : `input${p.initializer || p.questionToken ? '?' : ''}: ${p.type.getText()}`;
 
-const describe = (checker, symbol) =>
-  oneLine(ts.displayPartsToString(symbol.getDocumentationComment(checker)));
+/** Descriptions TypeScript ended early, at a bare `@name` it read as a JSDoc tag. */
+const cutOff = new Set();
+
+const describe = (checker, symbol) => {
+  for (const { name } of symbol.getJsDocTags(checker)) {
+    if (name === 'default') continue;
+    const owner = symbol.declarations[0].parent;
+    const type = ts.isInterfaceDeclaration(owner) || ts.isClassDeclaration(owner) ? owner.name.text : null;
+    const label = type && type !== 'Signature' ? `${type}.${symbol.getName()}` : symbol.getName();
+    cutOff.add(`the description of ${label} is cut off at "@${name}" (write it in backticks)`);
+  }
+  return oneLine(ts.displayPartsToString(symbol.getDocumentationComment(checker)));
+};
 
 const tag = (checker, symbol, name) => {
   const found = symbol.getJsDocTags(checker).find((t) => t.name === name);
@@ -135,18 +148,28 @@ function componentApi(checker, name, declaration) {
   };
 }
 
+/** A class a caller constructs: its constructor and public members. */
+function classApi(checker, name, declaration) {
+  const { description, members } = serviceApi(checker, name, declaration);
+  const built = declaration.members.find(ts.isConstructorDeclaration);
+  const parameters = (built?.parameters ?? []).map((p) => `${p.name.getText()}${p.initializer || p.questionToken ? '?' : ''}: ${p.type.getText()}`);
+  return { name, signature: oneLine(`new ${name}(${parameters.join(', ')})`), description, members };
+}
+
 /** The public methods and tracked state of a service class. */
 function serviceApi(checker, name, declaration) {
   const list = [];
   for (const member of declaration.members) {
-    if (!member.name || ts.isConstructorDeclaration(member)) continue;
+    if (!member.name || ts.isConstructorDeclaration(member) || ts.isPrivateIdentifier(member.name)) continue;
     const hidden = ts.getCombinedModifierFlags(member) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected);
     if (hidden) continue;
     const symbol = checker.getSymbolAtLocation(member.name);
     const fn = member.initializer && ts.isArrowFunction(member.initializer) ? member.initializer : null;
     const signature = fn
       ? `(${fn.parameters.map(parameter).join(', ')}) => ${fn.type?.getText() ?? 'void'}`
-      : (member.type?.getText() ?? '');
+      : ts.isMethodDeclaration(member)
+        ? `(${member.parameters.map(parameter).join(', ')}) => ${member.type?.getText() ?? 'void'}`
+        : (member.type?.getText() ?? checker.typeToString(checker.getTypeOfSymbolAtLocation(symbol, declaration)));
     list.push({
       name: member.name.getText(),
       type: oneLine(signature),
@@ -157,6 +180,7 @@ function serviceApi(checker, name, declaration) {
 }
 
 function packageApi(content) {
+  cutOff.clear();
   const api = { components: [], services: [], types: [], functions: [] };
   if (!content.sources.length) return api;
   const src = join(ROOT, 'packages', content.package, 'src');
@@ -171,7 +195,8 @@ function packageApi(content) {
     const declaration = symbol.declarations[0];
     if (ts.isClassDeclaration(declaration)) {
       if (from.startsWith('services/')) api.services.push(serviceApi(checker, name, declaration));
-      else api.components.push(componentApi(checker, name, declaration));
+      else if (declaration.heritageClauses) api.components.push(componentApi(checker, name, declaration));
+      else (api.classes ??= []).push(classApi(checker, name, declaration));
     } else if (ts.isFunctionDeclaration(declaration)) {
       const parameters = declaration.parameters.map(parameter).join(', ');
       api.functions.push({
@@ -197,7 +222,14 @@ function packageApi(content) {
     } else if (ts.isVariableDeclaration(declaration)) {
       api.functions.push({
         name,
-        signature: oneLine(`const ${name} = ${declaration.initializer.getText()}`),
+        // a computed value reads better as its type than as its expression
+        signature: oneLine(
+          declaration.type
+            ? `const ${name}: ${declaration.type.getText()}`
+            : ts.isBinaryExpression(declaration.initializer) || ts.isPropertyAccessExpression(declaration.initializer)
+              ? `const ${name}: ${checker.typeToString(checker.getTypeOfSymbolAtLocation(symbol, declaration))}`
+              : `const ${name} = ${declaration.initializer.getText()}`,
+        ),
         description: describe(checker, symbol),
       });
     } else {
@@ -236,11 +268,23 @@ function undescribed(slug, api) {
     need(service, `service ${service.name}`);
     for (const member of service.members) need(member, `service member "${member.name}"`);
   }
+  for (const entry of api.classes ?? []) {
+    need(entry, `class ${entry.name}`);
+    for (const member of entry.members) need(member, `member "${entry.name}.${member.name}"`);
+  }
   for (const type of api.types) {
     need(type, `type ${type.name}`);
     for (const member of type.members) need(member, `member "${type.name}.${member.name}"`);
   }
   for (const fn of api.functions) need(fn, `function ${fn.name}`);
+  // a type the generator could not resolve comes out as `any`
+  const typed = (text, what) => {
+    if (/\bany\b/.test(text)) problems.push(`${slug}: ${what} is documented as any`);
+  };
+  for (const fn of api.functions) typed(fn.signature, fn.name);
+  for (const component of api.components) for (const arg of component.args) typed(arg.type, `@${arg.name}`);
+  for (const owner of [...api.services, ...(api.classes ?? []), ...api.types])
+    for (const member of owner.members) typed(member.type, `${owner.name}.${member.name}`);
   return problems;
 }
 
@@ -295,6 +339,10 @@ function apiMarkdown(page) {
     out.push(`### \`${s.key}\` service (\`${s.name}\`)`, s.description);
     out.push(bullets(s.members.map((m) => `\`${m.name}\` (\`${m.type}\`): ${m.description}`)));
   }
+  for (const c of page.api.classes ?? []) {
+    out.push(`### Class \`${c.name}\``, c.description, fence(c.signature, 'ts'));
+    out.push(bullets(c.members.map((m) => `\`${m.name}\` (\`${m.type}\`): ${m.description}`)));
+  }
   if (page.api.types.length) out.push('### Exported types');
   for (const t of page.api.types) {
     out.push(`#### \`${t.name}\``, t.description);
@@ -345,7 +393,7 @@ const llms = (pages) =>
 
 // ---- commands ---------------------------------------------------------------
 
-const pages = contents().map((content) => ({ ...content, api: packageApi(content) }));
+const pages = contents().map((content) => ({ ...content, api: packageApi(content), cutOff: [...cutOff] }));
 
 const outputs = new Map([
   [GENERATED, JSON.stringify(Object.fromEntries(pages.map((p) => [p.slug, p.api])), null, 2) + '\n'],
@@ -379,7 +427,7 @@ if (command === 'write') {
   console.log(`docs: built llms.txt and ${pages.length} markdown files`);
 } else if (command === 'check') {
   for (const item of withoutPage(pages)) console.log(`no page yet: ${item}`);
-  const problems = pages.flatMap((p) => undescribed(p.slug, p.api));
+  const problems = pages.flatMap((p) => [...undescribed(p.slug, p.api), ...p.cutOff.map((what) => `${p.slug}: ${what}`)]);
   for (const [file, text] of outputs) {
     if (!existsSync(join(ROOT, file)) || read(file) !== text)
       problems.push(`stale: ${file} (run pnpm docs:write)`);

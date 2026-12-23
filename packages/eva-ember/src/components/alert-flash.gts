@@ -3,30 +3,62 @@ import { modifier } from 'ember-modifier';
 import type { TOC } from '@ember/component/template-only';
 import { styleVars, type StyleVar } from '../style-vars.ts';
 
+/** Which of the three alarm cards. */
 export type AlertFlashVariant = 'emergency' | 'danger' | 'alert';
 
 interface Signature {
   Args: {
+    /**
+     * Which alarm card: the hex-plate emergency, the red danger or the amber alert.
+     * @default 'emergency'
+     */
     variant?: AlertFlashVariant;
-    /** Shown or not; a change to true restarts the card. */
+    /**
+     * Shown or not; a change to true restarts the card.
+     * @default true
+     */
     open?: boolean;
-    /** The big word; defaults to the variant name in capitals. */
+    /**
+     * The big word; defaults to the variant name in capitals.
+     * @default 'EMERGENCY', 'DANGER' or 'ALERT', by variant
+     */
     word?: string;
-    /** The kanji on the plates. */
+    /**
+     * The kanji on the plates.
+     * @default '非常事態', '危険' or '警報', by variant
+     */
     jp?: string;
-    /** The danger corner tags and the alert caution bar. */
+    /**
+     * The danger corner tags and the alert caution bar.
+     * @default 'EMERGENCY', 'ALERT' or 'CAUTION', by variant
+     */
     tag?: string;
-    /** Word lengths scrolled per second; 0 holds the word still. */
+    /**
+     * Word lengths scrolled per second; 0 holds the word still.
+     * @default 0.55, 0.18 or 0.3, by variant
+     */
     speed?: number;
+    /**
+     * One still word in the middle, or the word scrolling across the band.
+     * @default 'marquee'
+     */
     align?: 'marquee' | 'center';
-    /** Blinks per second, at most 3. */
+    /**
+     * Blinks per second, held between 0.2 and 3.
+     * @default 2, 2 or 1, by variant
+     */
     rate?: number;
-    /** `onDone` is called after this many ms. */
+    /** `onDone` is called after this many ms. 0 or omitted: the card stays. */
     duration?: number;
+    /** Called when `@duration` ends, and on Escape when the card is full screen. Set `@open` to false in it. */
     onDone?: () => void;
-    /** Draw inside the parent box instead of over the whole screen. */
+    /**
+     * Draw inside the parent box instead of over the whole screen.
+     * @default false
+     */
     contained?: boolean;
   };
+  /** The card, `role="alert"`, named by the word and the kanji. */
   Element: HTMLDivElement;
 }
 

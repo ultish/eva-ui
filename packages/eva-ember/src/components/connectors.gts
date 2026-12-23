@@ -18,33 +18,64 @@ import {
   connectorsPreset,
 } from '../connectors-wall.ts';
 
+/** One bar per connector, or a plug and a socket. */
 export type ConnectorsVariant = 'slab' | 'coupling';
+/** How much text the wall prints. */
 export type ConnectorsLabels = 'all' | 'codes' | 'none';
 
 interface Signature {
   Args: {
     /** Ids of the seated connectors. Uncontrolled when omitted. */
     value?: readonly string[];
-    /** Seated ids when uncontrolled; the critical level when omitted. */
+    /**
+     * Seated ids when uncontrolled; the critical level when omitted.
+     * @default connectorsPreset('critical')
+     */
     defaultValue?: readonly string[];
+    /** Called with the new seated ids after a click. */
     onValueChange?: (ids: string[]) => void;
-    /** Change it to replay the sweep. */
+    /**
+     * Change it to replay the sweep.
+     * @default 0
+     */
     sweepKey?: string | number;
-    /** Also play the sweep once on mount. */
+    /**
+     * Also play the sweep once on mount.
+     * @default false
+     */
     sweepOnMount?: boolean;
-    /** Let a click seat or sever a single connector. */
+    /**
+     * Let a click seat or sever a single connector.
+     * @default true
+     */
     interactive?: boolean;
-    /** `coupling` splits each bar into a plug and a socket. */
+    /**
+     * `coupling` splits each bar into a plug and a socket.
+     * @default 'slab'
+     */
     variant?: ConnectorsVariant;
-    /** The amber wiring behind the wall. */
+    /**
+     * The amber wiring behind the wall.
+     * @default true
+     */
     traces?: boolean;
-    /** The BORDER-LINE plate across column c. */
+    /**
+     * The BORDER-LINE plate across column c.
+     * @default true
+     */
     borderLine?: boolean;
-    /** The red ABSOLUTE-LINE leads and feeder, with their captions. */
+    /**
+     * The red ABSOLUTE-LINE leads and feeder, with their captions.
+     * @default true
+     */
     absoluteLines?: boolean;
-    /** Which text to print: everything, only the row numbers and codes, or none. */
+    /**
+     * Which text to print: everything, only the row numbers and codes, or none.
+     * @default 'all'
+     */
     labels?: ConnectorsLabels;
   };
+  /** The scrolling wrapper, a focusable group named "Connector wall". */
   Element: HTMLDivElement;
 }
 

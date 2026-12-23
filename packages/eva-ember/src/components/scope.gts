@@ -45,18 +45,53 @@ const SCALE = [0, 2, 4, 6, 8].map((i) => ({
 
 interface Signature {
   Args: SyncSourceArgs & {
-    /** Caption at the top left; null or "" hides it. */
+    /**
+     * Caption at the top left; null or "" hides it.
+     * @default 'REFERENCE SCOPE'
+     */
     caption?: string | null;
+    /**
+     * Second part of the caption; null hides it.
+     * @default '基準波形'
+     */
     captionJp?: string | null;
+    /**
+     * Text at the top right; null hides it.
+     * @default 'REF PHASE °'
+     */
     unit?: string | null;
+    /**
+     * Draw the reference wave.
+     * @default true
+     */
     showReference?: boolean;
+    /**
+     * Draw the grid.
+     * @default true
+     */
     showGrid?: boolean;
+    /**
+     * Number the phase axis.
+     * @default true
+     */
     showScale?: boolean;
-    /** Plate shown while any channel is past the limit; null or "" hides it. */
+    /**
+     * Plate shown while any channel is past the limit; null or "" hides it.
+     * @default 'OUT OF PHASE'
+     */
     alarm?: string | null;
+    /**
+     * Second line of the alarm plate.
+     * @default '位相逸脱'
+     */
     alarmJp?: string | null;
+    /**
+     * Accessible name of the drawing.
+     * @default "<caption>: N channels against a reference"
+     */
     ariaLabel?: string;
   };
+  /** The SVG, an image with a summary as its name. */
   Element: SVGSVGElement;
 }
 

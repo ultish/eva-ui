@@ -244,6 +244,92 @@ module('Acceptance | component docs', function (hooks) {
     );
   });
 
+  const INSTRUMENTS = [
+    'alert-flash',
+    'emergency-hex',
+    'emergency',
+    'connectors',
+    'countdown',
+    'level-bars',
+    'stat-tile',
+    'status-plate',
+    'area-chart',
+    'bar-chart',
+    'line-chart',
+    'hex-field',
+    'waveform',
+    'phase-plot',
+    'scope',
+    'offset-strips',
+    'sync-block',
+  ];
+
+  for (const slug of INSTRUMENTS) {
+    test(`the ${slug} specimen links to a complete detail page`, async function (assert) {
+      await visit('/instruments');
+      await click(`[data-component="${slug}"] a[data-doc-link]`);
+      assert.strictEqual(currentURL(), `/components/${slug}`);
+      assert.deepEqual(sections(), SECTIONS);
+      assert.true(findAll('[data-example-preview]').length > 0);
+    });
+  }
+
+  test('the sidebar lists the instrument, chart and sync model pages under Instruments', async function (assert) {
+    await visit('/components');
+    for (const slug of [...INSTRUMENTS, 'sync-model']) {
+      assert
+        .dom(`[data-docs-group="Instruments"] a[href="/components/${slug}"]`)
+        .exists(slug);
+    }
+  });
+
+  test('the gallery links the sync model page, where one model drives several instruments', async function (assert) {
+    await visit('/instruments');
+    await click('a[href="/components/sync-model"]');
+    assert
+      .dom('[data-docs-group="Instruments"] a[aria-current="page"]')
+      .exists();
+    assert.dom('[data-api="scenario"]').exists();
+    const shared = '[data-example="sync-model-shared"] [data-example-preview]';
+    for (const part of [
+      '.eu-sync-phase',
+      '.eu-sync-scope',
+      '.eu-sync-strips',
+      '.eu-sync-ro',
+      '.eu-sync-plate',
+    ]) {
+      assert.dom(`${shared} ${part}`).exists(part);
+    }
+  });
+
+  for (const [slug, mark] of [
+    ['area-chart', '.eu-ac-line'],
+    ['bar-chart', '.eu-bc-bar, .eu-bc-step'],
+    ['line-chart', '.eu-lc-line'],
+  ]) {
+    test(`the ${slug} page shows data changing over time`, async function (assert) {
+      await visit(`/components/${slug}`);
+      await click(tab('Data changing over time'));
+      const live = `[data-example="${slug}-live"] [data-example-preview]`;
+      const drawn = () =>
+        findAll(`${live} :is(${mark})`)
+          .map((el) => el.getAttribute('d') ?? el.getAttribute('style'))
+          .join('|');
+      await waitUntil(() => drawn());
+      const first = drawn();
+      await waitUntil(() => drawn() !== first, { timeout: 4000 });
+      assert.notStrictEqual(drawn(), first);
+    });
+  }
+
+  test('the waveform example shows a readout with its own label, value and unit', async function (assert) {
+    await visit('/components/waveform');
+    const live = '[data-example="waveform-live"] [data-example-preview]';
+    assert.dom(live).includesText('PHASE ERROR');
+    assert.dom(live).includesText('deg');
+    assert.dom(`${live} canvas`).exists({ count: 1 });
+  });
+
   test('the theme service page is linked from the overview', async function (assert) {
     await visit('/');
     await click('a[href="/components/theme"]');

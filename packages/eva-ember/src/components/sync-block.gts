@@ -24,23 +24,65 @@ const PLATE: Record<
 
 interface Signature {
   Args: SyncSourceArgs & {
-    /** Title plate; null hides it. */
+    /**
+     * Title plate; null hides it.
+     * @default 'SYNCHRONIZATION'
+     */
     title?: string | null;
+    /**
+     * Second title; null hides it.
+     * @default '同期'
+     */
     titleJp?: string | null;
-    /** Shown beside the title; null hides it. */
+    /**
+     * Shown beside the title; null hides it.
+     * @default 'KESTREL-04 · PHASE MONITOR'
+     */
     source?: string | null;
     /** Line under the source; defaults to channels, reference and limit; null hides it. */
     meta?: string | null;
+    /**
+     * Show the title row.
+     * @default true
+     */
     showHeader?: boolean;
+    /**
+     * Show the state plate in the header.
+     * @default true
+     */
     showStatus?: boolean;
-    /** The scope's alarm plate; null hides it. */
+    /**
+     * The scope's alarm plate; null hides it.
+     * @default 'OUT OF PHASE'
+     */
     scopeAlarm?: string | null;
+    /**
+     * Second line of the scope alarm plate; null hides it.
+     * @default '位相逸脱'
+     */
     scopeAlarmJp?: string | null;
+    /**
+     * Show the four readout tiles.
+     * @default true
+     */
     showReadouts?: boolean;
+    /**
+     * Show the phase plot.
+     * @default true
+     */
     showPlot?: boolean;
+    /**
+     * Show the reference scope.
+     * @default true
+     */
     showScope?: boolean;
+    /**
+     * Show the offset history.
+     * @default true
+     */
     showStrips?: boolean;
   };
+  /** The dashboard root. */
   Element: HTMLDivElement;
 }
 

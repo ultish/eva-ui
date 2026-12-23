@@ -1,0 +1,55 @@
+{
+  "slug": "status-plate",
+  "title": "Status plate",
+  "package": "eva-ember",
+  "specimens": ["status-plate"],
+  "sources": ["components/status-plate.gts"],
+  "summary": "A bordered state word: standby, nominal, warning or alert.",
+  "purpose": [
+    "Use it for the one state of a panel. It is a live region by default.",
+    "For a count or number use `EvaStatTile`."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaStatusPlate } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "status-plate-tones",
+      "title": "Tones",
+      "text": "Set `@live={{false}}` on plates that never change. To feed it live state, bind `@tone` and `@label` to tracked values."
+    }
+  ],
+  "accessibility": [
+    "By default `role=\"status\"` with `aria-live=\"polite\"`: a change of label is announced. Use one live plate per panel.",
+    "The label says the state, so colour is not the only signal. `@label={{null}}` hides it; only do that if other text says the same.",
+    "It does not animate, so there is nothing to change under reduced motion."
+  ],
+  "themes": [
+    "Original: a framed plate by tone.",
+    "Modern: a hairline frame with small upper-case text.",
+    "Mono: greys, with alert in white."
+  ],
+  "related": [
+    {
+      "slug": "stat-tile",
+      "name": "Stat tile",
+      "note": "`EvaStatTile`: one labelled readout."
+    },
+    {
+      "slug": "sync-block",
+      "name": "Sync block",
+      "note": "`EvaSyncBlock`: the whole dashboard."
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+# Area chart
+
+Filled series over an ordered x axis. Package: `eva-ember`.
+
+## When to use it
+
+Use it for volume over time, stacked parts (`@stacked`) or shares of a total (`@expanded`).
+
+Data is an array of rows (`ChartDatum`): one field, named by `@xKey`, holds the x label and each `ChartSeries.key` names a number field. The y axis starts at 0; a missing or non-numeric value draws as 0.
+
+To feed live data assign a new array to a tracked property (do not push into the old one), and drop old rows yourself.
+
+## Install and setup
+
+From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:
+
+```
+@import "tailwindcss";
+
+@plugin "daisyui";
+
+@import "eva-daisyui";
+
+/* relative to this CSS file */
+@source "../../node_modules/eva-ember/dist";
+```
+
+Set the theme on `<html>` or any container. Without it the Eva colours are not defined:
+
+```
+<html data-theme="eva-original">
+```
+
+Import it in a template:
+
+```
+import { EvaAreaChart } from 'eva-ember';
+```
+
+## Examples
+
+### Stacked series
+
+`@series` order is stacking order, bottom first.
+
+```gts
+import { EvaAreaChart, type ChartDatum, type ChartSeries } from 'eva-ember';
+
+const data: ChartDatum[] = [
+  { month: 'JAN', sync: 186, field: 80 },
+  { month: 'FEB', sync: 305, field: 200 },
+  { month: 'MAR', sync: 237, field: 120 },
+];
+const series: ChartSeries[] = [
+  { key: 'sync', label: 'SYNC', tone: 'amber' },
+  { key: 'field', label: 'FIELD', tone: 'red' },
+];
+
+<template>
+  <EvaAreaChart
+    @data={{data}}
+    @xKey="month"
+    @series={{series}}
+    @stacked={{true}}
+    @legend={{true}}
+    @title="Field output"
+  />
+</template>
+```
+
+### Data changing over time
+
+A row a second, keeping the last twelve.
+
+```gts
+import type Owner from '@ember/owner';
+import { registerDestructor } from '@ember/destroyable';
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { EvaAreaChart, type ChartDatum, type ChartSeries } from 'eva-ember';
+
+const series: ChartSeries[] = [{ key: 'load', label: 'LOAD', tone: 'mint' }];
+
+const row = (t: number): ChartDatum => ({
+  t: `T+${t}`,
+  load: 50 + Math.round(40 * Math.sin(t / 2)),
+});
+
+export default class extends Component {
+  @tracked rows = Array.from({ length: 12 }, (_, t) => row(t));
+  next = 12;
+
+  constructor(owner: Owner, args: object) {
+    super(owner, args);
+    const timer = window.setInterval(this.tick, 1000);
+    registerDestructor(this, () => window.clearInterval(timer));
+  }
+
+  // a new array each time: keep the last 12 rows
+  tick = () => (this.rows = [...this.rows.slice(1), row(this.next++)]);
+
+  <template>
+    <EvaAreaChart
+      @data={{this.rows}}
+      @xKey="t"
+      @series={{series}}
+      @axes={{true}}
+      @title="Relay load"
+    />
+  </template>
+}
+```
+
+## API
+
+### `<EvaAreaChart>` arguments
+
+- `@data` (`ChartDatum[]`, required): Rows in x order. Each row has the x field and one number per series key.
+- `@xKey` (`string`, required): The field of each row that holds the x label.
+- `@series` (`ChartSeries[]`, required): The fields to draw, with their legend names and tones.
+- `@curve` (`ChartCurve`, optional, default `'natural'`): How the points are joined.
+- `@stacked` (`boolean`, optional, default `false`): Stack the areas on top of each other.
+- `@expanded` (`boolean`, optional, default `false`): Stack and scale to 100% at every x.
+- `@axes` (`boolean`, optional, default `false`): Show y ticks; x labels always show.
+- `@legend` (`boolean`, optional, default `false`): Show the series names under the plot.
+- `@height` (`number`, optional, default `220`): Plot height in px.
+- `@title` (`string`, optional): Heading of the card, and the accessible name of the chart.
+- `@titleJp` (`string`, optional): Secondary heading beside the title; needs `@title`.
+- `@description` (`string`, optional): Line under the title.
+- `@footer` (`string`, optional): Main line under the plot.
+- `@footerNote` (`string`, optional): Muted line under the footer.
+- `@ranges` (`ChartRange[]`, optional): Buttons that keep the last `points` rows. The first one starts pressed.
+- `@formatX` (`(v: number | string) => string`, optional, default `String`): Writes an x label.
+- `@formatY` (`(v: number) => string`, optional, default `1234 as "1.2k", else rounded`): Writes a value in ticks and the tooltip.
+
+Blocks: none.
+
+`...attributes` goes to an `HTMLDivElement`: The chart card.
+
+### Exported types
+
+#### `ChartCurve`
+
+How points are joined: smooth (never overshoots), straight or stepped.
+
+```ts
+type ChartCurve = 'natural' | 'linear' | 'step';
+```
+
+#### `ChartDatum`
+
+One row: the x field and a number per series key. A missing or non-numeric value draws as 0.
+
+```ts
+type ChartDatum = Record<string, number | string>;
+```
+
+#### `ChartRange`
+
+A button that narrows the chart to the newest rows.
+
+- `label` (`string`, required): Text on the button.
+- `points` (`number`, required): How many rows from the end to keep.
+
+#### `ChartSeries`
+
+Series colours come from tones, so each theme keeps to its own palette.
+
+- `key` (`string`, required): The field of each row that holds this series’ values.
+- `label` (`string`, required): Name in the legend and tooltip.
+- `tone` (`ChartTone`, optional, default `the next of the chart’s own tones`): Colour of the series or readout value.
+
+#### `ChartStatus`
+
+A readout in the card head.
+
+- `label` (`string`, required): What is read, e.g. "SOURCE".
+- `value` (`string`, required): Its value, already formatted.
+- `tone` (`'amber' | 'red' | 'mint'`, optional, default `'amber'`): Colour of the series or readout value.
+
+#### `ChartTone`
+
+A series colour, resolved by the theme.
+
+```ts
+type ChartTone = 'amber' | 'red' | 'blue' | 'mint' | 'grey';
+```
+
+## Accessibility and keyboard
+
+- The SVG is an image named by `@title`. The values are not read out: give the same numbers in text or a table if they matter.
+- The hover tooltip is pointer only; the chart takes no keyboard focus.
+- `@ranges` buttons are real buttons with `aria-pressed`.
+- It does not animate, so reduced motion changes nothing; new data redraws at once.
+
+## Themes
+
+- Original: tinted areas with bright lines.
+- Modern: thinner lines on a hairline grid.
+- Mono: greys; tell series apart by the legend and order.
+
+## Related
+
+- [Line chart](line-chart.md): `EvaLineChart`: traces against a limit.
+- [Bar chart](bar-chart.md): `EvaBarChart`: stacked columns with alarm levels.

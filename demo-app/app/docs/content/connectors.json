@@ -1,0 +1,66 @@
+{
+  "slug": "connectors",
+  "title": "Connectors",
+  "package": "eva-ember",
+  "specimens": ["connectors"],
+  "sources": [
+    "components/connectors.gts",
+    "connectors-wall.ts",
+    "connectors-autoplay.ts"
+  ],
+  "summary": "The nerve-connector wall: fixed bars that are seated or severed.",
+  "purpose": [
+    "Use it to show which of a fixed set of links are up. The wall’s layout and ids are fixed: `CONNECTORS_ORDER` lists them.",
+    "Data is the array of seated ids. Pass it as `@value` and handle `@onValueChange`, or leave both out and it keeps its own state. To feed live data, assign a new array.",
+    "`connectorsPreset(level)` returns the ids for `standby`, `contact`, `critical` and `berserk`. `ConnectorsAutoplay` severs and reseats a set in a loop."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaConnectors, ConnectorsAutoplay, connectorsPreset } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "connectors-levels",
+      "title": "Presets and sweep",
+      "text": "Change `@sweepKey` to replay the sweep."
+    },
+    {
+      "file": "connectors-autoplay",
+      "title": "Autoplay",
+      "text": "Pass `autoplay.seated` as `@value`. It starts stopped here."
+    }
+  ],
+  "accessibility": [
+    "The wrapper is a focusable group named \"Connector wall\"; arrow keys scroll it when it is wider than the screen, and a mouse can drag it.",
+    "Each bar is a toggle button named by its code and \"seated\" or \"severed\". With `@interactive={{false}}` they are disabled.",
+    "The wall printing is hidden from assistive technology, and changes are not announced.",
+    "Flashing: the sweep plays once, about 2.7 seconds, column by column. A changed bar blinks once. Autoplay changes one bar every 60 ms (`stepMs`), a travelling change, not a blinking area.",
+    "With reduced motion there is no sweep, blink or latch animation, and autoplay does not run."
+  ],
+  "themes": [
+    "Original: amber wiring with red absolute lines.",
+    "Modern and Mono: the same single drawing in their palettes."
+  ],
+  "related": [
+    {
+      "slug": "level-bars",
+      "name": "Level bars",
+      "note": "`EvaLevelBars`: several columns against a safety line."
+    },
+    {
+      "slug": "status-plate",
+      "name": "Status plate",
+      "note": "`EvaStatusPlate`: a state in words."
+    }
+  ]
+}

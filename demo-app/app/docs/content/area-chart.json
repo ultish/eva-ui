@@ -1,0 +1,62 @@
+{
+  "slug": "area-chart",
+  "title": "Area chart",
+  "package": "eva-ember",
+  "specimens": ["area-chart"],
+  "sources": ["components/area-chart.gts", "chart.ts"],
+  "summary": "Filled series over an ordered x axis.",
+  "purpose": [
+    "Use it for volume over time, stacked parts (`@stacked`) or shares of a total (`@expanded`).",
+    "Data is an array of rows (`ChartDatum`): one field, named by `@xKey`, holds the x label and each `ChartSeries.key` names a number field. The y axis starts at 0; a missing or non-numeric value draws as 0.",
+    "To feed live data assign a new array to a tracked property (do not push into the old one), and drop old rows yourself."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaAreaChart } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "area-chart-basic",
+      "title": "Stacked series",
+      "text": "`@series` order is stacking order, bottom first."
+    },
+    {
+      "file": "area-chart-live",
+      "title": "Data changing over time",
+      "text": "A row a second, keeping the last twelve."
+    }
+  ],
+  "accessibility": [
+    "The SVG is an image named by `@title`. The values are not read out: give the same numbers in text or a table if they matter.",
+    "The hover tooltip is pointer only; the chart takes no keyboard focus.",
+    "`@ranges` buttons are real buttons with `aria-pressed`.",
+    "It does not animate, so reduced motion changes nothing; new data redraws at once."
+  ],
+  "themes": [
+    "Original: tinted areas with bright lines.",
+    "Modern: thinner lines on a hairline grid.",
+    "Mono: greys; tell series apart by the legend and order."
+  ],
+  "related": [
+    {
+      "slug": "line-chart",
+      "name": "Line chart",
+      "note": "`EvaLineChart`: traces against a limit."
+    },
+    {
+      "slug": "bar-chart",
+      "name": "Bar chart",
+      "note": "`EvaBarChart`: stacked columns with alarm levels."
+    }
+  ]
+}

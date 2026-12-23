@@ -10,6 +10,7 @@ import puppeteer from 'puppeteer-core';
 // pages that have their scroll position checked; every other one is found by
 // walking the galleries
 const PAGES = { button: ['actions', 'eva-daisyui'], meter: ['instruments', 'eva-ember'], toast: ['feedback', 'eva-ember'] };
+const INSTRUMENTS = ['alert-flash', 'emergency-hex', 'emergency', 'connectors', 'countdown', 'level-bars', 'stat-tile', 'status-plate', 'area-chart', 'bar-chart', 'line-chart', 'hex-field', 'waveform', 'phase-plot', 'scope', 'offset-strips', 'sync-block'];
 const GALLERIES = ['actions', 'forms', 'feedback', 'data', 'navigation'];
 const CONTENT = 'demo-app/app/docs/content';
 const THEMES = ['eva-original', 'eva-modern', 'eva-mono'];
@@ -85,10 +86,20 @@ try {
   expect((await page.$('a[href="/components/theme"]')) !== null, 'overview links the theme service page');
   found.set('theme', ['', null]);
 
+  // the instrument and chart specimens: the other addons' widgets have no page
+  await page.goto(`${base}/instruments`, { waitUntil: 'networkidle0' });
+  for (const name of INSTRUMENTS) {
+    const href = await page.$eval(`[data-component="${name}"]`, (el) => el.querySelector('a[data-doc-link]')?.getAttribute('href') ?? null);
+    expect(href === `/components/${name}`, `instruments: ${name} links to its detail page`);
+    found.set(name, ['instruments', name]);
+  }
+  expect((await page.$('a[href="/components/sync-model"]')) !== null, 'instruments links the sync model page');
+  found.set('sync-model', ['instruments', null]);
+
   for (const [slug, [gallery, specimen]] of found) {
     await page.setViewport({ width: 1440, height: 900 });
     await page.goto(`${base}/${gallery}`, { waitUntil: 'networkidle0' });
-    const link = specimen ? `[data-component="${specimen}"] a[data-doc-link]` : 'a[href="/components/theme"]';
+    const link = specimen ? `[data-component="${specimen}"] a[data-doc-link]` : `a[href="/components/${slug}"]`;
     const linked = (await page.$(link)) !== null && (await tabTo(page, link));
     expect(linked, `${slug}: gallery link is reached with Tab`);
     if (linked) await page.keyboard.press('Enter');

@@ -1,0 +1,66 @@
+{
+  "slug": "emergency",
+  "title": "Emergency and its trigger",
+  "package": "eva-ember",
+  "specimens": ["emergency"],
+  "sources": [
+    "components/emergency.gts",
+    "components/emergency-trigger.gts",
+    "emergency-wall.ts"
+  ],
+  "summary": "A full-viewport alarm dialog: a wall of hex tiles with a message and ACKNOWLEDGE.",
+  "purpose": [
+    "Use it for the one event nothing else may cover. `EvaEmergency` is controlled by `@open`; `EvaEmergencyTrigger` is a button that owns that state for you.",
+    "For a question with two answers use `EvaAlertDialog`."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaEmergency, EvaEmergencyTrigger } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "emergency-open",
+      "title": "Controlled",
+      "text": "Keep the state and close it from `@onOpenChange`."
+    },
+    {
+      "file": "emergency-trigger",
+      "title": "Trigger",
+      "text": "`@emergency` carries the takeover options. The button takes your classes."
+    }
+  ],
+  "accessibility": [
+    "A modal `<dialog role=\"alertdialog\">`, labelled by `@label` and described by `@message`.",
+    "ACKNOWLEDGE is the only control: Tab keeps focus on it, Enter presses it, Escape closes. Focus returns to what had it before.",
+    "With `@dismissible={{false}}` there is no button and Escape does nothing: your code must close it.",
+    "Flashing: after the wall has filled, `@pulse` sets what it does. `strobe` (default) darkens twice a second, `blink` once a second, `breathe` dims slowly over four seconds, `steady` holds. The rates come from `--eu-beat` (500ms). Nothing clamps a shorter value, so keep it at 333ms or more to stay within three flashes a second.",
+    "With reduced motion the wall and dock appear at once, nothing pulses and the dialog does not fade."
+  ],
+  "themes": [
+    "Original: red and amber plates with a CRT overlay.",
+    "Modern: outlined tiles, some filled.",
+    "Mono: greys, with the alarm in white."
+  ],
+  "related": [
+    {
+      "slug": "alert-flash",
+      "name": "Alert flash",
+      "note": "`EvaAlertFlash`: a full-screen alarm card."
+    },
+    {
+      "slug": "emergency-hex",
+      "name": "Emergency hex",
+      "note": "`EvaEmergencyHex`: one tile of the takeover wall."
+    }
+  ]
+}

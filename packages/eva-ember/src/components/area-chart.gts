@@ -27,29 +27,66 @@ import {
 
 interface Signature {
   Args: {
+    /** Rows in x order. Each row has the x field and one number per series key. */
     data: ChartDatum[];
-    /** the field holding the x label */
+    /** The field of each row that holds the x label. */
     xKey: string;
+    /** The fields to draw, with their legend names and tones. */
     series: ChartSeries[];
+    /**
+     * How the points are joined.
+     * @default 'natural'
+     */
     curve?: ChartCurve;
-    /** areas sit on top of each other */
+    /**
+     * Stack the areas on top of each other.
+     * @default false
+     */
     stacked?: boolean;
-    /** stacked and scaled to 100% at every x */
+    /**
+     * Stack and scale to 100% at every x.
+     * @default false
+     */
     expanded?: boolean;
-    /** y axis with ticks; the x axis is always labelled */
+    /**
+     * Show y ticks; x labels always show.
+     * @default false
+     */
     axes?: boolean;
+    /**
+     * Show the series names under the plot.
+     * @default false
+     */
     legend?: boolean;
-    /** plot height, px */
+    /**
+     * Plot height in px.
+     * @default 220
+     */
     height?: number;
+    /** Heading of the card, and the accessible name of the chart. */
     title?: string;
+    /** Secondary heading beside the title; needs `@title`. */
     titleJp?: string;
+    /** Line under the title. */
     description?: string;
+    /** Main line under the plot. */
     footer?: string;
+    /** Muted line under the footer. */
     footerNote?: string;
+    /** Buttons that keep the last `points` rows. The first one starts pressed. */
     ranges?: ChartRange[];
+    /**
+     * Writes an x label.
+     * @default String
+     */
     formatX?: (v: number | string) => string;
+    /**
+     * Writes a value in ticks and the tooltip.
+     * @default 1234 as "1.2k", else rounded
+     */
     formatY?: (v: number) => string;
   };
+  /** The chart card. */
   Element: HTMLDivElement;
 }
 

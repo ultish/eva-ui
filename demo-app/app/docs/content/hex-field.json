@@ -1,0 +1,56 @@
+{
+  "slug": "hex-field",
+  "title": "Hex field",
+  "package": "eva-ember",
+  "specimens": ["hex-field"],
+  "sources": ["components/hex-field.gts"],
+  "summary": "A live hexagonal lattice on a canvas, with an optional plate, callouts and caution bands.",
+  "purpose": [
+    "Use it as the status of a barrier or a spreading fault: `operation` is calm, `breach` is red, `spread` shows a front covering the field.",
+    "Feed it through arguments: `@intensity` is 0 to 100, and in spread mode `@spreadProgress` (0 to 1) places the front from your own data. Without it the field animates itself over `@spreadDuration` seconds."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaHexField } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "hex-field-modes",
+      "title": "Modes",
+      "text": "Only one field is mounted here; each canvas costs a frame loop while on screen."
+    }
+  ],
+  "accessibility": [
+    "The canvas is an image named `@ariaLabel`, or the mode and intensity. The plate is a polite live region. Tags and the alarm are hidden from assistive technology, so repeat what matters in the title or subtitle.",
+    "With `@interactive` (default) the pointer glows and a click ripples; it is decoration and has no keyboard equivalent.",
+    "Flashing: there is no full-field blink. In spread mode single cells flicker a little over once a second.",
+    "With reduced motion the canvas draws still frames, and spread shows the field already covered unless `@spreadProgress` is set.",
+    "Frames stop while it is offscreen or the tab is hidden."
+  ],
+  "themes": [
+    "Original: ember cluster on a blue to green lattice.",
+    "Modern and Mono: redrawn from their own palettes; Mono is grey."
+  ],
+  "related": [
+    {
+      "slug": "waveform",
+      "name": "Waveform",
+      "note": "`EvaWaveform`: a live phase ribbon."
+    },
+    {
+      "slug": "emergency-hex",
+      "name": "Emergency hex",
+      "note": "`EvaEmergencyHex`: one tile of the takeover wall."
+    }
+  ]
+}

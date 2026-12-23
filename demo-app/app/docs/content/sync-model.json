@@ -1,0 +1,81 @@
+{
+  "slug": "sync-model",
+  "title": "Sync model",
+  "package": "eva-ember",
+  "group": "Instruments",
+  "specimens": [],
+  "sources": ["sync-model.ts"],
+  "summary": "The simulation behind the sync instruments, and how to share one between them.",
+  "purpose": [
+    "Every sync part runs a `SyncModel`. Make one yourself when several parts, or your own text, must show the same moment.",
+    "Create it once, as a class field, and pass it as `@model`. A part given `@model` ignores `@channels` and the model options.",
+    "Change it with `model.update(options)`. The options replace the previous ones, so pass every one you still want. `threshold`, `range`, `frequency`, `history` and the channels are fixed when the model is made.",
+    "`model.reading` is tracked: templates and getters that read it rerender a few times a second and on every state change. `model.subscribe` gives every frame, for drawing your own.",
+    "The clock runs only while a plot, scope, strips or sync block using the model is on screen. Text that reads `model.reading` alone will not advance.",
+    "Feeding data: call `update({ offsets })` for each measurement. Offsets are degrees from the reference; to convert a delay, offset = ms × Hz × 0.36."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { SyncModel, syncPreset } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "sync-model-shared",
+      "title": "One model, several instruments",
+      "text": "A tile, a plate, a phase plot, a scope and the history all read one model; the switch calls `update`."
+    },
+    {
+      "file": "sync-model-live",
+      "title": "Feeding live data",
+      "text": "`update` with new offsets on a timer."
+    }
+  ],
+  "accessibility": [
+    "The model draws nothing itself; each part states its own names and live regions.",
+    "With reduced motion or `paused` the clock does not loop: a frame is drawn only when something changes.",
+    "With reduced motion a scenario change jumps to its end. `paused` does not: the change draws one frame, near the old offsets. The transition is timed from the change and shows when unpaused."
+  ],
+  "themes": ["The model holds no colours; the parts take them from the theme."],
+  "related": [
+    {
+      "slug": "sync-block",
+      "name": "Sync block",
+      "note": "`EvaSyncBlock`: the whole dashboard."
+    },
+    {
+      "slug": "phase-plot",
+      "name": "Phase plot",
+      "note": "`EvaPhasePlot`: current offsets on one scale."
+    },
+    {
+      "slug": "scope",
+      "name": "Scope",
+      "note": "`EvaScope`: traces against a reference wave."
+    },
+    {
+      "slug": "offset-strips",
+      "name": "Offset strips",
+      "note": "`EvaOffsetStrips`: offset history per channel."
+    },
+    {
+      "slug": "stat-tile",
+      "name": "Stat tile",
+      "note": "`EvaStatTile`: one labelled readout."
+    },
+    {
+      "slug": "status-plate",
+      "name": "Status plate",
+      "note": "`EvaStatusPlate`: a state in words."
+    }
+  ]
+}

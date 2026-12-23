@@ -1,0 +1,62 @@
+{
+  "slug": "alert-flash",
+  "title": "Alert flash",
+  "package": "eva-ember",
+  "specimens": ["alert-flash"],
+  "sources": ["components/alert-flash.gts"],
+  "summary": "A flashing alarm card: emergency, danger or alert.",
+  "purpose": [
+    "Use it to interrupt with a single word when something has gone wrong, over the whole screen or inside one panel (`@contained`).",
+    "If the user has to acknowledge it, use `EvaEmergency`. For a notice that needs no interruption use a toast."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaAlertFlash } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "alert-flash-contained",
+      "title": "Inside a panel",
+      "text": "The parent must be positioned and have a height: the card fills it."
+    },
+    {
+      "file": "alert-flash-full",
+      "title": "Full screen for a while",
+      "text": "The card is moved to `<body>`. `@duration` calls `@onDone`, which you use to close it."
+    }
+  ],
+  "accessibility": [
+    "The card has `role=\"alert\"` and is named by `@word` and `@jp`.",
+    "Full screen, the page stops scrolling and Escape calls `@onDone`. It does not trap or move focus and has no close button, so give it `@duration` or another way out.",
+    "Flashing: `@rate` is blinks per second and is held between 0.2 and 3, so it never passes three flashes a second. The defaults are 2 (emergency, danger) and 1 (alert). The alert card fades instead of blinking, one cycle every two blinks of `@rate`.",
+    "The word scrolls `@speed` word lengths per second; `@speed={{0}}` or `@align=\"center\"` holds it still.",
+    "With reduced motion nothing blinks, scrolls or fades, and the alert caution bar is hidden."
+  ],
+  "themes": [
+    "Original: the three variants as heavy plates and bands.",
+    "Modern: the same cards in the flatter Modern palette with hairline frames.",
+    "Mono: greys, with alarm in white."
+  ],
+  "related": [
+    {
+      "slug": "emergency",
+      "name": "Emergency",
+      "note": "`EvaEmergency`: a takeover that waits for ACKNOWLEDGE."
+    },
+    {
+      "slug": "status-plate",
+      "name": "Status plate",
+      "note": "`EvaStatusPlate`: a state in words."
+    }
+  ]
+}

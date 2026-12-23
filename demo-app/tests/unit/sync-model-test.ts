@@ -64,6 +64,23 @@ module('Unit | sync model', function () {
     assert.strictEqual(model.reading.state, 'out');
   });
 
+  test('paused, a scenario change stays near the old offsets until unpaused', function (assert) {
+    const time = clock();
+    const model = new SyncModel(
+      CHANNELS,
+      { paused: true, duration: 4000 },
+      time.now,
+    );
+    model.update({ scenario: 'drifting', paused: true, duration: 4000 });
+    model.frame();
+    assert.strictEqual(model.reading.offsets['a'], 0, 'the start, not 40');
+
+    time.t += 4;
+    model.update({ scenario: 'drifting', paused: false, duration: 4000 });
+    model.frame();
+    assert.strictEqual(model.reading.offsets['a'], 40, 'timed from the change');
+  });
+
   test('lost, a channel slips on at its drift rate', function (assert) {
     const time = clock();
     const model = new SyncModel(

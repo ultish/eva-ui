@@ -4,6 +4,7 @@ import type Owner from '@ember/owner';
 import Modifier, { type ArgsFor } from 'ember-modifier';
 import { hexFieldEngine, type HexFieldSettings } from '../hex-field-engine.ts';
 
+/** What the field shows. */
 export type HexFieldMode = 'operation' | 'breach' | 'spread';
 /** How the spread front advances over time; a function maps 0..1 time to 0..1 reach. */
 export type HexFieldCurve =
@@ -14,7 +15,9 @@ export type HexFieldCurve =
   | ((t: number) => number);
 /** A callout tag drawn at the top left of the field. */
 export interface HexFieldTag {
+  /** Short code; tags are keyed by it. */
   code: string;
+  /** What the code names. */
   label: string;
 }
 
@@ -39,31 +42,75 @@ class LatticeModifier extends Modifier<LatticeSignature> {
 
 interface Signature {
   Args: {
+    /**
+     * A centred ember cluster, a red breach, or a front spreading over the field.
+     * @default 'operation'
+     */
     mode?: HexFieldMode;
-    /** 0 to 100: how strong the field reads. */
+    /**
+     * 0 to 100: how strong the field reads.
+     * @default 74
+     */
     intensity?: number;
-    /** false removes the plate, tags and alarm. */
+    /**
+     * false removes the plate, tags and alarm.
+     * @default true
+     */
     label?: boolean;
+    /** Small line at the top of the plate. */
     eyebrow?: string;
-    /** The plate's main line; null drops it. */
+    /**
+     * The plate's main line; null drops it.
+     * @default 'FIELD ACTIVE'
+     */
     title?: string | null;
+    /** Line under the title. */
     subtitle?: string;
     /** Text in the plate on the top band; omit for a plain band. */
     nameplate?: string;
+    /**
+     * Caution bands above and below the field.
+     * @default true
+     */
     bands?: boolean | 'top' | 'bottom';
+    /**
+     * Draw the outer frame.
+     * @default true
+     */
     frame?: boolean;
-    /** Pointer glow and click ripples. */
+    /**
+     * Pointer glow and click ripples.
+     * @default true
+     */
     interactive?: boolean;
+    /** Callouts at the top left of the field. */
     tags?: HexFieldTag[];
+    /** A large warning at the bottom of the field: an optional small line and the word. */
     alarm?: { line?: string; word: string } | null;
-    /** Spread mode: seconds for the front to cover the field. */
+    /**
+     * Spread mode: seconds for the front to cover the field.
+     * @default 8
+     */
     spreadDuration?: number;
+    /**
+     * Spread mode: how the front advances over time.
+     * @default 'linear'
+     */
     spreadCurve?: HexFieldCurve;
+    /**
+     * When covered, hold and start again.
+     * @default false
+     */
     spreadLoop?: boolean;
     /** Spread mode: drive the front yourself, 0 to 1. */
     spreadProgress?: number;
+    /**
+     * Accessible name of the drawing.
+     * @default "Hex field, <mode>, <intensity>%"
+     */
     ariaLabel?: string;
   };
+  /** The root around the bands and the canvas. */
   Element: HTMLDivElement;
 }
 

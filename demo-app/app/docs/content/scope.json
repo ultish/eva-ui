@@ -1,0 +1,61 @@
+{
+  "slug": "scope",
+  "title": "Scope",
+  "package": "eva-ember",
+  "specimens": ["scope"],
+  "sources": ["components/scope.gts"],
+  "summary": "Each channel as a trace triggered on a reference wave.",
+  "purpose": [
+    "Use it to see phase as shape: a channel in phase stands on the reference.",
+    "A channel (`SyncChannel`) needs `id` and `label`. Feed measurements with `@offsets`, degrees by channel id, or let a `@scenario` (`locked`, `drifting`, `lost`) move the channels toward their `target`.",
+    "Given `@channels`, it makes its own model. To keep several parts on one clock pass each the same `@model` (see Sync model)."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaScope } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "scope-live",
+      "title": "Live offsets",
+      "text": "Assign a new `offsets` object for each reading."
+    }
+  ],
+  "accessibility": [
+    "An image whose name gives the channel count, not the values.",
+    "Flashing: while a channel is past the limit, the alarm plate blinks once a second. It holds still with reduced motion. `@alarm={{null}}` removes it.",
+    "With reduced motion it draws still frames and a scenario change jumps to its end. `@paused` also stops the frames but does not jump: a scenario change draws one frame, near the old offsets. The transition is timed from the change and shows when unpaused. Frames stop while it is offscreen or the tab is hidden."
+  ],
+  "themes": [
+    "Original: amber, mint and red on a ruled grid.",
+    "Modern: hairlines and small labels, no glow.",
+    "Mono: greys, with out of phase in white."
+  ],
+  "related": [
+    {
+      "slug": "sync-model",
+      "name": "Sync model",
+      "note": "`SyncModel`: share one clock between instruments."
+    },
+    {
+      "slug": "phase-plot",
+      "name": "Phase plot",
+      "note": "`EvaPhasePlot`: current offsets on one scale."
+    },
+    {
+      "slug": "offset-strips",
+      "name": "Offset strips",
+      "note": "`EvaOffsetStrips`: offset history per channel."
+    }
+  ]
+}

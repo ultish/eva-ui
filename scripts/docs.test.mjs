@@ -41,8 +41,10 @@ const METER = 'packages/eva-ember/src/components/meter.gts';
 test('the committed docs pass, and public components with no page are listed', () => {
   const { status, text } = run('check', copy());
   assert.equal(status, 0, text);
-  assert.match(text, /no page yet:.*EvaCountdown\b/);
-  assert.match(text, /no page yet:.*gallery: waveform/);
+  assert.match(text, /no page yet: EvaFlow\b/);
+  assert.match(text, /no page yet: gallery: flow\n/);
+  // the instruments and charts are all documented
+  assert.doesNotMatch(text, /no page yet: (ConnectorsAutoplay|Eva(AlertFlash|Emergency|EmergencyHex|EmergencyTrigger|Countdown|CountdownDigits|LevelBars|StatTile|StatusPlate|AreaChart|BarChart|LineChart|HexField|Waveform|Scope|PhasePlot|OffsetStrips|SyncBlock|Connectors)\b)/);
   assert.doesNotMatch(text, /no page yet:.*(EvaMeter|EvaToastStack|gallery: (button|meter|toast)\b)/);
   // every specimen of these gallery pages, and every component they use
   for (const gallery of ['actions', 'forms', 'feedback', 'data', 'navigation']) {
@@ -81,6 +83,42 @@ test('a hand-edited markdown file fails as stale, and write repairs it', () => {
   assert.match(stale.text, /stale: packages\/eva-daisyui\/docs\/button\.md/);
   assert.equal(run('write', root).status, 0);
   assert.equal(run('check', root).status, 0);
+});
+
+test('a signature whose type resolves to any fails the check', () => {
+  const root = copy();
+  const file = 'packages/eva-ember/src/connectors-wall.ts';
+  edit(root, file, 'CONNECTORS_TOTAL: number =', 'CONNECTORS_TOTAL =');
+  run('write', root);
+  const { status, text } = run('check', root);
+  assert.equal(status, 1, text);
+  assert.match(text, /connectors: CONNECTORS_TOTAL is documented as any/);
+});
+
+test('a bare @name in a doc comment, which cuts the description off, fails the check', () => {
+  const file = 'packages/eva-ember/src/components/level-bars.gts';
+  for (const [from, to, where] of [
+    ['Text under the column, and', 'Text under the column, from @label, and', 'LevelBarsColumn.label is cut off at "@label"'],
+    ['One column of `EvaLevelBars`.', 'One column, see @columns here.', 'LevelBarsColumn is cut off at "@columns"'],
+    ['Cells per column.', 'Cells per column, see @box.', 'segments is cut off at "@box"'],
+  ]) {
+    const root = copy();
+    edit(root, file, from, to);
+    run('write', root);
+    const { status, text } = run('check', root);
+    assert.equal(status, 1, text);
+    assert.ok(text.includes(`level-bars: the description of ${where}`), text);
+  }
+});
+
+test('the API entries give whole descriptions, usable values and optional arguments', () => {
+  const md = (slug) => readFileSync(join(ROOT, `packages/eva-ember/docs/${slug}.md`), 'utf8');
+  assert.match(md('level-bars'), /- `max` \(`number`, optional\): .*defaults to `@max`/);
+  assert.match(md('level-bars'), /- `tone` \(`GaugeTone`, optional\): .*`mint`.*`amber`.*`red`.*`grey`/);
+  assert.match(md('countdown'), /type CountdownTempo = 'stop' \| 'slow' \| 'normal' \| 'racing' \| 'danger';/);
+  assert.match(md('connectors'), /connectorsAutoplayFrame\(target: readonly string\[\], tick: number, input\?: ConnectorsAutoplayOptions\)/);
+  // no default, so a caller must pass it
+  assert.match(md('meter'), /meterLevel\(value: number, input: \{/);
 });
 
 test('generated arguments carry type, required, default and description', () => {

@@ -31,6 +31,12 @@ export interface Api {
     description: string;
     members: Member[];
   }[];
+  classes?: {
+    name: string;
+    signature: string;
+    description: string;
+    members: Member[];
+  }[];
   types: {
     name: string;
     definition: string | null;
@@ -55,6 +61,8 @@ interface Content {
     attributes?: Named[];
     variables?: Named[];
   };
+  /** The sidebar group, for a page no gallery specimen places. */
+  group?: string;
   /** The gallery specimens this page covers. */
   specimens: string[];
   accessibility: string[];
@@ -93,7 +101,7 @@ export const docFor = (specimen: string) => BY_SPECIMEN.get(specimen);
 
 // The sources of the gallery pages, and of the demos they are built from.
 const galleries = import.meta.glob<string>(
-  ['../templates/*.gts', '../components/*-demo.gts'],
+  ['../templates/*.gts', '../components/*-{demo,demos}.gts'],
   { eager: true, query: '?raw', import: 'default' },
 );
 
@@ -101,7 +109,7 @@ const galleries = import.meta.glob<string>(
 function specimensOn(route: string): Set<string> {
   const template = galleries[`../templates/${route}.gts`]!;
   const demos = [
-    ...template.matchAll(/'\.\.\/components\/([\w-]+-demo)\.gts'/g),
+    ...template.matchAll(/'\.\.\/components\/([\w-]+-demos?)\.gts'/g),
   ].map((match) => galleries[`../components/${match[1]}.gts`]!);
   return new Set(
     [template, ...demos].flatMap((source) =>
@@ -127,10 +135,12 @@ export const DOC_GROUPS = (() => {
       [],
     ]),
   );
-  for (const { slug, title, specimens } of BY_SLUG.values()) {
-    const group = [...specimens, slug]
-      .map((name) => shown.find((g) => g.specimens.has(name))?.title)
-      .find(Boolean);
+  for (const { slug, title, specimens, group: named } of BY_SLUG.values()) {
+    const group =
+      named ??
+      [...specimens, slug]
+        .map((name) => shown.find((g) => g.specimens.has(name))?.title)
+        .find(Boolean);
     groups.get(group ?? 'Foundations')!.push({ slug, title });
   }
   return [...groups]

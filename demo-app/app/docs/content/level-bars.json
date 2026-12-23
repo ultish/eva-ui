@@ -1,0 +1,56 @@
+{
+  "slug": "level-bars",
+  "title": "Level bars",
+  "package": "eva-ember",
+  "specimens": ["level-bars"],
+  "sources": ["components/level-bars.gts"],
+  "summary": "Columns of cells that turn red below a safety line.",
+  "purpose": [
+    "Use it to compare a handful of levels of the same kind: disks, tanks, batteries.",
+    "For one value use `EvaMeter`."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaLevelBars } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "level-bars-live",
+      "title": "Live columns",
+      "text": "Pass a new `@columns` array to update. Give the element a height."
+    }
+  ],
+  "accessibility": [
+    "The root is a group named by `@label`. Each column is a `meter` with its value as a percentage, plus \"below threshold\" when it is.",
+    "Name each column with `label`; without it the `key` is read.",
+    "Colour alone marks a low column on screen: keep `@thresholdLabel` visible.",
+    "It does not animate, so there is nothing to change under reduced motion."
+  ],
+  "themes": [
+    "Original: lit cells with glow.",
+    "Modern: thin hatched cells.",
+    "Mono: greys, with low columns in white."
+  ],
+  "related": [
+    {
+      "slug": "meter",
+      "name": "Meter",
+      "note": "`EvaMeter`: one value in a range."
+    },
+    {
+      "slug": "stat-tile",
+      "name": "Stat tile",
+      "note": "`EvaStatTile`: one labelled readout."
+    }
+  ]
+}

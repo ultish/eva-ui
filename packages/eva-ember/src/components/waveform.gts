@@ -8,32 +8,64 @@ import { waveformEngine, type WaveformSettings } from '../waveform-engine.ts';
 
 /** Colour overrides; each also reads from a --wf-* property on the root. */
 export interface WaveformColors {
+  /** Plot background. */
   background?: string;
+  /** The crosses. */
   grid?: string;
+  /** The dim tube behind. */
   carrier?: string;
+  /** The signal tube: one colour, or three across the tube. */
   signal?: string | [string, string, string];
+  /** The offset tube: one colour, or [normal, out of tolerance]. */
   offset?: string | [string, string];
+  /** The reference tube: one colour, or two across it. */
   reference?: string | [string, string];
+  /** The rails. */
   rail?: string;
+  /** Scale ticks and numbers. */
   scale?: string;
 }
+/** Which tube a legend swatch is coloured after. */
 export type WaveformTone = 'signal' | 'offset' | 'carrier' | 'reference';
+/** One item under the plot. */
 export interface WaveformLegendItem {
+  /** Text of the item. */
   label: string;
   /** Which tube the swatch borrows its colour from; default "signal". */
   tone?: WaveformTone;
+  /** Any CSS colour; wins over `tone`. */
   color?: string;
 }
+/** The scale under the plot. */
 export interface WaveformTicks {
+  /**
+   * First tick.
+   * @default -5
+   */
   min?: number;
+  /**
+   * Last tick.
+   * @default 5
+   */
   max?: number;
+  /**
+   * Distance between ticks.
+   * @default 1
+   */
   step?: number;
+  /**
+   * Writes a tick label.
+   * @default signed, "+3"
+   */
   format?: (n: number) => string;
 }
+/** The value box in the header. */
 export interface WaveformReadout {
+  /** Small text over the value. */
   label?: string;
   /** Defaults to the signed phase. */
   value?: string | number;
+  /** Small text after the value. */
   unit?: string;
 }
 
@@ -101,32 +133,91 @@ class WaveModifier extends Modifier<WaveSignature> {
 
 interface Signature {
   Args: {
-    /** Separation of the offset tube from the signal, -50 to +50. */
+    /**
+     * Separation of the offset tube from the signal, -50 to +50.
+     * @default 12
+     */
     phase?: number;
-    /** |phase| above this paints the offset tube in its alert colour. */
+    /**
+     * |phase| above this paints the offset tube in its alert colour.
+     * @default 22
+     */
     tolerance?: number;
-    /** One steady reference tube instead of signal and offset. */
+    /**
+     * One steady reference tube instead of signal and offset.
+     * @default false
+     */
     reference?: boolean;
+    /**
+     * Share of the plot height, 0 to 0.5.
+     * @default 0.36
+     */
     amplitude?: number;
+    /**
+     * Time multiplier; 0 holds the wave still.
+     * @default 1
+     */
     speed?: number;
+    /**
+     * Wavelengths across the plot.
+     * @default 1.25
+     */
     cycles?: number;
+    /**
+     * Hold the current frame.
+     * @default false
+     */
     paused?: boolean;
+    /**
+     * Show the scale under the plot.
+     * @default true
+     */
     axis?: boolean;
+    /**
+     * The scale under the plot.
+     * @default -5 to 5 by 1
+     */
     ticks?: WaveformTicks;
+    /**
+     * Show the crosses.
+     * @default true
+     */
     grid?: boolean;
+    /**
+     * Show the two rails.
+     * @default true
+     */
     rails?: boolean;
+    /** Heading over the plot, also part of the accessible name. */
     title?: string;
+    /** Line under the title. */
     subtitle?: string;
-    /** A value box in the header; true shows the signed phase. */
+    /**
+     * A value box in the header; true shows the signed phase.
+     * @default false
+     */
     readout?: boolean | WaveformReadout;
-    /** Items under the plot; true lists the visible tubes. */
+    /**
+     * Items under the plot; true lists the visible tubes.
+     * @default false
+     */
     legend?: boolean | WaveformLegendItem[];
+    /**
+     * False hides the header even with a title or readout.
+     * @default true
+     */
     header?: boolean;
+    /** Colour overrides for this instance. */
     colors?: WaveformColors;
     /** Plot height in px (or any CSS length). */
     height?: number | string;
+    /**
+     * Accessible name of the drawing.
+     * @default "<title>: live waveform"
+     */
     ariaLabel?: string;
   };
+  /** The root, which fills its parent when bare. */
   Element: HTMLDivElement;
 }
 

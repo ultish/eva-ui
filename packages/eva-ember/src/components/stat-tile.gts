@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 
+/** The colour of the value. */
 export type StatTone = 'default' | 'ok' | 'warn' | 'alert';
 
 interface Signature {
@@ -10,12 +11,17 @@ interface Signature {
     labelJp?: string;
     /** The value, already formatted. */
     value?: string | number;
+    /** Small text after the value, e.g. "%". */
     unit?: string;
     /** Small line under the value; "" keeps its height. */
     caption?: string;
-    /** Colours the value. */
+    /**
+     * Colours the value.
+     * @default 'default'
+     */
     tone?: StatTone;
   };
+  /** The tile. */
   Element: HTMLDivElement;
 }
 
