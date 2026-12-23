@@ -35,6 +35,10 @@ jobs:
         run: pnpm --dir demo-app build:pages
         env:
           EVA_BASE_PATH: /eva-ui/
+      # a build that fails this is not uploaded, so it is not deployed. Chrome comes
+      # with the runner image
+      - name: Subpath check
+        run: node scripts/pages-check.mjs --dist demo-app/dist
       - uses: actions/upload-pages-artifact@v5
         with:
           path: demo-app/dist

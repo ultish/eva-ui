@@ -61,8 +61,12 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const site = `${origin}${BASE}`;
 
 const browser = await puppeteer.launch({
-  executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  // the installed Chrome, on macOS or Linux, unless CHROME_PATH names another
+  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
   headless: true,
+  // without a GPU (a CI runner) WebGL needs SwiftShader, which Chrome only hands
+  // out on request; the Topo Map logs an error without a WebGL context
+  args: ['--enable-unsafe-swiftshader'],
 });
 
 // ---- the site ---------------------------------------------------------------
