@@ -8,7 +8,7 @@ Modal, dropdown, tooltip and select list open and are readable in every theme, a
 - `widgets` popover (Enter, focus moves in, Escape returns it), alert dialog (focus on Abort), toast (push, dismiss), segmented control (arrow selects), toggle group (arrow moves, Space flips), input CLR (empties, refocuses). A held mouse on a segment, a toggle, a button and a join item scales it to 0.97; under reduced motion only the button and join item still scale, as live's button does. It then opens the first Topo Map fullscreen dialog with Enter, checks that focus is inside and Tab keeps it there, closes it with Escape and checks that focus returns to the button. It then works the Topo Map "Region map" controls by their accessible names with the keyboard only: the region selector (Space, ArrowDown, Enter), each overlay and layer checkbox (Space), and the coordinates form (type, Enter).
 - `keyboard` Tab to the trigger, Enter (modal) or Space (select) opens, Escape closes, focus returns.
 
-- `editor` the Markdown editor on Forms is left by Tab (to the end of the page: it is the last specimen) and Shift+Tab (to its "How to use" link) from a list item, a table cell and a code block, without indenting. Tab passes the code block's and table's own buttons on the way. `node scripts/popups.mjs editor` runs it alone.
+- `editor` the Markdown editor on Forms is left by Tab (past the end of the page: it is the last specimen) and by one press of Shift+Tab (to its "How to use" link) from a list item, a table cell and a code block, without indenting. Tab passes the code block's and table's own buttons on the way. `node scripts/popups.mjs editor` runs it alone.
 
 ## How to get to it (user POV)
 

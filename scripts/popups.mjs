@@ -258,7 +258,7 @@ async function widgets(page, theme, open, shot, equal) {
 async function editor(page, theme, open, equal) {
   const root = '[data-component="markdown-editor"]';
   for (const [name, target, index] of [['list item', '.ProseMirror li p', 1], ['table cell', '.ProseMirror td p', 0], ['code block', '.cm-content', 0]]) {
-    for (const [key, outside] of [['Tab', 'the end of the page'], ['Shift+Tab', 'the How to use link']]) {
+    for (const [key, outside] of [['Tab', 'past the editor'], ['Shift+Tab', 'the How to use link']]) {
       await open('forms', theme);
       await page.$eval(`${root} .ProseMirror`, (el) => el.scrollIntoView({ block: 'center' }));
       await page.waitForSelector(`${root} .cm-content`);
@@ -269,19 +269,23 @@ async function editor(page, theme, open, equal) {
       const count = () => page.$eval(`${root} .ProseMirror`, (el) => el.querySelectorAll('ul, ol').length);
       const lists = await count();
       let left = 'still inside';
+      let presses = 0;
       for (let i = 0; i < 12 && left === 'still inside'; i++) {
         if (key === 'Shift+Tab') await page.keyboard.down('Shift');
         await page.keyboard.press('Tab');
+        presses++;
         if (key === 'Shift+Tab') await page.keyboard.up('Shift');
         await sleep(100);
         left = await page.evaluate((s) => {
           const active = document.activeElement;
-          if (active === document.body) return 'the end of the page';
+          if (active === document.body || active.closest('header')) return 'past the editor';
           if (active.closest(`${s} .milkdown`)) return 'still inside';
           return active.matches(`${s} a[data-doc-link]`) ? 'the How to use link' : active.outerHTML.slice(0, 80);
         }, root);
       }
-      equal(`${theme} editor ${key} from a ${name}`, `${left}, ${(await count()) - lists} lists added`, `${outside}, 0 lists added`);
+      // back out takes one press; forward passes the editor's own buttons
+      const once = key === 'Shift+Tab' ? `, ${presses} press` : '';
+      equal(`${theme} editor ${key} from a ${name}`, `${left}${once}, ${(await count()) - lists} lists added`, `${outside}${key === 'Shift+Tab' ? ', 1 press' : ''}, 0 lists added`);
     }
   }
 }
