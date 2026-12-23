@@ -52,9 +52,10 @@ async function measure(page, selector) {
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;
     await image.decode();
-    const context = new OffscreenCanvas(image.width, image.height).getContext(
-      '2d',
-    );
+    const context = new OffscreenCanvas(
+      image.width,
+      image.height,
+    ).getContext('2d');
     context.drawImage(image, 0, 0);
     // both between the marks of the scale, which sit every 10px
     const column = (x) =>
