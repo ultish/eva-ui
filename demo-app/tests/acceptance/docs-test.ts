@@ -5,6 +5,7 @@ import {
   findAll,
   visit,
   waitFor,
+  waitUntil,
 } from '@ember/test-helpers';
 import { openTooltip } from 'floating-ember/test-support';
 import { module, test } from 'qunit';
@@ -97,8 +98,11 @@ module('Acceptance | component docs', function (hooks) {
     await visit('/components/floating-tooltip');
     assert.true(setup().includes('floating-ember/styles/floating.css'));
     await openTooltip(find(preview('[data-example-tooltip]'))!);
-    await waitFor('[role="tooltip"][data-state="open"]');
-    assert.dom('[role="tooltip"]', document.body).hasText('Sync ratio 41.3%');
+    // the tooltip is moved to <body>, outside what waitFor searches
+    await waitUntil(() => document.querySelector('[role="tooltip"]'));
+    assert
+      .dom(document.querySelector('[role="tooltip"]'))
+      .hasText('Sync ratio 41.3%');
 
     await visit('/components/markdown-editor');
     assert.true(setup().includes('milkdown-ember/styles/theme.css'));
