@@ -102,8 +102,15 @@ async function scrollThrough(page) {
 }
 
 const READY = 'nav[aria-label="Component groups"]';
+/**
+ * No request for half a second. Not goto's 'networkidle0': Chrome holds that back
+ * while the main thread is busy, as it always is when a Topo Map is drawn without
+ * a GPU.
+ */
+const idle = (page) => page.waitForNetworkIdle({ idleTime: 500, timeout: 30_000 });
 async function open(page, path) {
-  const response = await page.goto(`${site}${path}`, { waitUntil: 'networkidle0', timeout: 30_000 });
+  const response = await page.goto(`${site}${path}`, { waitUntil: 'load', timeout: 30_000 });
+  await idle(page);
   await page.waitForSelector(READY, { timeout: 5000 });
   return response;
 }
@@ -178,7 +185,10 @@ try {
   try {
     await open(page, 'components/meter?theme=eva-mono#api');
     for (const how of ['opened', 'refreshed']) {
-      if (how === 'refreshed') await page.reload({ waitUntil: 'networkidle0' });
+      if (how === 'refreshed') {
+        await page.reload({ waitUntil: 'load' });
+        await idle(page);
+      }
       await page.waitForSelector('[data-doc="meter"] #api');
       await settle();
       const state = await page.evaluate(() => ({
@@ -199,7 +209,7 @@ try {
   try {
     await open(page, 'instruments');
     await scrollThrough(page);
-    await page.waitForNetworkIdle();
+    await idle(page);
   } catch (e) {
     problems.push(e.message);
   }
