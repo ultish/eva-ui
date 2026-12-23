@@ -145,7 +145,6 @@ Drives the spread. `start()` runs it against the clock (or jumps to the end unde
 new EvaFlowIntrusion(graph: EvaFlowGraph, opts?: EvaFlowIntrusionOptions)
 ```
 
-- `plan` (`ReturnType<typeof planEvaFlowIntrusion>`): The ordered flips, decided at construction.
 - `step` (`number`): Ticks run so far.
 - `total` (`number`): Ticks in the plan.
 - `running` (`boolean`): Whether it is spreading.
@@ -169,10 +168,10 @@ What `fitView` frames.
 
 The camera, given to `onInit`.
 
-- `zoomIn` (`void`, required): Zooms in one step.
-- `zoomOut` (`void`, required): Zooms out one step.
-- `fitView` (`void`, required): Frames the graph, or the nodes named.
-- `getViewport` (`Viewport`, required): The current pan and zoom.
+- `zoomIn` (`() => void`, required): Zooms in one step.
+- `zoomOut` (`() => void`, required): Zooms out one step.
+- `fitView` (`(options?: EvaFlowFitOptions) => void`, required): Frames the graph, or the nodes named.
+- `getViewport` (`() => { x: number; y: number; zoom: number; }`, required): The current pan and zoom.
 
 #### `EvaFlowCell`
 
@@ -184,7 +183,7 @@ One cell of a stack.
 
 #### `EvaFlowCellState`
 
-Logic Flow data model, geometry and seeded listing. Ported from reference/evangelion-react/flow.tsx; the rules and numbers are the reference's.
+Whether a cell or listing is whole (`ok`, mint) or broken into (`breach`, red).
 
 ```ts
 type EvaFlowCellState = "ok" | "breach";

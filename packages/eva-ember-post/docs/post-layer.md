@@ -41,10 +41,13 @@ Put it directly inside the element it should cover, and give it the active theme
 <EvaPostLayer @theme={{this.theme.current}} />
 ```
 
-Mark what glows. `data-bloom` takes `"text"`, `"::before"` or `"::after"`; `data-bloom-cover` lifts the layer into a fullscreen overlay; `data-bloom-occlude` and `data-bloom-skip` hold light back.
+Mark what glows with `data-bloom`. A `<canvas>` glows whole. An `<svg>` gives its visible shapes, and its text too with `text`. On any other element, a bare `data-bloom` or `box` gives the element's background and border; `text` gives only its text; `box text` gives both; `::before` or `::after` gives that pseudo-element instead of the box. Values combine, separated by spaces. `<progress class="progress">` glows without the attribute. `data-bloom-cover` lifts the layer into a fullscreen overlay; `data-bloom-occlude` and `data-bloom-skip` hold light back.
 
 ```
-<h1 data-bloom="text">ALERT</h1>
+<div data-bloom class="card">BOX</div>
+<h1 data-bloom="text">TEXT ONLY</h1>
+<span data-bloom="box text">BOTH</span>
+<svg data-bloom viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" /></svg>
 ```
 
 ## Examples

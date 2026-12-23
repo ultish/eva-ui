@@ -46,7 +46,7 @@ export interface EvaFlowInstance {
   /** Frames the graph, or the nodes named. */
   fitView(options?: EvaFlowFitOptions): void;
   /** The current pan and zoom. */
-  getViewport(): Viewport;
+  getViewport(): { x: number; y: number; zoom: number };
 }
 
 interface Signature {

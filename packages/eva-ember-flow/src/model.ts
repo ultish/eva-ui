@@ -4,6 +4,7 @@
  * the reference's.
  */
 
+/** Whether a cell or listing is whole (`ok`, mint) or broken into (`breach`, red). */
 export type EvaFlowCellState = "ok" | "breach";
 
 /** One cell of a stack. */

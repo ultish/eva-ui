@@ -4,7 +4,10 @@
   "package": "eva-ember-post",
   "group": "Foundations",
   "specimens": [],
-  "sources": ["components/post-layer.gts", "services/eva-post.ts"],
+  "sources": [
+    "components/post-layer.gts",
+    "services/eva-post.ts"
+  ],
   "summary": "An optional WebGPU bloom, film grain and vignette over the Modern and Mono themes.",
   "purpose": [
     "Add `<EvaPostLayer />` once if you want Eva's screen effects in Modern and Mono. No other package depends on it.",
@@ -28,8 +31,8 @@
       "code": "<EvaPostLayer @theme={{this.theme.current}} />"
     },
     {
-      "text": "Mark what glows. `data-bloom` takes `\"text\"`, `\"::before\"` or `\"::after\"`; `data-bloom-cover` lifts the layer into a fullscreen overlay; `data-bloom-occlude` and `data-bloom-skip` hold light back.",
-      "code": "<h1 data-bloom=\"text\">ALERT</h1>"
+      "text": "Mark what glows with `data-bloom`. A `<canvas>` glows whole. An `<svg>` gives its visible shapes, and its text too with `text`. On any other element, a bare `data-bloom` or `box` gives the element's background and border; `text` gives only its text; `box text` gives both; `::before` or `::after` gives that pseudo-element instead of the box. Values combine, separated by spaces. `<progress class=\"progress\">` glows without the attribute. `data-bloom-cover` lifts the layer into a fullscreen overlay; `data-bloom-occlude` and `data-bloom-skip` hold light back.",
+      "code": "<div data-bloom class=\"card\">BOX</div>\n<h1 data-bloom=\"text\">TEXT ONLY</h1>\n<span data-bloom=\"box text\">BOTH</span>\n<svg data-bloom viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\" /></svg>"
     }
   ],
   "examples": [

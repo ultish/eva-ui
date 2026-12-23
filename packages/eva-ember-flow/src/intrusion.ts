@@ -13,7 +13,7 @@ import {
  */
 export class EvaFlowIntrusion {
   /** The ordered flips, decided at construction. */
-  readonly plan: ReturnType<typeof planEvaFlowIntrusion>;
+  private readonly plan: ReturnType<typeof planEvaFlowIntrusion>;
   /** Ticks run so far. */
   @tracked step = 0;
   @tracked private on = false;

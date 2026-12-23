@@ -35,13 +35,15 @@ const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
 // A .gts module is read as <name>.gts.ts: its templates preprocessed away and
 // its imports of other .gts files renamed the same way.
 const preprocessor = new Preprocessor();
+const renameGts = (code) => code.replace(/(from\s+['"][^'"]+\.gts)(['"])/g, '$1.ts$2');
 const virtual = (file) => {
-  if (!file.endsWith('.gts.ts')) return ts.sys.readFile(file);
+  if (!file.endsWith('.gts.ts')) {
+    const text = ts.sys.readFile(file);
+    return text !== undefined && file.endsWith('.ts') ? renameGts(text) : text;
+  }
   const source = ts.sys.readFile(file.slice(0, -3));
   if (source === undefined) return undefined;
-  return preprocessor
-    .process(source, { filename: file.slice(0, -3) })
-    .code.replace(/(from\s+['"][^'"]+\.gts)(['"])/g, '$1.ts$2');
+  return renameGts(preprocessor.process(source, { filename: file.slice(0, -3) }).code);
 };
 
 function program(files) {
@@ -113,11 +115,10 @@ const tag = (checker, symbol, name) => {
 function members(checker, type) {
   return checker.getPropertiesOfType(type).map((symbol) => {
     const declaration = symbol.declarations[0];
-    const written = declaration.type
-      ? declaration.type.getText()
-      : ts.isMethodSignature(declaration) || ts.isMethodDeclaration(declaration)
-        ? declaration.getText()
-        : checker.typeToString(checker.getTypeOfSymbolAtLocation(symbol, declaration));
+    const written =
+      ts.isMethodSignature(declaration) || ts.isMethodDeclaration(declaration)
+        ? `(${declaration.parameters.map(parameter).join(', ')}) => ${declaration.type?.getText() ?? 'void'}`
+        : (declaration.type?.getText() ?? checker.typeToString(checker.getTypeOfSymbolAtLocation(symbol, declaration)));
     return {
       name: symbol.getName(),
       type: oneLine(written),
@@ -292,20 +293,75 @@ function undescribed(slug, api) {
   return problems;
 }
 
+// What a component, service or modifier is built from. Matched by the module an
+// identifier is imported from, so it needs no installed types.
+const FRAMEWORK = ['@glimmer/component', '@ember/component', '@ember/component/template-only', '@ember/service', 'ember-modifier', '@ember/template-compiler'];
+
+/** Whether an expression or type name leads back to one of those modules. */
+function fromFramework(checker, node) {
+  while (node && !ts.isIdentifier(node))
+    node = ts.isTypeReferenceNode(node) ? node.typeName : (node.expression ?? node.left);
+  const symbol = node && checker.getSymbolAtLocation(node);
+  if (!symbol) return false;
+  let at = symbol.declarations?.[0];
+  while (at && !ts.isImportDeclaration(at) && !ts.isSourceFile(at)) at = at.parent;
+  if (at && ts.isImportDeclaration(at) && FRAMEWORK.includes(at.moduleSpecifier.text)) return true;
+  // a base class or factory of the package's own
+  const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+  return target.declarations?.some((d) => ts.isClassDeclaration(d) && extendsFramework(checker, d)) ?? false;
+}
+
+const extendsFramework = (checker, declaration) =>
+  declaration.heritageClauses?.some(
+    (clause) => clause.token === ts.SyntaxKind.ExtendsKeyword && fromFramework(checker, clause.types[0].expression),
+  ) ?? false;
+
+/** Whether an exported declaration is a component, a service or a modifier. */
+function needsPage(checker, declaration, folder) {
+  if (ts.isClassDeclaration(declaration)) return folder || extendsFramework(checker, declaration);
+  // a default export from one of those folders is the thing the file is for
+  if (ts.isExportAssignment(declaration) && folder) return true;
+  if (!ts.isVariableDeclaration(declaration) && !ts.isExportAssignment(declaration)) return false;
+  // `const Plate: TOC<...> = ...`, `modifier(...)`, `<template>` with or without `satisfies`
+  if (declaration.type && fromFramework(checker, declaration.type)) return true;
+  let value = ts.isExportAssignment(declaration) ? declaration.expression : declaration.initializer;
+  while (value && (ts.isSatisfiesExpression(value) || ts.isAsExpression(value) || ts.isParenthesizedExpression(value)))
+    value = value.expression;
+  return Boolean(value && ts.isCallExpression(value) && fromFramework(checker, value.expression));
+}
+
+/** The exported names of a package that are components, services or modifiers. */
+function publicParts(pkg) {
+  const index = join(ROOT, 'packages', pkg, 'src/index.ts');
+  const built = program([index]);
+  const checker = built.getTypeChecker();
+  const module = checker.getSymbolAtLocation(built.getSourceFile(index));
+  const src = join(ROOT, 'packages', pkg, 'src/');
+  return checker.getExportsOfModule(module).flatMap((exported) => {
+    const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
+    const declaration = symbol.declarations?.[0];
+    if (!declaration) return [];
+    const file = declaration.getSourceFile().fileName;
+    const folder = file.startsWith(src) && /^(components|services|modifiers)\//.test(file.slice(src.length));
+    return needsPage(checker, declaration, folder) ? [exported.getName()] : [];
+  });
+}
+
 /**
- * Public components, services and modifiers (what a package index exports from
- * those folders) and gallery specimens that no page documents.
+ * Public components, services and modifiers (however a package index exports
+ * them) and gallery specimens that no page documents.
  */
 function withoutPage(pages) {
   const out = [];
   const covered = new Set(pages.flatMap((p) => p.specimens));
   const documented = new Set(
-    pages.flatMap((p) => [...p.api.components, ...p.api.services, ...p.api.functions].map((e) => `${p.package} ${e.name}`)),
+    pages.flatMap((p) =>
+      [...p.api.components, ...p.api.services, ...(p.api.classes ?? []), ...p.api.functions].map((e) => `${p.package} ${e.name}`),
+    ),
   );
   for (const pkg of ADDONS) {
-    for (const { name, local, from } of indexExports(pkg)) {
-      if (local === 'default' && /^(components|services|modifiers)\//.test(from) && !documented.has(`${pkg} ${name}`))
-        out.push(`${name} (${pkg})`);
+    for (const name of publicParts(pkg)) {
+      if (!documented.has(`${pkg} ${name}`)) out.push(`${name} (${pkg})`);
     }
   }
   const app = join(ROOT, 'demo-app/app');

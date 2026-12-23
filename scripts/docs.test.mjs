@@ -257,7 +257,7 @@ test('the Logic Flow page shows methods as callable and names only types it give
     '- `zoomIn` (`() => void`',
     '- `zoomOut` (`() => void`',
     '- `fitView` (`(options?: EvaFlowFitOptions) => void`',
-    '- `getViewport` (`() => { x: number; y: number; zoom: number }`',
+    '- `getViewport` (`() => { x: number; y: number; zoom: number; }`',
   ])
     assert.ok(md.includes(line), line);
   assert.doesNotMatch(md, /ReturnType<|\bViewport\b|`plan`|Ported from/);

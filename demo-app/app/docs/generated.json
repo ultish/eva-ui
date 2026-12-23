@@ -1424,28 +1424,28 @@
         "members": [
           {
             "name": "zoomIn",
-            "type": "void",
+            "type": "() => void",
             "required": true,
             "default": null,
             "description": "Zooms in one step."
           },
           {
             "name": "zoomOut",
-            "type": "void",
+            "type": "() => void",
             "required": true,
             "default": null,
             "description": "Zooms out one step."
           },
           {
             "name": "fitView",
-            "type": "void",
+            "type": "(options?: EvaFlowFitOptions) => void",
             "required": true,
             "default": null,
             "description": "Frames the graph, or the nodes named."
           },
           {
             "name": "getViewport",
-            "type": "Viewport",
+            "type": "() => { x: number; y: number; zoom: number; }",
             "required": true,
             "default": null,
             "description": "The current pan and zoom."
@@ -1483,7 +1483,7 @@
       {
         "name": "EvaFlowCellState",
         "definition": "\"ok\" | \"breach\"",
-        "description": "Logic Flow data model, geometry and seeded listing. Ported from reference/evangelion-react/flow.tsx; the rules and numbers are the reference's.",
+        "description": "Whether a cell or listing is whole (`ok`, mint) or broken into (`breach`, red).",
         "members": []
       },
       {
@@ -1847,11 +1847,6 @@
         "signature": "new EvaFlowIntrusion(graph: EvaFlowGraph, opts?: EvaFlowIntrusionOptions)",
         "description": "Drives the spread. `start()` runs it against the clock (or jumps to the end under prefers-reduced-motion), `purge()` resets to all mint. Read `breached` for the ids that have fallen so far.",
         "members": [
-          {
-            "name": "plan",
-            "type": "ReturnType<typeof planEvaFlowIntrusion>",
-            "description": "The ordered flips, decided at construction."
-          },
           {
             "name": "step",
             "type": "number",
