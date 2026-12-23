@@ -138,7 +138,9 @@ try {
       }
     }
   }
-  console.log('flow motion: ok');
 } finally {
   await browser.close();
 }
+// not waiting for the event loop: a helper Chrome leaves behind can hold the
+// browser's stderr pipe open for minutes
+process.stdout.write('flow motion: ok\n', () => process.exit(0));

@@ -157,3 +157,43 @@ grep -F -- '- [x] Logic Flow (' PLAN.md
 The [standalone Logic Flow harness](logic-flow.md) covers the exported sample
 and its link geometry. That page lists the behavior, gallery and node interaction
 checks and their owners.
+
+## Every browser script ends itself
+
+Every script in `scripts/` that launches Chrome ends a passing run with an explicit exit, from the write callback of its last output, so piped output is complete and a helper Chrome leaves behind cannot keep it alive. The drives are `exits.sh` ([component-docs.md](component-docs.md), "A passing run exits at once"): `pages-check` in [pages.md](pages.md), `progress` and `flow-motion` (passing and failing) in [logic-flow.md](logic-flow.md), `first-visit`, `bundle-size` and `fresh-app` in [packages.md](packages.md). Together:
+
+```sh
+sh .claude/skills/verify-eva-ui/exits.sh all
+```
+
+Expect exit 0, one `10s after the last line:` line per run, and `exits: ok` last. Needs Chrome and the npm registry. `screenshots.mjs`, `controls.mjs`, `canvases.mjs`, `emergency.mjs` and `motion.mjs` load the live page and are not driven: read their last lines.
+
+The other scripts that need only this checkout (about 15 minutes; `reduced-motion.mjs` alone takes 8):
+
+```sh
+sh <<'EOF'
+pnpm install --offline --frozen-lockfile >/dev/null || exit 1
+exits=.claude/skills/verify-eva-ui/exits.sh
+logs=$(mktemp -d)
+pnpm --dir demo-app build >"$logs/build" 2>&1 || { cat "$logs/build"; exit 1; }
+one() {
+  name=$1; shift
+  if sh $exits 0 "$name: ok" node scripts/$name.mjs "$@" >"$logs/$name" 2>&1; then r=pass; else r=FAIL; fi
+  echo "$r $(grep '^== ' "$logs/$name" | tail -n 1)"
+  [ $r = pass ] || { tail -n 30 "$logs/$name"; : >"$logs/failed"; }
+}
+one reduced-motion &
+slow=$!
+one flow-interaction
+one phone
+one post
+one states
+one theme-switcher --out "$logs/shots"
+one a11y
+one class-names --out "$logs/class-names-shots"
+wait $slow
+test ! -e "$logs/failed" && echo 'rest: ok'
+EOF
+```
+
+Expect exit 0, a `pass` line for each of the eight scripts, and `rest: ok` last.

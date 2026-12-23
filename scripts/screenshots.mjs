@@ -634,4 +634,6 @@ if (failures.size) {
   console.error(`screenshots: failed\n${[...failures].join('\n')}`);
   process.exit(1);
 }
-console.log('screenshots: ok');
+// not waiting for the event loop: a helper Chrome leaves behind can hold the
+// browser's stderr pipe open for minutes
+process.stdout.write('screenshots: ok\n', () => process.exit(0));

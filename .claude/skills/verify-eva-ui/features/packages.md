@@ -36,6 +36,22 @@ Under yagura: `yagura evidence run --page packages --timeout 900 -- sh -c '…'`
 
 Add `--screen fixtures/agent-screen` for the screen an agent built from the generated markdown alone: the form is filled and submitted, and the run expects a meter, chart paths and a toast holding the typed name.
 
+## The browser checks exit at once
+
+`first-visit.mjs`, `fresh-app.mjs` and `bundle-size.mjs` must not wait for a helper Chrome leaves behind ([component-docs.md](component-docs.md), "A passing run exits at once"):
+
+```sh
+sh -c 'set -e
+pnpm install --offline --frozen-lockfile
+pnpm --dir demo-app build
+exits=.claude/skills/verify-eva-ui/exits.sh
+sh $exits 0 "first-visit: ok" node scripts/first-visit.mjs
+sh $exits 0 "bundle-size: ok" node scripts/bundle-size.mjs --check docs/BUNDLE-SIZE.md
+sh $exits 0 "fresh-app: ok" node scripts/fresh-app.mjs'
+```
+
+Expect exit 0 and three `10s after the last line: 0;` lines. `fresh-app.mjs` needs the npm registry.
+
 ## Not checked by the script
 
 Read each README once: what the package is for, and that the CSS and setup it names are what the package needs.

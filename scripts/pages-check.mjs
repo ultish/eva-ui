@@ -291,4 +291,6 @@ if (failures.length) {
   console.error(`pages-check: ${failures.length} failure(s)`);
   process.exit(1);
 }
-console.log('pages-check: ok');
+// not waiting for the event loop: a helper Chrome leaves behind can hold the
+// browser's stderr pipe open for minutes
+process.stdout.write('pages-check: ok\n', () => process.exit(0));

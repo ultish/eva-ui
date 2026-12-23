@@ -264,5 +264,4 @@ try {
   run.done?.();
 }
 console.log(lines.filter((l) => !l.startsWith('ok')).slice(0, 80).join('\n'));
-console.log(failures.length ? `emergency: ${failures.length} failures (${path.join(out, 'styles.txt')})` : 'emergency: ok');
-process.exit(failures.length ? 1 : 0);
+process.stdout.write(`${failures.length ? `emergency: ${failures.length} failures (${path.join(out, 'styles.txt')})` : 'emergency: ok'}\n`, () => process.exit(failures.length ? 1 : 0));

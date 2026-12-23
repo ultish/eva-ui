@@ -175,5 +175,4 @@ if (values.out) {
     for (const line of unexpected) console.log(`    ${line}`);
   }
 }
-console.log(failed ? `canvases: ${failed} failed` : "canvases: ok");
-process.exit(failed ? 1 : 0);
+process.stdout.write(`${failed ? `canvases: ${failed} failed` : "canvases: ok"}\n`, () => process.exit(failed ? 1 : 0));

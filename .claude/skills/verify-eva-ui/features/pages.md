@@ -19,6 +19,17 @@ Under yagura: `yagura evidence run --page pages --timeout 900 -- sh -c '…'` wi
 
 Every line is `ok`, the last is `pages-check: ok`, exit 0. The lines cover: nothing at `/`; every gallery and docs route returns 200 with the app and renders; the overview, the five galleries and Instruments, the docs landing page, getting started and six component pages load with no failed request and no console error; fonts and every link on those pages are under `/eva-ui/`; `components/meter?theme=eva-mono#api` lands on its section, opened and refreshed; the Topo Map heightmap and tiles load; every markdown link opens; `llms.txt` and each file it lists are served; an unknown path returns 404 with "Page not found" and a link home.
 
+## The check exits at once
+
+`pages-check.mjs` must not wait for a helper Chrome leaves behind, or a pull request check and a deploy hang after `pages-check: ok` ([component-docs.md](component-docs.md), "A passing run exits at once"):
+
+```sh
+sh -c 'pnpm install --offline --frozen-lockfile &&
+sh .claude/skills/verify-eva-ui/exits.sh 0 "pages-check: ok" node scripts/pages-check.mjs'
+```
+
+Expect exit 0, the `ok` lines, then `10s after the last line: 0;` ending `pages-check: ok`.
+
 ## In the workflows
 
 The check runs on GitHub in two places. On every pull request and push to `main`, `.github/workflows/ci.yml` has a job of its own, `Subpath check`, which builds with `EVA_BASE_PATH=/eva-ui/` and runs `pages-check.mjs --dist demo-app/dist`. `.github/workflows/pages.yml` runs the same check in its `Build` job, on the build it is about to publish, between the build and the upload. A non-zero exit stops the upload, so the deploy job does not run.
