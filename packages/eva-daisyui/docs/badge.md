@@ -52,7 +52,7 @@ The variant says what kind of status it is.
 - `badge-nominal / badge-success`: Nominal or ok.
 - `badge-emergency / badge-error`: Alarm.
 - `badge-monolith / badge-neutral`: Ivory on black.
-- `badge-plate`: Solid alarm plate.
+- `badge-plate`: A solid alarm plate in Original; bare alarm-coloured type in Modern and Mono.
 
 ### Required markup
 

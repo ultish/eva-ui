@@ -38,8 +38,16 @@
         "description": "Pass as `@contentClass` for a popover."
       },
       {
-        "name": "eva-pop-jp / eva-pop-title / eva-pop-desc",
-        "description": "Kanji, title and description inside it."
+        "name": "eva-pop-jp",
+        "description": "Kanji inside a popover."
+      },
+      {
+        "name": "eva-pop-title",
+        "description": "The popover’s title."
+      },
+      {
+        "name": "eva-pop-desc",
+        "description": "The popover’s description."
       }
     ],
     "markup": [

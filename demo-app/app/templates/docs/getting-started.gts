@@ -1,3 +1,4 @@
+import { LinkTo } from '@ember/routing';
 import { pageTitle } from 'ember-page-title';
 import { asset } from '../../asset.ts';
 import DocCode from '../../components/doc-code.gts';
@@ -16,6 +17,8 @@ import guide from '../../docs/getting-started.json';
           class="link link-primary"
           href={{asset "docs/getting-started.md"}}
         >This page as markdown</a></p>
+      <p><LinkTo @route="docs.class-names" class="link link-primary">Eva class
+          names</LinkTo>: the classes added to daisyUI.</p>
     </header>
     {{#each guide.steps as |step|}}
       <section class="min-w-0 space-y-2">

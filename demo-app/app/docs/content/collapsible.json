@@ -44,8 +44,12 @@
         "description": "Kanji above the title."
       },
       {
-        "name": "eva-when-open / eva-when-closed",
-        "description": "Show one of two labels by state."
+        "name": "eva-when-open",
+        "description": "A label shown only while open."
+      },
+      {
+        "name": "eva-when-closed",
+        "description": "A label shown only while closed."
       },
       {
         "name": "eva-kv-row",

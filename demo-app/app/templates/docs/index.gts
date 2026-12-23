@@ -9,7 +9,9 @@ import DocsIndex from '../../components/docs-index.gts';
     <p>Search by name, such as “meter” or “EvaMeter”; Enter opens the first
       match, Escape clears. New to the packages? Read
       <LinkTo @route="docs.getting-started" class="link link-primary">Getting
-        started</LinkTo>.</p>
+        started</LinkTo>. Using a standard daisyUI theme? See
+      <LinkTo @route="docs.class-names" class="link link-primary">Eva class
+        names</LinkTo>.</p>
     <p>Each page starts with a live preview and its code, then setup, API,
       keyboard and theme notes.
       <LinkTo

@@ -54,24 +54,48 @@
         "description": "Episode title card."
       },
       {
-        "name": "eva-ep-kicker / eva-ep-jp / eva-ep-sub",
-        "description": "Its number, stacked kanji (one `span` per line) and rule-topped subtitle."
+        "name": "eva-ep-kicker",
+        "description": "The episode number."
+      },
+      {
+        "name": "eva-ep-jp",
+        "description": "Stacked kanji, one `span` per line."
+      },
+      {
+        "name": "eva-ep-sub",
+        "description": "The rule-topped subtitle."
       },
       {
         "name": "eva-card-monolith",
         "description": "Council monolith card."
       },
       {
-        "name": "eva-mono-top / eva-mono-num / eva-mono-label",
-        "description": "Its top line, outlined numeral and red-ruled label."
+        "name": "eva-mono-top",
+        "description": "The monolith’s top line."
+      },
+      {
+        "name": "eva-mono-num",
+        "description": "Its outlined numeral."
+      },
+      {
+        "name": "eva-mono-label",
+        "description": "Its red-ruled label."
       },
       {
         "name": "eva-card-chamber",
         "description": "Clipped vote card."
       },
       {
-        "name": "eva-chamber-code / eva-chamber-name / eva-chamber-verdict",
-        "description": "Its three lines."
+        "name": "eva-chamber-code",
+        "description": "The vote card’s code line."
+      },
+      {
+        "name": "eva-chamber-name",
+        "description": "Its name line."
+      },
+      {
+        "name": "eva-chamber-verdict",
+        "description": "Its verdict line."
       }
     ],
     "attributes": [

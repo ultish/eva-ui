@@ -14,7 +14,7 @@ const slugs = readdirSync(join(DEMO, 'app/docs/content')).map((f) => f.replace('
 const files = [
   '404.html',
   'components/index.html',
-  ...[...galleries, 'components', 'components/getting-started', ...slugs.map((s) => `components/${s}`)].map((route) => `${route}.html`),
+  ...[...galleries, 'components', 'components/getting-started', 'components/class-names', ...slugs.map((s) => `components/${s}`)].map((route) => `${route}.html`),
 ];
 
 for (const file of files) {
