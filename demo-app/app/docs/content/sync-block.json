@@ -39,7 +39,7 @@
   "accessibility": [
     "The status plate is a polite live region and announces a change of state. The plots are images; the readout tiles give the numbers as text.",
     "Flashing: the scope alarm plate and out-of-phase tags blink once a second, and hold still with reduced motion.",
-    "With reduced motion (or `@paused`) it draws still frames and a scenario change jumps to its end. Frames stop while it is offscreen or the tab is hidden."
+    "With reduced motion it draws still frames and a scenario change jumps to its end. `@paused` also stops the frames but does not jump: a scenario change draws one frame, near the old offsets. The transition is timed from the change and shows when unpaused. Frames stop while it is offscreen or the tab is hidden."
   ],
   "themes": [
     "Original: amber, mint and red on a ruled grid.",

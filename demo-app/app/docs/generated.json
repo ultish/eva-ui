@@ -821,7 +821,7 @@
             "type": "boolean",
             "required": false,
             "default": "true",
-            "description": "stop the loop and show `target` as it is"
+            "description": "False stops the loop and shows `target` as it is. Read by `connectorsAutoplayFrame` only: the `ConnectorsAutoplay` class ignores it here, so set `autoplay.running = false` on the instance."
           },
           {
             "name": "stepMs",
@@ -866,7 +866,7 @@
       },
       {
         "name": "CONNECTORS_TOTAL",
-        "signature": "const CONNECTORS_TOTAL: any",
+        "signature": "const CONNECTORS_TOTAL: number",
         "description": "How many connectors the wall has."
       },
       {

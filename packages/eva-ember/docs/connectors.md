@@ -182,7 +182,7 @@ type ConnectorsVariant = 'slab' | 'coupling';
 
 Timing of the autoplay loop, in ms.
 
-- `running` (`boolean`, optional, default `true`): stop the loop and show `target` as it is
+- `running` (`boolean`, optional, default `true`): False stops the loop and shows `target` as it is. Read by `connectorsAutoplayFrame` only: the `ConnectorsAutoplay` class ignores it here, so set `autoplay.running = false` on the instance.
 - `stepMs` (`number`, optional, default `60`): time between two connectors (ms)
 - `holdMs` (`number`, optional, default `2600`): how long the wall rests fully seated before it starts severing (ms)
 - `severedHoldMs` (`number`, optional, default `900`): how long it rests fully severed before it starts seating (ms)
@@ -201,7 +201,7 @@ type ConnectorsLevel = "standby" | "contact" | "critical" | "berserk";
 
 - `const CONNECTORS_SWEEP_MS: number`: How long the whole sweep takes, ms.
 
-- `const CONNECTORS_TOTAL: any`: How many connectors the wall has.
+- `const CONNECTORS_TOTAL: number`: How many connectors the wall has.
 
 - `connectorsAutoplayFrame(target: readonly string[], tick: number, input: ConnectorsAutoplayOptions): string[]`: The ids seated at `tick` of the autoplay loop. Starting from `target` (the ids seated at rest), the loop severs them one by one in wall order, rests, seats them again in the same order, rests, and starts over.
 

@@ -289,7 +289,8 @@ type SyncState = 'lock' | 'drift' | 'out';
 ## Accessibility and keyboard
 
 - The model draws nothing itself; each part states its own names and live regions.
-- With reduced motion or `paused` the clock does not loop: a frame is drawn only when something changes, and a scenario change jumps to its end.
+- With reduced motion or `paused` the clock does not loop: a frame is drawn only when something changes.
+- With reduced motion a scenario change jumps to its end. `paused` does not: the change draws one frame, near the old offsets. The transition is timed from the change and shows when unpaused.
 
 ## Themes
 

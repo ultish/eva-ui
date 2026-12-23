@@ -2,7 +2,7 @@ import type Owner from '@ember/owner';
 import { registerDestructor } from '@ember/destroyable';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { EvaWaveform } from 'eva-ember';
+import { EvaWaveform, type WaveformReadout } from 'eva-ember';
 
 export default class extends Component {
   @tracked phase = 0;
@@ -19,11 +19,15 @@ export default class extends Component {
     this.phase = Math.round(40 * Math.sin(this.step / 5));
   };
 
+  get readout(): WaveformReadout {
+    return { label: 'PHASE ERROR', value: this.phase, unit: 'deg' };
+  }
+
   <template>
     <EvaWaveform
       @title="Link A"
       @phase={{this.phase}}
-      @readout={{true}}
+      @readout={{this.readout}}
       @legend={{true}}
       @height={{220}}
     />

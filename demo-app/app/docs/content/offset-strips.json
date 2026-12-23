@@ -35,7 +35,7 @@
     "An image whose name gives the channel count, window and limit, not the values.",
     "Flashing: the tag of a channel that is out of phase blinks once a second. It holds still with reduced motion.",
     "Below 560px wide the labels and tags shorten and the drawing is laid out again.",
-    "With reduced motion (or `@paused`) it draws still frames and a scenario change jumps to its end. Frames stop while it is offscreen or the tab is hidden."
+    "With reduced motion it draws still frames and a scenario change jumps to its end. `@paused` also stops the frames but does not jump: a scenario change draws one frame, near the old offsets. The transition is timed from the change and shows when unpaused. Frames stop while it is offscreen or the tab is hidden."
   ],
   "themes": [
     "Original: amber, mint and red on a ruled grid.",

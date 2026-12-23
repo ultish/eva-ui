@@ -263,6 +263,14 @@ function undescribed(slug, api) {
     for (const member of type.members) need(member, `member "${type.name}.${member.name}"`);
   }
   for (const fn of api.functions) need(fn, `function ${fn.name}`);
+  // a type the generator could not resolve comes out as `any`
+  const typed = (text, what) => {
+    if (/\bany\b/.test(text)) problems.push(`${slug}: ${what} is documented as any`);
+  };
+  for (const fn of api.functions) typed(fn.signature, fn.name);
+  for (const component of api.components) for (const arg of component.args) typed(arg.type, `@${arg.name}`);
+  for (const owner of [...api.services, ...(api.classes ?? []), ...api.types])
+    for (const member of owner.members) typed(member.type, `${owner.name}.${member.name}`);
   return problems;
 }
 

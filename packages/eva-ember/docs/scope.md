@@ -116,7 +116,7 @@ Blocks: none.
 
 - An image whose name gives the channel count, not the values.
 - Flashing: while a channel is past the limit, the alarm plate blinks once a second. It holds still with reduced motion. `@alarm={{null}}` removes it.
-- With reduced motion (or `@paused`) it draws still frames and a scenario change jumps to its end. Frames stop while it is offscreen or the tab is hidden.
+- With reduced motion it draws still frames and a scenario change jumps to its end. `@paused` also stops the frames but does not jump: a scenario change draws one frame, near the old offsets. The transition is timed from the change and shows when unpaused. Frames stop while it is offscreen or the tab is hidden.
 
 ## Themes
 

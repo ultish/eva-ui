@@ -28,7 +28,7 @@
     {
       "file": "waveform-live",
       "title": "Feeding the phase",
-      "text": "`@readout={{true}}` shows the signed phase; pass a `WaveformReadout` to show your own label, value and unit."
+      "text": "A `WaveformReadout` gives the header box its own `label`, `value` and `unit`. `@readout={{true}}` shows the signed phase instead."
     }
   ],
   "accessibility": [

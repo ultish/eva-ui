@@ -95,7 +95,7 @@ const LAST_STEP = Math.max(...COLUMNS.map((c) => c.step));
 export const CONNECTORS_SWEEP_MS = (LAST_STEP + 1) * COL_STEP + 12 * ROW_STEP + 160;
 
 /** How many connectors the wall has. */
-export const CONNECTORS_TOTAL = BARS.length;
+export const CONNECTORS_TOTAL: number = BARS.length;
 
 /** Every connector id in wall order: column by column from the left, top to bottom inside a column. */
 export const CONNECTORS_ORDER: readonly string[] = [...BARS]
@@ -123,7 +123,9 @@ export function connectorsPreset(level: ConnectorsLevel): string[] {
 /** Timing of the autoplay loop, in ms. */
 export interface ConnectorsAutoplayOptions {
   /**
-   * stop the loop and show `target` as it is
+   * False stops the loop and shows `target` as it is. Read by
+   * `connectorsAutoplayFrame` only: the `ConnectorsAutoplay` class ignores it
+   * here, so set `autoplay.running = false` on the instance.
    * @default true
    */
   running?: boolean;
