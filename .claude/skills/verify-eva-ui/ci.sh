@@ -4,9 +4,10 @@
 #   ci.sh breaks   each check's command exits non-zero when its check fails
 #   ci.sh nogpu    the demo tests pass with Chrome denied the GPU, as on the runner
 #   ci.sh grey     progress.mjs allows 1 per channel on Original's translucent grey, no more
+#   ci.sh spikes   the Spikes toggle test fails when the switch does nothing, with and without the GPU
 #   ci.sh clone    a fresh clone installs, serves with `pnpm start` and passes `pnpm test`
 set -eu
-mode=${1:?usage: ci.sh pass|breaks|clone|nogpu|grey}
+mode=${1:?usage: ci.sh pass|breaks|clone|nogpu|grey|spikes}
 root=$(cd "$(dirname "$0")/../../.." && pwd)
 tmp=$(mktemp -d)
 server=
@@ -145,6 +146,34 @@ grey)
   painted 'Modern 1 off' fail eva-modern 113,113,122
   painted 'Mono 1 off' fail eva-mono 74,74,73
   echo 'ci grey: ok'
+  ;;
+spikes)
+  install
+  export EVA_TEST_FILTER='topo map geo gallery'
+  demo=demo-app/app/components/topo-region-demo.gts
+  # gallery <label> <pass|fail>
+  gallery() {
+    if (cd demo-app && CI=true pnpm test) >"$tmp/test.log" 2>&1; then got=pass; else got=fail; fi
+    [ "$got" = "$2" ] || { grep -A8 '^not ok' "$tmp/test.log" | head -40; tail -20 "$tmp/test.log"; fail "$1: expected $2, got $got"; }
+    if [ "$got" = fail ]; then
+      # it must fail on the off state of the switch and nothing else
+      grep -q '^# fail  1' "$tmp/test.log" && grep -q 'Spikes off draws no spike' "$tmp/test.log" ||
+        { grep -A8 '^not ok' "$tmp/test.log" | head -40; fail "$1: failed for another reason"; }
+    fi
+    echo "ok   $1: $got, $(grep -E '^# (tests|fail) ' "$tmp/test.log" | tr -s ' \n' ' ')$(grep -m1 -o 'Spikes off draws no spike ([0-9]* pixels)' "$tmp/test.log" || true)"
+  }
+  for gpu in 'GPU' 'no GPU'; do
+    if [ "$gpu" = 'no GPU' ]; then
+      sed "s/'--headless',/'--headless', '--disable-gpu',/" demo-app/testem.cjs >"$tmp/testem" && cp "$tmp/testem" demo-app/testem.cjs
+      grep -q -- "--disable-gpu" demo-app/testem.cjs || fail 'the flag was not added to testem.cjs'
+    fi
+    gallery "$gpu, as committed" pass
+    sed "s/return this\.off\.has('spikes') ? \[\] : this\.onPatch(SPIKES);/return this.onPatch(SPIKES);/" "$demo" >"$tmp/demo" && cp "$tmp/demo" "$demo"
+    ! git diff --quiet "$demo" || fail 'the Spikes switch was not disconnected'
+    gallery "$gpu, Spikes switch does nothing" fail
+    git checkout -q "$demo"
+  done
+  echo 'ci spikes: ok'
   ;;
 nogpu)
   install

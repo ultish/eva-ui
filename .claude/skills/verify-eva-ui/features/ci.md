@@ -9,6 +9,7 @@
 - `pass` the workflow exists with both triggers and no second pnpm pin, `demo-app/.github` is gone, and each step's command passes.
 - `breaks` each step's command exits non-zero when its check fails.
 - `grey` `scripts/progress.mjs` allows 1 per channel on Original's translucent grey fill, and nothing on Modern's and Mono's opaque ones.
+- `spikes` the topo map's Spikes toggle test fails when the switch does nothing.
 
 ## Driving it
 
@@ -37,6 +38,12 @@ sh .claude/skills/verify-eva-ui/ci.sh grey
 ```
 
 Original's grey is `--eu-muted`, 62% over the page background, so the painted byte depends on how the rasteriser rounds (the Linux runner paints `153,145,137`, macOS `153,145,138`). Expect the install line, then one `ok` line each: as committed passes, alpha 0.62 changed to 0.60 fails, `153,145,137` passes, `153,145,136` fails, and 1 off in Modern or in Mono fails; then `ci grey: ok`.
+
+```sh
+sh .claude/skills/verify-eva-ui/ci.sh spikes
+```
+
+Runs the `topo map geo gallery` tests with the GPU and without, as committed and with the demo's Spikes switch disconnected (the spikes drawn even when it is off). Expect the install line, then `GPU, as committed: pass`, `GPU, Spikes switch does nothing: fail` with `Spikes off draws no spike (… pixels)`, the same two for `no GPU`, then `ci spikes: ok` and exit 0.
 
 ## On GitHub
 
