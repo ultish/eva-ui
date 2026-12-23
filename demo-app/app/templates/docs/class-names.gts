@@ -13,7 +13,7 @@ const codeClass = '[font-family:var(--eva-mono)] break-words';
 
 <template>
   {{pageTitle page.title}}
-  <article class="max-w-prose min-w-0 space-y-8" data-class-names>
+  <article class="min-w-0 space-y-8 [&_p]:max-w-2xl" data-class-names>
     <header class="space-y-2">
       <h2
         class="text-xl font-bold uppercase tracking-widest"

@@ -7,7 +7,7 @@ import guide from '../../docs/getting-started.json';
 
 <template>
   {{pageTitle guide.title}}
-  <article class="max-w-prose min-w-0 space-y-6" data-guide>
+  <article class="min-w-0 space-y-6 [&_p]:max-w-2xl" data-guide>
     <header class="space-y-1">
       <h2
         class="text-xl font-bold uppercase tracking-widest"
