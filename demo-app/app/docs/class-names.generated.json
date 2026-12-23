@@ -146,7 +146,7 @@
       "package": "eva-daisyui"
     },
     {
-      "component": "Dialog and alert dialog",
+      "component": "Dialog",
       "docs": "dialog",
       "classes": [
         {
@@ -157,7 +157,14 @@
             "--eu-alert",
             "--eva-mincho"
           ]
-        },
+        }
+      ],
+      "package": "eva-daisyui"
+    },
+    {
+      "component": "Alert dialog",
+      "docs": "alert-dialog",
+      "classes": [
         {
           "name": "eva-emergency",
           "on": "`.modal-box`",
@@ -171,7 +178,7 @@
           ]
         }
       ],
-      "package": "eva-daisyui"
+      "package": "eva-ember"
     },
     {
       "component": "Cards",

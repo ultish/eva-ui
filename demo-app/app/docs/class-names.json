@@ -120,14 +120,20 @@
       ]
     },
     {
-      "component": "Dialog and alert dialog",
+      "component": "Dialog",
       "docs": "dialog",
       "classes": [
         {
           "name": "eva-dialog-jp",
           "from": "dialog",
           "on": "A `span` above the title in `.modal-box`"
-        },
+        }
+      ]
+    },
+    {
+      "component": "Alert dialog",
+      "docs": "alert-dialog",
+      "classes": [
         {
           "name": "eva-emergency",
           "from": "alert-dialog",
@@ -139,7 +145,11 @@
       "component": "Cards",
       "docs": "card",
       "classes": [
-        { "name": "eva-card-episode", "from": "card", "on": "`.card`" },
+        {
+          "name": "eva-card-episode",
+          "from": "card",
+          "on": "`.card`"
+        },
         {
           "name": "eva-ep-kicker",
           "from": "card",
@@ -155,7 +165,11 @@
           "from": "card",
           "on": "A `div` in `.eva-card-episode`"
         },
-        { "name": "eva-card-monolith", "from": "card", "on": "`.card`" },
+        {
+          "name": "eva-card-monolith",
+          "from": "card",
+          "on": "`.card`"
+        },
         {
           "name": "eva-mono-top",
           "from": "card",

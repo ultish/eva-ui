@@ -126,13 +126,20 @@ Component page: [alert](alert.md)
 | `eva-alert-head` | Heading row. | A `div` inside `.alert > div` | None |
 | `eva-alert-title` | Title. | A `span` in `.eva-alert-head` | `--eva-telop` |
 
-### Dialog and alert dialog
+### Dialog
 
 Component page: [dialog](dialog.md)
 
 | Class | Purpose | Belongs on | Eva variables it reads |
 | --- | --- | --- | --- |
 | `eva-dialog-jp` | Kanji above the title. | A `span` above the title in `.modal-box` | `--eu-alert` `--eva-mincho` |
+
+### Alert dialog
+
+Component page: `alert-dialog.md` in the `eva-ember` package.
+
+| Class | Purpose | Belongs on | Eva variables it reads |
+| --- | --- | --- | --- |
 | `eva-emergency` | The alarm frame. | `.modal-box` | `--eu-alert` `--eu-alert-glow` `--fx-overlay` `--fx-red` `--fx-red-fill` |
 
 ### Cards
