@@ -21,6 +21,11 @@
       "file": "fieldset-basic",
       "title": "Registration",
       "text": ""
+    },
+    {
+      "file": "fieldset-form",
+      "title": "A form that submits",
+      "text": "Stop the page reload with `preventDefault`, then read the named controls with `FormData`."
     }
   ],
   "css": {

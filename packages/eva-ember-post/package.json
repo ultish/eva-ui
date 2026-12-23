@@ -36,6 +36,7 @@
     "addon-main.cjs",
     "declarations",
     "dist",
+    "docs",
     "src"
   ],
   "scripts": {

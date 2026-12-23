@@ -38,23 +38,52 @@ const edit = (root, file, from, to) => {
 
 const METER = 'packages/eva-ember/src/components/meter.gts';
 
-test('the committed docs pass, and public components with no page are listed', () => {
+test('the committed docs pass: nothing public is without a page', () => {
   const { status, text } = run('check', copy());
   assert.equal(status, 0, text);
-  assert.match(text, /no page yet: EvaFlow\b/);
-  assert.match(text, /no page yet: gallery: flow\n/);
-  // the instruments and charts are all documented
-  assert.doesNotMatch(text, /no page yet: (ConnectorsAutoplay|Eva(AlertFlash|Emergency|EmergencyHex|EmergencyTrigger|Countdown|CountdownDigits|LevelBars|StatTile|StatusPlate|AreaChart|BarChart|LineChart|HexField|Waveform|Scope|PhasePlot|OffsetStrips|SyncBlock|Connectors)\b)/);
-  assert.doesNotMatch(text, /no page yet:.*(EvaMeter|EvaToastStack|gallery: (button|meter|toast)\b)/);
-  // every specimen of these gallery pages, and every component they use
-  for (const gallery of ['actions', 'forms', 'feedback', 'data', 'navigation']) {
-    const template = readFileSync(join(ROOT, `demo-app/app/templates/${gallery}.gts`), 'utf8');
-    const parts = gallery === 'actions' ? readFileSync(join(ROOT, 'demo-app/app/components/choice-groups-demo.gts'), 'utf8') : '';
-    for (const [, slug] of (template + parts).matchAll(/<Specimen\s+@name="([a-z0-9-]+)"/g))
-      assert.ok(!text.includes(`no page yet: gallery: ${slug}\n`), `${slug} has no page`);
-  }
-  assert.doesNotMatch(text, /no page yet: Eva(Segmented|ToggleGroup|Field|InputGroup|AlertDialog)\b/);
+  assert.doesNotMatch(text, /no page yet/);
   assert.match(text, /docs: ok/);
+});
+
+/** Regenerates after a change, so that only the missing page can fail it. */
+const checkAfter = (change) => {
+  const root = copy();
+  change(root);
+  run('write', root);
+  return run('check', root);
+};
+
+test('a component, a service or a gallery specimen that loses its page fails the check', () => {
+  for (const [slug, missing] of [
+    ['system-map', ['EvaSystemMap (eva-ember-topo)', 'gallery: system-map']],
+    ['topo-map', ['EvaTopoMap (eva-ember-topo)', 'gallery: topo-map']],
+    ['flow', ['EvaFlow (eva-ember-flow)', 'gallery: flow']],
+    ['post-layer', ['EvaPostLayer (eva-ember-post)', 'EvaPostService (eva-ember-post)']],
+    ['theme', ['ThemeService (eva-ember)']],
+    ['slider', ['rangeFill (eva-ember)']],
+  ]) {
+    const { status, text } = checkAfter((root) => rmSync(join(root, `demo-app/app/docs/content/${slug}.json`)));
+    assert.equal(status, 1, text);
+    for (const name of missing) assert.ok(text.includes(`no page yet: ${name}\n`), `${slug}: ${name}\n${text}`);
+  }
+});
+
+test('a new public component, service, modifier or specimen fails the check until it has a page', () => {
+  const add = (pkg, file, source, line) => (root) => {
+    writeFileSync(join(root, `packages/${pkg}/src/${file}`), source);
+    appendFileSync(join(root, `packages/${pkg}/src/index.ts`), line + '\n');
+  };
+  for (const [change, missing] of [
+    [add('eva-ember', 'components/added.gts', 'export default class Added {}\n', "export { default as EvaAdded } from './components/added.gts';"), 'EvaAdded (eva-ember)'],
+    [add('eva-ember-topo', 'components/added.ts', 'export default class Added {}\n', "export { default as AddedTopo } from './components/added.ts';"), 'AddedTopo (eva-ember-topo)'],
+    [add('eva-ember', 'services/added.ts', 'export default class Added {}\n', "export type { default as AddedService } from './services/added.ts';"), 'AddedService (eva-ember)'],
+    [add('eva-ember', 'modifiers/added.ts', 'export default 1;\n', "export { default as addedModifier } from './modifiers/added.ts';"), 'addedModifier (eva-ember)'],
+    [(root) => appendFileSync(join(root, 'demo-app/app/templates/data.gts'), '<template><Specimen @name="added-specimen" /></template>\n'), 'gallery: added-specimen'],
+  ]) {
+    const { status, text } = checkAfter(change);
+    assert.equal(status, 1, text);
+    assert.ok(text.includes(`no page yet: ${missing}\n`), `${missing}\n${text}`);
+  }
 });
 
 test('an argument with no description fails the check', () => {
@@ -171,4 +200,72 @@ test('every documented class and attribute exists in eva-daisyui or daisyUI', ()
         if (/^(data|aria)-/.test(part) && !new RegExp(`\\[${escaped(part.split('=')[0])}`).test(css)) missing.push(`${page.slug}: [${part}]`);
   }
   assert.deepEqual(missing, []);
+});
+
+test('the addon pages give every argument, model and preset of the map, flow and post layer', () => {
+  const md = (pkg, slug) => readFileSync(join(ROOT, `packages/${pkg}/docs/${slug}.md`), 'utf8');
+  const has = (text, names, what) => {
+    for (const name of names) assert.ok(text.includes('`' + name + '`'), `${what}: ${name}`);
+  };
+  has(md('eva-ember-topo', 'system-map'), ['@nodes', '@links', '@groups', '@center', '@plate', '@layout', '@selected', '@defaultSelected', '@onSelect', '@compact', '@animate', '@minScale', '@ariaLabel', 'SystemMapNode', 'SystemMapLink', 'SystemMapGroup', 'SystemMapPlate', 'EvaSystemMapData'], 'system-map');
+  for (const preset of ['systemMapTriad(', 'systemMapKubernetes(', 'systemMapFleet(', 'systemMapFail(', 'new SystemMapCascade('])
+    assert.ok(md('eva-ember-topo', 'system-map').includes(preset), preset);
+  const topo = md('eva-ember-topo', 'topo-map');
+  const source = readFileSync(join(ROOT, 'packages/eva-ember-topo/src/components/topo-map.gts'), 'utf8');
+  const args = source.split('  Args: {')[1].split('\n  Blocks:')[0];
+  for (const [, name] of args.matchAll(/^    (\w+)\??:/gm)) assert.ok(topo.includes('`@' + name + '`'), `topo-map: @${name}`);
+  has(topo, ['TopoSurface', 'TopoGeoSurface', 'TopoTilesSurface', 'TopoCustomSurface', 'TopoHeightmapSurface', 'TopoGridSurface', 'EvaTopoMarker', 'EvaTopoSpike', 'EvaTopoZone', 'EvaTopoLayer', 'TopoViewPreset'], 'topo-map');
+  assert.match(topo, /no default tile URL/i);
+  assert.match(topo, /\{z\}\/\{x\}\/\{y\}\.png/);
+  has(md('eva-ember-flow', 'flow'), ['@graph', '@breached', '@defaultBreached', '@onBreachedChange', '@edgeBreach', '@interactive', '@controls', '@height', '@fitView', '@fitViewOptions', '@phoneFit', '@onInit', 'EvaFlowGraph', 'EvaFlowStackNode', 'EvaFlowListingNode', 'EvaFlowLink', 'EVA_FLOW_SAMPLE', 'EVA_FLOW_SAMPLE_FIT'], 'flow');
+  assert.ok(md('eva-ember-flow', 'flow').includes('new EvaFlowIntrusion('));
+  has(md('eva-ember-post', 'post-layer'), ['@theme', 'enabled', 'setEnabled', 'toggle', 'unavailable'], 'post-layer');
+  assert.match(md('eva-ember-post', 'post-layer'), /data-bloom/);
+});
+
+test('a public component, service or modifier exported by name needs a page too', () => {
+  const add = (file, source, line) => (root) => {
+    writeFileSync(join(root, `packages/eva-ember/src/${file}`), source);
+    appendFileSync(join(root, 'packages/eva-ember/src/index.ts'), line + '\n');
+  };
+  const component = "import Component from '@glimmer/component';\nexport class Named extends Component {}\n";
+  for (const [change, missing] of [
+    [add('components/named.gts', component, "export { Named as EvaNamed } from './components/named.gts';"), 'EvaNamed'],
+    [add('components/plate.gts', 'export const Plate = <template><p>plate</p></template>;\n', "export { Plate as EvaPlate } from './components/plate.gts';"), 'EvaPlate'],
+    [add('services/clock.ts', "import Service from '@ember/service';\nexport class Clock extends Service {}\n", "export { Clock as ClockService } from './services/clock.ts';"), 'ClockService'],
+    [add('modifiers/glow.ts', "import { modifier } from 'ember-modifier';\nexport const glow = modifier(() => {});\n", "export { glow } from './modifiers/glow.ts';"), 'glow'],
+    // neither the folder nor the export form hides one
+    [add('elsewhere.ts', component, "export * from './elsewhere.ts';"), 'Named'],
+  ]) {
+    const { status, text } = checkAfter(change);
+    assert.equal(status, 1, text);
+    assert.ok(text.includes(`no page yet: ${missing} (eva-ember)\n`), `${missing}\n${text}`);
+  }
+});
+
+test('an exported helper or type in those folders needs no page of its own', () => {
+  const { status, text } = checkAfter((root) => {
+    writeFileSync(join(root, 'packages/eva-ember/src/components/helpers.ts'), "export function level(n: number) { return n; }\nexport const LIMIT = 3;\nexport type Level = 'a' | 'b';\nexport interface Row { a: number }\n");
+    appendFileSync(join(root, 'packages/eva-ember/src/index.ts'), "export { level, LIMIT, type Level, type Row } from './components/helpers.ts';\n");
+  });
+  assert.equal(status, 0, text);
+});
+
+test('the Logic Flow page shows methods as callable and names only types it gives', () => {
+  const md = readFileSync(join(ROOT, 'packages/eva-ember-flow/docs/flow.md'), 'utf8');
+  for (const line of [
+    '- `zoomIn` (`() => void`',
+    '- `zoomOut` (`() => void`',
+    '- `fitView` (`(options?: EvaFlowFitOptions) => void`',
+    '- `getViewport` (`() => { x: number; y: number; zoom: number; }`',
+  ])
+    assert.ok(md.includes(line), line);
+  assert.doesNotMatch(md, /ReturnType<|\bViewport\b|`plan`|Ported from/);
+  assert.match(md, /#### `EvaFlowCellState`\n\n[^\n]*`ok`[^\n]*`breach`/);
+});
+
+test('the post layer page says how bare data-bloom, box and combined values glow', () => {
+  const md = readFileSync(join(ROOT, 'packages/eva-ember-post/docs/post-layer.md'), 'utf8');
+  for (const value of ['`data-bloom`', '`box`', '`text`', '`box text`', '`::before`', '`::after`', '`<canvas>`', '`<svg>`'])
+    assert.ok(md.includes(value), value);
 });

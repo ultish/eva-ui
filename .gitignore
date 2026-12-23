@@ -5,6 +5,7 @@ node_modules/
 dist/
 dist-tests/
 dist-demo/
+packages/*/declarations/
 .vite/
 *.tsbuildinfo
 

@@ -1,0 +1,58 @@
+{
+  "slug": "post-layer",
+  "title": "Post layer",
+  "package": "eva-ember-post",
+  "group": "Foundations",
+  "specimens": [],
+  "sources": ["components/post-layer.gts", "services/eva-post.ts"],
+  "summary": "An optional WebGPU bloom, film grain and vignette over the Modern and Mono themes.",
+  "purpose": [
+    "Add `<EvaPostLayer />` once if you want Eva's screen effects in Modern and Mono. No other package depends on it.",
+    "It draws nothing in Original, without WebGPU, or when switched off, so the page must read well without it."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember-post`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember-post/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaPostLayer } from 'eva-ember-post';"
+    },
+    {
+      "text": "Put it directly inside the element it should cover, and give it the active theme. The component imports its own CSS; there are no assets to serve.",
+      "code": "<EvaPostLayer @theme={{this.theme.current}} />"
+    },
+    {
+      "text": "Mark what glows with `data-bloom`. A `<canvas>` glows whole. An `<svg>` gives its visible shapes, and its text too with `text`. On any other element, a bare `data-bloom` or `box` gives the element's background and border; `text` gives only its text; `box text` gives both; `::before` or `::after` gives that pseudo-element instead of the box. Values combine, separated by spaces. `<progress class=\"progress\">` glows without the attribute. `data-bloom-cover` lifts the layer into a fullscreen overlay; `data-bloom-occlude` and `data-bloom-skip` hold light back.",
+      "code": "<div data-bloom class=\"card\">BOX</div>\n<h1 data-bloom=\"text\">TEXT ONLY</h1>\n<span data-bloom=\"box text\">BOTH</span>\n<svg data-bloom viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\" /></svg>"
+    }
+  ],
+  "examples": [
+    {
+      "file": "post-layer-basic",
+      "title": "Layer and switch",
+      "text": "The `eva-post` service turns it on and off. Choose Modern or Mono to see it (needs WebGPU). This page's app already has one layer, so the example shows the switch."
+    }
+  ],
+  "accessibility": [
+    "The layer is `aria-hidden` and ignores the pointer.",
+    "The `P` key switches it, except while typing in a field. `?post=0` or `?post=off` turns it off for a visit; the switch is remembered."
+  ],
+  "themes": [
+    "Original: nothing is drawn.",
+    "Modern: bloom with a colour fringe, grain and vignette.",
+    "Mono: grey bloom with no fringe; `data-halation=\"off\"` is set on the root."
+  ],
+  "related": [
+    {
+      "slug": "theme",
+      "name": "Theme service",
+      "note": "Gives the active theme."
+    }
+  ]
+}

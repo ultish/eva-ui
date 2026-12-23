@@ -23,7 +23,7 @@ export interface ChartSeries {
 /** One row: the x field and a number per series key. A missing or non-numeric value draws as 0. */
 export type ChartDatum = Record<string, number | string>;
 
-/** A button that narrows the chart to the newest rows. */
+/** A button that narrows the chart to the newest rows: `@ranges` of `EvaAreaChart` and `EvaBarChart`. `EvaLineChart` takes none. */
 export interface ChartRange {
   /** Text on the button. */
   label: string;

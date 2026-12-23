@@ -1,0 +1,54 @@
+{
+  "title": "Getting started",
+  "summary": "Install the packages in an Ember app, import the CSS and fonts, choose a theme and work offline.",
+  "steps": [
+    {
+      "title": "1. Pack and install the packages",
+      "text": "Nothing is published to a registry yet. In a checkout of eva-ui, build a tarball of each package you want. `eva-daisyui` is the CSS; `eva-ember` has most components. `eva-ember-topo` (System Map, Topo Map), `eva-ember-flow` (Logic Flow) and `eva-ember-post` (post layer) are optional.",
+      "code": "# in the eva-ui checkout\npnpm install\nfor p in eva-daisyui eva-ember eva-ember-topo eva-ember-flow eva-ember-post; do\n  (cd packages/$p && pnpm pack --pack-destination /tmp/eva)\ndone\n\n# in your Ember app (Vite, Ember 6 or later)\npnpm add /tmp/eva/eva-*.tgz\npnpm add -D tailwindcss @tailwindcss/vite daisyui"
+    },
+    {
+      "title": "2. Add Tailwind to Vite",
+      "text": "Add the plugin to `vite.config.mjs`, keeping the plugins the app already has.",
+      "file": "vite.config.mjs",
+      "code": "import { defineConfig } from 'vite';\nimport { extensions, classicEmberSupport, ember } from '@embroider/vite';\nimport { babel } from '@rollup/plugin-babel';\nimport tailwindcss from '@tailwindcss/vite';\n\nexport default defineConfig({\n  plugins: [\n    tailwindcss(),\n    classicEmberSupport(),\n    ember(),\n    babel({ babelHelpers: 'runtime', extensions }),\n  ],\n});"
+    },
+    {
+      "title": "3. CSS imports",
+      "text": "Order matters: Tailwind, then daisyUI, then `eva-daisyui`. Tailwind does not scan `node_modules`, so add one `@source` for each Ember package you installed, relative to this file.",
+      "file": "app/styles/app.css",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n@source \"../../node_modules/eva-ember/dist\";\n@source \"../../node_modules/eva-ember-topo/dist\";\n@source \"../../node_modules/eva-ember-flow/dist\";\n@source \"../../node_modules/eva-ember-post/dist\";"
+    },
+    {
+      "title": "4. Load the stylesheet through Vite",
+      "text": "Import the CSS from `app/app.ts` so that Vite and Tailwind compile it, and delete the `<link href=\"/@embroider/virtual/app.css\">` line from `index.html`, which would serve it uncompiled. Add this line at the top of `app/app.ts`:",
+      "code": "import './styles/app.css';"
+    },
+    {
+      "title": "Fonts",
+      "text": "`eva-daisyui` imports its fonts from `@fontsource` packages, which are its dependencies. Your build copies the files into `dist`, so there is nothing to link and no font host. Do not add a `<link>` to a font service. Shippori Mincho's kanji is most of their weight.",
+      "code": "/* already included by @import \"eva-daisyui\" */\n@import \"eva-daisyui/fonts.css\";"
+    },
+    {
+      "title": "5. Choose a theme",
+      "text": "There are three: `eva-original`, `eva-modern` and `eva-mono`. Set one on `<html>` in `index.html`; without it the Eva colours are not defined. A container can carry its own `data-theme`.",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "title": "Switching themes at run time",
+      "text": "The `theme` service of `eva-ember` sets the attribute, remembers the choice and reads `?theme=`. Inject it in the application controller or a template's class and declare the query param. See the theme service page.",
+      "code": "// app/controllers/application.ts\nimport Controller from '@ember/controller';\nimport { tracked } from '@glimmer/tracking';\n\nexport default class ApplicationController extends Controller {\n  queryParams = ['theme'];\n\n  @tracked theme: string | null = null;\n}\n\n// in your application template's class\n@service declare theme: ThemeService;\n// then this.theme.select('eva-mono')"
+    },
+    {
+      "title": "6. Use a component",
+      "text": "Import from the package name in a `.gts` template. daisyUI classes (`btn`, `card`, `input`) take the Eva look by themselves.",
+      "file": "app/templates/application.gts",
+      "code": "import { EvaMeter } from 'eva-ember';\n\n<template>\n  <main class=\"space-y-4 p-6\">\n    <h1 class=\"text-xl uppercase\">Sync</h1>\n    <EvaMeter @label=\"CPU LOAD\" @value={{64}} />\n    <button type=\"button\" class=\"btn btn-primary\">Engage</button>\n  </main>\n</template>"
+    },
+    {
+      "title": "Offline use",
+      "text": "Every dependency comes from npm and is bundled; nothing loads from a CDN or another host at run time. For an air-gapped build, fill the pnpm store (or a private registry) on a connected machine, copy it with the tarballs, and run `pnpm install --offline`. The one thing you may have to supply is Topo Map's image assets: it has no default tile URL, so geo, tiles and heightmap surfaces need files your app serves.",
+      "code": "pnpm install --offline\npnpm build   # dist/ needs no network"
+    }
+  ]
+}

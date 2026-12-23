@@ -90,7 +90,7 @@ module('Acceptance | component docs', function (hooks) {
     await visit('/');
     await click('nav[aria-label="Component groups"] a[href="/components"]');
     assert.strictEqual(currentURL(), '/components');
-    assert.dom('[data-docs-landing]').includesText('Pick a component');
+    assert.dom('[data-docs-landing]').includesText('Component index');
     assert.dom('[data-docs-nav] a[href="/components/button"]').exists();
   });
 
@@ -133,7 +133,7 @@ module('Acceptance | component docs', function (hooks) {
     assert.true(group('Actions').includes('toggle-group'));
     assert.true(group('Instruments').includes('meter'));
     assert.true(group('Data').includes('data-grid'));
-    assert.deepEqual(group('Foundations'), ['theme']);
+    assert.deepEqual(group('Foundations'), ['post-layer', 'theme']);
   });
 
   test('the filter narrows the sidebar by name, Enter opens the first match, and both stay put', async function (assert) {
@@ -434,5 +434,62 @@ module('Acceptance | component docs', function (hooks) {
   test('an unknown component says so', async function (assert) {
     await visit('/components/nope');
     assert.dom('main').includesText('No documentation for "nope"');
+  });
+});
+
+module('Acceptance | component index and getting started', function (hooks) {
+  setupApplicationTest(hooks);
+
+  const results = () =>
+    findAll('[data-index] a').map((a) => a.getAttribute('href'));
+
+  test('the index finds a component by any of its names', async function (assert) {
+    await visit('/components');
+    assert.true(results().length >= 60, `${results().length} listed`);
+    for (const [wanted, href] of [
+      ['EvaSystemMap', '/components/system-map'],
+      ['EvaTopoMap', '/components/topo-map'],
+      ['logic flow', '/components/flow'],
+      ['eva-post', '/components/post-layer'],
+      ['EvaMeter', '/components/meter'],
+      ['rangeFill', '/components/slider'],
+      ['SystemMapCascade', '/components/system-map'],
+      ['EvaCountdownDigits', '/components/countdown'],
+    ] as const) {
+      await fillIn('[data-index-search]', wanted);
+      assert.true(
+        results().includes(href),
+        `${wanted}: ${results().join(' ')}`,
+      );
+      assert.true(results().length <= 3, `${wanted} narrows the list`);
+    }
+    await fillIn('[data-index-search]', 'no such thing');
+    assert.deepEqual(results(), []);
+  });
+
+  test('Enter in the search opens the first match, and Escape clears it', async function (assert) {
+    await visit('/components');
+    await fillIn('[data-index-search]', 'EvaTopoMap');
+    await triggerKeyEvent('[data-index-search]', 'keydown', 'Escape');
+    assert.true(results().length >= 60);
+    await fillIn('[data-index-search]', 'EvaTopoMap');
+    await triggerKeyEvent('[data-index-search]', 'keydown', 'Enter');
+    assert.strictEqual(currentURL(), '/components/topo-map');
+  });
+
+  test('getting started is linked from the docs and covers setup', async function (assert) {
+    await visit('/components');
+    await click('[data-docs-landing] a[href="/components/getting-started"]');
+    const text = find('[data-guide]')!.textContent;
+    for (const needle of [
+      'pnpm pack',
+      '@import "eva-daisyui";',
+      '@source',
+      '@fontsource',
+      'data-theme="eva-original"',
+      'CDN',
+    ]) {
+      assert.true(text.includes(needle), needle);
+    }
   });
 });

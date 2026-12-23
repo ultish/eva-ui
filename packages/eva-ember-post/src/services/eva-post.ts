@@ -13,7 +13,7 @@ const isTyping = (target: EventTarget | null) =>
 
 /** Whether the post layer is on: a switch, the `P` key, and `?post=0|off`. */
 export default class EvaPostService extends Service {
-  @service declare router: RouterService;
+  @service declare private router: RouterService;
 
   @tracked private chosen: boolean | undefined;
   private remembered = localStorage.getItem(STORAGE_KEY) !== 'off';
@@ -30,6 +30,7 @@ export default class EvaPostService extends Service {
     );
   }
 
+  /** Whether the layer is switched on. `?post=0` or `off` turns it off; a choice is remembered. */
   get enabled(): boolean {
     if (this.chosen !== undefined) return this.chosen;
     const param = this.router.currentRoute?.queryParams['post'];
@@ -37,11 +38,13 @@ export default class EvaPostService extends Service {
     return this.remembered;
   }
 
+  /** Switches it and remembers the choice. */
   setEnabled = (next: boolean) => {
     localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off');
     this.chosen = next;
   };
 
+  /** Flips `enabled`; the `P` key does the same. */
   toggle = () => this.setEnabled(!this.enabled);
 
   private onKey = (event: KeyboardEvent) => {

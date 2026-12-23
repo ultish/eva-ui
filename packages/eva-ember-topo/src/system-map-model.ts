@@ -1,20 +1,30 @@
 /* System Map model: types, layouts, geometry and data helpers.
  * Ported from reference/evangelion-react/system-map.tsx. No rendering here. */
 
+/** State of a node or link. */
 export type SystemMapStatus = 'ok' | 'warn' | 'fail' | 'offline' | 'idle';
+/** A decision a node has given. */
 export type SystemMapVerdict = 'approve' | 'reject' | 'pending';
+/** How nodes are placed: `auto` picks `triad`, `clusters` or `ring` from the data. */
 export type SystemMapLayout = 'auto' | 'triad' | 'clusters' | 'ring';
+/** Alert level of the `systemMapTriad` preset. */
 export type SystemMapAlert = 'standby' | 'contact' | 'critical' | 'berserk';
 
+/** One node of the map. */
 export interface SystemMapNode {
+  /** Unique; links, `center` and `selected` use it. */
   id: string;
+  /** Name printed on the node. */
   label: string;
   /** printed after the label: CORTEX·2, API·7F9C */
   code?: string | undefined;
   /** free text: "chamber", "node", "pod", "vehicle" … Read out on select, exposed as data-kind. */
   kind?: string | undefined;
+  /** Colour and state word. Default `ok`. */
   status?: SystemMapStatus | undefined;
+  /** Verdict plate: `approve`, `reject` or `pending`. */
   verdict?: SystemMapVerdict | undefined;
+  /** `id` of the group it belongs to. */
   group?: string | undefined;
   /** the group's hub in the clusters layout (default: the group's first node) */
   hub?: boolean | undefined;
@@ -24,21 +34,31 @@ export interface SystemMapNode {
   meta?: string[] | undefined;
 }
 
+/** A bar between two nodes. */
 export interface SystemMapLink {
+  /** `id` of one end. */
   from: string;
+  /** `id` of the other end. */
   to: string;
   /** "fail" severs the bar; a failed endpoint severs it too. "offline" draws no bar, only a dashed trace. */
   status?: SystemMapStatus | undefined;
+  /** Text printed on the bar. */
   label?: string | undefined;
+  /** Bar thickness, 1 to 3. */
   weight?: 1 | 2 | 3 | undefined;
 }
 
+/** A named cluster of nodes, joined to it by their `group`. */
 export interface SystemMapGroup {
+  /** What nodes name in `group`. */
   id: string;
+  /** Name of the cluster. */
   label: string;
+  /** Code printed beside the name. */
   code?: string | undefined;
 }
 
+/** The corner texts of the map. */
 export interface SystemMapPlate {
   /** CODE : 204 */
   code?: string;
@@ -50,13 +70,19 @@ export interface SystemMapPlate {
   result?: { label: string; tone?: SystemMapStatus };
 }
 
+/** A whole map, as the presets return it: pass each member as the argument of the same name. */
 export interface EvaSystemMapData {
+  /** The nodes. */
   nodes: SystemMapNode[];
+  /** The links. */
   links?: SystemMapLink[] | undefined;
+  /** The groups. */
   groups?: SystemMapGroup[] | undefined;
   /** id of the node drawn as the centre plate */
   center?: string | undefined;
+  /** The corner texts. */
   plate?: SystemMapPlate | undefined;
+  /** Placement. Default `auto`. */
   layout?: SystemMapLayout | undefined;
 }
 

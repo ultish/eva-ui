@@ -46,7 +46,8 @@
   "themes": [
     "Original: a ruler, crosses and glowing traces.",
     "Modern: a plain grid with thin lines.",
-    "Mono: greys; tell series apart by the legend."
+    "Mono: greys; tell series apart by the legend.",
+    "Original draws no x labels: `@xKey` and `@formatX` show under Modern and Mono only. This is as Eva does it, not a fault in your data."
   ],
   "related": [
     {

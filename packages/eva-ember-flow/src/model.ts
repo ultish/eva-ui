@@ -4,8 +4,10 @@
  * the reference's.
  */
 
+/** Whether a cell or listing is whole (`ok`, mint) or broken into (`breach`, red). */
 export type EvaFlowCellState = "ok" | "breach";
 
+/** One cell of a stack. */
 export interface EvaFlowCell {
   /** Unique across the whole graph: it names the cell's handles and its breach state. */
   id: string;
@@ -15,42 +17,59 @@ export interface EvaFlowCell {
   state?: EvaFlowCellState;
 }
 
+/** A boxed address tag beside a stack. */
 export interface EvaFlowTag {
   /** Cell index the boxed tag sits against. */
   at: number;
+  /** Text, such as A-4. */
   label: string;
 }
 
+/** A column of cells. */
 export interface EvaFlowStackNode {
+  /** Unique among nodes. */
   id: string;
+  /** Marks a stack. */
   type: "stack";
+  /** Top left corner in graph units. */
   position: { x: number; y: number };
   /** Slab name under the stack ("SYNCsys"). */
   name?: string;
+  /** Default `bottom`. */
   namePosition?: "top" | "bottom";
   /** "lg" is the big main stack: taller cells and a wider column. */
   size?: "md" | "lg";
   /** Boxed address tags in the gutter (A-4, B-4 …). */
   tags?: EvaFlowTag[];
+  /** Top to bottom. */
   cells: EvaFlowCell[];
   /** A huge vertical word under the stack (MAIN) with a few lines of tiny text. */
   banner?: { text: string; sub?: string[] };
+  /** Width of the tag column. */
   gutterWidth?: number;
+  /** Width of the cells. */
   cellWidth?: number;
 }
 
+/** A label beside a listing. */
 export interface EvaFlowListingSection {
   /** Line index the section label sits on. */
   at: number;
+  /** Underlined label. */
   label: string;
   /** Short mnemonic rows under the label, one per line. */
   rows?: string[];
 }
 
+/** A box of generated assembly listing. */
 export interface EvaFlowListingNode {
+  /** Unique among nodes. */
   id: string;
+  /** Marks a listing. */
   type: "listing";
+  /** Top left corner in graph units. */
   position: { x: number; y: number };
+  /** Text on the box. */
   title?: string;
   /** Number of listing lines. Default 64. */
   lines?: number;
@@ -68,9 +87,12 @@ export interface EvaFlowListingNode {
   state?: EvaFlowCellState;
 }
 
+/** Any node. */
 export type EvaFlowNodeSpec = EvaFlowStackNode | EvaFlowListingNode;
 
+/** A line between two cells or ports. */
 export interface EvaFlowLink {
+  /** Unique among links. */
   id: string;
   /** "nodeId.cellId" */
   from: string;
@@ -86,8 +108,11 @@ export interface EvaFlowLink {
   weight?: 1 | 2 | 3;
 }
 
+/** The whole graph. Pass a new object to reset what the user changed. */
 export interface EvaFlowGraph {
+  /** Stacks and listings. */
   nodes: EvaFlowNodeSpec[];
+  /** Lines between them. */
   links: EvaFlowLink[];
 }
 
@@ -154,6 +179,7 @@ function column(prefix: string, labels: string[]): EvaFlowCell[] {
   return labels.map((label, i) => ({ id: `${prefix}${i}`, label: label || undefined }));
 }
 
+/** The graph from the show, ready to pass as `@graph`. */
 export const EVA_FLOW_SAMPLE: EvaFlowGraph = {
   nodes: [
     {
@@ -277,6 +303,7 @@ export const EVA_FLOW_SAMPLE_FIT = {
   nodes: [{ id: "dma" }, { id: "sync" }, { id: "kr" }, { id: "qprog" }],
 };
 
+/** How a spread runs. */
 export interface EvaFlowIntrusionOptions {
   /** Seed for the spread. Same seed + graph = same sequence. Default 4. */
   seed?: number;

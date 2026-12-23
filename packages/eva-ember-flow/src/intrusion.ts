@@ -12,7 +12,9 @@ import {
  * for the ids that have fallen so far.
  */
 export class EvaFlowIntrusion {
-  readonly plan: ReturnType<typeof planEvaFlowIntrusion>;
+  /** The ordered flips, decided at construction. */
+  private readonly plan: ReturnType<typeof planEvaFlowIntrusion>;
+  /** Ticks run so far. */
   @tracked step = 0;
   @tracked private on = false;
   private t0 = 0;
@@ -23,19 +25,24 @@ export class EvaFlowIntrusion {
     registerDestructor(this, () => window.clearTimeout(this.timer));
   }
 
-  get total() {
+  /** Ticks in the plan. */
+  get total(): number {
     return this.plan.steps.length;
   }
+  /** Whether it is spreading. */
   get running() {
     return this.on && this.step < this.total;
   }
+  /** Whether the plan has finished. */
   get done() {
     return this.step >= this.total;
   }
+  /** Cell ids fallen so far; pass to `@breached`. */
   get breached(): string[] {
     return this.plan.steps.slice(0, this.step).flat();
   }
 
+  /** Runs from the beginning, or jumps to the end with reduced motion. */
   start = () => {
     window.clearTimeout(this.timer);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -48,14 +55,17 @@ export class EvaFlowIntrusion {
     this.on = true;
     this.schedule();
   };
+  /** Holds at the current step. */
   stop = () => {
     window.clearTimeout(this.timer);
     this.on = false;
   };
+  /** Resets to nothing breached. */
   purge = () => {
     this.stop();
     this.step = 0;
   };
+  /** Jumps to the end. */
   complete = () => {
     this.stop();
     this.step = this.total;

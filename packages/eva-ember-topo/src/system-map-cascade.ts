@@ -6,6 +6,7 @@ import {
   type EvaSystemMapData,
 } from './system-map-model.ts';
 
+/** Where a cascade starts and how fast it spreads. */
 export interface SystemMapCascadeOptions {
   /** the node it starts at (default: the first node with kind "relay", else the first node) */
   origin?: string;
@@ -53,6 +54,7 @@ export default class SystemMapCascade {
     return cascadeSchedule(data.links ?? [], origin, this.duration, this.stage);
   }
 
+  /** Starts the cascade from the beginning. */
   start = () => {
     this.stopLoop();
     if (window.matchMedia(REDUCE_QUERY).matches) {
@@ -74,6 +76,7 @@ export default class SystemMapCascade {
     this.raf = requestAnimationFrame(tick);
   };
 
+  /** Returns to the source data. */
   reset = () => {
     this.stopLoop();
     this.run = 0;
@@ -86,14 +89,17 @@ export default class SystemMapCascade {
     this.raf = 0;
   };
 
+  /** Whether it is still spreading. */
   get running() {
     return this.run > 0 && this.elapsed !== null && this.elapsed < this.duration;
   }
 
+  /** Whether every reachable node has failed. */
   get done() {
     return this.elapsed !== null && this.elapsed >= this.duration;
   }
 
+  /** The source data with the failures so far; pass its members to `EvaSystemMap`. */
   get data(): EvaSystemMapData {
     const data = this.source();
     const elapsed = this.elapsed;

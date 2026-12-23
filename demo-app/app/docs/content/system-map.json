@@ -1,0 +1,70 @@
+{
+  "slug": "system-map",
+  "title": "System Map",
+  "package": "eva-ember-topo",
+  "specimens": ["system-map"],
+  "sources": [
+    "components/system-map.gts",
+    "system-map-model.ts",
+    "system-map-cascade.ts"
+  ],
+  "summary": "A status graph of nodes and links, after the show's three-computer decision screen.",
+  "purpose": [
+    "Use it to show the state of a small system at a glance: services, hosts and pods, or the units of a fleet, and which links between them are cut.",
+    "For a pannable graph the user edits, use `EvaFlow`. For positions on terrain, use `EvaTopoMap`."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember-topo`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember-topo/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaSystemMap, systemMapTriad } from 'eva-ember-topo';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "system-map-triad",
+      "title": "Three nodes and a centre",
+      "text": "`systemMapTriad` is one of three ready-made data sets. Selecting a node shows its file block."
+    },
+    {
+      "file": "system-map-cascade",
+      "title": "Your own data and a cascading failure",
+      "text": "Nodes and links you write, spread to failure by `SystemMapCascade`. Pass `cascade.data` to the map."
+    }
+  ],
+  "accessibility": [
+    "The map is a `group` named by `@ariaLabel`. Every node is a `button`: Tab reaches it, Enter or Space selects it and again clears it.",
+    "A node's accessible name gives its label and status.",
+    "With reduced motion nothing flickers or travels, and a cascade jumps to its end.",
+    "Below `@minScale` the map scrolls sideways so the type stays readable."
+  ],
+  "themes": [
+    "Original: filled slabs with glow.",
+    "Modern: hairlines and flat fills, no glow.",
+    "Mono: greys, with alarm in white."
+  ],
+  "related": [
+    {
+      "slug": "flow",
+      "name": "Logic Flow",
+      "note": "`EvaFlow` for a graph the user can drag."
+    },
+    {
+      "slug": "topo-map",
+      "name": "Topo Map",
+      "note": "`EvaTopoMap` for terrain."
+    },
+    {
+      "slug": "status-plate",
+      "name": "Status plate",
+      "note": "One state in words."
+    }
+  ]
+}

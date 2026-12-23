@@ -34,18 +34,26 @@ import {
 } from '../system-map-model.ts';
 
 export interface EvaSystemMapSignature {
+  /** The frame around the map. */
   Element: HTMLDivElement;
   Args: {
+    /** The nodes. */
     nodes: SystemMapNode[];
+    /** Bars between nodes. */
     links?: SystemMapLink[];
+    /** Named clusters, for the `clusters` layout. */
     groups?: EvaSystemMapData['groups'];
     /** id of the node drawn as the centre plate */
     center?: string;
+    /** Corner texts: code, lines, title and result. */
     plate?: SystemMapPlate;
+    /** `auto` (default), `triad`, `clusters` or `ring`. */
     layout?: SystemMapLayout;
     /** controlled selected node id */
     selected?: string | null;
+    /** Initially selected node id when `@selected` is not given. */
     defaultSelected?: string | null;
+    /** Called with the node selected, or null when the selection is cleared. */
     onSelect?: (node: SystemMapNode | null) => void;
     /** shorter frame and file block, for a dashboard card */
     compact?: boolean;
@@ -53,6 +61,7 @@ export interface EvaSystemMapSignature {
     animate?: boolean;
     /** below this many CSS px per drawing unit the map scrolls sideways instead of shrinking (default 0.62) */
     minScale?: number;
+    /** Accessible name of the map. */
     ariaLabel?: string;
   };
 }

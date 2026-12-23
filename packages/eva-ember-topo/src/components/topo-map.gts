@@ -34,18 +34,30 @@ import {
 import { TopoEngine, type EngineHost, type EngineScene } from '../topo-map-engine.ts';
 
 export interface EvaTopoMapSignature {
+  /** The map region. */
   Element: HTMLDivElement;
   Args: {
+    /** The base terrain. See the surface types; only image surfaces need files served by the app. */
     surface: TopoSurface;
+    /** Overrides the [min, max] elevation of the surface. */
     elevationRange?: [number, number];
+    /** Elevation unit in labels. Default `M`. */
     unit?: string;
+    /** Mesh vertices per side. Default 196. */
     resolution?: number;
+    /** Number of contour lines. Default 22. */
     contourLevels?: number;
+    /** Elevation between contour lines, instead of `@contourLevels`. */
     step?: number;
+    /** Vertical exaggeration. Default 1. */
     relief?: number;
+    /** Elevation below which the terrain is water. */
     waterLevel?: number;
+    /** Up to 6 spires raised from the terrain. */
     spikes?: EvaTopoSpike[];
+    /** Labelled points on the terrain. */
     markers?: EvaTopoMarker[];
+    /** Default true. */
     showMarkers?: boolean;
     /** Up to 8 polygon, circle or radial zones draped on the terrain, in plane space [-1..1] */
     zones?: EvaTopoZone[];
@@ -57,33 +69,53 @@ export interface EvaTopoMapSignature {
     showZones?: boolean;
     /** Shows the zone labels and the layer legend (default true) */
     showLabels?: boolean;
+    /** When a marker shows its callout: `hover` (default), `click` or false. */
     tooltip?: 'hover' | 'click' | false;
+    /** Controlled pinned marker. */
     selectedMarkerId?: string | null;
+    /** Initially pinned marker when uncontrolled. */
     defaultSelectedMarkerId?: string | null;
+    /** Called when a marker is pinned or released. */
     onSelectMarker?: (id: string | null) => void;
+    /** Perimeter frame and edge ticks. Default false. */
     frame?: boolean;
     /** Called with each resolved surface: after its images load, or at once for local data */
     onSurfaceLoad?: (meta: TopoSurfaceMeta) => void;
     /** Called when a geo, tiles or heightmap surface cannot be loaded */
     onSurfaceError?: (error: Error) => void;
+    /** Controlled camera view: `3d`, `top`, `low` or `stack`. */
     view?: TopoViewPreset;
+    /** Initial view when uncontrolled. Default `3d`. */
     defaultView?: TopoViewPreset;
+    /** Called when a view button is pressed. */
     onViewChange?: (view: TopoViewPreset) => void;
+    /** Camera yaw in degrees. Default 22. */
     yaw?: number;
+    /** Camera pitch in degrees, overriding the view preset. */
     pitch?: number;
+    /** Turntable: true for 4 degrees a second, or a speed. */
     autoRotate?: boolean | number;
+    /** Orbit, pan, zoom and marker picking. Default true. */
     interactive?: boolean;
+    /** Title strip above the map; false or omitted for none. */
     header?: false | (Omit<EvaTopoHeader, 'title' | 'jp' | 'subtitle' | 'badge'> & {
       title?: string; jp?: string; subtitle?: string; badge?: string;
     });
+    /** View and zoom buttons. Default true. */
     controls?: boolean;
+    /** Elevation scale at the right edge. Default false. */
     elevationRuler?: boolean;
+    /** Small labelled bars at the bottom left. */
     readouts?: EvaTopoReadout[];
+    /** Camera azimuth and elevation line. Default false. */
     telemetry?: boolean;
+    /** Text under the map. */
     footer?: string;
     /** Shows the fullscreen dialog button in the map chrome (default true) */
     fullscreen?: boolean;
+    /** Height in px or a CSS length. Default 520. */
     height?: number | string;
+    /** Accessible name of the map. */
     ariaLabel?: string;
   };
   Blocks: {

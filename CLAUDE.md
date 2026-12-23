@@ -8,7 +8,8 @@ Port of EVA-UI (Evangelion component library, React/shadcn, MIT) to **Ember + Ta
 - `docs/DESIGN-SYSTEM.md`: Eva tokens with values per theme, the Eva-to-daisyUI mapping, a styling cookbook. Read before writing any CSS.
 - `docs/THEME-GUIDE.md`: what each theme (original, modern, mono) looks like, and the widget-by-widget map.
 - `docs/COVERAGE.md`: daisyUI and Eva component matrix (a snapshot, not a task list).
-- `docs/COMPONENT-DOCS.md`: how to add a component detail page. Run `pnpm docs:write` after changing a documented signature.
+- `docs/COMPONENT-DOCS.md`: how to add a component detail page. Run `pnpm docs:write` after changing a documented signature. `pnpm check:docs` fails for any public component, service, modifier or gallery specimen with no page.
+- The API of each component is in `packages/<pkg>/docs/<slug>.md` (generated; not repeated here or in the READMEs).
 - [eva-ui verification guide](.claude/skills/verify-eva-ui/SKILL.md)
 - `docs/analysis/*`: exact source values (Original, Modern/Mono, instruments, daisyUI v5). Ground truth; look values up here, don't guess.
 - `reference/evangelion-react/`: read-only copy of the MIT React source. Never edit.

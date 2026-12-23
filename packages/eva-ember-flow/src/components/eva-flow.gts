@@ -29,6 +29,7 @@ import {
   type EvaFlowStackNode,
 } from '../model.ts';
 
+/** What `fitView` frames. */
 export interface EvaFlowFitOptions {
   /** Fraction of the frame left empty around the fitted nodes. Default 0.06. */
   padding?: number;
@@ -36,28 +37,41 @@ export interface EvaFlowFitOptions {
   nodes?: { id: string }[];
 }
 
+/** The camera, given to `onInit`. */
 export interface EvaFlowInstance {
+  /** Zooms in one step. */
   zoomIn(): void;
+  /** Zooms out one step. */
   zoomOut(): void;
+  /** Frames the graph, or the nodes named. */
   fitView(options?: EvaFlowFitOptions): void;
-  getViewport(): Viewport;
+  /** The current pan and zoom. */
+  getViewport(): { x: number; y: number; zoom: number };
 }
 
 interface Signature {
+  /** The frame of the graph. */
   Element: HTMLDivElement;
   Args: {
+    /** Nodes and links. */
     graph: EvaFlowGraph;
     /** Controlled breach ids. Fixed cell and listing states still apply. */
     breached?: readonly string[];
     /** Initial ids when the breach set is uncontrolled. */
     defaultBreached?: readonly string[];
+    /** Called with the breach ids when the user toggles a cell. */
     onBreachedChange?: (ids: string[]) => void;
+    /** When a link is red: `both` ends breached (default), `either`, or the `source`. */
     edgeBreach?: 'both' | 'either' | 'source';
+    /** Drag, select, delete, zoom and toggle cells. Default true. */
     interactive?: boolean;
+    /** Zoom and fit buttons. Defaults to `@interactive`. */
     controls?: boolean;
     /** Frame height. Default 560. */
     height?: number | string;
+    /** Frame the graph at first. Default true. */
     fitView?: boolean;
+    /** What to frame and how much room to leave. */
     fitViewOptions?: EvaFlowFitOptions;
     /**
      * At 600px and under, frame only the leftmost stack of the fitted nodes so

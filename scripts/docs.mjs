@@ -35,13 +35,15 @@ const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
 // A .gts module is read as <name>.gts.ts: its templates preprocessed away and
 // its imports of other .gts files renamed the same way.
 const preprocessor = new Preprocessor();
+const renameGts = (code) => code.replace(/(from\s+['"][^'"]+\.gts)(['"])/g, '$1.ts$2');
 const virtual = (file) => {
-  if (!file.endsWith('.gts.ts')) return ts.sys.readFile(file);
+  if (!file.endsWith('.gts.ts')) {
+    const text = ts.sys.readFile(file);
+    return text !== undefined && file.endsWith('.ts') ? renameGts(text) : text;
+  }
   const source = ts.sys.readFile(file.slice(0, -3));
   if (source === undefined) return undefined;
-  return preprocessor
-    .process(source, { filename: file.slice(0, -3) })
-    .code.replace(/(from\s+['"][^'"]+\.gts)(['"])/g, '$1.ts$2');
+  return renameGts(preprocessor.process(source, { filename: file.slice(0, -3) }).code);
 };
 
 function program(files) {
@@ -113,11 +115,10 @@ const tag = (checker, symbol, name) => {
 function members(checker, type) {
   return checker.getPropertiesOfType(type).map((symbol) => {
     const declaration = symbol.declarations[0];
-    const written = declaration.type
-      ? declaration.type.getText()
-      : ts.isMethodSignature(declaration) || ts.isMethodDeclaration(declaration)
-        ? declaration.getText()
-        : checker.typeToString(checker.getTypeOfSymbolAtLocation(symbol, declaration));
+    const written =
+      ts.isMethodSignature(declaration) || ts.isMethodDeclaration(declaration)
+        ? `(${declaration.parameters.map(parameter).join(', ')}) => ${declaration.type?.getText() ?? 'void'}`
+        : (declaration.type?.getText() ?? checker.typeToString(checker.getTypeOfSymbolAtLocation(symbol, declaration)));
     return {
       name: symbol.getName(),
       type: oneLine(written),
@@ -194,7 +195,9 @@ function packageApi(content) {
     const symbol = checker.getExportsOfModule(module).find((s) => s.getName() === local);
     const declaration = symbol.declarations[0];
     if (ts.isClassDeclaration(declaration)) {
-      if (from.startsWith('services/')) api.services.push(serviceApi(checker, name, declaration));
+      if (from.startsWith('services/'))
+        // the registry name is the file's, so `services/eva-post.ts` is `eva-post`
+        api.services.push({ ...serviceApi(checker, name, declaration), key: from.slice('services/'.length, -'.ts'.length) });
       else if (declaration.heritageClauses) api.components.push(componentApi(checker, name, declaration));
       else (api.classes ??= []).push(classApi(checker, name, declaration));
     } else if (ts.isFunctionDeclaration(declaration)) {
@@ -205,6 +208,8 @@ function packageApi(content) {
         description: describe(checker, symbol),
       });
     } else if (ts.isInterfaceDeclaration(declaration)) {
+      // a component's signature is its arguments, already listed above it
+      if (name.endsWith('Signature')) continue;
       api.types.push({
         name,
         definition: null,
@@ -288,15 +293,75 @@ function undescribed(slug, api) {
   return problems;
 }
 
-/** Public components and gallery specimens that no page documents. */
+// What a component, service or modifier is built from. Matched by the module an
+// identifier is imported from, so it needs no installed types.
+const FRAMEWORK = ['@glimmer/component', '@ember/component', '@ember/component/template-only', '@ember/service', 'ember-modifier', '@ember/template-compiler'];
+
+/** Whether an expression or type name leads back to one of those modules. */
+function fromFramework(checker, node) {
+  while (node && !ts.isIdentifier(node))
+    node = ts.isTypeReferenceNode(node) ? node.typeName : (node.expression ?? node.left);
+  const symbol = node && checker.getSymbolAtLocation(node);
+  if (!symbol) return false;
+  let at = symbol.declarations?.[0];
+  while (at && !ts.isImportDeclaration(at) && !ts.isSourceFile(at)) at = at.parent;
+  if (at && ts.isImportDeclaration(at) && FRAMEWORK.includes(at.moduleSpecifier.text)) return true;
+  // a base class or factory of the package's own
+  const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+  return target.declarations?.some((d) => ts.isClassDeclaration(d) && extendsFramework(checker, d)) ?? false;
+}
+
+const extendsFramework = (checker, declaration) =>
+  declaration.heritageClauses?.some(
+    (clause) => clause.token === ts.SyntaxKind.ExtendsKeyword && fromFramework(checker, clause.types[0].expression),
+  ) ?? false;
+
+/** Whether an exported declaration is a component, a service or a modifier. */
+function needsPage(checker, declaration, folder) {
+  if (ts.isClassDeclaration(declaration)) return folder || extendsFramework(checker, declaration);
+  // a default export from one of those folders is the thing the file is for
+  if (ts.isExportAssignment(declaration) && folder) return true;
+  if (!ts.isVariableDeclaration(declaration) && !ts.isExportAssignment(declaration)) return false;
+  // `const Plate: TOC<...> = ...`, `modifier(...)`, `<template>` with or without `satisfies`
+  if (declaration.type && fromFramework(checker, declaration.type)) return true;
+  let value = ts.isExportAssignment(declaration) ? declaration.expression : declaration.initializer;
+  while (value && (ts.isSatisfiesExpression(value) || ts.isAsExpression(value) || ts.isParenthesizedExpression(value)))
+    value = value.expression;
+  return Boolean(value && ts.isCallExpression(value) && fromFramework(checker, value.expression));
+}
+
+/** The exported names of a package that are components, services or modifiers. */
+function publicParts(pkg) {
+  const index = join(ROOT, 'packages', pkg, 'src/index.ts');
+  const built = program([index]);
+  const checker = built.getTypeChecker();
+  const module = checker.getSymbolAtLocation(built.getSourceFile(index));
+  const src = join(ROOT, 'packages', pkg, 'src/');
+  return checker.getExportsOfModule(module).flatMap((exported) => {
+    const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
+    const declaration = symbol.declarations?.[0];
+    if (!declaration) return [];
+    const file = declaration.getSourceFile().fileName;
+    const folder = file.startsWith(src) && /^(components|services|modifiers)\//.test(file.slice(src.length));
+    return needsPage(checker, declaration, folder) ? [exported.getName()] : [];
+  });
+}
+
+/**
+ * Public components, services and modifiers (however a package index exports
+ * them) and gallery specimens that no page documents.
+ */
 function withoutPage(pages) {
   const out = [];
   const covered = new Set(pages.flatMap((p) => p.specimens));
-  const documented = new Set(pages.flatMap((p) => p.api.components.map((c) => c.name)));
+  const documented = new Set(
+    pages.flatMap((p) =>
+      [...p.api.components, ...p.api.services, ...(p.api.classes ?? []), ...p.api.functions].map((e) => `${p.package} ${e.name}`),
+    ),
+  );
   for (const pkg of ADDONS) {
-    for (const { name, local, from } of indexExports(pkg)) {
-      if (local === 'default' && from.startsWith('components/') && !documented.has(name))
-        out.push(`${name} (${pkg})`);
+    for (const name of publicParts(pkg)) {
+      if (!documented.has(`${pkg} ${name}`)) out.push(`${name} (${pkg})`);
     }
   }
   const app = join(ROOT, 'demo-app/app');
@@ -383,12 +448,23 @@ function markdown(page, pages) {
   );
 }
 
+const GUIDE = JSON.parse(readFileSync(join(DOCS, 'getting-started.json'), 'utf8'));
+const guideMarkdown = () =>
+  [`# ${GUIDE.title}`, GUIDE.summary, ...GUIDE.steps.flatMap((s) => [`## ${s.title}`, s.text, fence(s.code)])].join('\n\n') + '\n';
+
 const llms = (pages) =>
   [
     '# eva-ui',
     '> Evangelion (EVA-UI) themes for daisyUI v5 (`eva-daisyui`, CSS only) and Ember components (`eva-ember`). One markdown file per documented component.',
+    '## Start here',
+    bullets([`[${GUIDE.title}](docs/getting-started.md): ${GUIDE.summary}`]),
     '## Components',
-    bullets(pages.map((p) => `[${p.title}](docs/${p.slug}.md): ${p.summary} (\`${p.package}\`)`)),
+    bullets(
+      pages.map((p) => {
+        const names = [...p.api.components, ...p.api.services, ...(p.api.classes ?? [])].map((e) => e.name);
+        return `[${p.title}](docs/${p.slug}.md): ${p.summary} (\`${p.package}\`${names.length ? `: ${names.join(', ')}` : ''})`;
+      }),
+    ),
   ].join('\n\n') + '\n';
 
 // ---- commands ---------------------------------------------------------------
@@ -398,6 +474,7 @@ const pages = contents().map((content) => ({ ...content, api: packageApi(content
 const outputs = new Map([
   [GENERATED, JSON.stringify(Object.fromEntries(pages.map((p) => [p.slug, p.api])), null, 2) + '\n'],
   ...pages.map((p) => [`packages/${p.package}/docs/${p.slug}.md`, markdown(p, pages)]),
+  ['packages/eva-daisyui/docs/getting-started.md', guideMarkdown()],
 ]);
 
 /** Markdown in a package that no page generates any more. */
@@ -423,11 +500,14 @@ if (command === 'write') {
   rmSync(join(ROOT, 'demo-app/public/docs'), { recursive: true, force: true });
   // every page is in one directory here, so related pages all link
   for (const page of pages) put(`demo-app/public/docs/${page.slug}.md`, markdown(page, pages.map((p) => ({ ...p, package: page.package }))));
+  put('demo-app/public/docs/getting-started.md', guideMarkdown());
   put('demo-app/public/llms.txt', llms(pages));
   console.log(`docs: built llms.txt and ${pages.length} markdown files`);
 } else if (command === 'check') {
-  for (const item of withoutPage(pages)) console.log(`no page yet: ${item}`);
-  const problems = pages.flatMap((p) => [...undescribed(p.slug, p.api), ...p.cutOff.map((what) => `${p.slug}: ${what}`)]);
+  const problems = [
+    ...withoutPage(pages).map((item) => `no page yet: ${item}`),
+    ...pages.flatMap((p) => [...undescribed(p.slug, p.api), ...p.cutOff.map((what) => `${p.slug}: ${what}`)]),
+  ];
   for (const [file, text] of outputs) {
     if (!existsSync(join(ROOT, file)) || read(file) !== text)
       problems.push(`stale: ${file} (run pnpm docs:write)`);
