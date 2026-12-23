@@ -64,5 +64,4 @@ try {
   demo.stop();
   run.done();
 }
-console.log(failed ? 'phone: failed' : 'phone: ok');
-process.exit(failed ? 1 : 0);
+process.stdout.write(`${failed ? 'phone: failed' : 'phone: ok'}\n`, () => process.exit(failed ? 1 : 0));

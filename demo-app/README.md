@@ -44,7 +44,7 @@ Make use of the many generators for code, try `pnpm ember help generate` for mor
 
 ### Deploying
 
-The demo is published at <https://ultish.github.io/eva-ui/> by GitHub Pages. `.github/workflows/pages.yml` builds and deploys it on every push to `main`, and on demand from the Actions tab. Pull requests do not deploy.
+The demo is published at <https://ultish.github.io/eva-ui/> by GitHub Pages. `.github/workflows/pages.yml` builds and deploys it on every push to `main`, and on demand from the Actions tab. Pull requests do not deploy. Before the upload it runs `scripts/pages-check.mjs` on the build, so a build that fails the check is not deployed; CI runs the same check on every pull request, in its `Subpath check` job.
 
 Once, in the repository on GitHub: **Settings > Pages > Source: GitHub Actions**. The deployment fails until that is set.
 

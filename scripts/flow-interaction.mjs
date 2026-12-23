@@ -189,5 +189,4 @@ await check("React Flow's accessibility attributes", 1440, async (page) => {
 watch.done();
 await browser.close();
 stop();
-console.log(failed ? `flow-interaction: ${failed} failed` : 'flow-interaction: ok');
-process.exit(failed ? 1 : 0);
+process.stdout.write(`${failed ? `flow-interaction: ${failed} failed` : 'flow-interaction: ok'}\n`, () => process.exit(failed ? 1 : 0));

@@ -16,7 +16,7 @@ const plain = (text) => text.replace(/\\[nrt]/g, '').replace(/[\s\\]/g, '');
 // text the app also holds outside the docs data would prove nothing
 const elsewhere = plain(
   readdirSync(APP, { recursive: true })
-    .filter((f) => /\.(gts|ts)$|getting-started\.json$/.test(f) && !f.startsWith('docs/examples/'))
+    .filter((f) => /\.(gts|ts)$|getting-started\.json$|class-names(\.generated)?\.json$/.test(f) && !f.startsWith('docs/examples/'))
     .map((f) => readFileSync(join(APP, f), 'utf8'))
     .join('\n'),
 );
@@ -137,4 +137,6 @@ if (failures.length) {
   console.error(`first-visit: ${failures.length} failure(s)`);
   process.exit(1);
 }
-console.log('first-visit: ok');
+// not waiting for the event loop: a helper Chrome leaves behind can hold the
+// browser's stderr pipe open for minutes
+process.stdout.write('first-visit: ok\n', () => process.exit(0));

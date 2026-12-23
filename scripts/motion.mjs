@@ -154,5 +154,4 @@ try {
   demo.stop();
   run.done();
 }
-console.log(failed ? 'motion: failed' : 'motion: ok');
-process.exit(failed ? 1 : 0);
+process.stdout.write(`${failed ? 'motion: failed' : 'motion: ok'}\n`, () => process.exit(failed ? 1 : 0));

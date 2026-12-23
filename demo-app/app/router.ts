@@ -15,6 +15,7 @@ Router.map(function () {
   // Not /docs, which is the folder the markdown files are served from.
   this.route('docs', { path: '/components' }, function () {
     this.route('getting-started');
+    this.route('class-names');
     this.route('component', { path: '/:slug' });
   });
   // any other address; on GitHub Pages it arrives through 404.html

@@ -1,11 +1,17 @@
 // Drives the component detail pages in the built demo. See
 // .claude/skills/verify-eva-ui/features/component-docs.md.
-import { execFileSync } from 'node:child_process';
+//   node scripts/component-docs.mjs [component ...] [--nav | --scroll] [--serial] [--out <dir>] [--dist <dir>]
+// The work is split into parts that share nothing, run by three headless Chrome
+// processes (each has its own focus and clipboard). --serial runs them one at a
+// time in one Chrome.
+import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
+import { parseArgs, promisify } from 'node:util';
 import puppeteer from 'puppeteer-core';
+import { serial } from './themes.mjs';
 
 // pages that have their scroll position checked; every other one is found by
 // walking the galleries
@@ -17,19 +23,47 @@ const THEMES = ['eva-original', 'eva-modern', 'eva-mono'];
 const SECTIONS = ['purpose', 'install', 'import', 'usage', 'api', 'accessibility', 'themes', 'related'];
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 
-// --nav: only the sidebar and picker navigation checks
-const navOnly = process.argv.includes('--nav');
-const flag = process.argv.indexOf('--out');
-const out = flag > 0 ? process.argv[flag + 1] : mkdtempSync(join(tmpdir(), 'eva-docs-'));
+// Each is one Chrome. Few, because the machine is often busy with other work.
+const CHROMES = 3;
+const slugs = readdirSync(CONTENT).map((f) => f.replace('.json', ''));
+
+const usage = (problem) => {
+  console.error(
+    `${problem}\nusage: node scripts/component-docs.mjs [component ...] [--nav | --scroll] [--serial] [--out <dir>] [--dist <dir>]\ncomponents: ${slugs.join(', ')}`,
+  );
+  process.exit(2);
+};
+let args;
+try {
+  args = parseArgs({
+    allowPositionals: true,
+    options: {
+      // only the sidebar and picker navigation checks, and those that need no walk
+      nav: { type: 'boolean', default: false },
+      // only the scroll position, reload, Back and section address checks
+      scroll: { type: 'boolean', default: false },
+      serial: { type: 'boolean', default: false },
+      out: { type: 'string' },
+      dist: { type: 'string', default: 'demo-app/dist' },
+    },
+  });
+} catch (e) {
+  usage(e.message);
+}
+const { nav: navOnly, scroll: scrollOnly, dist: DIST } = args.values;
+const names = new Set(args.positionals);
+const unknown = [...names].filter((name) => !slugs.includes(name));
+if (unknown.length) usage(`no component named: ${unknown.join(', ')}`);
+if (navOnly + scrollOnly + (names.size > 0) > 1) usage('choose one of: component names, --nav, --scroll');
+if (!existsSync(join(DIST, 'index.html'))) usage(`no build in ${DIST}: run pnpm --dir demo-app build`);
+const selected = (name) => names.size === 0 || names.has(name);
+const out = args.values.out ?? mkdtempSync(join(tmpdir(), 'eva-docs-'));
 mkdirSync(out, { recursive: true });
 
 const failures = [];
-const expect = (ok, what) => {
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
-  if (!ok) failures.push(what);
-};
+const external = [];
+const errors = [];
 
-const DIST = 'demo-app/dist';
 const server = createServer((req, res) => {
   let file = join(DIST, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   if (!existsSync(file) || statSync(file).isDirectory()) {
@@ -43,44 +77,38 @@ const server = createServer((req, res) => {
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const browser = await puppeteer.launch({
-  executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  headless: true,
-  // Back from another document must load the page again, not wake a kept one
-  args: ['--disable-features=BackForwardCache'],
-});
+// Opening a page directly shows its sidebar entry, and choosing a page in the
+// narrow screen's picker moves focus to that page's title.
 
-/**
- * Opening a page directly shows its sidebar entry, and choosing a page in the
- * narrow screen's picker moves focus to that page's title.
- */
-async function navigation(page) {
-  const slugs = readdirSync(CONTENT).map((f) => f.replace('.json', ''));
-  const entry = () =>
-    page.evaluate(() => {
-      const list = document.querySelector('[data-docs-scroll]').getBoundingClientRect();
-      const at = document.querySelector('[data-docs-scroll] [aria-current="page"]').getBoundingClientRect();
-      return {
-        shown: at.top >= Math.max(list.top, 0) && at.bottom <= Math.min(list.bottom, window.innerHeight),
-        y: window.scrollY,
-        at: `${Math.round(at.top)}-${Math.round(at.bottom)}`,
-      };
-    });
+/** Where the sidebar entry of the page shown is. */
+const entry = (page) =>
+  page.evaluate(() => {
+    const list = document.querySelector('[data-docs-scroll]').getBoundingClientRect();
+    const at = document.querySelector('[data-docs-scroll] [aria-current="page"]').getBoundingClientRect();
+    return {
+      shown: at.top >= Math.max(list.top, 0) && at.bottom <= Math.min(list.bottom, window.innerHeight),
+      y: window.scrollY,
+      at: `${Math.round(at.top)}-${Math.round(at.bottom)}`,
+    };
+  });
+
+async function openedDirectly({ page, expect }, theme) {
   const frames = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   await page.setViewport({ width: 1440, height: 900 });
-  for (const theme of THEMES) {
-    const hidden = [];
-    for (const slug of slugs) {
-      await page.goto(`${base}/components/${slug}?theme=${theme}`, { waitUntil: 'load' });
-      await page.waitForSelector('[data-docs-scroll] [aria-current="page"]');
-      await page.evaluate(() => document.fonts.ready);
-      await frames();
-      const state = await entry();
-      if (!state.shown || state.y !== 0) hidden.push(`${slug} (${state.at}, scrollY ${state.y})`);
-    }
-    expect(slugs.length > 50 && hidden.length === 0, `${theme} 1440x900: all ${slugs.length} pages opened directly show their sidebar entry (hidden: ${hidden.join(', ')})`);
+  const hidden = [];
+  for (const slug of slugs) {
+    await page.goto(`${base}/components/${slug}?theme=${theme}`, { waitUntil: 'load' });
+    await page.waitForSelector('[data-docs-scroll] [aria-current="page"]');
+    await page.evaluate(() => document.fonts.ready);
+    await frames();
+    const state = await entry(page);
+    if (!state.shown || state.y !== 0) hidden.push(`${slug} (${state.at}, scrollY ${state.y})`);
   }
+  expect(slugs.length > 50 && hidden.length === 0, `${theme} 1440x900: all ${slugs.length} pages opened directly show their sidebar entry (hidden: ${hidden.join(', ')})`);
+}
 
+async function reachedFromGallery({ page, expect }) {
+  await page.setViewport({ width: 1440, height: 900 });
   // from the foot of a gallery, where the page is scrolled when the sidebar appears
   for (const slug of ['topo-map', 'sync-model']) {
     await page.goto(`${base}/instruments`, { waitUntil: 'networkidle0' });
@@ -90,10 +118,12 @@ async function navigation(page) {
     });
     await page.waitForSelector(`[data-doc="${slug}"]`);
     await new Promise((resolve) => setTimeout(resolve, 500));
-    const state = await entry();
+    const state = await entry(page);
     expect(state.shown, `${slug} from the gallery: its sidebar entry is shown (${state.at}, scrollY ${state.y})`);
   }
+}
 
+async function picker({ page, expect }) {
   const focused = async (slug) => {
     await new Promise((resolve) => setTimeout(resolve, 500));
     return page.evaluate((s) => {
@@ -139,22 +169,12 @@ async function tabTo(page, selector) {
   return false;
 }
 
-try {
-  await browser.defaultBrowserContext().overridePermissions(base, ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write']);
-  const page = await browser.newPage();
-  const external = [];
-  await page.setRequestInterception(true);
-  page.on('request', (r) => {
-    if (r.url().startsWith(base) || r.url().startsWith('data:')) return r.continue();
-    external.push(r.url());
-    return r.abort();
-  });
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+const settle = () => new Promise((resolve) => setTimeout(resolve, 500));
 
-  await navigation(page);
-  const found = new Map([['meter', ['instruments', 'meter']]]);
-  if (!navOnly) {
+// every specimen links to a page; the pages found are what the other parts check
+const found = new Map([['meter', ['instruments', 'meter']]]);
+
+async function walk({ page, expect }) {
   // every specimen on these galleries links to a page
   await page.setViewport({ width: 1440, height: 900 });
   for (const gallery of GALLERIES) {
@@ -162,118 +182,118 @@ try {
     const specimens = await page.$$eval('[data-component]', (els) =>
       els.map((el) => [el.dataset.component, el.querySelector('a[data-doc-link]')?.getAttribute('href') ?? null]),
     );
-    expect(specimens.length > 0, `${gallery}: has specimens`);
+    if (!names.size) expect(specimens.length > 0, `${gallery}: has specimens`);
     for (const [name, href] of specimens) {
-      expect(href !== null, `${gallery}: ${name} links to a detail page`);
+      if (selected(name)) expect(href !== null, `${gallery}: ${name} links to a detail page`);
       const slug = href?.replace('/components/', '').split('?')[0];
       if (slug && !found.has(slug)) found.set(slug, [gallery, name]);
     }
   }
   await page.goto(`${base}/`, { waitUntil: 'networkidle0' });
-  expect((await page.$('a[href="/components/theme"]')) !== null, 'overview links the theme service page');
+  if (selected('theme')) expect((await page.$('a[href="/components/theme"]')) !== null, 'overview links the theme service page');
   found.set('theme', ['', null]);
 
   // the instrument and chart specimens: the other addons' widgets have no page
   await page.goto(`${base}/instruments`, { waitUntil: 'networkidle0' });
   for (const name of INSTRUMENTS) {
     const href = await page.$eval(`[data-component="${name}"]`, (el) => el.querySelector('a[data-doc-link]')?.getAttribute('href') ?? null);
-    expect(href === `/components/${name}`, `instruments: ${name} links to its detail page`);
+    if (selected(name)) expect(href === `/components/${name}`, `instruments: ${name} links to its detail page`);
     found.set(name, ['instruments', name]);
   }
-  expect((await page.$('a[href="/components/sync-model"]')) !== null, 'instruments links the sync model page');
+  if (selected('sync-model')) expect((await page.$('a[href="/components/sync-model"]')) !== null, 'instruments links the sync model page');
   found.set('sync-model', ['instruments', null]);
   // no specimen: it is reached from the docs sidebar
   found.set('post-layer', ['components', null]);
+}
 
-  for (const [slug, [gallery, specimen]] of found) {
-    await page.setViewport({ width: 1440, height: 900 });
-    await page.goto(`${base}/${gallery}`, { waitUntil: 'networkidle0' });
-    const link = specimen ? `[data-component="${specimen}"] a[data-doc-link]` : `a[href="/components/${slug}"]`;
-    const linked = (await page.$(link)) !== null && (await tabTo(page, link));
-    expect(linked, `${slug}: gallery link is reached with Tab`);
-    if (linked) await page.keyboard.press('Enter');
-    else await page.goto(`${base}/components/${slug}`, { waitUntil: 'networkidle0' });
-    const shown = await page.waitForSelector(`[data-doc="${slug}"]`, { timeout: 5000 }).catch(() => null);
-    expect(shown !== null && new URL(page.url()).pathname === `/components/${slug}`, `${slug}: detail page at /components/${slug}`);
-    if (!shown) continue;
+async function componentPage({ page, expect }, slug) {
+  const [gallery, specimen] = found.get(slug);
+  await page.setViewport({ width: 1440, height: 900 });
+  await page.goto(`${base}/${gallery}`, { waitUntil: 'networkidle0' });
+  const link = specimen ? `[data-component="${specimen}"] a[data-doc-link]` : `a[href="/components/${slug}"]`;
+  const linked = (await page.$(link)) !== null && (await tabTo(page, link));
+  expect(linked, `${slug}: gallery link is reached with Tab`);
+  if (linked) await page.keyboard.press('Enter');
+  else await page.goto(`${base}/components/${slug}`, { waitUntil: 'networkidle0' });
+  const shown = await page.waitForSelector(`[data-doc="${slug}"]`, { timeout: 5000 }).catch(() => null);
+  expect(shown !== null && new URL(page.url()).pathname === `/components/${slug}`, `${slug}: detail page at /components/${slug}`);
+  if (!shown) return;
 
-    for (const theme of THEMES) {
-      for (const width of [1440, 390]) {
-        await page.setViewport({ width, height: 900, hasTouch: width === 390 });
-        await page.goto(`${base}/components/${slug}?theme=${theme}`, { waitUntil: 'networkidle0' });
-        const state = await page.evaluate(
-          (sections) => ({
-            missing: sections.filter((s) => !document.querySelector(`[data-doc-section="${s}"]`)?.textContent.trim()),
-            live: document.querySelectorAll('[data-doc-part="usage"] :is(input, select, textarea, canvas, [role="tab"], button:not([data-copy]), [data-example-preview])').length,
-            preview: document.querySelectorAll('[data-doc-part="preview"] [data-example-preview]').length,
-            over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-            theme: document.documentElement.dataset.theme,
-          }),
-          SECTIONS,
+  for (const theme of THEMES) {
+    for (const width of [1440, 390]) {
+      await page.setViewport({ width, height: 900, hasTouch: width === 390 });
+      await page.goto(`${base}/components/${slug}?theme=${theme}`, { waitUntil: 'networkidle0' });
+      const state = await page.evaluate(
+        (sections) => ({
+          missing: sections.filter((s) => !document.querySelector(`[data-doc-section="${s}"]`)?.textContent.trim()),
+          live: document.querySelectorAll('[data-doc-part="usage"] :is(input, select, textarea, canvas, [role="tab"], button:not([data-copy]), [data-example-preview])').length,
+          preview: document.querySelectorAll('[data-doc-part="preview"] [data-example-preview]').length,
+          over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          theme: document.documentElement.dataset.theme,
+        }),
+        SECTIONS,
+      );
+      expect(state.theme === theme && state.missing.length === 0 && state.preview === 1 && state.live === 0 && state.over <= 0, `${slug} ${theme} ${width}: sections (missing: ${state.missing}), ${state.preview} preview, ${state.live} live in how-to-use, overflow ${state.over}px`);
+      await page.screenshot({ path: join(out, `${slug}-${theme}-${width}.png`), fullPage: true });
+
+      // every other page is one click away: in the sidebar, or through the picker
+      const reach = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('[data-docs-nav] a')].filter((a) => a.checkVisibility()).length,
         );
-        expect(state.theme === theme && state.missing.length === 0 && state.preview === 1 && state.live === 0 && state.over <= 0, `${slug} ${theme} ${width}: sections (missing: ${state.missing}), ${state.preview} preview, ${state.live} live in how-to-use, overflow ${state.over}px`);
-        await page.screenshot({ path: join(out, `${slug}-${theme}-${width}.png`), fullPage: true });
-
-        // every other page is one click away: in the sidebar, or through the picker
-        const reach = () =>
-          page.evaluate(() =>
-            [...document.querySelectorAll('[data-docs-nav] a')].filter((a) => a.checkVisibility()).length,
-          );
-        const before = await reach();
-        if (width === 390) await page.click('[data-docs-picker]').catch(() => {});
-        const after = await reach();
-        expect(
-          width === 390 ? before === 0 && after >= found.size : before >= found.size,
-          `${slug} ${theme} ${width}: ${before} links listed, ${after} with the picker`,
-        );
-      }
+      const before = await reach();
+      if (width === 390) await page.click('[data-docs-picker]').catch(() => {});
+      const after = await reach();
+      expect(
+        width === 390 ? before === 0 && after >= found.size : before >= found.size,
+        `${slug} ${theme} ${width}: ${before} links listed, ${after} with the picker`,
+      );
     }
-
-    await page.setViewport({ width: 1440, height: 900 });
-    await page.goto(`${base}/components/${slug}`, { waitUntil: 'networkidle0' });
-    const copiesShownSource = async () => {
-      await page.evaluate(() => navigator.clipboard.writeText(''));
-      if (!(await tabTo(page, '[data-copy]'))) return false;
-      await page.keyboard.press('Enter');
-      return page
-        .waitForFunction(
-          async () => {
-            const code = document.activeElement.closest('[data-source]').querySelector('pre code').textContent;
-            return code.length > 0 && (await navigator.clipboard.readText()) === code;
-          },
-          { timeout: 3000 },
-        )
-        .then(() => true, () => false);
-    };
-    // the how-to-use blocks, in Tab order
-    const count = await page.$$eval('[data-doc-part="usage"] [data-copy]', (els) => els.length);
-    let copied = 0;
-    for (let i = 0; i < count; i++) if (await copiesShownSource()) copied++;
-    expect(count > 0 && copied === count, `${slug}: Tab and Enter copy the shown source (${copied}/${count})`);
-
-    // each example: reach its tab and Code by keyboard, then copy
-    await page.goto(`${base}/components/${slug}`, { waitUntil: 'networkidle0' });
-    const examples = JSON.parse(readFileSync(join(CONTENT, `${slug}.json`), 'utf8')).examples;
-    let shownCount = 0;
-    for (let i = 0; i < examples.length; i++) {
-      await page.goto(`${base}/components/${slug}`, { waitUntil: 'networkidle0' });
-      if (examples.length > 1) {
-        await tabTo(page, '[data-doc-tabs="examples"] [role="tab"]');
-        for (let j = 0; j < i; j++) await page.keyboard.press('ArrowRight');
-      }
-      await tabTo(page, '[data-doc-tabs="view"] [role="tab"]');
-      await page.keyboard.press('ArrowRight');
-      const file = await page.$eval('[data-example]', (el) => el.dataset.example);
-      if (file === examples[i].file && (await copiesShownSource())) shownCount++;
-    }
-    expect(shownCount === examples.length, `${slug}: every example's source is reached and copied by keyboard (${shownCount}/${examples.length})`);
   }
 
-  }
+  await page.setViewport({ width: 1440, height: 900 });
+  await page.goto(`${base}/components/${slug}`, { waitUntil: 'networkidle0' });
+  const copiesShownSource = async () => {
+    await page.evaluate(() => navigator.clipboard.writeText(''));
+    if (!(await tabTo(page, '[data-copy]'))) return false;
+    await page.keyboard.press('Enter');
+    return page
+      .waitForFunction(
+        async () => {
+          const code = document.activeElement.closest('[data-source]').querySelector('pre code').textContent;
+          return code.length > 0 && (await navigator.clipboard.readText()) === code;
+        },
+        { timeout: 3000 },
+      )
+      .then(() => true, () => false);
+  };
+  // the how-to-use blocks, in Tab order
+  const count = await page.$$eval('[data-doc-part="usage"] [data-copy]', (els) => els.length);
+  let copied = 0;
+  for (let i = 0; i < count; i++) if (await copiesShownSource()) copied++;
+  expect(count > 0 && copied === count, `${slug}: Tab and Enter copy the shown source (${copied}/${count})`);
 
+  // each example: reach its tab and Code by keyboard, then copy
+  await page.goto(`${base}/components/${slug}`, { waitUntil: 'networkidle0' });
+  const examples = JSON.parse(readFileSync(join(CONTENT, `${slug}.json`), 'utf8')).examples;
+  let shownCount = 0;
+  for (let i = 0; i < examples.length; i++) {
+    await page.goto(`${base}/components/${slug}`, { waitUntil: 'networkidle0' });
+    if (examples.length > 1) {
+      await tabTo(page, '[data-doc-tabs="examples"] [role="tab"]');
+      for (let j = 0; j < i; j++) await page.keyboard.press('ArrowRight');
+    }
+    await tabTo(page, '[data-doc-tabs="view"] [role="tab"]');
+    await page.keyboard.press('ArrowRight');
+    const file = await page.$eval('[data-example]', (el) => el.dataset.example);
+    if (file === examples[i].file && (await copiesShownSource())) shownCount++;
+  }
+  expect(shownCount === examples.length, `${slug}: every example's source is reached and copied by keyboard (${shownCount}/${examples.length})`);
+}
+
+async function linksAndBack({ page, expect }) {
   // Following a link from part way down a page starts at the title of the next
   // one, and Back returns to where the reader was.
-  const settle = () => new Promise((resolve) => setTimeout(resolve, 500));
   async function follow(link, slug, label) {
     await page.$eval(link, (el) => el.scrollIntoView({ block: 'center' }));
     await settle();
@@ -308,6 +328,26 @@ try {
     await back(await follow('[data-doc-section="related"] a[href^="/components/toast"]', 'toast', label), label);
   }
 
+  // the sidebar keeps its place from one component to the next
+  await page.setViewport({ width: 1440, height: 500 });
+  await page.goto(`${base}/components/button`, { waitUntil: 'networkidle0' });
+  await page.$eval('[data-docs-nav] a[href="/components/toggle-group"]', (a) => a.scrollIntoView({ block: 'nearest' }));
+  const scroller = () => page.$eval('[data-docs-scroll]', (el) => el.scrollTop);
+  await page.$eval('[data-docs-scroll]', (el) => (el.scrollTop = 200));
+  const held = await scroller();
+  const visibleLink = await page.$eval('[data-docs-scroll]', (el) => {
+    const box = el.getBoundingClientRect();
+    return [...el.querySelectorAll('a')].find((a) => {
+      const r = a.getBoundingClientRect();
+      return r.top > box.top + 40 && r.bottom < box.bottom - 40 && !a.hasAttribute('aria-current');
+    })?.getAttribute('href');
+  });
+  await page.click(`[data-docs-nav] a[href="${visibleLink}"]`);
+  await settle();
+  expect(held > 0 && (await scroller()) === held, `sidebar scroll is kept (${held}, then ${await scroller()})`);
+}
+
+async function reloads({ page, expect }) {
   // a reload, and Back from another document, return to where the reader was,
   // although the page renders only once its data has arrived
   await page.setViewport({ width: 1440, height: 700 });
@@ -382,25 +422,9 @@ try {
       await at(index, `${label}: Forward to the index`);
     }
   }
+}
 
-  // the sidebar keeps its place from one component to the next
-  await page.setViewport({ width: 1440, height: 500 });
-  await page.goto(`${base}/components/button`, { waitUntil: 'networkidle0' });
-  await page.$eval('[data-docs-nav] a[href="/components/toggle-group"]', (a) => a.scrollIntoView({ block: 'nearest' }));
-  const scroller = () => page.$eval('[data-docs-scroll]', (el) => el.scrollTop);
-  await page.$eval('[data-docs-scroll]', (el) => (el.scrollTop = 200));
-  const held = await scroller();
-  const visibleLink = await page.$eval('[data-docs-scroll]', (el) => {
-    const box = el.getBoundingClientRect();
-    return [...el.querySelectorAll('a')].find((a) => {
-      const r = a.getBoundingClientRect();
-      return r.top > box.top + 40 && r.bottom < box.bottom - 40 && !a.hasAttribute('aria-current');
-    })?.getAttribute('href');
-  });
-  await page.click(`[data-docs-nav] a[href="${visibleLink}"]`);
-  await settle();
-  expect(held > 0 && (await scroller()) === held, `sidebar scroll is kept (${held}, then ${await scroller()})`);
-
+async function sectionAddresses({ page, expect }) {
   // a section has its own address, and the on-this-page links use it
   const sectionTop = (id) => page.$eval(`#${id}`, (el) => Math.round(el.getBoundingClientRect().top));
   for (const width of [1440, 390]) {
@@ -427,7 +451,9 @@ try {
     await settle();
     expect(new URL(page.url()).pathname === '/actions', `Back from section links leaves the component at ${width} (${page.url()})`);
   }
+}
 
+async function landing({ page, expect }) {
   // the landing page, in every theme and width
   for (const theme of THEMES) {
     for (const width of [1440, 390]) {
@@ -438,32 +464,155 @@ try {
       await page.screenshot({ path: join(out, `landing-${theme}-${width}.png`), fullPage: true });
     }
   }
+}
 
+async function served({ expect }) {
   const get = async (path) => {
     const res = await fetch(base + path);
     return res.ok ? res.text() : null;
   };
   const index = await get('/llms.txt');
   expect(index !== null, '/llms.txt is served');
-  for (const slug of found.keys()) {
+  for (const slug of [...found.keys()].filter(selected)) {
     const md = await get(`/docs/${slug}.md`);
     expect(Boolean(index?.includes(`(docs/${slug}.md)`)) && Boolean(md?.startsWith('# ')), `${slug}: llms.txt links docs/${slug}.md and it is served`);
   }
+}
 
+const run = promisify(execFile);
+
+async function packed({ expect }) {
   for (const pkg of ['eva-daisyui', 'eva-ember', 'eva-ember-flow', 'eva-ember-topo', 'eva-ember-post']) {
     const dest = mkdtempSync(join(tmpdir(), 'eva-pack-'));
-    execFileSync('pnpm', ['pack', '--pack-destination', dest], { cwd: join('packages', pkg), stdio: 'pipe' });
-    const tgz = execFileSync('ls', [dest]).toString().trim();
-    const listed = execFileSync('tar', ['-tzf', join(dest, tgz)]).toString().split('\n').filter((f) => /^package\/docs\/.*\.md$/.test(f)).map((f) => f.slice('package/docs/'.length)).sort();
-    const own = readdirSync(CONTENT).map((f) => JSON.parse(readFileSync(join(CONTENT, f), 'utf8'))).filter((c) => c.package === pkg).map((c) => `${c.slug}.md`).concat(pkg === 'eva-daisyui' ? ['getting-started.md'] : []).sort();
+    // not the Sync forms: they would stall the server every Chrome reads from
+    await run('pnpm', ['pack', '--pack-destination', dest], { cwd: join('packages', pkg) });
+    const [tgz] = readdirSync(dest);
+    const listed = (await run('tar', ['-tzf', join(dest, tgz)])).stdout.split('\n').filter((f) => /^package\/docs\/.*\.md$/.test(f)).map((f) => f.slice('package/docs/'.length)).sort();
+    const own = readdirSync(CONTENT).map((f) => JSON.parse(readFileSync(join(CONTENT, f), 'utf8'))).filter((c) => c.package === pkg).map((c) => `${c.slug}.md`).concat(pkg === 'eva-daisyui' ? ['class-names.md', 'getting-started.md'] : []).sort();
     expect(JSON.stringify(listed) === JSON.stringify(own), `pnpm pack ${pkg} lists ${own} (got ${listed})`);
     rmSync(dest, { recursive: true, force: true });
   }
+}
 
-  expect(external.length === 0, `no request left the server (${external.join(' ')})`);
-  expect(errors.length === 0, `no page errors (${errors.join('; ')})`);
+// One Chrome process per lane, started when the lane takes its first part.
+const lanes = Array.from({ length: serial ? 1 : CHROMES }, () => null);
+let aborted = false;
+
+const launch = async () => {
+  const browser = await puppeteer.launch({
+    executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    headless: true,
+    // Back from another document must load the page again, not wake a kept one
+    args: ['--disable-features=BackForwardCache'],
+  });
+  await browser.defaultBrowserContext().overridePermissions(base, ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write']);
+  return browser;
+};
+
+async function newPage(browser) {
+  const page = await browser.newPage();
+  await page.setRequestInterception(true);
+  page.on('request', (r) => {
+    if (r.url().startsWith(base) || r.url().startsWith('data:')) return r.continue().catch(() => {});
+    external.push(r.url());
+    return r.abort().catch(() => {});
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  return page;
+}
+
+const closeAll = () => Promise.all(lanes.map((browser) => browser?.close().catch(() => {})));
+
+/**
+ * Runs the parts, as many at once as there are lanes, and prints each part's
+ * lines in the order given. The first part to throw stops the run.
+ */
+async function runParts(parts) {
+  const logs = parts.map(() => []);
+  const done = parts.map(() => false);
+  let printed = 0;
+  let next = 0;
+  const flush = (all) => {
+    while (printed < parts.length && (all || done[printed])) {
+      for (const line of logs[printed++]) console.log(line);
+    }
+  };
+  const lane = async (_, at) => {
+    while (!aborted && next < parts.length) {
+      const i = next++;
+      const [name, task] = parts[i];
+      const expect = (ok, what) => {
+        logs[i].push(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
+        if (!ok) failures.push(what);
+      };
+      const started = Date.now();
+      try {
+        lanes[at] ??= await launch();
+        if (aborted) return;
+        const page = await newPage(lanes[at]);
+        await task({ page, expect });
+        await page.close();
+        logs[i].push(`part ${name}: ${Math.round((Date.now() - started) / 1000)}s`);
+      } catch (e) {
+        // the other lanes fail too once their Chrome is closed: not news
+        if (aborted) return;
+        aborted = true;
+        expect(false, `part ${name} threw: ${e.stack ?? e}`);
+        await closeAll();
+      }
+      done[i] = true;
+      flush(false);
+    }
+  };
+  await Promise.all(lanes.map(lane));
+  flush(true);
+}
+
+const scrollParts = [
+  ['scroll: links, Back and sidebar', linksAndBack],
+  ['scroll: reload', reloads],
+  ['scroll: section addresses', sectionAddresses],
+];
+const pagePart = (slug) => [`page ${slug}`, (at) => componentPage(at, slug)];
+
+try {
+  if (!navOnly && !scrollOnly) await runParts([['gallery walk', walk]]);
+  let parts;
+  if (names.size) {
+    const pages = [...names].filter((slug) => found.has(slug));
+    parts = [
+      ...pages.map(pagePart),
+      [
+        'served markdown',
+        async (at) => {
+          for (const slug of names) at.expect(found.has(slug), `${slug}: has a gallery link or a known route`);
+          await served(at);
+        },
+      ],
+    ];
+  } else if (scrollOnly) {
+    parts = scrollParts;
+  } else {
+    parts = [
+      // first: it takes longest of the parts that are not pages
+      ['packed docs', packed],
+      ...scrollParts,
+      ['picker navigation', picker],
+      ...THEMES.map((theme) => [`sidebar ${theme}`, (at) => openedDirectly(at, theme)]),
+      ['sidebar from the gallery', reachedFromGallery],
+      ...(navOnly ? [] : [...found.keys()].map(pagePart)),
+      ['landing', landing],
+      ['served markdown', served],
+    ];
+  }
+  if (!aborted) await runParts(parts);
+  console.log(`${external.length === 0 ? 'ok  ' : 'FAIL'} no request left the server (${external.join(' ')})`);
+  if (external.length) failures.push('request left the server');
+  console.log(`${errors.length === 0 ? 'ok  ' : 'FAIL'} no page errors (${errors.join('; ')})`);
+  if (errors.length) failures.push('page errors');
 } finally {
-  await browser.close();
+  await closeAll();
+  server.closeAllConnections();
   server.close();
 }
 
@@ -472,4 +621,6 @@ if (failures.length) {
   console.error(`component-docs: ${failures.length} failure(s)`);
   process.exit(1);
 }
-console.log('component-docs: ok');
+// not waiting for the event loop: a helper Chrome leaves behind can hold the
+// browser's stderr pipe open for minutes
+process.stdout.write('component-docs: ok\n', () => process.exit(0));

@@ -100,4 +100,6 @@ const ok = state.meter && state.token && state.primary !== 'rgba(0, 0, 0, 0)' &&
   (!screen || (state.form && state.meterShown && state.chart > 0 && state.toast.includes('IKARI')));
 if (flag < 0) rmSync(work, { recursive: true, force: true });
 if (!ok) process.exit(1);
-console.log(`fresh-app: ok${flag > 0 ? ` (kept in ${app})` : ''}`);
+// not waiting for the event loop: a helper Chrome leaves behind can hold the
+// browser's stderr pipe open for minutes
+process.stdout.write(`fresh-app: ok${flag > 0 ? ` (kept in ${app})` : ''}\n`, () => process.exit(0));

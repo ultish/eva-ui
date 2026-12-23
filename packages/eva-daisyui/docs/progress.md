@@ -72,8 +72,10 @@ Set the theme on `<html>` or any container. Without it the Eva colours are not d
 ### Classes
 
 - `progress`: Required; amber by default.
-- `progress-success / progress-error / progress-grey`: Mint, red, grey.
-- `progress-sm / progress-lg`: Height.
+- `progress-success / progress-error`: Mint, red.
+- `progress-grey`: A grey bar, for a reading with no state.
+- `progress-sm`: A thinner bar, half the height of the plain one in Original.
+- `progress-lg`: A taller bar, one and a half times the height of the plain one in Original.
 
 ### Data and ARIA attributes
 

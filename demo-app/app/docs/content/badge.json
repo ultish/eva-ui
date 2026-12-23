@@ -49,7 +49,7 @@
       },
       {
         "name": "badge-plate",
-        "description": "Solid alarm plate."
+        "description": "A solid alarm plate in Original; bare alarm-coloured type in Modern and Mono."
       }
     ],
     "markup": ["`<span class=\"badge\">Label</span>`."]

@@ -1,18 +1,22 @@
 #!/bin/sh
 # Drives .github/workflows/ci.yml from a throwaway clone of HEAD. See features/ci.md.
 #   ci.sh pass     every step's own command exits 0
+#   ci.sh pages    both workflows' subpath check passes, and fails on a root-absolute asset
 #   ci.sh breaks   each check's command exits non-zero when its check fails
 #   ci.sh nogpu    the demo tests pass with Chrome denied the GPU, as on the runner
 #   ci.sh grey     progress.mjs allows 1 per channel on Original's translucent grey, no more
 #   ci.sh spikes   the Spikes toggle test fails when the switch does nothing, with and without the GPU
+#   ci.sh block    the demo tests outlast a 60 s busy main thread; a crash or a hang still fails
 #   ci.sh clone    a fresh clone installs, serves with `pnpm start` and passes `pnpm test`
 set -eu
-mode=${1:?usage: ci.sh pass|breaks|clone|nogpu|grey|spikes}
+mode=${1:?usage: ci.sh pass|pages|breaks|clone|nogpu|grey|spikes|block}
 root=$(cd "$(dirname "$0")/../../.." && pwd)
 tmp=$(mktemp -d)
 server=
+chrome=
 cleanup() {
   [ -z "$server" ] || kill -- "-$server" 2>/dev/null || true
+  [ -z "$chrome" ] || { pkill -9 -f "$chrome" || true; rm -rf "$chrome"; }
   rm -rf "$tmp"
 }
 trap cleanup EXIT
@@ -39,7 +43,7 @@ install() {
   echo 'ok   pnpm install --frozen-lockfile'
 }
 
-CHECKS='Lint|Types|Token contract|Gap check|Docs check|Demo tests'
+CHECKS='Lint|Types|Token contract|Gap check|Docs check|Demo tests|Build for Pages|Subpath check'
 
 case $mode in
 pass)
@@ -59,6 +63,57 @@ pass)
     echo "ok   $name: $c"
   done
   echo 'ci pass: ok'
+  ;;
+pages)
+  # the line number of the first line matching $2 inside job $1 of $wf
+  in_job() {
+    awk -v head="  $1:" -v want="$2" '
+      $0 == head { job = 1; next }
+      job && /^  [^ #]/ { job = 0 }
+      job && index($0, want) { print NR; exit }
+    ' "$wf"
+  }
+  [ -n "$(in_job pages '- name: Subpath check')" ] || fail "$wf has no job 'pages' with a 'Subpath check' step"
+  [ -z "$(in_job ci 'pages')" ] || fail "$wf: the 'ci' job builds or checks Pages too"
+  echo "ok   $wf runs the subpath check in a job of its own"
+  wf=.github/workflows/pages.yml
+  built=$(in_job build '- name: Build')
+  checked=$(in_job build '- name: Subpath check')
+  uploaded=$(in_job build 'actions/upload-pages-artifact')
+  [ -n "$built" ] && [ -n "$checked" ] && [ -n "$uploaded" ] && [ "$built" -lt "$checked" ] && [ "$checked" -lt "$uploaded" ] ||
+    fail "$wf: the build job does not run Build, then Subpath check, then the upload"
+  step 'Subpath check' | grep -q -- '--dist demo-app/dist' || fail "$wf: the check does not drive the built demo-app/dist"
+  echo "ok   $wf checks demo-app/dist after the build and before the upload"
+  c=$(step Install); sh -ec "$c" >"$tmp/out" 2>&1 || { cat "$tmp/out"; fail "$c"; }
+  base=$(awk '$1 == "EVA_BASE_PATH:" { print $2 }' "$wf")
+  [ "$base" = /eva-ui/ ] || fail "$wf: EVA_BASE_PATH is '$base'"
+  # subpath <workflow> <build step>: the workflow's build and check commands, output in $tmp/out
+  subpath() {
+    wf=.github/workflows/$1
+    build=$(step "$2")
+    check=$(step 'Subpath check')
+    # pages.yml gives the base path as the step's env, ci.yml in the command
+    if [ "$1" = pages.yml ]; then build="EVA_BASE_PATH=$base $build"; fi
+    sh -ec "$build" >"$tmp/build.log" 2>&1 || { tail -40 "$tmp/build.log"; fail "$1: $build"; }
+    sh -ec "$check" >"$tmp/out" 2>&1
+  }
+  for pair in 'ci.yml:Build for Pages' 'pages.yml:Build'; do
+    w=${pair%%:*}
+    subpath "$w" "${pair#*:}" || { grep -v '^ok' "$tmp/out" | tail -30; fail "$w: the subpath check exits non-zero"; }
+    grep -qx 'pages-check: ok' "$tmp/out" || { tail -30 "$tmp/out"; fail "$w: no 'pages-check: ok'"; }
+    echo "ok   $w: exit 0, $(grep -c '^ok' "$tmp/out") ok lines, pages-check: ok"
+  done
+  demo=demo-app/app/components/topo-map-demo.gts
+  sed "s|asset('topo/heightmap.png')|'/topo/heightmap.png'|" "$demo" >"$tmp/demo" && cp "$tmp/demo" "$demo"
+  ! git diff --quiet "$demo" || fail 'the heightmap path was not changed'
+  for pair in 'ci.yml:Build for Pages' 'pages.yml:Build'; do
+    w=${pair%%:*}
+    if subpath "$w" "${pair#*:}"; then fail "$w: exit 0 with a root-absolute heightmap"; else code=$?; fi
+    line=$(grep -m1 '^FAIL .*404 http://[^ ]*/topo/heightmap\.png' "$tmp/out") ||
+      { grep -v '^ok' "$tmp/out" | tail -30; fail "$w: no FAIL line naming /topo/heightmap.png"; }
+    echo "ok   $w, root-absolute heightmap: exit $code, $(printf '%s' "$line" | cut -c1-200)"
+  done
+  echo 'ci pages: ok'
   ;;
 breaks)
   install
@@ -191,6 +246,128 @@ nogpu)
   tail -n 1 "$tmp/test.log" | grep -qx 'progress: ok' || fail 'no progress: ok'
   grep -E 'grey fill' "$tmp/test.log"
   echo 'ci nogpu: ok'
+  ;;
+block)
+  install
+  mkdir -p demo-app/tests/unit
+  # in this throwaway clone only: never commit a test that blocks
+  cat >demo-app/tests/unit/zz-block-test.ts <<'TEST'
+import { module, test } from 'qunit';
+
+// testem's iframe must have its socket open before the thread is blocked
+const connected = () => new Promise((resolve) => setTimeout(resolve, 3000));
+const busy = (ms: number) => {
+  const end = performance.now() + ms;
+  while (performance.now() < end);
+};
+
+module('zz-block', function () {
+  test('blocks the main thread for 60 s', async function (assert) {
+    await connected();
+    busy(60_000);
+    assert.ok(true);
+  });
+  test('runs after the block', function (assert) {
+    assert.ok(true);
+  });
+});
+
+module('zz-hang', function () {
+  test('never gives the main thread back', async function (assert) {
+    await connected();
+    busy(Infinity);
+    assert.ok(true);
+  });
+});
+TEST
+  (cd demo-app && pnpm --filter eva-ember --filter eva-ember-flow --filter eva-ember-topo --filter eva-ember-post build &&
+    node ../scripts/docs.mjs build && pnpm exec vite build --mode development) >"$tmp/build.log" 2>&1 ||
+    { tail -40 "$tmp/build.log"; fail 'the test build'; }
+  echo 'ok   test build with the zz-block and zz-hang tests'
+  # testem puts Chrome's profile under TMPDIR, so this path marks our processes
+  # and nobody else's. Short, for the length limit on Chrome's socket path.
+  chrome=$(mktemp -d /tmp/evaXXXXXX)
+
+  # start <filter>: testem in the background, output in $tmp/out
+  start() {
+    began=$(date +%s)
+    (cd demo-app && TMPDIR=$chrome EVA_TEST_FILTER=$1 exec node_modules/.bin/testem ci --port 0) >"$tmp/out" 2>&1 &
+    run=$!
+  }
+  show() { grep -E '^(ok|not ok|# (tests|pass|fail|skip))|Browser (timeout|exited)' "$tmp/out" | tail -30; }
+  # finish <cap>: wait for it, at most <cap> seconds; sets code and took
+  finish() {
+    while kill -0 "$run" 2>/dev/null; do
+      [ $(($(date +%s) - began)) -lt "$1" ] || { kill -9 "$run"; show; fail "testem still running after ${1}s"; }
+      sleep 1
+    done
+    if wait "$run"; then code=0; else code=$?; fi
+    took=$(($(date +%s) - began))
+  }
+  no_chrome() {
+    n=0
+    while pgrep -f "$chrome" >/dev/null; do
+      n=$((n + 1))
+      [ "$n" -lt 10 ] || { pgrep -fl "$chrome" | cut -c1-200; fail "$1: a Chrome process is left behind"; }
+      sleep 1
+    done
+  }
+  names() { sed -n 's/^ok [0-9]* .* ms\] - //p' "$tmp/out" | sort; }
+
+  modules='topo map geo'
+  start "/$modules/"
+  finish 300
+  [ "$code" = 0 ] || { show; fail "the $modules modules alone"; }
+  names >"$tmp/alone"
+  [ -s "$tmp/alone" ] || fail "no test matches $modules"
+
+  start "/$modules|zz-block/"
+  finish 400
+  [ "$code" = 0 ] || { show; fail "a 60 s block: testem exited $code after ${took}s"; }
+  names >"$tmp/blocked"
+  { cat "$tmp/alone"; printf '%s\n' 'zz-block: blocks the main thread for 60 s' 'zz-block: runs after the block'; } | sort >"$tmp/want"
+  diff "$tmp/want" "$tmp/blocked" || fail 'a 60 s block: the tests counted differ'
+  count=$(wc -l <"$tmp/want" | tr -d ' ')
+  grep -qx "# tests $count" "$tmp/out" && grep -qx "# pass  $count" "$tmp/out" && grep -qx '# skip  0' "$tmp/out" ||
+    { show; fail "a 60 s block: expected $count tests, all passed, none skipped"; }
+  no_chrome 'a 60 s block'
+  echo "ok   a 60 s block: exit 0 after ${took}s, $count tests, each once ($(wc -l <"$tmp/alone" | tr -d ' ') from $modules, 2 from zz-block)"
+
+  cp demo-app/testem.cjs "$tmp/testem"
+  sed '/socket_heartbeat_timeout/d' "$tmp/testem" >demo-app/testem.cjs
+  start "/$modules|zz-block/"
+  finish 400
+  [ "$code" != 0 ] || { show; fail 'a 60 s block without the setting passed'; }
+  grep -q 'Browser timeout exceeded: 10s' "$tmp/out" || { show; fail 'a 60 s block without the setting failed for another reason'; }
+  no_chrome 'without the setting'
+  echo "ok   the same without socket_heartbeat_timeout: exit $code after ${took}s, Browser timeout exceeded: 10s"
+  cp "$tmp/testem" demo-app/testem.cjs
+
+  # crash <label> <process pattern>: SIGKILL it while the page is stuck
+  crash() {
+    start zz-hang
+    sleep 12
+    pids=$(pgrep -f -- "$2") || { show; fail "$1: no process to kill"; }
+    killed=$(date +%s)
+    kill -9 $pids
+    finish 120
+    after=$(($(date +%s) - killed))
+    [ "$code" != 0 ] && [ "$after" -le 30 ] || { show; fail "$1: exit $code, ${after}s after the kill"; }
+    reason=$(grep -m1 -oE 'Browser (timeout exceeded: [0-9]+s|exited unexpectedly)' "$tmp/out") || { show; fail "$1: no browser error"; }
+    no_chrome "$1"
+    echo "ok   $1: exit $code, ${after}s after the kill, $reason, no Chrome left"
+  }
+  crash 'Chrome killed' "$chrome"
+  crash 'the tab crashed (renderers killed)' "type=renderer.*$chrome"
+
+  # 155 s: 25 to the next ping, 120 for its answer, 10 for a reconnect
+  start zz-hang
+  finish 240
+  [ "$code" != 0 ] && [ "$took" -ge 120 ] && [ "$took" -le 175 ] || { show; fail "a hang: exit $code after ${took}s"; }
+  grep -q 'Browser timeout exceeded: 10s' "$tmp/out" || { show; fail 'a hang failed for another reason'; }
+  no_chrome 'a hang'
+  echo "ok   a page that never answers: exit $code after ${took}s (limit 155s after the hang), no Chrome left"
+  echo 'ci block: ok'
   ;;
 *) fail "unknown mode $mode" ;;
 esac

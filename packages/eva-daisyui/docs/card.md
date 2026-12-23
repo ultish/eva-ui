@@ -82,11 +82,17 @@ The chamber card is a button; `data-vote` picks its colour.
 - `card-title`: The heading.
 - `card-actions`: The action row.
 - `eva-card-episode`: Episode title card.
-- `eva-ep-kicker / eva-ep-jp / eva-ep-sub`: Its number, stacked kanji (one `span` per line) and rule-topped subtitle.
+- `eva-ep-kicker`: The episode number.
+- `eva-ep-jp`: Stacked kanji, one `span` per line.
+- `eva-ep-sub`: The rule-topped subtitle.
 - `eva-card-monolith`: Council monolith card.
-- `eva-mono-top / eva-mono-num / eva-mono-label`: Its top line, outlined numeral and red-ruled label.
+- `eva-mono-top`: The monolith’s top line.
+- `eva-mono-num`: Its outlined numeral.
+- `eva-mono-label`: Its red-ruled label.
 - `eva-card-chamber`: Clipped vote card.
-- `eva-chamber-code / eva-chamber-name / eva-chamber-verdict`: Its three lines.
+- `eva-chamber-code`: The vote card’s code line.
+- `eva-chamber-name`: Its name line.
+- `eva-chamber-verdict`: Its verdict line.
 
 ### Data and ARIA attributes
 

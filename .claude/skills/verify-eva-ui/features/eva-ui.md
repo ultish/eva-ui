@@ -43,7 +43,7 @@ Expect, in order, and exit status 0:
 - `pnpm --dir demo-app lint` exits 0: no line from it reports a problem, under any of its five `[lint:*]` prefixes;
 - `contract: ok (…)`;
 - `gaps: ok (…)`, from `scripts/check-gaps.mjs`;
-- `docs: ok`, after the docs check's tests and its list of components with no page yet ([component-docs.md](component-docs.md));
+- `docs: ok`, after the docs check's tests. Any `no page yet:` line is a failure ([component-docs.md](component-docs.md));
 - `styles: ok`;
 - `popups: ok`, after the check lines described in [popups-and-keyboard.md](popups-and-keyboard.md). prove.sh passes `--no-shots`, so there are no gallery PNGs;
 - `states: ok`, after one `ok` line for each hover and open check in each theme (prove.sh runs it whenever it runs popups);
@@ -57,7 +57,7 @@ The style oracle is `fixtures/style/oracle/*.json`, already in the repo. prove.s
 
 ## Scoping: run only what the change affects
 
-`prove.sh` diffs the working tree against the base (`git merge-base HEAD origin/main`) and runs only the Chrome steps the change affects. Install, the scope test, the gap check's tests (`scripts/check-gaps.test.mjs`), lint, types, the contract check and the gap check (`scripts/check-gaps.mjs`) always run. After install, and before every other step, it prints the plan: each changed file and where it was attributed (the list stops at the first file that makes everything run, which is named on the `everything runs:` line), then `RUN` or `SKIP` for demo tests, style check, popups and phone, with the reason. Each step prints its time, and the last lines list them.
+`prove.sh` diffs the working tree against the base (`git merge-base HEAD origin/main`) and runs only the Chrome steps the change affects. Install, the scope test, the gap check's tests (`scripts/check-gaps.test.mjs`), lint, types, the contract check, the gap check (`scripts/check-gaps.mjs`), the docs check's tests (`scripts/docs.test.mjs`) and the docs check (`scripts/docs.mjs check`) always run. After install, and before every other step, it prints the plan: each changed file and where it was attributed (the list stops at the first file that makes everything run, which is named on the `everything runs:` line), then `RUN` or `SKIP` for demo tests, style check, popups and phone, with the reason. Each step prints its time, and the last lines list them.
 
 ```sh
 sh .claude/skills/verify-eva-ui/prove.sh                      # what the diff affects
@@ -81,7 +81,7 @@ Run each step alone, by hand, for names:
 |---|---|---|
 | demo tests | `EVA_TEST_FILTER='/^(?:Acceptance \| popups)/i' pnpm --dir demo-app test` | a QUnit filter (module name prefix) |
 | style check | `pnpm check:styles select tooltip` | component names (`pnpm check:styles` lists them) |
-| popups | `node scripts/popups.mjs select modal` | a step (`modal tooltip dropdown select widgets`) or a component that has one (`dialog tooltip dropdown select alert-dialog popover toast choices input`) |
+| popups | `node scripts/popups.mjs select modal` | a step (`modal tooltip dropdown select widgets editor`) or a component that has one (`dialog tooltip dropdown select alert-dialog popover toast choices input markdown-editor`) |
 | phone width | `node scripts/phone.mjs forms actions` | a page (`index actions forms feedback data navigation instruments`) or a component on one |
 
 For the sync instruments, run the gallery, rendering and model tests together:
@@ -157,3 +157,43 @@ grep -F -- '- [x] Logic Flow (' PLAN.md
 The [standalone Logic Flow harness](logic-flow.md) covers the exported sample
 and its link geometry. That page lists the behavior, gallery and node interaction
 checks and their owners.
+
+## Every browser script ends itself
+
+Every script in `scripts/` that launches Chrome ends a passing run with an explicit exit, from the write callback of its last output, so piped output is complete and a helper Chrome leaves behind cannot keep it alive. The drives are `exits.sh` ([component-docs.md](component-docs.md), "A passing run exits at once"): `pages-check` in [pages.md](pages.md), `progress` and `flow-motion` (passing and failing) in [logic-flow.md](logic-flow.md), `first-visit`, `bundle-size` and `fresh-app` in [packages.md](packages.md). Together:
+
+```sh
+sh .claude/skills/verify-eva-ui/exits.sh all
+```
+
+Expect exit 0, one `10s after the last line:` line per run, and `exits: ok` last. Needs Chrome and the npm registry. `screenshots.mjs`, `controls.mjs`, `canvases.mjs`, `emergency.mjs` and `motion.mjs` load the live page and are not driven: read their last lines.
+
+The other scripts that need only this checkout (about 15 minutes; `reduced-motion.mjs` alone takes 8):
+
+```sh
+sh <<'EOF'
+pnpm install --offline --frozen-lockfile >/dev/null || exit 1
+exits=.claude/skills/verify-eva-ui/exits.sh
+logs=$(mktemp -d)
+pnpm --dir demo-app build >"$logs/build" 2>&1 || { cat "$logs/build"; exit 1; }
+one() {
+  name=$1; shift
+  if sh $exits 0 "$name: ok" node scripts/$name.mjs "$@" >"$logs/$name" 2>&1; then r=pass; else r=FAIL; fi
+  echo "$r $(grep '^== ' "$logs/$name" | tail -n 1)"
+  [ $r = pass ] || { tail -n 30 "$logs/$name"; : >"$logs/failed"; }
+}
+one reduced-motion &
+slow=$!
+one flow-interaction
+one phone
+one post
+one states
+one theme-switcher --out "$logs/shots"
+one a11y
+one class-names --out "$logs/class-names-shots"
+wait $slow
+test ! -e "$logs/failed" && echo 'rest: ok'
+EOF
+```
+
+Expect exit 0, a `pass` line for each of the eight scripts, and `rest: ok` last.

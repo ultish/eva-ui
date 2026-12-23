@@ -1,0 +1,64 @@
+/*
+ * eva-daisyui's alias and variant class names for the standard daisyUI themes.
+ * Paste after `@plugin "daisyui";`. Each rule skips the Eva themes, so it
+ * changes nothing where eva-daisyui styles these names itself.
+ */
+@layer utilities {
+  /* daisyUI's own layer for its colour and size modifiers */
+  @layer daisyui.l1.l2 {
+    .btn-nominal:where(:not([data-theme^="eva-"] *)) {
+      --btn-color: var(--color-success);
+      --btn-fg: var(--color-success-content);
+      --btn-soft-bg: initial;
+    }
+
+    .btn-emergency:where(:not([data-theme^="eva-"] *)) {
+      --btn-color: var(--color-error);
+      --btn-fg: var(--color-error-content);
+      --btn-soft-bg: initial;
+    }
+
+    .btn-monolith:where(:not([data-theme^="eva-"] *)) {
+      --btn-color: var(--color-neutral);
+      --btn-fg: var(--color-neutral-content);
+      --btn-soft-bg: var(--color-neutral-content) 80%;
+      --btn-rest-fg: initial;
+    }
+
+    .badge-nominal:where(:not([data-theme^="eva-"] *)) {
+      --badge-color: var(--color-success);
+      --badge-fg: var(--color-success-content);
+    }
+
+    .badge-emergency:where(:not([data-theme^="eva-"] *)) {
+      --badge-color: var(--color-error);
+      --badge-fg: var(--color-error-content);
+    }
+
+    .badge-monolith:where(:not([data-theme^="eva-"] *)) {
+      --badge-color: var(--color-neutral);
+      --badge-fg: var(--color-neutral-content);
+    }
+
+    .badge-plate:where(:not([data-theme^="eva-"] *)) {
+      --badge-color: var(--color-error);
+      --badge-fg: var(--color-error-content);
+    }
+
+    .progress-grey:where(:not([data-theme^="eva-"] *)) {
+      color: color-mix(
+        in oklab,
+        var(--color-base-content) 45%,
+        var(--color-base-100)
+      );
+    }
+
+    .progress-sm:where(:not([data-theme^="eva-"] *)) {
+      height: 0.25rem;
+    }
+
+    .progress-lg:where(:not([data-theme^="eva-"] *)) {
+      height: 0.75rem;
+    }
+  }
+}

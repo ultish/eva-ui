@@ -61,15 +61,19 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const site = `${origin}${BASE}`;
 
 const browser = await puppeteer.launch({
-  executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  // the installed Chrome, on macOS or Linux, unless CHROME_PATH names another
+  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
   headless: true,
+  // without a GPU (a CI runner) WebGL needs SwiftShader, which Chrome only hands
+  // out on request; the Topo Map logs an error without a WebGL context
+  args: ['--enable-unsafe-swiftshader'],
 });
 
 // ---- the site ---------------------------------------------------------------
 
 const slugs = readdirSync('demo-app/app/docs/content').map((f) => f.replace('.json', ''));
 const galleries = [...readFileSync('demo-app/app/pages.ts', 'utf8').matchAll(/route: '([^']+)'/g)].map((m) => m[1]);
-const routes = ['', ...galleries, 'components', 'components/getting-started', ...slugs.map((s) => `components/${s}`)];
+const routes = ['', ...galleries, 'components', 'components/getting-started', 'components/class-names', ...slugs.map((s) => `components/${s}`)];
 
 /** Failed requests, error responses and console errors since the last reset. */
 const problems = [];
@@ -77,6 +81,9 @@ const requested = new Set();
 function watch(page) {
   page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()} ${m.location().url ?? ''}`));
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  page.on('request', (r) => inflight.add(r));
+  page.on('requestfinished', (r) => inflight.delete(r));
+  page.on('requestfailed', (r) => inflight.delete(r));
   page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()} ${r.failure()?.errorText}`));
   page.on('response', (r) => {
     requested.add(new URL(r.url()).pathname);
@@ -98,8 +105,25 @@ async function scrollThrough(page) {
 }
 
 const READY = 'nav[aria-label="Component groups"]';
+/**
+ * No request in flight for half a second. Not goto's 'networkidle0': Chrome holds
+ * that back while the main thread is busy, as it always is when a Topo Map is
+ * drawn without a GPU. Not page.waitForNetworkIdle() either, which goes on
+ * counting what an earlier document left unfinished.
+ */
+const inflight = new Set();
+async function idle() {
+  const end = Date.now() + 30_000;
+  for (let quiet = Date.now(); Date.now() - quiet < 500; ) {
+    if (inflight.size) quiet = Date.now();
+    if (Date.now() > end) throw new Error(`still loading ${[...inflight].map((r) => r.url()).slice(0, 3).join(' ')}`);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
 async function open(page, path) {
-  const response = await page.goto(`${site}${path}`, { waitUntil: 'networkidle0', timeout: 30_000 });
+  inflight.clear();
+  const response = await page.goto(`${site}${path}`, { waitUntil: 'load', timeout: 30_000 });
+  await idle();
   await page.waitForSelector(READY, { timeout: 5000 });
   return response;
 }
@@ -132,7 +156,7 @@ try {
   // the overview, galleries, docs landing and component pages, clean in the browser
   const fontsSeen = () => [...requested].some((p) => p.startsWith(`${BASE}assets/`) && p.endsWith('.woff2'));
   const links = new Set();
-  const full = ['', ...galleries, 'components', 'components/getting-started', ...['button', 'meter', 'topo-map', 'flow', 'data-grid', 'markdown-editor'].map((s) => `components/${s}`)];
+  const full = ['', ...galleries, 'components', 'components/getting-started', 'components/class-names', ...['button', 'meter', 'topo-map', 'flow', 'data-grid', 'markdown-editor'].map((s) => `components/${s}`)];
   for (const route of full) {
     problems.length = 0;
     try {
@@ -174,7 +198,11 @@ try {
   try {
     await open(page, 'components/meter?theme=eva-mono#api');
     for (const how of ['opened', 'refreshed']) {
-      if (how === 'refreshed') await page.reload({ waitUntil: 'networkidle0' });
+      if (how === 'refreshed') {
+        inflight.clear();
+        await page.reload({ waitUntil: 'load' });
+        await idle();
+      }
       await page.waitForSelector('[data-doc="meter"] #api');
       await settle();
       const state = await page.evaluate(() => ({
@@ -195,7 +223,7 @@ try {
   try {
     await open(page, 'instruments');
     await scrollThrough(page);
-    await page.waitForNetworkIdle();
+    await idle();
   } catch (e) {
     problems.push(e.message);
   }
@@ -206,7 +234,7 @@ try {
 
   // the markdown links open
   const badMd = [];
-  for (const route of ['components/getting-started', ...slugs.map((s) => `components/${s}`)]) {
+  for (const route of ['components/getting-started', 'components/class-names', ...slugs.map((s) => `components/${s}`)]) {
     try {
       await page.goto(`${site}${route}`, { waitUntil: 'load' });
       const href = await (await page.waitForSelector('main a[href$=".md"]', { timeout: 5000 })).evaluate((a) => a.href);
@@ -263,4 +291,6 @@ if (failures.length) {
   console.error(`pages-check: ${failures.length} failure(s)`);
   process.exit(1);
 }
-console.log('pages-check: ok');
+// not waiting for the event loop: a helper Chrome leaves behind can hold the
+// browser's stderr pipe open for minutes
+process.stdout.write('pages-check: ok\n', () => process.exit(0));

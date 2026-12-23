@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { classNames } from './class-names-data.mjs';
 
 const REPO = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(join(REPO, 'demo-app/package.json'));
@@ -454,12 +455,63 @@ const GUIDE = JSON.parse(readFileSync(join(DOCS, 'getting-started.json'), 'utf8'
 const guideMarkdown = () =>
   [`# ${GUIDE.title}`, GUIDE.summary, ...GUIDE.steps.flatMap((s) => [`## ${s.title}`, s.text, fence(s.code)])].join('\n\n') + '\n';
 
+const CLASSES = classNames(ROOT);
+const CLASS_DATA = 'demo-app/app/docs/class-names.generated.json';
+
+/** `shipped`: whether a component's markdown sits beside this file. */
+function classNamesMarkdown(data, shipped = () => true) {
+  // a `|` in a cell would end it
+  const cell = (text) => text.replaceAll('|', '\\|');
+  const table = (head, rows) =>
+    [head, head.map(() => '---'), ...rows].map((row) => `| ${row.map(cell).join(' | ')} |`).join('\n');
+  const code = (name) => `\`${name}\``;
+  return (
+    [
+      `# ${data.title}`,
+      data.summary,
+      ...data.intro,
+      '## Aliases of a daisyUI class',
+      table(
+        ['Eva name', 'daisyUI class', 'Meaning', 'How they look different in the Eva themes'],
+        data.aliases.map((a) => [code(a.name), code(a.daisy), a.description, a.differs]),
+      ),
+      '## Extra variants of a daisyUI component',
+      table(
+        ['Class', 'Component', 'What it does', 'Nearest daisyUI equivalent'],
+        data.variants.map((v) => [code(v.name), v.component, v.description, v.nearest]),
+      ),
+      '## CSS for the standard daisyUI themes',
+      data.port,
+      fence(data.block, 'css'),
+      '## Eva-only parts',
+      ...data.parts.flatMap((part) => [
+        `### ${part.component}`,
+        shipped(part)
+          ? `Component page: [${part.docs}](${part.docs}.md)`
+          : `Component page: \`${part.docs}.md\` in the \`${part.package}\` package.`,
+        table(
+          ['Class', 'Purpose', 'Belongs on', 'Eva variables it reads'],
+          part.classes.map((c) => [code(c.name), c.description, c.on, c.reads.map(code).join(' ') || 'None']),
+        ),
+      ]),
+      '## Variables a port needs to define',
+      data.variables,
+      ...data.needed.map((group) => `- ${group.title}: ${group.names.map(code).join(', ')}`),
+      '## Not listed',
+      data.internal,
+    ].join('\n\n') + '\n'
+  );
+}
+
 const llms = (pages) =>
   [
     '# eva-ui',
     '> Evangelion (EVA-UI) themes for daisyUI v5 (`eva-daisyui`, CSS only) and Ember components (`eva-ember`). One markdown file per documented component.',
     '## Start here',
-    bullets([`[${GUIDE.title}](docs/getting-started.md): ${GUIDE.summary}`]),
+    bullets([
+      `[${GUIDE.title}](docs/getting-started.md): ${GUIDE.summary}`,
+      `[${CLASSES.data.title}](docs/class-names.md): ${CLASSES.data.summary}`,
+    ]),
     '## Components',
     bullets(
       pages.map((p) => {
@@ -478,6 +530,8 @@ const outputs = new Map([
   [GENERATED, JSON.stringify(Object.fromEntries(pages.map((p) => [p.slug, p.api])), null, 2) + '\n'],
   ...pages.map((p) => [`packages/${p.package}/docs/${p.slug}.md`, markdown(p, pages)]),
   ['packages/eva-daisyui/docs/getting-started.md', guideMarkdown()],
+  ['packages/eva-daisyui/docs/class-names.md', classNamesMarkdown(CLASSES.data, (part) => part.package === 'eva-daisyui')],
+  [CLASS_DATA, JSON.stringify(CLASSES.data, null, 2) + '\n'],
 ]);
 
 /** Markdown in a package that no page generates any more. */
@@ -504,10 +558,12 @@ if (command === 'write') {
   // every page is in one directory here, so related pages all link
   for (const page of pages) put(`demo-app/public/docs/${page.slug}.md`, markdown(page, pages.map((p) => ({ ...p, package: page.package }))));
   put('demo-app/public/docs/getting-started.md', guideMarkdown());
+  put('demo-app/public/docs/class-names.md', classNamesMarkdown(CLASSES.data));
   put('demo-app/public/llms.txt', llms(pages));
   console.log(`docs: built llms.txt and ${pages.length} markdown files`);
 } else if (command === 'check') {
   const problems = [
+    ...CLASSES.problems,
     ...withoutPage(pages).map((item) => `no page yet: ${item}`),
     ...pages.flatMap((p) => [...undescribed(p.slug, p.api), ...p.cutOff.map((what) => `${p.slug}: ${what}`)]),
   ];

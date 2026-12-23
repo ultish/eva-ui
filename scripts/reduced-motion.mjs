@@ -238,5 +238,4 @@ try {
   demo.stop();
 }
 
-console.log(failures.length ? `reduced-motion: ${failures.length} failures` : 'reduced-motion: ok');
-process.exit(failures.length ? 1 : 0);
+process.stdout.write(`${failures.length ? `reduced-motion: ${failures.length} failures` : 'reduced-motion: ok'}\n`, () => process.exit(failures.length ? 1 : 0));

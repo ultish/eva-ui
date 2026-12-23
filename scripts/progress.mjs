@@ -141,4 +141,6 @@ if (failures.length) {
   console.error(`progress: ${failures.length} failed: ${failures.join(', ')}`);
   process.exit(1);
 }
-console.log('progress: ok');
+// not waiting for the event loop: a helper Chrome leaves behind can hold the
+// browser's stderr pipe open for minutes
+process.stdout.write('progress: ok\n', () => process.exit(0));

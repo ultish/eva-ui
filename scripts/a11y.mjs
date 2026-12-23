@@ -313,5 +313,4 @@ try {
   demo.stop();
 }
 
-console.log(failures.length ? `a11y: ${failures.length} failures` : 'a11y: ok');
-process.exit(failures.length ? 1 : 0);
+process.stdout.write(`${failures.length ? `a11y: ${failures.length} failures` : 'a11y: ok'}\n`, () => process.exit(failures.length ? 1 : 0));

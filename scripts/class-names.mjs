@@ -1,0 +1,207 @@
+// Drives the Eva class names page of the built demo, then tries the CSS block it
+// shows: compiled with Tailwind and daisyUI alone (light, dark), and with
+// eva-daisyui (the three Eva themes, with and without the block).
+//   node scripts/class-names.mjs [--out <dir>]
+// Build first: pnpm --dir demo-app build. See
+// .claude/skills/verify-eva-ui/features/class-names.md.
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { extname, join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import puppeteer from 'puppeteer-core';
+
+const DIST = 'demo-app/dist';
+const { values } = parseArgs({ options: { out: { type: 'string' } } });
+const out = values.out ?? mkdtempSync(join(tmpdir(), 'eva-class-names-'));
+mkdirSync(out, { recursive: true });
+
+const ALIASES = [
+  ['btn', 'btn-nominal', 'btn-success'],
+  ['btn', 'btn-emergency', 'btn-error'],
+  ['btn', 'btn-monolith', 'btn-neutral'],
+  ['badge', 'badge-nominal', 'badge-success'],
+  ['badge', 'badge-emergency', 'badge-error'],
+  ['badge', 'badge-monolith', 'badge-neutral'],
+];
+const VARIANTS = [['badge', 'badge-plate'], ['progress', 'progress-grey'], ['progress', 'progress-sm'], ['progress', 'progress-lg']];
+const COLOURS = ['background-color', 'color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color'];
+
+let failed = 0;
+const expect = (ok, what) => {
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
+  if (!ok) failed++;
+};
+
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2' };
+const server = createServer((req, res) => {
+  let file = join(DIST, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (!existsSync(file) || statSync(file).isDirectory()) {
+    if (extname(file)) return res.writeHead(404).end();
+    file = join(DIST, 'index.html');
+  }
+  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+  res.end(readFileSync(file));
+});
+await new Promise((done) => server.listen(0, '127.0.0.1', done));
+const base = `http://127.0.0.1:${server.address().port}`;
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  headless: true,
+});
+
+/** The demo page: reached from the docs and by address, at both widths. */
+async function thePage() {
+  const page = await browser.newPage();
+  const link = 'a[href="/components/class-names"]';
+  let block = '';
+  for (const width of [1440, 390]) {
+    await page.setViewport({ width, height: 900, hasTouch: width === 390, isMobile: width === 390 });
+    for (const [from, within] of [['/components', '[data-docs-landing]'], ['/components/getting-started', 'main']]) {
+      await page.goto(base + from, { waitUntil: 'load' });
+      const found = await page.waitForSelector(`${within} ${link}`, { visible: true, timeout: 5000 }).catch(() => null);
+      expect(Boolean(found), `${from} at ${width}: a visible link to the page`);
+      if (!found) continue;
+      await found.click();
+      expect(Boolean(await page.waitForSelector('[data-class-names]', { timeout: 5000 }).catch(() => null)), `${from} at ${width}: the link opens it`);
+    }
+    await page.goto(`${base}/components/class-names`, { waitUntil: 'load' });
+    if (!(await page.waitForSelector('[data-class-names]', { timeout: 5000 }).catch(() => null))) {
+      expect(false, `opened directly at ${width}: the page renders`);
+      continue;
+    }
+    const seen = await page.evaluate(() => ({
+      over: document.documentElement.scrollWidth - window.innerWidth,
+      intro: document.querySelector('[data-class-names] header').textContent,
+      groups: [...document.querySelectorAll('[data-class-group]')].map((g) => g.dataset.classGroup),
+      names: [...document.querySelectorAll('[data-class]')].map((e) => e.dataset.class),
+      block: document.querySelector('[data-port-css] pre code')?.textContent ?? '',
+    }));
+    block = seen.block;
+    expect(seen.over <= 0, `opened directly at ${width}: no horizontal overflow (${seen.over}px)`);
+    expect(seen.intro.includes('[data-theme^="eva-"]') && seen.intro.includes('light') && seen.intro.includes('dark'), `${width}: opens with the scoping note`);
+    expect(seen.groups.join() === 'aliases,variants,parts', `${width}: three groups (${seen.groups})`);
+    const listed = [...ALIASES.map((a) => a[1]), ...VARIANTS.map((v) => v[1]), 'eva-hazard', 'eva-jp', 'eva-seg', 'eva-row', 'eva-card-episode', 'eva-toast'];
+    const wrong = listed.filter((name) => seen.names.filter((n) => n === name).length !== 1);
+    expect(wrong.length === 0, `${width}: each class listed once (${wrong})`);
+    await page.screenshot({ path: join(out, `page-${width}.png`), fullPage: true });
+  }
+  const md = await fetch(`${base}/docs/class-names.md`);
+  const text = md.ok ? await md.text() : '';
+  expect(text.startsWith('# Eva class names') && Boolean(block) && text.includes(block.trimEnd()), 'the markdown is served and holds the same block');
+  const llms = await (await fetch(`${base}/llms.txt`)).text();
+  expect(llms.includes('(docs/class-names.md)'), 'llms.txt links the markdown');
+  await page.close();
+  return block;
+}
+
+/** A reader's stylesheet, compiled as Tailwind compiles it for them. */
+async function compile(imports, block) {
+  const root = resolve('demo-app');
+  const vite = createRequire(realpathSync(join(root, 'node_modules/@tailwindcss/vite/package.json')));
+  const { compile } = await import(vite.resolve('@tailwindcss/node'));
+  const built = await compile(`@import "tailwindcss" source(none);\n@plugin "daisyui";\n${imports}\n${block}`, { base: root, onDependency() {} });
+  const classes = ['btn', 'badge', 'progress', 'btn-outline', 'btn-soft', 'btn-disabled', 'badge-outline', 'badge-soft'];
+  return built.build([...classes, ...ALIASES.flatMap((a) => [a[1], a[2]]), ...VARIANTS.map((v) => v[1])]);
+}
+
+const COMBOS = { btn: ['', 'btn-outline', 'btn-soft', 'btn-disabled'], badge: ['', 'badge-outline', 'badge-soft'] };
+const element = (id, base, classes) =>
+  base === 'progress'
+    ? `<progress id="${id}" class="progress ${classes}" value="40" max="100"></progress>`
+    : `<${base === 'btn' ? 'button' : 'span'} id="${id}" class="${base} ${classes}">Label</${base === 'btn' ? 'button' : 'span'}>`;
+
+const cases = [];
+for (const [base, alias, daisy] of ALIASES)
+  for (const combo of COMBOS[base]) for (const name of [alias, daisy]) cases.push([`${name}--${combo}`, base, `${name} ${combo}`]);
+for (const base of ['btn', 'badge', 'progress']) cases.push([`${base}--plain`, base, '']);
+for (const [base, name] of VARIANTS) cases.push([name, base, name]);
+const body = `<main style="width:300px">${cases.map(([id, base, classes]) => `<div>${element(id, base, classes)}</div>`).join('')}</main>`;
+
+async function load(page, css, theme) {
+  await page.mouse.move(0, 0);
+  await page.setContent(`<!doctype html><html data-theme="${theme}"><head><style>${css}</style><style>*{transition:none!important;animation:none!important}</style></head><body>${body}</body></html>`);
+}
+
+/** Every computed value of each case, at rest and, for a button, hovered. */
+async function styles(page) {
+  const read = (id) =>
+    page.evaluate((id) => {
+      const el = document.getElementById(id);
+      return Object.fromEntries(
+        ['', '::before', '::after'].flatMap((pseudo) => {
+          const s = getComputedStyle(el, pseudo || null);
+          return [...s].map((p) => [`${pseudo}${p}`, s.getPropertyValue(p)]);
+        }),
+      );
+    }, id);
+  const found = {};
+  for (const [id, base] of cases) {
+    found[id] = await read(id);
+    if (base !== 'btn') continue;
+    await page.hover(`#${CSS_ID(id)}`);
+    found[`${id}:hover`] = await read(id);
+    await page.mouse.move(0, 0);
+  }
+  return found;
+}
+const CSS_ID = (id) => id.replace(/[^\w-]/g, '\\$&');
+
+const differing = (a, b, props = Object.keys(a)) => props.filter((p) => a[p] !== b[p]).map((p) => `${p}: ${a[p]} != ${b[p]}`);
+
+try {
+  const block = await thePage();
+  const page = await browser.newPage();
+  await page.setViewport({ width: 800, height: 900 });
+
+  const standard = await compile('', block);
+  for (const theme of ['light', 'dark']) {
+    await load(page, standard, theme);
+    const s = await styles(page);
+    for (const [base, alias, daisy] of ALIASES) {
+      const bad = [];
+      for (const combo of COMBOS[base])
+        for (const state of base === 'btn' ? ['', ':hover'] : [''])
+          bad.push(...differing(s[`${alias}--${combo}${state}`], s[`${daisy}--${combo}${state}`], COLOURS).map((d) => `${combo}${state} ${d}`));
+      expect(bad.length === 0, `${theme}: ${alias} has the colours of ${daisy} ${bad.slice(0, 2).join('; ')}`);
+      expect(s[`${alias}--`]['background-color'] !== s[`${base}--plain`]['background-color'], `${theme}: ${alias} is not the plain ${base}`);
+    }
+    expect(s['badge-plate']['background-color'] !== s['badge--plain']['background-color'], `${theme}: badge-plate is filled, unlike badge`);
+    expect(s['progress-grey'].color !== s['progress--plain'].color, `${theme}: progress-grey has its own colour`);
+    const [sm, plain, lg] = ['progress-sm', 'progress--plain', 'progress-lg'].map((id) => parseFloat(s[id].height));
+    expect(sm < plain && plain < lg, `${theme}: progress heights ${sm} < ${plain} < ${lg}`);
+    await load(page, standard, theme);
+    await page.screenshot({ path: join(out, `block-${theme}.png`), fullPage: true });
+  }
+
+  const eva = await compile('@import "eva-daisyui";', '');
+  const both = await compile('@import "eva-daisyui";', block);
+  for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) {
+    await load(page, eva, theme);
+    const without = await styles(page);
+    await load(page, both, theme);
+    const withBlock = await styles(page);
+    const bad = Object.keys(without).flatMap((id) => differing(without[id], withBlock[id]).map((d) => `${id} ${d}`));
+    expect(Object.keys(without).length > 50 && bad.length === 0, `${theme}: the block changes no computed style of ${Object.keys(without).length} states (${bad.length}: ${bad.slice(0, 3).join('; ')})`);
+    // the differences the page states between an Eva name and its daisyUI class
+    const seen = ALIASES.flatMap(([base, alias, daisy]) =>
+      COMBOS[base].filter((combo) => differing(without[`${alias}--${combo}`], without[`${daisy}--${combo}`], COLOURS).length).map((combo) => `${alias} ${combo || 'plain'}`),
+    );
+    console.log(`note ${theme}: alias and daisyUI class differ in: ${seen.join(', ') || 'nothing'}`);
+    // and in anything else they compute, custom properties aside
+    for (const id of Object.keys(without)) {
+      const [name, combo] = id.split('--');
+      const pair = ALIASES.find((a) => a[1] === name);
+      if (!pair) continue;
+      const other = without[`${pair[2]}--${combo}`];
+      const props = Object.keys(without[id]).filter((p) => !p.replace(/^::\w+/, '').startsWith('--') && without[id][p] !== other[p]);
+      if (props.length) console.log(`note ${theme}: ${name} ${combo || 'plain'} differs in ${props.slice(0, 6).join(', ')}`);
+    }
+    expect(!seen.some((d) => d.endsWith(' plain')), `${theme}: a plain alias looks like its daisyUI class`);
+  }
+} finally {
+  await browser.close();
+  server.close();
+}
+process.stdout.write(`${failed ? `class-names: ${failed} failed` : 'class-names: ok'}\n`, () => process.exit(failed ? 1 : 0));

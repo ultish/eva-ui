@@ -41,3 +41,26 @@ jobs:
       # Chrome comes with the runner image
       - name: Demo tests
         run: pnpm --dir demo-app test
+
+  # apart from the job above, so that one takes no longer
+  pages:
+    name: Subpath check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+      # the pnpm version is the root package.json's packageManager field
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      # the build pages.yml publishes
+      - name: Build for Pages
+        run: EVA_BASE_PATH=/eva-ui/ pnpm --dir demo-app build:pages
+      # Chrome comes with the runner image
+      - name: Subpath check
+        run: node scripts/pages-check.mjs --dist demo-app/dist
