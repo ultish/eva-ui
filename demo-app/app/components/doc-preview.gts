@@ -79,15 +79,19 @@ export default class DocPreview extends Component<{
       }}
       data-example={{this.example.file}}
     >
-      <p><strong>{{this.example.title}}.</strong>
-        <Prose @text={{this.example.text}} /></p>
-      <DocTabs
-        @name="view"
-        @label="Preview or code"
-        @tabs={{this.viewTabs}}
-        @selected={{this.view}}
-        @onSelect={{this.selectView}}
-      />
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <p class="min-w-0"><strong>{{this.example.title}}.</strong>
+          <Prose @text={{this.example.text}} /></p>
+        <div class="ml-auto">
+          <DocTabs
+            @name="view"
+            @label="Preview or code"
+            @tabs={{this.viewTabs}}
+            @selected={{this.view}}
+            @onSelect={{this.selectView}}
+          />
+        </div>
+      </div>
       {{#each (array this.example) key="file" as |example|}}
         <div
           id="{{this.id}}-preview"

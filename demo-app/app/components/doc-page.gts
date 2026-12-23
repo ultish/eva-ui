@@ -75,7 +75,7 @@ const Bullets = <template>
 </template> satisfies TOC<{ Args: { items: string[] } }>;
 
 const head = 'text-left align-top';
-const cell = 'align-top @max-2xl:block @max-2xl:!py-1';
+const cell = 'align-top @max-2xl:block @max-2xl:!border-0 @max-2xl:!py-1';
 
 /**
  * Names with their types and descriptions: a table where the column is wide
