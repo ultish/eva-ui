@@ -164,6 +164,31 @@ function importsOf(sources: string[]) {
   return [...new Set(lines)].join('\n');
 }
 
+/** Every documented component with the names a reader may know it by. */
+export const DOC_INDEX = DOC_GROUPS.flatMap((group) =>
+  group.pages.map(({ slug, title }) => {
+    const content = BY_SLUG.get(slug)!;
+    const api = (generated as Record<string, Api>)[slug]!;
+    const names = [
+      ...api.components.map((c) => c.name),
+      ...api.services.flatMap((s) => [s.name, s.key]),
+      ...(api.classes ?? []).map((c) => c.name),
+      // exported helpers: `rangeFill`, `systemMapTriad`
+      ...api.functions.map((f) => f.name),
+    ];
+    return {
+      slug,
+      title,
+      group: group.title,
+      summary: content.summary,
+      names,
+      words: [slug, title, ...content.specimens, ...names].map((w) =>
+        w.toLowerCase(),
+      ),
+    };
+  }),
+);
+
 export function findDoc(slug: string) {
   const content = BY_SLUG.get(slug);
   if (!content) return undefined;

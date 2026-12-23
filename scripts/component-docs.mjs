@@ -10,7 +10,7 @@ import puppeteer from 'puppeteer-core';
 // pages that have their scroll position checked; every other one is found by
 // walking the galleries
 const PAGES = { button: ['actions', 'eva-daisyui'], meter: ['instruments', 'eva-ember'], toast: ['feedback', 'eva-ember'] };
-const INSTRUMENTS = ['alert-flash', 'emergency-hex', 'emergency', 'connectors', 'countdown', 'level-bars', 'stat-tile', 'status-plate', 'area-chart', 'bar-chart', 'line-chart', 'hex-field', 'waveform', 'phase-plot', 'scope', 'offset-strips', 'sync-block'];
+const INSTRUMENTS = ['alert-flash', 'emergency-hex', 'emergency', 'connectors', 'countdown', 'level-bars', 'stat-tile', 'status-plate', 'area-chart', 'bar-chart', 'line-chart', 'hex-field', 'waveform', 'phase-plot', 'scope', 'offset-strips', 'sync-block', 'flow', 'system-map', 'topo-map'];
 const GALLERIES = ['actions', 'forms', 'feedback', 'data', 'navigation'];
 const CONTENT = 'demo-app/app/docs/content';
 const THEMES = ['eva-original', 'eva-modern', 'eva-mono'];
@@ -95,6 +95,8 @@ try {
   }
   expect((await page.$('a[href="/components/sync-model"]')) !== null, 'instruments links the sync model page');
   found.set('sync-model', ['instruments', null]);
+  // no specimen: it is reached from the docs sidebar
+  found.set('post-layer', ['components', null]);
 
   for (const [slug, [gallery, specimen]] of found) {
     await page.setViewport({ width: 1440, height: 900 });
@@ -284,12 +286,12 @@ try {
     expect(Boolean(index?.includes(`(docs/${slug}.md)`)) && Boolean(md?.startsWith('# ')), `${slug}: llms.txt links docs/${slug}.md and it is served`);
   }
 
-  for (const pkg of ['eva-daisyui', 'eva-ember']) {
+  for (const pkg of ['eva-daisyui', 'eva-ember', 'eva-ember-flow', 'eva-ember-topo', 'eva-ember-post']) {
     const dest = mkdtempSync(join(tmpdir(), 'eva-pack-'));
     execFileSync('pnpm', ['pack', '--pack-destination', dest], { cwd: join('packages', pkg), stdio: 'pipe' });
     const tgz = execFileSync('ls', [dest]).toString().trim();
     const listed = execFileSync('tar', ['-tzf', join(dest, tgz)]).toString().split('\n').filter((f) => /^package\/docs\/.*\.md$/.test(f)).map((f) => f.slice('package/docs/'.length)).sort();
-    const own = readdirSync(CONTENT).map((f) => JSON.parse(readFileSync(join(CONTENT, f), 'utf8'))).filter((c) => c.package === pkg).map((c) => `${c.slug}.md`).sort();
+    const own = readdirSync(CONTENT).map((f) => JSON.parse(readFileSync(join(CONTENT, f), 'utf8'))).filter((c) => c.package === pkg).map((c) => `${c.slug}.md`).concat(pkg === 'eva-daisyui' ? ['getting-started.md'] : []).sort();
     expect(JSON.stringify(listed) === JSON.stringify(own), `pnpm pack ${pkg} lists ${own} (got ${listed})`);
     rmSync(dest, { recursive: true, force: true });
   }

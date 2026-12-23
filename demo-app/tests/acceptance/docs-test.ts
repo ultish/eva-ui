@@ -457,7 +457,10 @@ module('Acceptance | component index and getting started', function (hooks) {
       ['EvaCountdownDigits', '/components/countdown'],
     ] as const) {
       await fillIn('[data-index-search]', wanted);
-      assert.true(results().includes(href), `${wanted}: ${results().join(' ')}`);
+      assert.true(
+        results().includes(href),
+        `${wanted}: ${results().join(' ')}`,
+      );
       assert.true(results().length <= 3, `${wanted} narrows the list`);
     }
     await fillIn('[data-index-search]', 'no such thing');

@@ -1,0 +1,65 @@
+{
+  "slug": "flow",
+  "title": "Logic Flow",
+  "package": "eva-ember-flow",
+  "specimens": ["flow"],
+  "sources": ["components/eva-flow.gts", "model.ts", "intrusion.ts"],
+  "summary": "The program-logic screen: a pannable, zoomable graph whose breaches travel along the links.",
+  "purpose": [
+    "Use it to show wiring between stacks of cells and listings, and a fault or intrusion spreading through it.",
+    "For a status graph without dragging use `EvaSystemMap`."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember-flow`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember-flow/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaFlow, EVA_FLOW_SAMPLE, EVA_FLOW_SAMPLE_FIT } from 'eva-ember-flow';"
+    },
+    {
+      "text": "No xyflow stylesheet is needed, and there are no assets to serve.",
+      "code": "<EvaFlow @graph={{EVA_FLOW_SAMPLE}} @fitViewOptions={{EVA_FLOW_SAMPLE_FIT}} />"
+    }
+  ],
+  "examples": [
+    {
+      "file": "flow-sample",
+      "title": "The sample graph",
+      "text": "`EVA_FLOW_SAMPLE` and its framing, `EVA_FLOW_SAMPLE_FIT`."
+    },
+    {
+      "file": "flow-intrusion",
+      "title": "Your own graph and a spreading breach",
+      "text": "`EvaFlowIntrusion` plans the spread. Pass its `breached` ids to the graph."
+    }
+  ],
+  "accessibility": [
+    "Nodes are focusable groups. Enter or Space selects one, Escape deselects, the arrow keys move a selection (with Shift in bigger steps) and Backspace removes it.",
+    "Cells are switches while `@interactive` is on: Enter or Space breaches or restores one.",
+    "The zoom and fit controls are named buttons. A move is announced to screen readers.",
+    "With reduced motion `EvaFlowIntrusion` jumps to the end."
+  ],
+  "themes": [
+    "Original: mint lines, breaches in red with glow.",
+    "Modern: hairlines, no glow.",
+    "Mono: greys, breaches in white."
+  ],
+  "related": [
+    {
+      "slug": "system-map",
+      "name": "System Map",
+      "note": "`EvaSystemMap` for a fixed status graph."
+    },
+    {
+      "slug": "connectors",
+      "name": "Connectors",
+      "note": "The connector wall."
+    }
+  ]
+}

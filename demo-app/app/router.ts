@@ -14,6 +14,7 @@ Router.map(function () {
   // the docs area (app/docs): a sidebar beside one detail page per component.
   // Not /docs, which is the folder the markdown files are served from.
   this.route('docs', { path: '/components' }, function () {
+    this.route('getting-started');
     this.route('component', { path: '/:slug' });
   });
 });

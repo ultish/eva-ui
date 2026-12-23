@@ -1297,6 +1297,610 @@
     "types": [],
     "functions": []
   },
+  "flow": {
+    "components": [
+      {
+        "name": "EvaFlow",
+        "args": [
+          {
+            "name": "graph",
+            "type": "EvaFlowGraph",
+            "required": true,
+            "default": null,
+            "description": "Nodes and links."
+          },
+          {
+            "name": "breached",
+            "type": "readonly string[]",
+            "required": false,
+            "default": null,
+            "description": "Controlled breach ids. Fixed cell and listing states still apply."
+          },
+          {
+            "name": "defaultBreached",
+            "type": "readonly string[]",
+            "required": false,
+            "default": null,
+            "description": "Initial ids when the breach set is uncontrolled."
+          },
+          {
+            "name": "onBreachedChange",
+            "type": "(ids: string[]) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with the breach ids when the user toggles a cell."
+          },
+          {
+            "name": "edgeBreach",
+            "type": "'both' | 'either' | 'source'",
+            "required": false,
+            "default": null,
+            "description": "When a link is red: `both` ends breached (default), `either`, or the `source`."
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Drag, select, delete, zoom and toggle cells. Default true."
+          },
+          {
+            "name": "controls",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Zoom and fit buttons. Defaults to `@interactive`."
+          },
+          {
+            "name": "height",
+            "type": "number | string",
+            "required": false,
+            "default": null,
+            "description": "Frame height. Default 560."
+          },
+          {
+            "name": "fitView",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Frame the graph at first. Default true."
+          },
+          {
+            "name": "fitViewOptions",
+            "type": "EvaFlowFitOptions",
+            "required": false,
+            "default": null,
+            "description": "What to frame and how much room to leave."
+          },
+          {
+            "name": "phoneFit",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "At 600px and under, frame only the leftmost stack of the fitted nodes so the type stays readable; the rest is a pan away. Default true."
+          },
+          {
+            "name": "onInit",
+            "type": "(flow: EvaFlowInstance) => void",
+            "required": false,
+            "default": null,
+            "description": "Receives the camera after the first measurement."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The frame of the graph."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "EvaFlowFitOptions",
+        "definition": null,
+        "description": "What `fitView` frames.",
+        "members": [
+          {
+            "name": "padding",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Fraction of the frame left empty around the fitted nodes. Default 0.06."
+          },
+          {
+            "name": "nodes",
+            "type": "{ id: string; }[]",
+            "required": false,
+            "default": null,
+            "description": "Fit only these nodes."
+          }
+        ]
+      },
+      {
+        "name": "EvaFlowInstance",
+        "definition": null,
+        "description": "The camera, given to `onInit`.",
+        "members": [
+          {
+            "name": "zoomIn",
+            "type": "void",
+            "required": true,
+            "default": null,
+            "description": "Zooms in one step."
+          },
+          {
+            "name": "zoomOut",
+            "type": "void",
+            "required": true,
+            "default": null,
+            "description": "Zooms out one step."
+          },
+          {
+            "name": "fitView",
+            "type": "void",
+            "required": true,
+            "default": null,
+            "description": "Frames the graph, or the nodes named."
+          },
+          {
+            "name": "getViewport",
+            "type": "Viewport",
+            "required": true,
+            "default": null,
+            "description": "The current pan and zoom."
+          }
+        ]
+      },
+      {
+        "name": "EvaFlowCell",
+        "definition": null,
+        "description": "One cell of a stack.",
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Unique across the whole graph: it names the cell's handles and its breach state."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Mnemonic printed beside the cell. Edges leaving the right side start at the label's end."
+          },
+          {
+            "name": "state",
+            "type": "EvaFlowCellState",
+            "required": false,
+            "default": null,
+            "description": "Fixed state."
+          }
+        ]
+      },
+      {
+        "name": "EvaFlowCellState",
+        "definition": "\"ok\" | \"breach\"",
+        "description": "Logic Flow data model, geometry and seeded listing. Ported from reference/evangelion-react/flow.tsx; the rules and numbers are the reference's.",
+        "members": []
+      },
+      {
+        "name": "EvaFlowGraph",
+        "definition": null,
+        "description": "The whole graph. Pass a new object to reset what the user changed.",
+        "members": [
+          {
+            "name": "nodes",
+            "type": "EvaFlowNodeSpec[]",
+            "required": true,
+            "default": null,
+            "description": "Stacks and listings."
+          },
+          {
+            "name": "links",
+            "type": "EvaFlowLink[]",
+            "required": true,
+            "default": null,
+            "description": "Lines between them."
+          }
+        ]
+      },
+      {
+        "name": "EvaFlowIntrusionOptions",
+        "definition": null,
+        "description": "How a spread runs.",
+        "members": [
+          {
+            "name": "seed",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Seed for the spread. Same seed + graph = same sequence. Default 4."
+          },
+          {
+            "name": "origin",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Where it starts: a node id (the whole stack floods first) or a cell id."
+          },
+          {
+            "name": "protect",
+            "type": "string[]",
+            "required": false,
+            "default": null,
+            "description": "Node ids the spread never enters (the main stack holds in the clip)."
+          },
+          {
+            "name": "interval",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Milliseconds between flips inside an infected node (a cascade outward from each entry point). Default 66, two frames at 30 fps."
+          },
+          {
+            "name": "extent",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Fraction of reachable cells that fall before it stops. Default 0.9."
+          }
+        ]
+      },
+      {
+        "name": "EvaFlowListingSection",
+        "definition": null,
+        "description": "A label beside a listing.",
+        "members": [
+          {
+            "name": "at",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Line index the section label sits on."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Underlined label."
+          },
+          {
+            "name": "rows",
+            "type": "string[]",
+            "required": false,
+            "default": null,
+            "description": "Short mnemonic rows under the label, one per line."
+          }
+        ]
+      },
+      {
+        "name": "EvaFlowTag",
+        "definition": null,
+        "description": "A boxed address tag beside a stack.",
+        "members": [
+          {
+            "name": "at",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Cell index the boxed tag sits against."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Text, such as A-4."
+          }
+        ]
+      },
+      {
+        "name": "EvaFlowLink",
+        "definition": null,
+        "description": "A line between two cells or ports.",
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Unique among links."
+          },
+          {
+            "name": "from",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "\"nodeId.cellId\""
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "\"nodeId.cellId\" (or \"nodeId.portId\" for a listing)"
+          },
+          {
+            "name": "fromSide",
+            "type": "\"left\" | \"right\"",
+            "required": false,
+            "default": null,
+            "description": "Which side of the source cell the line leaves from. Default \"right\"."
+          },
+          {
+            "name": "toSide",
+            "type": "\"left\" | \"right\"",
+            "required": false,
+            "default": null,
+            "description": "Which side of the target cell it lands on. Default \"left\"."
+          },
+          {
+            "name": "double",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Two parallel lines."
+          },
+          {
+            "name": "weight",
+            "type": "1 | 2 | 3",
+            "required": false,
+            "default": null,
+            "description": "1 hairline, 2 trace, 3 trunk. Default 1."
+          }
+        ]
+      },
+      {
+        "name": "EvaFlowListingNode",
+        "definition": null,
+        "description": "A box of generated assembly listing.",
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Unique among nodes."
+          },
+          {
+            "name": "type",
+            "type": "\"listing\"",
+            "required": true,
+            "default": null,
+            "description": "Marks a listing."
+          },
+          {
+            "name": "position",
+            "type": "{ x: number; y: number }",
+            "required": true,
+            "default": null,
+            "description": "Top left corner in graph units."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Text on the box."
+          },
+          {
+            "name": "lines",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Number of listing lines. Default 64."
+          },
+          {
+            "name": "seed",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Seed for the generated listing."
+          },
+          {
+            "name": "width",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Width of the box. Default 220."
+          },
+          {
+            "name": "sections",
+            "type": "EvaFlowListingSection[]",
+            "required": false,
+            "default": null,
+            "description": "Underlined section labels and their rows, to the left of the box."
+          },
+          {
+            "name": "sideWidth",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Width of the column to the left of the box. 0 hides it. Default 96."
+          },
+          {
+            "name": "ports",
+            "type": "{ id: string; at: number }[]",
+            "required": false,
+            "default": null,
+            "description": "Connection points on the box's left edge, at a line index. Ids share the cell namespace."
+          },
+          {
+            "name": "state",
+            "type": "EvaFlowCellState",
+            "required": false,
+            "default": null,
+            "description": "\"breach\" pins the whole listing red, like the second panel on the show's screen."
+          }
+        ]
+      },
+      {
+        "name": "EvaFlowNodeSpec",
+        "definition": "EvaFlowStackNode | EvaFlowListingNode",
+        "description": "Any node.",
+        "members": []
+      },
+      {
+        "name": "EvaFlowStackNode",
+        "definition": null,
+        "description": "A column of cells.",
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Unique among nodes."
+          },
+          {
+            "name": "type",
+            "type": "\"stack\"",
+            "required": true,
+            "default": null,
+            "description": "Marks a stack."
+          },
+          {
+            "name": "position",
+            "type": "{ x: number; y: number }",
+            "required": true,
+            "default": null,
+            "description": "Top left corner in graph units."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Slab name under the stack (\"SYNCsys\")."
+          },
+          {
+            "name": "namePosition",
+            "type": "\"top\" | \"bottom\"",
+            "required": false,
+            "default": null,
+            "description": "Default `bottom`."
+          },
+          {
+            "name": "size",
+            "type": "\"md\" | \"lg\"",
+            "required": false,
+            "default": null,
+            "description": "\"lg\" is the big main stack: taller cells and a wider column."
+          },
+          {
+            "name": "tags",
+            "type": "EvaFlowTag[]",
+            "required": false,
+            "default": null,
+            "description": "Boxed address tags in the gutter (A-4, B-4 …)."
+          },
+          {
+            "name": "cells",
+            "type": "EvaFlowCell[]",
+            "required": true,
+            "default": null,
+            "description": "Top to bottom."
+          },
+          {
+            "name": "banner",
+            "type": "{ text: string; sub?: string[] }",
+            "required": false,
+            "default": null,
+            "description": "A huge vertical word under the stack (MAIN) with a few lines of tiny text."
+          },
+          {
+            "name": "gutterWidth",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Width of the tag column."
+          },
+          {
+            "name": "cellWidth",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Width of the cells."
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "EVA_FLOW_SAMPLE",
+        "signature": "const EVA_FLOW_SAMPLE: EvaFlowGraph",
+        "description": "The graph from the show, ready to pass as `@graph`."
+      },
+      {
+        "name": "EVA_FLOW_SAMPLE_FIT",
+        "signature": "const EVA_FLOW_SAMPLE_FIT = { padding: 0.03, nodes: [{ id: \"dma\" }, { id: \"sync\" }, { id: \"kr\" }, { id: \"qprog\" }], }",
+        "description": "Frames the sample like the camera: MAIN and the trace panel are cropped at the edges."
+      }
+    ],
+    "classes": [
+      {
+        "name": "EvaFlowIntrusion",
+        "signature": "new EvaFlowIntrusion(graph: EvaFlowGraph, opts?: EvaFlowIntrusionOptions)",
+        "description": "Drives the spread. `start()` runs it against the clock (or jumps to the end under prefers-reduced-motion), `purge()` resets to all mint. Read `breached` for the ids that have fallen so far.",
+        "members": [
+          {
+            "name": "plan",
+            "type": "ReturnType<typeof planEvaFlowIntrusion>",
+            "description": "The ordered flips, decided at construction."
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "description": "Ticks run so far."
+          },
+          {
+            "name": "total",
+            "type": "number",
+            "description": "Ticks in the plan."
+          },
+          {
+            "name": "running",
+            "type": "boolean",
+            "description": "Whether it is spreading."
+          },
+          {
+            "name": "done",
+            "type": "boolean",
+            "description": "Whether the plan has finished."
+          },
+          {
+            "name": "breached",
+            "type": "string[]",
+            "description": "Cell ids fallen so far; pass to `@breached`."
+          },
+          {
+            "name": "start",
+            "type": "() => void",
+            "description": "Runs from the beginning, or jumps to the end with reduced motion."
+          },
+          {
+            "name": "stop",
+            "type": "() => void",
+            "description": "Holds at the current step."
+          },
+          {
+            "name": "purge",
+            "type": "() => void",
+            "description": "Resets to nothing breached."
+          },
+          {
+            "name": "complete",
+            "type": "() => void",
+            "description": "Jumps to the end."
+          }
+        ]
+      }
+    ]
+  },
   "hazard": {
     "components": [],
     "services": [],
@@ -2430,6 +3034,55 @@
     "types": [],
     "functions": []
   },
+  "post-layer": {
+    "components": [
+      {
+        "name": "EvaPostLayer",
+        "args": [
+          {
+            "name": "theme",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The active theme. The layer draws over `eva-modern` and `eva-mono` only."
+          }
+        ],
+        "blocks": [],
+        "element": null
+      }
+    ],
+    "services": [
+      {
+        "name": "EvaPostService",
+        "key": "eva-post",
+        "description": "Whether the post layer is on: a switch, the `P` key, and `?post=0|off`.",
+        "members": [
+          {
+            "name": "unavailable",
+            "type": "boolean",
+            "description": "Set once WebGPU could not start; the layer then stays away."
+          },
+          {
+            "name": "enabled",
+            "type": "boolean",
+            "description": "Whether the layer is switched on. `?post=0` or `off` turns it off; a choice is remembered."
+          },
+          {
+            "name": "setEnabled",
+            "type": "(next: boolean) => void",
+            "description": "Switches it and remembers the choice."
+          },
+          {
+            "name": "toggle",
+            "type": "() => void",
+            "description": "Flips `enabled`; the `P` key does the same."
+          }
+        ]
+      }
+    ],
+    "types": [],
+    "functions": []
+  },
   "progress": {
     "components": [],
     "services": [],
@@ -3457,6 +4110,463 @@
       }
     ]
   },
+  "system-map": {
+    "components": [
+      {
+        "name": "EvaSystemMap",
+        "args": [
+          {
+            "name": "nodes",
+            "type": "SystemMapNode[]",
+            "required": true,
+            "default": null,
+            "description": "The nodes."
+          },
+          {
+            "name": "links",
+            "type": "SystemMapLink[]",
+            "required": false,
+            "default": null,
+            "description": "Bars between nodes."
+          },
+          {
+            "name": "groups",
+            "type": "EvaSystemMapData['groups']",
+            "required": false,
+            "default": null,
+            "description": "Named clusters, for the `clusters` layout."
+          },
+          {
+            "name": "center",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "id of the node drawn as the centre plate"
+          },
+          {
+            "name": "plate",
+            "type": "SystemMapPlate",
+            "required": false,
+            "default": null,
+            "description": "Corner texts: code, lines, title and result."
+          },
+          {
+            "name": "layout",
+            "type": "SystemMapLayout",
+            "required": false,
+            "default": null,
+            "description": "`auto` (default), `triad`, `clusters` or `ring`."
+          },
+          {
+            "name": "selected",
+            "type": "string | null",
+            "required": false,
+            "default": null,
+            "description": "controlled selected node id"
+          },
+          {
+            "name": "defaultSelected",
+            "type": "string | null",
+            "required": false,
+            "default": null,
+            "description": "Initially selected node id when `@selected` is not given."
+          },
+          {
+            "name": "onSelect",
+            "type": "(node: SystemMapNode | null) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with the node selected, or null when the selection is cleared."
+          },
+          {
+            "name": "compact",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "shorter frame and file block, for a dashboard card"
+          },
+          {
+            "name": "animate",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "packets on the live bars and the status flicker (default true)"
+          },
+          {
+            "name": "minScale",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "below this many CSS px per drawing unit the map scrolls sideways instead of shrinking (default 0.62)"
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Accessible name of the map."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The frame around the map."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "SystemMapCascadeOptions",
+        "definition": null,
+        "description": "Where a cascade starts and how fast it spreads.",
+        "members": [
+          {
+            "name": "origin",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "the node it starts at (default: the first node with kind \"relay\", else the first node)"
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "ms from start until the last node is red (default 2500)"
+          },
+          {
+            "name": "stage",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "ms each node spends amber before it goes red (default 300)"
+          }
+        ]
+      },
+      {
+        "name": "EvaSystemMapData",
+        "definition": null,
+        "description": "A whole map, as the presets return it: pass each member as the argument of the same name.",
+        "members": [
+          {
+            "name": "nodes",
+            "type": "SystemMapNode[]",
+            "required": true,
+            "default": null,
+            "description": "The nodes."
+          },
+          {
+            "name": "links",
+            "type": "SystemMapLink[] | undefined",
+            "required": false,
+            "default": null,
+            "description": "The links."
+          },
+          {
+            "name": "groups",
+            "type": "SystemMapGroup[] | undefined",
+            "required": false,
+            "default": null,
+            "description": "The groups."
+          },
+          {
+            "name": "center",
+            "type": "string | undefined",
+            "required": false,
+            "default": null,
+            "description": "id of the node drawn as the centre plate"
+          },
+          {
+            "name": "plate",
+            "type": "SystemMapPlate | undefined",
+            "required": false,
+            "default": null,
+            "description": "The corner texts."
+          },
+          {
+            "name": "layout",
+            "type": "SystemMapLayout | undefined",
+            "required": false,
+            "default": null,
+            "description": "Placement. Default `auto`."
+          }
+        ]
+      },
+      {
+        "name": "SystemMapAlert",
+        "definition": "'standby' | 'contact' | 'critical' | 'berserk'",
+        "description": "Alert level of the `systemMapTriad` preset.",
+        "members": []
+      },
+      {
+        "name": "SystemMapGroup",
+        "definition": null,
+        "description": "A named cluster of nodes, joined to it by their `group`.",
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "What nodes name in `group`."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Name of the cluster."
+          },
+          {
+            "name": "code",
+            "type": "string | undefined",
+            "required": false,
+            "default": null,
+            "description": "Code printed beside the name."
+          }
+        ]
+      },
+      {
+        "name": "SystemMapLayout",
+        "definition": "'auto' | 'triad' | 'clusters' | 'ring'",
+        "description": "How nodes are placed: `auto` picks `triad`, `clusters` or `ring` from the data.",
+        "members": []
+      },
+      {
+        "name": "SystemMapLink",
+        "definition": null,
+        "description": "A bar between two nodes.",
+        "members": [
+          {
+            "name": "from",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "`id` of one end."
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "`id` of the other end."
+          },
+          {
+            "name": "status",
+            "type": "SystemMapStatus | undefined",
+            "required": false,
+            "default": null,
+            "description": "\"fail\" severs the bar; a failed endpoint severs it too. \"offline\" draws no bar, only a dashed trace."
+          },
+          {
+            "name": "label",
+            "type": "string | undefined",
+            "required": false,
+            "default": null,
+            "description": "Text printed on the bar."
+          },
+          {
+            "name": "weight",
+            "type": "1 | 2 | 3 | undefined",
+            "required": false,
+            "default": null,
+            "description": "Bar thickness, 1 to 3."
+          }
+        ]
+      },
+      {
+        "name": "SystemMapNode",
+        "definition": null,
+        "description": "One node of the map.",
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Unique; links, `center` and `selected` use it."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Name printed on the node."
+          },
+          {
+            "name": "code",
+            "type": "string | undefined",
+            "required": false,
+            "default": null,
+            "description": "printed after the label: CORTEX·2, API·7F9C"
+          },
+          {
+            "name": "kind",
+            "type": "string | undefined",
+            "required": false,
+            "default": null,
+            "description": "free text: \"chamber\", \"node\", \"pod\", \"vehicle\" … Read out on select, exposed as data-kind."
+          },
+          {
+            "name": "status",
+            "type": "SystemMapStatus | undefined",
+            "required": false,
+            "default": null,
+            "description": "Colour and state word. Default `ok`."
+          },
+          {
+            "name": "verdict",
+            "type": "SystemMapVerdict | undefined",
+            "required": false,
+            "default": null,
+            "description": "Verdict plate: `approve`, `reject` or `pending`."
+          },
+          {
+            "name": "group",
+            "type": "string | undefined",
+            "required": false,
+            "default": null,
+            "description": "`id` of the group it belongs to."
+          },
+          {
+            "name": "hub",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": null,
+            "description": "the group's hub in the clusters layout (default: the group's first node)"
+          },
+          {
+            "name": "value",
+            "type": "string | undefined",
+            "required": false,
+            "default": null,
+            "description": "short live value printed in the slab: \"62%\", \"CPU 41%\""
+          },
+          {
+            "name": "meta",
+            "type": "string[] | undefined",
+            "required": false,
+            "default": null,
+            "description": "extra lines for the file block when the node is selected"
+          }
+        ]
+      },
+      {
+        "name": "SystemMapPlate",
+        "definition": null,
+        "description": "The corner texts of the map.",
+        "members": [
+          {
+            "name": "code",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "CODE : 204"
+          },
+          {
+            "name": "lines",
+            "type": "string[]",
+            "required": false,
+            "default": null,
+            "description": "the file block under the code line"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "the large kanji title in the opposite corner, e.g. 決議"
+          },
+          {
+            "name": "result",
+            "type": "{ label: string; tone?: SystemMapStatus }",
+            "required": false,
+            "default": null,
+            "description": "the boxed result beside the title"
+          }
+        ]
+      },
+      {
+        "name": "SystemMapStatus",
+        "definition": "'ok' | 'warn' | 'fail' | 'offline' | 'idle'",
+        "description": "State of a node or link.",
+        "members": []
+      },
+      {
+        "name": "SystemMapVerdict",
+        "definition": "'approve' | 'reject' | 'pending'",
+        "description": "A decision a node has given.",
+        "members": []
+      }
+    ],
+    "functions": [
+      {
+        "name": "SYSTEM_MAP_STEP_MS",
+        "signature": "const SYSTEM_MAP_STEP_MS = 70",
+        "description": "one step of the show's stepped motion, ms"
+      },
+      {
+        "name": "systemMapFail",
+        "signature": "systemMapFail(data: EvaSystemMapData, ids: readonly string[]): EvaSystemMapData",
+        "description": "Fail nodes: each turns \"fail\" (a verdict turns \"reject\"), and when it is a group's hub the rest of that group goes \"offline\". Links that touch a failed node sever on their own."
+      },
+      {
+        "name": "systemMapFleet",
+        "signature": "systemMapFleet(failed: readonly string[] = [], size?: { regions?: number; units?: number }): EvaSystemMapData",
+        "description": "A vehicle fleet: a ground hub in the centre, one relay per region, vehicles round their relay. Connectivity reads from the links: degraded links are amber, lost ones drop to a dashed trace. `failed` defaults to none."
+      },
+      {
+        "name": "systemMapKubernetes",
+        "signature": "systemMapKubernetes(failed: readonly string[] = ['node-c']): EvaSystemMapData",
+        "description": "A Kubernetes cluster: the control plane in the centre, four worker nodes as the group hubs, their pods round them. `failed` defaults to one worker down: its bars sever and its pods go offline."
+      },
+      {
+        "name": "systemMapTriad",
+        "signature": "systemMapTriad(alert: SystemMapAlert = 'standby', failed: readonly string[] = []): EvaSystemMapData",
+        "description": "The three-chamber decision screen for an alert level. Berserk: the third chamber fails and rejects. `failed` fails more chambers by id (\"thalamus\", \"cortex\", \"medulla\"); the result plate counts the votes."
+      }
+    ],
+    "classes": [
+      {
+        "name": "SystemMapCascade",
+        "signature": "new SystemMapCascade(source: () => EvaSystemMapData, opts?: SystemMapCascadeOptions)",
+        "description": "A failure that spreads link by link from one node until the whole map is down: each node goes amber as the wave reaches it, then red `stage` ms later, and every link to a red node severs. Members of a cluster fall one after another round their hub. Pass `.data` to EvaSystemMap; `start()` and `reset()` drive it. Reduced motion jumps to the end.",
+        "members": [
+          {
+            "name": "start",
+            "type": "() => void",
+            "description": "Starts the cascade from the beginning."
+          },
+          {
+            "name": "reset",
+            "type": "() => void",
+            "description": "Returns to the source data."
+          },
+          {
+            "name": "stopLoop",
+            "type": "() => void",
+            "description": "call when the owner is torn down"
+          },
+          {
+            "name": "running",
+            "type": "boolean",
+            "description": "Whether it is still spreading."
+          },
+          {
+            "name": "done",
+            "type": "boolean",
+            "description": "Whether every reachable node has failed."
+          },
+          {
+            "name": "data",
+            "type": "EvaSystemMapData",
+            "description": "The source data with the failures so far; pass its members to `EvaSystemMap`."
+          }
+        ]
+      }
+    ]
+  },
   "table": {
     "components": [],
     "services": [],
@@ -3699,6 +4809,1235 @@
     "services": [],
     "types": [],
     "functions": []
+  },
+  "topo-map": {
+    "components": [
+      {
+        "name": "EvaTopoMap",
+        "args": [
+          {
+            "name": "surface",
+            "type": "TopoSurface",
+            "required": true,
+            "default": null,
+            "description": "The base terrain. See the surface types; only image surfaces need files served by the app."
+          },
+          {
+            "name": "elevationRange",
+            "type": "[number, number]",
+            "required": false,
+            "default": null,
+            "description": "Overrides the [min, max] elevation of the surface."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Elevation unit in labels. Default `M`."
+          },
+          {
+            "name": "resolution",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Mesh vertices per side. Default 196."
+          },
+          {
+            "name": "contourLevels",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Number of contour lines. Default 22."
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Elevation between contour lines, instead of `@contourLevels`."
+          },
+          {
+            "name": "relief",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Vertical exaggeration. Default 1."
+          },
+          {
+            "name": "waterLevel",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Elevation below which the terrain is water."
+          },
+          {
+            "name": "spikes",
+            "type": "EvaTopoSpike[]",
+            "required": false,
+            "default": null,
+            "description": "Up to 6 spires raised from the terrain."
+          },
+          {
+            "name": "markers",
+            "type": "EvaTopoMarker[]",
+            "required": false,
+            "default": null,
+            "description": "Labelled points on the terrain."
+          },
+          {
+            "name": "showMarkers",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Default true."
+          },
+          {
+            "name": "zones",
+            "type": "EvaTopoZone[]",
+            "required": false,
+            "default": null,
+            "description": "Up to 8 polygon, circle or radial zones draped on the terrain, in plane space [-1..1]"
+          },
+          {
+            "name": "layers",
+            "type": "EvaTopoLayer[]",
+            "required": false,
+            "default": null,
+            "description": "Spatial data planes stacked above the terrain, bottom first; `visible: false` hides one"
+          },
+          {
+            "name": "layerGap",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Least vertical spacing between layers, in world units (default 1.45)"
+          },
+          {
+            "name": "showZones",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Draws the zones and their labels (default true)"
+          },
+          {
+            "name": "showLabels",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Shows the zone labels and the layer legend (default true)"
+          },
+          {
+            "name": "tooltip",
+            "type": "'hover' | 'click' | false",
+            "required": false,
+            "default": null,
+            "description": "When a marker shows its callout: `hover` (default), `click` or false."
+          },
+          {
+            "name": "selectedMarkerId",
+            "type": "string | null",
+            "required": false,
+            "default": null,
+            "description": "Controlled pinned marker."
+          },
+          {
+            "name": "defaultSelectedMarkerId",
+            "type": "string | null",
+            "required": false,
+            "default": null,
+            "description": "Initially pinned marker when uncontrolled."
+          },
+          {
+            "name": "onSelectMarker",
+            "type": "(id: string | null) => void",
+            "required": false,
+            "default": null,
+            "description": "Called when a marker is pinned or released."
+          },
+          {
+            "name": "frame",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Perimeter frame and edge ticks. Default false."
+          },
+          {
+            "name": "onSurfaceLoad",
+            "type": "(meta: TopoSurfaceMeta) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with each resolved surface: after its images load, or at once for local data"
+          },
+          {
+            "name": "onSurfaceError",
+            "type": "(error: Error) => void",
+            "required": false,
+            "default": null,
+            "description": "Called when a geo, tiles or heightmap surface cannot be loaded"
+          },
+          {
+            "name": "view",
+            "type": "TopoViewPreset",
+            "required": false,
+            "default": null,
+            "description": "Controlled camera view: `3d`, `top`, `low` or `stack`."
+          },
+          {
+            "name": "defaultView",
+            "type": "TopoViewPreset",
+            "required": false,
+            "default": null,
+            "description": "Initial view when uncontrolled. Default `3d`."
+          },
+          {
+            "name": "onViewChange",
+            "type": "(view: TopoViewPreset) => void",
+            "required": false,
+            "default": null,
+            "description": "Called when a view button is pressed."
+          },
+          {
+            "name": "yaw",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Camera yaw in degrees. Default 22."
+          },
+          {
+            "name": "pitch",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Camera pitch in degrees, overriding the view preset."
+          },
+          {
+            "name": "autoRotate",
+            "type": "boolean | number",
+            "required": false,
+            "default": null,
+            "description": "Turntable: true for 4 degrees a second, or a speed."
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Orbit, pan, zoom and marker picking. Default true."
+          },
+          {
+            "name": "header",
+            "type": "false | (Omit<EvaTopoHeader, 'title' | 'jp' | 'subtitle' | 'badge'> & { title?: string; jp?: string; subtitle?: string; badge?: string; })",
+            "required": false,
+            "default": null,
+            "description": "Title strip above the map; false or omitted for none."
+          },
+          {
+            "name": "controls",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "View and zoom buttons. Default true."
+          },
+          {
+            "name": "elevationRuler",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Elevation scale at the right edge. Default false."
+          },
+          {
+            "name": "readouts",
+            "type": "EvaTopoReadout[]",
+            "required": false,
+            "default": null,
+            "description": "Small labelled bars at the bottom left."
+          },
+          {
+            "name": "telemetry",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Camera azimuth and elevation line. Default false."
+          },
+          {
+            "name": "footer",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Text under the map."
+          },
+          {
+            "name": "fullscreen",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Shows the fullscreen dialog button in the map chrome (default true)"
+          },
+          {
+            "name": "height",
+            "type": "number | string",
+            "required": false,
+            "default": null,
+            "description": "Height in px or a CSS length. Default 520."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Accessible name of the map."
+          }
+        ],
+        "blocks": [
+          {
+            "name": "fullscreenFooter",
+            "type": "[]",
+            "required": true,
+            "default": null,
+            "description": "Extra controls under the map, in the fullscreen dialog only"
+          }
+        ],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The map region."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "EvaTopoHeader",
+        "definition": null,
+        "description": "The title strip.",
+        "members": [
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "Title."
+          },
+          {
+            "name": "jp",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "Large kanji."
+          },
+          {
+            "name": "subtitle",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "Line under the title."
+          },
+          {
+            "name": "badge",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "Boxed word at the right."
+          },
+          {
+            "name": "badgeTone",
+            "type": "TopoTone",
+            "required": false,
+            "default": null,
+            "description": "Colour of the badge. Default `red`."
+          }
+        ]
+      },
+      {
+        "name": "EvaTopoLayer",
+        "definition": null,
+        "description": "A data plane stacked above the terrain.",
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Unique."
+          },
+          {
+            "name": "kind",
+            "type": "TopoLayerKind",
+            "required": true,
+            "default": null,
+            "description": "Stacked layer rendering mode"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Optional label shown in the top-left layer legend when showLabels is true"
+          },
+          {
+            "name": "surface",
+            "type": "TopoSurface",
+            "required": false,
+            "default": null,
+            "description": "Optional independent surface/matrix for this layer (defaults to base surface)"
+          },
+          {
+            "name": "offsetY",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Explicit Y offset above the base datum plane; auto-stacked above terrain peaks & spikes when omitted"
+          },
+          {
+            "name": "relief",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Optional 3D vertical displacement on this layer (0 = flat sheet, >0 = sculpted relief)"
+          },
+          {
+            "name": "tilt",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Optional plane tilt around X axis in degrees (e.g. 16 for an angled index grid, default 0)"
+          },
+          {
+            "name": "scale",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Relative plane scale (default 1.0, or 0.9 for grid)"
+          },
+          {
+            "name": "density",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Grid divisions (for \"grid\") or contour band count (for \"heatmap\" | \"contours\")"
+          },
+          {
+            "name": "opacity",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Visual opacity 0..1"
+          },
+          {
+            "name": "tone",
+            "type": "TopoTone",
+            "required": false,
+            "default": null,
+            "description": "Accent color tone"
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Optional custom CSS hex color override"
+          },
+          {
+            "name": "visible",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Toggle visibility without removing from array (default true)"
+          }
+        ]
+      },
+      {
+        "name": "TopoMarkerShape",
+        "definition": "\"octahedron\" | \"diamond\" | \"pin\" | \"ring\"",
+        "description": "Marker solid.",
+        "members": []
+      },
+      {
+        "name": "TopoTerrainFeature",
+        "definition": null,
+        "description": "One landform.",
+        "members": [
+          {
+            "name": "kind",
+            "type": "TopoTerrainFeatureKind",
+            "required": true,
+            "default": null,
+            "description": "Landform primitive composed into a procedural terrain surface"
+          },
+          {
+            "name": "x",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Normalized X in [-1..1] (+X = East)"
+          },
+          {
+            "name": "z",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Normalized Z in [-1..1] (-Z = North)"
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Feature height (or depth for \"basin\") in `unit` (or 0..1 normalized if <= 1.5)"
+          },
+          {
+            "name": "radius",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Footprint radius in normalized [-1..1] plane space (default 0.35)"
+          },
+          {
+            "name": "angle",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Orientation angle in degrees (used by \"ridge\", default 0)"
+          },
+          {
+            "name": "aspect",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Elongation ratio (used by \"ridge\", default 2.8)"
+          },
+          {
+            "name": "rim",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Rim width factor 0.1..0.8 (used by \"caldera\", default 0.32)"
+          }
+        ]
+      },
+      {
+        "name": "TopoTerrainFeatureKind",
+        "definition": "\"peak\" | \"ridge\" | \"caldera\" | \"basin\" | \"plateau\"",
+        "description": "Landform of a `custom` surface.",
+        "members": []
+      },
+      {
+        "name": "EvaTopoMarker",
+        "definition": null,
+        "description": "A labelled point. Place it by `x`/`z`, or `lat`/`lng` on a geo surface.",
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Unique."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Text of the marker."
+          },
+          {
+            "name": "detail",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Secondary line shown in the hover/pinned tooltip"
+          },
+          {
+            "name": "x",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Normalized X in [-1..1] across the surface (+X = East)"
+          },
+          {
+            "name": "z",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Normalized Z in [-1..1] across the surface (-Z = North)"
+          },
+          {
+            "name": "lat",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Real-world latitude (projected automatically when `surface` is `{ type: \"geo\" }`)"
+          },
+          {
+            "name": "lng",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Real-world longitude (projected automatically when `surface` is `{ type: \"geo\" }`)"
+          },
+          {
+            "name": "altitude",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Elevation offset above local terrain in `unit` (0 sits on the surface)"
+          },
+          {
+            "name": "tone",
+            "type": "TopoTone",
+            "required": false,
+            "default": null,
+            "description": "Colour."
+          },
+          {
+            "name": "shape",
+            "type": "TopoMarkerShape",
+            "required": false,
+            "default": null,
+            "description": "Default `octahedron`."
+          },
+          {
+            "name": "locked",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Pins this marker initially if no controlled selection is set"
+          }
+        ]
+      },
+      {
+        "name": "EvaTopoReadout",
+        "definition": null,
+        "description": "One labelled bar.",
+        "members": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Name."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Text shown."
+          },
+          {
+            "name": "progress",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Bar fill, 0 to 1."
+          },
+          {
+            "name": "tone",
+            "type": "TopoTone",
+            "required": false,
+            "default": null,
+            "description": "Colour."
+          }
+        ]
+      },
+      {
+        "name": "EvaTopoSpike",
+        "definition": null,
+        "description": "A spire raised from the terrain.",
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Optional key."
+          },
+          {
+            "name": "x",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Normalized X in [-1..1] (or provide lat/lng on geo surfaces)"
+          },
+          {
+            "name": "z",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Normalized Z in [-1..1]"
+          },
+          {
+            "name": "lat",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Latitude, on a geo surface."
+          },
+          {
+            "name": "lng",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Longitude, on a geo surface."
+          },
+          {
+            "name": "amplitude",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Peak vertical displacement in world relief units (default 1.35)"
+          },
+          {
+            "name": "radius",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Footprint radius in normalized [-1..1] plane space (default 0.24)"
+          },
+          {
+            "name": "sharpness",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Cusp sharpness exponent: lower = sharper needle spire (default 0.78)"
+          },
+          {
+            "name": "harmonics",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Adds sharp flanking satellite spires around the main needle (default true)"
+          },
+          {
+            "name": "gauge",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Show the blinking 3D vertical graduated measurement scale beside the spike (default true)"
+          },
+          {
+            "name": "tone",
+            "type": "TopoTone",
+            "required": false,
+            "default": null,
+            "description": "Gauge color tone (default \"red\")"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Text of the spike."
+          }
+        ]
+      },
+      {
+        "name": "EvaTopoZone",
+        "definition": null,
+        "description": "An area draped on the terrain.",
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Optional key."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Optional zone label shown when showLabels is true"
+          },
+          {
+            "name": "points",
+            "type": "EvaTopoZoneVertex[]",
+            "required": false,
+            "default": null,
+            "description": "Custom polygon vertices in normalized `[-1..1]` plane space (`[x, z]`) or `{ lat, lng }` on geo surfaces. Supports arbitrary concave or convex shapes rendered via GPU signed-distance fields."
+          },
+          {
+            "name": "cornerRadius",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Optional corner rounding for custom `points` polygons in normalized units (default 0.02; 0 = sharp vertices)"
+          },
+          {
+            "name": "shape",
+            "type": "TopoZoneShape",
+            "required": false,
+            "default": null,
+            "description": "Fallback shape when `points` is omitted: \"polygon\", \"circle\", or \"radial\" (stepped serrated sector)"
+          },
+          {
+            "name": "x",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Center in normalized [-1..1] plane space (when using circle / radial without `points`)"
+          },
+          {
+            "name": "z",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Centre in plane space [-1..1]."
+          },
+          {
+            "name": "lat",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Real-world center (when surface is `{ type: \"geo\" }` and using circle / radial without `points`)"
+          },
+          {
+            "name": "lng",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Real-world longitude of the centre."
+          },
+          {
+            "name": "radius",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Radius in normalized [-1..1] plane space (circle / radial)"
+          },
+          {
+            "name": "radiusKm",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Real-world radius in km (works on both `{ type: \"geo\" }` and `{ type: \"custom\", radiusKm }`)"
+          },
+          {
+            "name": "sectors",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Number of angular sectors when shape === \"radial\" (default 12)"
+          },
+          {
+            "name": "contourAware",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Subtle contour-aware elevation shading & gentle border coupling (default true)"
+          },
+          {
+            "name": "opacity",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Interior tint intensity 0..1 (default 0.34 — airy & legible)"
+          },
+          {
+            "name": "tone",
+            "type": "TopoTone",
+            "required": false,
+            "default": null,
+            "description": "Color tone (\"red\" | \"blue\" | \"yellow\" | \"amber\" | \"mint\")"
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Optional custom CSS hex color override"
+          }
+        ]
+      },
+      {
+        "name": "EvaTopoZoneVertex",
+        "definition": "| [number, number] | { x?: number; z?: number; lat?: number; lng?: number }",
+        "description": "A polygon corner: `[x, z]`, or an object with `x`/`z` or `lat`/`lng`.",
+        "members": []
+      },
+      {
+        "name": "TopoCustomSurface",
+        "definition": null,
+        "description": "Terrain generated from a seed, landforms, a matrix or a function; no files needed.",
+        "members": [
+          {
+            "name": "type",
+            "type": "\"custom\"",
+            "required": true,
+            "default": null,
+            "description": "Procedural terrain or custom elevation data (alternative to `{ type: \"geo\", lat, lng }`)"
+          },
+          {
+            "name": "seed",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Deterministic seed for ridged multifractal terrain synthesis (default 1)"
+          },
+          {
+            "name": "radiusKm",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Half-width of the terrain patch in km (matches `geo.radiusKm` for km-based zone radii, default 12)"
+          },
+          {
+            "name": "range",
+            "type": "[number, number]",
+            "required": false,
+            "default": null,
+            "description": "Physical [min, max] elevation range in `unit` (default [0, 1600])"
+          },
+          {
+            "name": "roughness",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Procedural ridged erosion roughness 0..1 (default 0.48)"
+          },
+          {
+            "name": "octaves",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Fractal detail octaves 1..6 (default 5)"
+          },
+          {
+            "name": "features",
+            "type": "TopoTerrainFeature[]",
+            "required": false,
+            "default": null,
+            "description": "Declarative landforms (calderas, mountain ridges, peaks, basins, plateaus)"
+          },
+          {
+            "name": "data",
+            "type": "number[][]",
+            "required": false,
+            "default": null,
+            "description": "Optional explicit 2D elevation matrix (row-major north-to-south, west-to-east)"
+          },
+          {
+            "name": "sample",
+            "type": "(x: number, z: number) => number",
+            "required": false,
+            "default": null,
+            "description": "Optional custom `(x, z) => number` elevation function in normalized [-1..1] space"
+          }
+        ]
+      },
+      {
+        "name": "TopoGridSurface",
+        "definition": null,
+        "description": "A matrix of values.",
+        "members": [
+          {
+            "name": "type",
+            "type": "\"grid\"",
+            "required": true,
+            "default": null,
+            "description": "2D numeric grid (row-major north-to-south, west-to-east): DEM array, latency grid, LiDAR scan"
+          },
+          {
+            "name": "data",
+            "type": "number[][]",
+            "required": true,
+            "default": null,
+            "description": "Rows north to south, values west to east."
+          },
+          {
+            "name": "range",
+            "type": "[number, number]",
+            "required": false,
+            "default": null,
+            "description": "Physical [min, max] clamp; derived from data min/max if omitted"
+          }
+        ]
+      },
+      {
+        "name": "TopoLayerKind",
+        "definition": "\"heatmap\" | \"grid\" | \"contours\"",
+        "description": "How a stacked layer draws.",
+        "members": []
+      },
+      {
+        "name": "TopoSurface",
+        "definition": "| TopoGeoSurface | TopoTilesSurface | TopoCustomSurface | TopoHeightmapSurface | TopoGridSurface | \"flat\" | number[][] | ((x: number, z: number) => number)",
+        "description": "Where the elevation comes from.",
+        "members": []
+      },
+      {
+        "name": "TopoSurfaceMeta",
+        "definition": null,
+        "description": "What `onSurfaceLoad` receives.",
+        "members": [
+          {
+            "name": "min",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Lowest elevation."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Highest elevation."
+          },
+          {
+            "name": "width",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Columns sampled."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Rows sampled."
+          }
+        ]
+      },
+      {
+        "name": "TopoDemEncoding",
+        "definition": "\"terrarium\" | \"mapbox\"",
+        "description": "How elevation is packed in RGB.",
+        "members": []
+      },
+      {
+        "name": "TopoGeoSurface",
+        "definition": null,
+        "description": "Real-world terrain from DEM tiles your app serves.",
+        "members": [
+          {
+            "name": "type",
+            "type": "\"geo\"",
+            "required": true,
+            "default": null,
+            "description": "Real-world Earth elevation fetched from Terrarium / Mapbox DEM tiles"
+          },
+          {
+            "name": "lat",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Latitude of the centre."
+          },
+          {
+            "name": "lng",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Longitude of the centre."
+          },
+          {
+            "name": "radiusKm",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Half-width of the square terrain patch in kilometers (default 12)"
+          },
+          {
+            "name": "tiles",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Target tile grid density per side to stitch across `radiusKm` (e.g. 2 = ~2×2 tiles, 3 = ~3×3 tiles; max 6)"
+          },
+          {
+            "name": "zoom",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Optional Web Mercator zoom override (2..14); auto-selected from radiusKm & tiles when omitted"
+          },
+          {
+            "name": "tileUrl",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "RGB DEM tile URL template containing {z}, {x}, {y}. Required: there is no default host."
+          },
+          {
+            "name": "encoding",
+            "type": "TopoDemEncoding",
+            "required": false,
+            "default": null,
+            "description": "Pixel decoding formula (default \"terrarium\")"
+          }
+        ]
+      },
+      {
+        "name": "TopoHeightmapSurface",
+        "definition": null,
+        "description": "Terrain from one image your app serves.",
+        "members": [
+          {
+            "name": "type",
+            "type": "\"heightmap\"",
+            "required": true,
+            "default": null,
+            "description": "Load elevation from any PNG/WebP/JPG heightmap URL"
+          },
+          {
+            "name": "src",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "URL of the image, served by your app."
+          },
+          {
+            "name": "range",
+            "type": "[number, number]",
+            "required": false,
+            "default": null,
+            "description": "Physical [min, max] elevation for grayscale heightmaps (default [0, 1000])"
+          },
+          {
+            "name": "encoding",
+            "type": "\"grayscale\" | TopoDemEncoding",
+            "required": false,
+            "default": null,
+            "description": "Pixel decoding mode (default \"grayscale\")"
+          }
+        ]
+      },
+      {
+        "name": "TopoSlippyTile",
+        "definition": null,
+        "description": "One DEM tile by its coordinates.",
+        "members": [
+          {
+            "name": "z",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Explicit Web Mercator DEM slippy tile coordinates"
+          },
+          {
+            "name": "x",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Tile column."
+          },
+          {
+            "name": "y",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Tile row."
+          },
+          {
+            "name": "tileUrl",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "RGB DEM tile URL, which may contain {z}, {x}, {y}. Required: there is no default host."
+          },
+          {
+            "name": "encoding",
+            "type": "TopoDemEncoding",
+            "required": false,
+            "default": null,
+            "description": "Default `terrarium`."
+          }
+        ]
+      },
+      {
+        "name": "TopoTileSource",
+        "definition": "| TopoSlippyTile | TopoGeoSurface | TopoCustomSurface | TopoHeightmapSurface | TopoGridSurface | number[][] | ((x: number, z: number) => number)",
+        "description": "One tile of a `tiles` surface.",
+        "members": []
+      },
+      {
+        "name": "TopoTilesSurface",
+        "definition": null,
+        "description": "Several tiles stitched into one surface.",
+        "members": [
+          {
+            "name": "type",
+            "type": "\"tiles\"",
+            "required": true,
+            "default": null,
+            "description": "Seamlessly combine N tiles (2D `tiles[row][col]` grid or flat array of N tiles) into one continuous undistorted surface"
+          },
+          {
+            "name": "tiles",
+            "type": "TopoTileSource[][] | TopoTileSource[]",
+            "required": true,
+            "default": null,
+            "description": "Row-major 2D grid `[row][col]` (north-to-south, west-to-east) or flat array of N tiles"
+          },
+          {
+            "name": "cols",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Number of columns when `tiles` is a flat array (auto-inferred from Slippy x/y coords or ceil(sqrt(N)) when omitted)"
+          },
+          {
+            "name": "range",
+            "type": "[number, number]",
+            "required": false,
+            "default": null,
+            "description": "Optional physical [min, max] elevation range override; auto-computed across all N tiles when omitted"
+          },
+          {
+            "name": "tileResolution",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Per-tile sample resolution before stitching (auto-scaled from tile count when omitted, clamped 24..128)"
+          },
+          {
+            "name": "seamBlend",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Optional cosine feather width in samples across internal seams when combining independent tiles (default 0)"
+          }
+        ]
+      },
+      {
+        "name": "TopoTone",
+        "definition": "\"red\" | \"blue\" | \"yellow\" | \"amber\" | \"mint\"",
+        "description": "Accent colours of the theme.",
+        "members": []
+      },
+      {
+        "name": "TopoViewPreset",
+        "definition": "\"3d\" | \"top\" | \"low\" | \"stack\"",
+        "description": "Camera presets: `3d`, `top`, `low`, and `stack` for layers.",
+        "members": []
+      },
+      {
+        "name": "TopoZoneShape",
+        "definition": "\"polygon\" | \"circle\" | \"radial\"",
+        "description": "Zone outline when no `points` are given.",
+        "members": []
+      }
+    ],
+    "functions": [
+      {
+        "name": "generateCustomElevation",
+        "signature": "generateCustomElevation(spec: TopoCustomSurface, sampleSize = 128): { data: number[][]; range: [number, number] }",
+        "description": "Generates a deterministic 2D elevation grid `{ data, range }` for a custom or procedural terrain spec — the exact same data shape returned by `sampleGeoElevation`."
+      },
+      {
+        "name": "geoProjection",
+        "signature": "geoProjection(surface: TopoSurface): { toPlaneXZ: (lat: number, lng: number) => [number, number]; kmToNorm: (km: number) => number; } | null",
+        "description": "Places latitude, longitude and kilometres in a geo surface's plane space; null for other surfaces."
+      },
+      {
+        "name": "geoTiles",
+        "signature": "geoTiles(surface: Omit<TopoGeoSurface, \"tileUrl\">): { z: number; x: number; y: number }[]",
+        "description": "The DEM tiles `sampleGeoElevation` loads for a patch."
+      }
+    ]
   },
   "waveform": {
     "components": [

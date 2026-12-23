@@ -1,0 +1,27 @@
+import { pageTitle } from 'ember-page-title';
+import DocCode from '../../components/doc-code.gts';
+import Prose from '../../components/doc-prose.gts';
+import guide from '../../docs/getting-started.json';
+
+<template>
+  {{pageTitle guide.title}}
+  <article class="max-w-prose min-w-0 space-y-6" data-guide>
+    <header class="space-y-1">
+      <h2
+        class="text-xl font-bold uppercase tracking-widest"
+      >{{guide.title}}</h2>
+      <p>{{guide.summary}}</p>
+      <p><a class="link link-primary" href="/docs/getting-started.md">This page
+          as markdown</a></p>
+    </header>
+    {{#each guide.steps as |step|}}
+      <section class="min-w-0 space-y-2">
+        <h3
+          class="text-sm uppercase tracking-widest text-primary"
+        >{{step.title}}</h3>
+        <p><Prose @text={{step.text}} /></p>
+        <DocCode @code={{step.code}} @label={{step.title}} />
+      </section>
+    {{/each}}
+  </article>
+</template>

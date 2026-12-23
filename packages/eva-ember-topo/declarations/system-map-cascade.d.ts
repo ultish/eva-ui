@@ -1,4 +1,5 @@
 import { type EvaSystemMapData } from './system-map-model.ts';
+/** Where a cascade starts and how fast it spreads. */
 export interface SystemMapCascadeOptions {
     /** the node it starts at (default: the first node with kind "relay", else the first node) */
     origin?: string;
@@ -24,12 +25,17 @@ export default class SystemMapCascade {
     private get duration();
     private get stage();
     private get arrive();
+    /** Starts the cascade from the beginning. */
     start: () => void;
+    /** Returns to the source data. */
     reset: () => void;
     /** call when the owner is torn down */
     stopLoop: () => void;
+    /** Whether it is still spreading. */
     get running(): boolean;
+    /** Whether every reachable node has failed. */
     get done(): boolean;
+    /** The source data with the failures so far; pass its members to `EvaSystemMap`. */
     get data(): EvaSystemMapData;
 }
 //# sourceMappingURL=system-map-cascade.d.ts.map

@@ -4,18 +4,28 @@
 // (the target runs air-gapped), so geo and slippy tiles must name a tileUrl.
 import * as THREE from "three";
 type ReactNode = string | number | null | undefined;
+/** Camera presets: `3d`, `top`, `low`, and `stack` for layers. */
 export type TopoViewPreset = "3d" | "top" | "low" | "stack";
+/** Accent colours of the theme. */
 export type TopoTone = "red" | "blue" | "yellow" | "amber" | "mint";
+/** Marker solid. */
 export type TopoMarkerShape = "octahedron" | "diamond" | "pin" | "ring";
+/** How elevation is packed in RGB. */
 export type TopoDemEncoding = "terrarium" | "mapbox";
+/** How a stacked layer draws. */
 export type TopoLayerKind = "heatmap" | "grid" | "contours";
+/** Zone outline when no `points` are given. */
 export type TopoZoneShape = "polygon" | "circle" | "radial";
+/** Landform of a `custom` surface. */
 export type TopoTerrainFeatureKind = "peak" | "ridge" | "caldera" | "basin" | "plateau";
 
+/** Real-world terrain from DEM tiles your app serves. */
 export interface TopoGeoSurface {
   /** Real-world Earth elevation fetched from Terrarium / Mapbox DEM tiles */
   type: "geo";
+  /** Latitude of the centre. */
   lat: number;
+  /** Longitude of the centre. */
   lng: number;
   /** Half-width of the square terrain patch in kilometers (default 12) */
   radiusKm?: number;
@@ -29,16 +39,21 @@ export interface TopoGeoSurface {
   encoding?: TopoDemEncoding;
 }
 
+/** One DEM tile by its coordinates. */
 export interface TopoSlippyTile {
   /** Explicit Web Mercator DEM slippy tile coordinates */
   z: number;
+  /** Tile column. */
   x: number;
+  /** Tile row. */
   y: number;
   /** RGB DEM tile URL, which may contain {z}, {x}, {y}. Required: there is no default host. */
   tileUrl: string;
+  /** Default `terrarium`. */
   encoding?: TopoDemEncoding;
 }
 
+/** One tile of a `tiles` surface. */
 export type TopoTileSource =
   | TopoSlippyTile
   | TopoGeoSurface
@@ -48,6 +63,7 @@ export type TopoTileSource =
   | number[][]
   | ((x: number, z: number) => number);
 
+/** Several tiles stitched into one surface. */
 export interface TopoTilesSurface {
   /** Seamlessly combine N tiles (2D `tiles[row][col]` grid or flat array of N tiles) into one continuous undistorted surface */
   type: "tiles";
@@ -63,6 +79,7 @@ export interface TopoTilesSurface {
   seamBlend?: number;
 }
 
+/** One landform. */
 export interface TopoTerrainFeature {
   /** Landform primitive composed into a procedural terrain surface */
   kind: TopoTerrainFeatureKind;
@@ -82,6 +99,7 @@ export interface TopoTerrainFeature {
   rim?: number;
 }
 
+/** Terrain generated from a seed, landforms, a matrix or a function; no files needed. */
 export interface TopoCustomSurface {
   /** Procedural terrain or custom elevation data (alternative to `{ type: "geo", lat, lng }`) */
   type: "custom";
@@ -103,9 +121,11 @@ export interface TopoCustomSurface {
   sample?: (x: number, z: number) => number;
 }
 
+/** Terrain from one image your app serves. */
 export interface TopoHeightmapSurface {
   /** Load elevation from any PNG/WebP/JPG heightmap URL */
   type: "heightmap";
+  /** URL of the image, served by your app. */
   src: string;
   /** Physical [min, max] elevation for grayscale heightmaps (default [0, 1000]) */
   range?: [number, number];
@@ -113,14 +133,17 @@ export interface TopoHeightmapSurface {
   encoding?: "grayscale" | TopoDemEncoding;
 }
 
+/** A matrix of values. */
 export interface TopoGridSurface {
   /** 2D numeric grid (row-major north-to-south, west-to-east): DEM array, latency grid, LiDAR scan */
   type: "grid";
+  /** Rows north to south, values west to east. */
   data: number[][];
   /** Physical [min, max] clamp; derived from data min/max if omitted */
   range?: [number, number];
 }
 
+/** Where the elevation comes from. */
 export type TopoSurface =
   | TopoGeoSurface
   | TopoTilesSurface
@@ -131,8 +154,11 @@ export type TopoSurface =
   | number[][]
   | ((x: number, z: number) => number);
 
+/** A labelled point. Place it by `x`/`z`, or `lat`/`lng` on a geo surface. */
 export interface EvaTopoMarker {
+  /** Unique. */
   id: string;
+  /** Text of the marker. */
   label: string;
   /** Secondary line shown in the hover/pinned tooltip */
   detail?: string;
@@ -146,19 +172,25 @@ export interface EvaTopoMarker {
   lng?: number;
   /** Elevation offset above local terrain in `unit` (0 sits on the surface) */
   altitude?: number;
+  /** Colour. */
   tone?: TopoTone;
+  /** Default `octahedron`. */
   shape?: TopoMarkerShape;
   /** Pins this marker initially if no controlled selection is set */
   locked?: boolean;
 }
 
+/** A spire raised from the terrain. */
 export interface EvaTopoSpike {
+  /** Optional key. */
   id?: string;
   /** Normalized X in [-1..1] (or provide lat/lng on geo surfaces) */
   x?: number;
   /** Normalized Z in [-1..1] */
   z?: number;
+  /** Latitude, on a geo surface. */
   lat?: number;
+  /** Longitude, on a geo surface. */
   lng?: number;
   /** Peak vertical displacement in world relief units (default 1.35) */
   amplitude?: number;
@@ -172,14 +204,18 @@ export interface EvaTopoSpike {
   gauge?: boolean;
   /** Gauge color tone (default "red") */
   tone?: TopoTone;
+  /** Text of the spike. */
   label?: string;
 }
 
+/** A polygon corner: `[x, z]`, or an object with `x`/`z` or `lat`/`lng`. */
 export type EvaTopoZoneVertex =
   | [number, number]
   | { x?: number; z?: number; lat?: number; lng?: number };
 
+/** An area draped on the terrain. */
 export interface EvaTopoZone {
+  /** Optional key. */
   id?: string;
   /** Optional zone label shown when showLabels is true */
   label?: string;
@@ -194,9 +230,11 @@ export interface EvaTopoZone {
   shape?: TopoZoneShape;
   /** Center in normalized [-1..1] plane space (when using circle / radial without `points`) */
   x?: number;
+  /** Centre in plane space [-1..1]. */
   z?: number;
   /** Real-world center (when surface is `{ type: "geo" }` and using circle / radial without `points`) */
   lat?: number;
+  /** Real-world longitude of the centre. */
   lng?: number;
   /** Radius in normalized [-1..1] plane space (circle / radial) */
   radius?: number;
@@ -214,7 +252,9 @@ export interface EvaTopoZone {
   color?: string;
 }
 
+/** A data plane stacked above the terrain. */
 export interface EvaTopoLayer {
+  /** Unique. */
   id: string;
   /** Stacked layer rendering mode */
   kind: TopoLayerKind;
@@ -242,25 +282,41 @@ export interface EvaTopoLayer {
   visible?: boolean;
 }
 
+/** One labelled bar. */
 export interface EvaTopoReadout {
+  /** Name. */
   label: string;
+  /** Text shown. */
   value: string;
+  /** Bar fill, 0 to 1. */
   progress?: number;
+  /** Colour. */
   tone?: TopoTone;
 }
 
+/** The title strip. */
 export interface EvaTopoHeader {
+  /** Title. */
   title?: ReactNode;
+  /** Large kanji. */
   jp?: ReactNode;
+  /** Line under the title. */
   subtitle?: ReactNode;
+  /** Boxed word at the right. */
   badge?: ReactNode;
+  /** Colour of the badge. Default `red`. */
   badgeTone?: TopoTone;
 }
 
+/** What `onSurfaceLoad` receives. */
 export interface TopoSurfaceMeta {
+  /** Lowest elevation. */
   min: number;
+  /** Highest elevation. */
   max: number;
+  /** Columns sampled. */
   width: number;
+  /** Rows sampled. */
   height: number;
 }
 
@@ -530,7 +586,10 @@ export function geoTiles(surface: Omit<TopoGeoSurface, "tileUrl">): { z: number;
 }
 
 /** Places latitude, longitude and kilometres in a geo surface's plane space; null for other surfaces. */
-export function geoProjection(surface: TopoSurface) {
+export function geoProjection(surface: TopoSurface): {
+  toPlaneXZ: (lat: number, lng: number) => [number, number];
+  kmToNorm: (km: number) => number;
+} | null {
   if (typeof surface !== "object" || Array.isArray(surface) || !isGeoSurface(surface)) return null;
   const m = geoMetrics(surface);
   return {

@@ -1,0 +1,65 @@
+{
+  "slug": "topo-map",
+  "title": "Topo Map",
+  "package": "eva-ember-topo",
+  "specimens": ["topo-map"],
+  "sources": ["components/topo-map.gts", "topo-map-core.ts"],
+  "summary": "Contoured 3D terrain in three.js, with markers, spikes, zones and stacked data layers.",
+  "purpose": [
+    "Use it for data with a place: elevation, a sensor grid, positions on a map.",
+    "It needs WebGL. For a graph of services use `EvaSystemMap`."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember-topo`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember-topo/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaTopoMap, type TopoSurface } from 'eva-ember-topo';"
+    },
+    {
+      "text": "Local assets. There is no default tile URL, because nothing may load from a CDN or another host. A `custom`, grid, function or `\"flat\"` surface needs no files. For the image surfaces your app must serve them itself, for example from `public/`: a `heightmap` needs the image named by `src` (grayscale, Terrarium or Mapbox RGB); `geo` and slippy `tiles` need Terrarium or Mapbox RGB DEM tiles at the `tileUrl` you give, one file per `{z}/{x}/{y}`. `geoTiles(surface)` lists the tiles a `geo` patch needs.",
+      "code": "public/topo/heightmap.png\npublic/topo/dem/{z}/{x}/{y}.png\n\n// then\n{ type: 'geo', lat: 35.31, lng: 139.588, radiusKm: 7, zoom: 11,\n  tileUrl: '/topo/dem/{z}/{x}/{y}.png' }"
+    }
+  ],
+  "examples": [
+    {
+      "file": "topo-map-custom",
+      "title": "Procedural terrain",
+      "text": "A `custom` surface is generated from a seed and landforms, so it needs no asset."
+    },
+    {
+      "file": "topo-map-grid",
+      "title": "Your own grid and zones",
+      "text": "A `grid` surface from a matrix, with a zone and a header. A heightmap, geo or tiles surface is passed the same way, once the app serves its images."
+    }
+  ],
+  "accessibility": [
+    "The map is a `region` named by `@ariaLabel`. View, zoom and fullscreen controls are buttons with names; the pressed view has `aria-pressed`.",
+    "Marker labels are buttons. The callout for the hovered or pinned marker is a `status` region.",
+    "Drag orbits, Shift-drag or right-drag pans, Ctrl or Cmd with the wheel zooms. The zoom buttons do the same job from the keyboard.",
+    "Escape closes the fullscreen dialog. With reduced motion the camera does not animate."
+  ],
+  "themes": [
+    "Original: coloured contours with glow.",
+    "Modern: hairline contours, no glow.",
+    "Mono: grey terrain, alarm in white."
+  ],
+  "related": [
+    {
+      "slug": "system-map",
+      "name": "System Map",
+      "note": "`EvaSystemMap` for a graph of services."
+    },
+    {
+      "slug": "post-layer",
+      "name": "Post layer",
+      "note": "Bloom over Modern and Mono."
+    }
+  ]
+}

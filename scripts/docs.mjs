@@ -194,7 +194,9 @@ function packageApi(content) {
     const symbol = checker.getExportsOfModule(module).find((s) => s.getName() === local);
     const declaration = symbol.declarations[0];
     if (ts.isClassDeclaration(declaration)) {
-      if (from.startsWith('services/')) api.services.push(serviceApi(checker, name, declaration));
+      if (from.startsWith('services/'))
+        // the registry name is the file's, so `services/eva-post.ts` is `eva-post`
+        api.services.push({ ...serviceApi(checker, name, declaration), key: from.slice('services/'.length, -'.ts'.length) });
       else if (declaration.heritageClauses) api.components.push(componentApi(checker, name, declaration));
       else (api.classes ??= []).push(classApi(checker, name, declaration));
     } else if (ts.isFunctionDeclaration(declaration)) {
@@ -205,6 +207,8 @@ function packageApi(content) {
         description: describe(checker, symbol),
       });
     } else if (ts.isInterfaceDeclaration(declaration)) {
+      // a component's signature is its arguments, already listed above it
+      if (name.endsWith('Signature')) continue;
       api.types.push({
         name,
         definition: null,
@@ -288,14 +292,19 @@ function undescribed(slug, api) {
   return problems;
 }
 
-/** Public components and gallery specimens that no page documents. */
+/**
+ * Public components, services and modifiers (what a package index exports from
+ * those folders) and gallery specimens that no page documents.
+ */
 function withoutPage(pages) {
   const out = [];
   const covered = new Set(pages.flatMap((p) => p.specimens));
-  const documented = new Set(pages.flatMap((p) => p.api.components.map((c) => c.name)));
+  const documented = new Set(
+    pages.flatMap((p) => [...p.api.components, ...p.api.services, ...p.api.functions].map((e) => `${p.package} ${e.name}`)),
+  );
   for (const pkg of ADDONS) {
     for (const { name, local, from } of indexExports(pkg)) {
-      if (local === 'default' && from.startsWith('components/') && !documented.has(name))
+      if (local === 'default' && /^(components|services|modifiers)\//.test(from) && !documented.has(`${pkg} ${name}`))
         out.push(`${name} (${pkg})`);
     }
   }
@@ -383,12 +392,23 @@ function markdown(page, pages) {
   );
 }
 
+const GUIDE = JSON.parse(readFileSync(join(DOCS, 'getting-started.json'), 'utf8'));
+const guideMarkdown = () =>
+  [`# ${GUIDE.title}`, GUIDE.summary, ...GUIDE.steps.flatMap((s) => [`## ${s.title}`, s.text, fence(s.code)])].join('\n\n') + '\n';
+
 const llms = (pages) =>
   [
     '# eva-ui',
     '> Evangelion (EVA-UI) themes for daisyUI v5 (`eva-daisyui`, CSS only) and Ember components (`eva-ember`). One markdown file per documented component.',
+    '## Start here',
+    bullets([`[${GUIDE.title}](docs/getting-started.md): ${GUIDE.summary}`]),
     '## Components',
-    bullets(pages.map((p) => `[${p.title}](docs/${p.slug}.md): ${p.summary} (\`${p.package}\`)`)),
+    bullets(
+      pages.map((p) => {
+        const names = [...p.api.components, ...p.api.services, ...(p.api.classes ?? [])].map((e) => e.name);
+        return `[${p.title}](docs/${p.slug}.md): ${p.summary} (\`${p.package}\`${names.length ? `: ${names.join(', ')}` : ''})`;
+      }),
+    ),
   ].join('\n\n') + '\n';
 
 // ---- commands ---------------------------------------------------------------
@@ -398,6 +418,7 @@ const pages = contents().map((content) => ({ ...content, api: packageApi(content
 const outputs = new Map([
   [GENERATED, JSON.stringify(Object.fromEntries(pages.map((p) => [p.slug, p.api])), null, 2) + '\n'],
   ...pages.map((p) => [`packages/${p.package}/docs/${p.slug}.md`, markdown(p, pages)]),
+  ['packages/eva-daisyui/docs/getting-started.md', guideMarkdown()],
 ]);
 
 /** Markdown in a package that no page generates any more. */
@@ -423,11 +444,14 @@ if (command === 'write') {
   rmSync(join(ROOT, 'demo-app/public/docs'), { recursive: true, force: true });
   // every page is in one directory here, so related pages all link
   for (const page of pages) put(`demo-app/public/docs/${page.slug}.md`, markdown(page, pages.map((p) => ({ ...p, package: page.package }))));
+  put('demo-app/public/docs/getting-started.md', guideMarkdown());
   put('demo-app/public/llms.txt', llms(pages));
   console.log(`docs: built llms.txt and ${pages.length} markdown files`);
 } else if (command === 'check') {
-  for (const item of withoutPage(pages)) console.log(`no page yet: ${item}`);
-  const problems = pages.flatMap((p) => [...undescribed(p.slug, p.api), ...p.cutOff.map((what) => `${p.slug}: ${what}`)]);
+  const problems = [
+    ...withoutPage(pages).map((item) => `no page yet: ${item}`),
+    ...pages.flatMap((p) => [...undescribed(p.slug, p.api), ...p.cutOff.map((what) => `${p.slug}: ${what}`)]),
+  ];
   for (const [file, text] of outputs) {
     if (!existsSync(join(ROOT, file)) || read(file) !== text)
       problems.push(`stale: ${file} (run pnpm docs:write)`);
