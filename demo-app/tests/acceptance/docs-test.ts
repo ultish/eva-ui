@@ -3,7 +3,7 @@ import { module, test } from 'qunit';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
 
 const source = (example: Element) =>
-  example.querySelector('pre code')!.textContent!;
+  example.querySelector('pre code')!.textContent;
 
 module('Acceptance | component docs', function (hooks) {
   setupApplicationTest(hooks);

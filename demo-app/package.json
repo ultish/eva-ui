@@ -15,7 +15,7 @@
     "test": "tests"
   },
   "scripts": {
-    "build": "pnpm --filter eva-ember --filter eva-ember-flow --filter eva-ember-topo --filter eva-ember-post build && vite build",
+    "build": "pnpm --filter eva-ember --filter eva-ember-flow --filter eva-ember-topo --filter eva-ember-post build && node ../scripts/docs.mjs build && vite build",
     "format": "prettier . --cache --write",
     "lint": "concurrently \"pnpm:lint:*(!fix)\" --names \"lint:\" --prefixColors auto",
     "lint:css": "stylelint \"**/*.css\"",
@@ -27,8 +27,8 @@
     "lint:js": "eslint . --cache",
     "lint:js:fix": "eslint . --fix",
     "lint:types": "pnpm --filter eva-ember --filter eva-ember-flow --filter eva-ember-topo --filter eva-ember-post build && ember-tsc --noEmit",
-    "start": "pnpm --filter eva-ember --filter eva-ember-flow --filter eva-ember-topo --filter eva-ember-post build && vite",
-    "test": "pnpm --filter eva-ember --filter eva-ember-flow --filter eva-ember-topo --filter eva-ember-post build && vite build --mode development && testem ci --port 0 && node ../scripts/progress.mjs"
+    "start": "pnpm --filter eva-ember --filter eva-ember-flow --filter eva-ember-topo --filter eva-ember-post build && node ../scripts/docs.mjs build && vite",
+    "test": "pnpm --filter eva-ember --filter eva-ember-flow --filter eva-ember-topo --filter eva-ember-post build && node ../scripts/docs.mjs build && vite build --mode development && testem ci --port 0 && node ../scripts/progress.mjs"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
@@ -64,6 +64,7 @@
     "@warp-drive/utilities": "~5.8.2",
     "babel-plugin-ember-template-compilation": "^4.0.1",
     "concurrently": "^9.2.5",
+    "content-tag": "^4.3.0",
     "daisyui": "^5.8.3",
     "decorator-transforms": "^2.4.0",
     "ember-cli": "~7.4.0",

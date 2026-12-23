@@ -1,0 +1,378 @@
+// Generates the component docs from demo-app/app/docs (hand-written prose and
+// runnable examples) and the TypeScript of the packages (the API). See
+// docs/COMPONENT-DOCS.md.
+//   node scripts/docs.mjs write   rewrite the committed output
+//   node scripts/docs.mjs check   fail on a missing description or stale output
+//   node scripts/docs.mjs build   write llms.txt and the markdown the site serves
+//   --root <dir>                  read and write that copy of the repo (tests)
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const REPO = fileURLToPath(new URL('..', import.meta.url));
+const require = createRequire(join(REPO, 'demo-app/package.json'));
+const ts = require('typescript');
+const { Preprocessor } = require('content-tag');
+
+const args = process.argv.slice(2);
+const command = args[0];
+const rootFlag = args.indexOf('--root');
+const ROOT = resolve(rootFlag < 0 ? REPO : args[rootFlag + 1]);
+const DOCS = join(ROOT, 'demo-app/app/docs');
+const GENERATED = 'demo-app/app/docs/generated.json';
+const ADDONS = ['eva-ember', 'eva-ember-flow', 'eva-ember-topo', 'eva-ember-post'];
+
+const read = (file) => readFileSync(join(ROOT, file), 'utf8');
+const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
+
+// ---- reading the packages ---------------------------------------------------
+
+// A .gts module is read as <name>.gts.ts: its templates preprocessed away and
+// its imports of other .gts files renamed the same way.
+const preprocessor = new Preprocessor();
+const virtual = (file) => {
+  if (!file.endsWith('.gts.ts')) return ts.sys.readFile(file);
+  const source = ts.sys.readFile(file.slice(0, -3));
+  if (source === undefined) return undefined;
+  return preprocessor
+    .process(source, { filename: file.slice(0, -3) })
+    .code.replace(/(from\s+['"][^'"]+\.gts)(['"])/g, '$1.ts$2');
+};
+
+function program(files) {
+  const options = {
+    target: ts.ScriptTarget.ESNext,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    allowImportingTsExtensions: true,
+    experimentalDecorators: true,
+    noEmit: true,
+    noLib: true,
+    types: [],
+  };
+  const host = ts.createCompilerHost(options);
+  host.readFile = virtual;
+  host.fileExists = (file) => virtual(file) !== undefined;
+  host.getSourceFile = (file, version) => {
+    const text = virtual(file);
+    return text === undefined ? undefined : ts.createSourceFile(file, text, version, true);
+  };
+  return ts.createProgram(files, options, host);
+}
+
+/** Every name a package index exports, with the source file that declares it. */
+function indexExports(pkg) {
+  const file = join(ROOT, 'packages', pkg, 'src/index.ts');
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.ESNext, true);
+  const out = [];
+  for (const statement of source.statements) {
+    if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier) continue;
+    const from = statement.moduleSpecifier.text.replace(/^\.\//, '');
+    for (const element of statement.exportClause?.elements ?? []) {
+      out.push({
+        name: element.name.text,
+        local: (element.propertyName ?? element.name).text,
+        from,
+      });
+    }
+  }
+  return out;
+}
+
+/** A parameter as a caller sees it: a destructured one has no name of its own. */
+const parameter = (p) =>
+  ts.isIdentifier(p.name) ? p.getText() : `input: ${p.type.getText()}`;
+
+const describe = (checker, symbol) =>
+  oneLine(ts.displayPartsToString(symbol.getDocumentationComment(checker)));
+
+const tag = (checker, symbol, name) => {
+  const found = symbol.getJsDocTags(checker).find((t) => t.name === name);
+  return found ? oneLine(ts.displayPartsToString(found.text)) : null;
+};
+
+/** The members of a type, with their types as written in the source. */
+function members(checker, type) {
+  return checker.getPropertiesOfType(type).map((symbol) => {
+    const declaration = symbol.declarations[0];
+    const written = declaration.type
+      ? declaration.type.getText()
+      : ts.isMethodSignature(declaration) || ts.isMethodDeclaration(declaration)
+        ? declaration.getText()
+        : checker.typeToString(checker.getTypeOfSymbolAtLocation(symbol, declaration));
+    return {
+      name: symbol.getName(),
+      type: oneLine(written),
+      required: !(symbol.flags & ts.SymbolFlags.Optional),
+      default: tag(checker, symbol, 'default'),
+      description: describe(checker, symbol),
+    };
+  });
+}
+
+function componentApi(checker, name, declaration) {
+  const heritage = declaration.heritageClauses?.[0]?.types[0]?.typeArguments?.[0];
+  if (!heritage) throw new Error(`${name}: no signature on the class`);
+  const signature = checker.getTypeFromTypeNode(heritage);
+  const part = (key) => checker.getPropertyOfType(signature, key);
+  const typeOf = (symbol) => checker.getTypeOfSymbolAtLocation(symbol, declaration);
+  const element = part('Element');
+  return {
+    name,
+    args: part('Args') ? members(checker, typeOf(part('Args'))) : [],
+    blocks: part('Blocks') ? members(checker, typeOf(part('Blocks'))) : [],
+    element: element
+      ? {
+          type: oneLine(element.declarations[0].type.getText()),
+          description: describe(checker, element),
+        }
+      : null,
+  };
+}
+
+/** The public methods and tracked state of a service class. */
+function serviceApi(checker, name, declaration) {
+  const list = [];
+  for (const member of declaration.members) {
+    if (!member.name || ts.isConstructorDeclaration(member)) continue;
+    const hidden = ts.getCombinedModifierFlags(member) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected);
+    if (hidden) continue;
+    const symbol = checker.getSymbolAtLocation(member.name);
+    const fn = member.initializer && ts.isArrowFunction(member.initializer) ? member.initializer : null;
+    const signature = fn
+      ? `(${fn.parameters.map(parameter).join(', ')}) => ${fn.type?.getText() ?? 'void'}`
+      : (member.type?.getText() ?? '');
+    list.push({
+      name: member.name.getText(),
+      type: oneLine(signature),
+      description: describe(checker, symbol),
+    });
+  }
+  return { name, key: name.replace(/Service$/, '').toLowerCase(), description: describe(checker, checker.getSymbolAtLocation(declaration.name)), members: list };
+}
+
+function packageApi(content) {
+  const api = { components: [], services: [], types: [], functions: [] };
+  if (!content.sources.length) return api;
+  const src = join(ROOT, 'packages', content.package, 'src');
+  const virtualName = (file) => join(src, file.endsWith('.gts') ? `${file}.ts` : file);
+  const names = indexExports(content.package).filter((e) => content.sources.includes(e.from));
+  const built = program(content.sources.map(virtualName));
+  const checker = built.getTypeChecker();
+  for (const { name, local, from } of names) {
+    const source = built.getSourceFile(virtualName(from));
+    const module = checker.getSymbolAtLocation(source);
+    const symbol = checker.getExportsOfModule(module).find((s) => s.getName() === local);
+    const declaration = symbol.declarations[0];
+    if (ts.isClassDeclaration(declaration)) {
+      if (from.startsWith('services/')) api.services.push(serviceApi(checker, name, declaration));
+      else api.components.push(componentApi(checker, name, declaration));
+    } else if (ts.isFunctionDeclaration(declaration)) {
+      const parameters = declaration.parameters.map(parameter).join(', ');
+      api.functions.push({
+        name,
+        signature: oneLine(`${name}(${parameters}): ${declaration.type?.getText() ?? 'void'}`),
+        description: describe(checker, symbol),
+      });
+    } else if (ts.isInterfaceDeclaration(declaration)) {
+      api.types.push({
+        name,
+        definition: null,
+        description: describe(checker, symbol),
+        members: members(checker, checker.getDeclaredTypeOfSymbol(symbol)),
+      });
+    } else {
+      api.types.push({
+        name,
+        definition: oneLine(declaration.type.getText()),
+        description: describe(checker, symbol),
+        members: [],
+      });
+    }
+  }
+  return api;
+}
+
+// ---- the pages --------------------------------------------------------------
+
+const contents = () =>
+  readdirSync(join(DOCS, 'content'))
+    .filter((file) => file.endsWith('.json'))
+    .sort()
+    .map((file) => JSON.parse(readFileSync(join(DOCS, 'content', file), 'utf8')));
+
+const example = (file) => readFileSync(join(DOCS, 'examples', `${file}.gts`), 'utf8');
+
+function undescribed(slug, api) {
+  const problems = [];
+  const need = (ok, what) => {
+    if (!ok.description) problems.push(`${slug}: ${what} has no description`);
+  };
+  for (const component of api.components) {
+    for (const arg of component.args) need(arg, `argument "${arg.name}"`);
+    for (const block of component.blocks) need(block, `block "${block.name}"`);
+    if (component.element) need(component.element, `the ...attributes element of ${component.name}`);
+  }
+  for (const service of api.services) {
+    need(service, `service ${service.name}`);
+    for (const member of service.members) need(member, `service member "${member.name}"`);
+  }
+  for (const type of api.types) {
+    need(type, `type ${type.name}`);
+    for (const member of type.members) need(member, `member "${type.name}.${member.name}"`);
+  }
+  for (const fn of api.functions) need(fn, `function ${fn.name}`);
+  return problems;
+}
+
+/** Public components and gallery specimens that no page documents. */
+function withoutPage(pages) {
+  const out = [];
+  const covered = new Set(pages.flatMap((p) => p.specimens));
+  const documented = new Set(pages.flatMap((p) => p.api.components.map((c) => c.name)));
+  for (const pkg of ADDONS) {
+    for (const { name, local, from } of indexExports(pkg)) {
+      if (local === 'default' && from.startsWith('components/') && !documented.has(name))
+        out.push(`${name} (${pkg})`);
+    }
+  }
+  const app = join(ROOT, 'demo-app/app');
+  const specimens = new Set();
+  for (const file of readdirSync(app, { recursive: true })) {
+    if (!file.endsWith('.gts') || file.startsWith('docs')) continue;
+    const text = readFileSync(join(app, file), 'utf8');
+    for (const [, slug] of text.matchAll(/(?:<Specimen\s+@name=|data-component=)"([a-z0-9-]+)"/g))
+      specimens.add(slug);
+  }
+  for (const slug of [...specimens].sort()) if (!covered.has(slug)) out.push(`gallery: ${slug}`);
+  return out;
+}
+
+// ---- markdown ---------------------------------------------------------------
+
+const fence = (code, lang = '') => ['```' + lang, code.trimEnd(), '```'].join('\n');
+const bullets = (list) => list.map((item) => `- ${item}`).join('\n');
+const named = (list) => bullets(list.map((i) => `\`${i.name}\`: ${i.description}`));
+
+const argLine = (prefix) => (a) =>
+  `- \`${prefix}${a.name}\` (\`${a.type}\`, ${a.required ? 'required' : 'optional'}${a.default ? `, default \`${a.default}\`` : ''}): ${a.description}`;
+
+function apiMarkdown(page) {
+  const out = [];
+  if (page.css) {
+    out.push('### Classes', named(page.css.classes));
+    out.push('### Required markup', bullets(page.css.markup));
+    out.push('### Data and ARIA attributes', named(page.css.attributes));
+    out.push('### CSS variables', named(page.css.variables));
+  }
+  for (const c of page.api.components) {
+    out.push(`### \`<${c.name}>\` arguments`, c.args.length ? c.args.map(argLine('@')).join('\n') : 'None.');
+    out.push('Blocks: ' + (c.blocks.length ? '' : 'none.'));
+    if (c.blocks.length) out.push(named(c.blocks));
+    if (c.element) out.push(`\`...attributes\` goes to an \`${c.element.type}\`: ${c.element.description}`);
+  }
+  for (const s of page.api.services) {
+    out.push(`### \`${s.key}\` service (\`${s.name}\`)`, s.description);
+    out.push(bullets(s.members.map((m) => `\`${m.name}\` (\`${m.type}\`): ${m.description}`)));
+  }
+  if (page.api.types.length) out.push('### Exported types');
+  for (const t of page.api.types) {
+    out.push(`#### \`${t.name}\``, t.description);
+    out.push(t.definition ? fence(`type ${t.name} = ${t.definition};`, 'ts') : t.members.map(argLine('')).join('\n'));
+  }
+  if (page.api.functions.length) {
+    out.push('### Helpers');
+    for (const f of page.api.functions) out.push(`- \`${f.signature}\`: ${f.description}`);
+  }
+  return out;
+}
+
+function markdown(page, pages) {
+  const related = page.related.map((r) => {
+    // a link only where the target file ships in the same package
+    const same = pages.find((p) => p.slug === r.slug && p.package === page.package);
+    return `${same ? `[${r.name}](${r.slug}.md)` : r.name}: ${r.note}`;
+  });
+  return (
+    [
+      `# ${page.title}`,
+      `${page.summary} Package: \`${page.package}\`.`,
+      '## When to use it',
+      ...page.purpose,
+      '## Install and setup',
+      ...page.install.flatMap((step) => [step.text, fence(step.code)]),
+      '## Examples',
+      ...page.examples.flatMap((e) => [`### ${e.title}`, e.text, fence(example(e.file), 'gts')]),
+      '## API',
+      ...apiMarkdown(page),
+      '## Accessibility and keyboard',
+      bullets(page.accessibility),
+      '## Themes',
+      bullets(page.themes),
+      '## Related',
+      bullets(related),
+    ].join('\n\n') + '\n'
+  );
+}
+
+const llms = (pages) =>
+  [
+    '# eva-ui',
+    '> Evangelion (EVA-UI) themes for daisyUI v5 (`eva-daisyui`, CSS only) and Ember components (`eva-ember`). One markdown file per documented component.',
+    '## Components',
+    bullets(pages.map((p) => `[${p.title}](docs/${p.slug}.md): ${p.summary} (\`${p.package}\`)`)),
+  ].join('\n\n') + '\n';
+
+// ---- commands ---------------------------------------------------------------
+
+const pages = contents().map((content) => ({ ...content, api: packageApi(content) }));
+
+const outputs = new Map([
+  [GENERATED, JSON.stringify(Object.fromEntries(pages.map((p) => [p.slug, p.api])), null, 2) + '\n'],
+  ...pages.map((p) => [`packages/${p.package}/docs/${p.slug}.md`, markdown(p, pages)]),
+]);
+
+/** Markdown in a package that no page generates any more. */
+const orphans = () =>
+  ['eva-daisyui', ...ADDONS].flatMap((pkg) => {
+    const dir = join(ROOT, 'packages', pkg, 'docs');
+    if (!existsSync(dir)) return [];
+    return readdirSync(dir)
+      .map((file) => relative(ROOT, join(dir, file)))
+      .filter((file) => !outputs.has(file));
+  });
+
+const put = (file, text) => {
+  mkdirSync(dirname(join(ROOT, file)), { recursive: true });
+  writeFileSync(join(ROOT, file), text);
+};
+
+if (command === 'write') {
+  for (const file of orphans()) rmSync(join(ROOT, file));
+  for (const [file, text] of outputs) put(file, text);
+  console.log(`docs: wrote ${outputs.size} files`);
+} else if (command === 'build') {
+  rmSync(join(ROOT, 'demo-app/public/docs'), { recursive: true, force: true });
+  // every page is in one directory here, so related pages all link
+  for (const page of pages) put(`demo-app/public/docs/${page.slug}.md`, markdown(page, pages.map((p) => ({ ...p, package: page.package }))));
+  put('demo-app/public/llms.txt', llms(pages));
+  console.log(`docs: built llms.txt and ${pages.length} markdown files`);
+} else if (command === 'check') {
+  for (const item of withoutPage(pages)) console.log(`no page yet: ${item}`);
+  const problems = pages.flatMap((p) => undescribed(p.slug, p.api));
+  for (const [file, text] of outputs) {
+    if (!existsSync(join(ROOT, file)) || read(file) !== text)
+      problems.push(`stale: ${file} (run pnpm docs:write)`);
+  }
+  for (const file of orphans()) problems.push(`stale: ${file} has no page (run pnpm docs:write)`);
+  if (problems.length) {
+    console.error(problems.join('\n'));
+    console.error(`docs: ${problems.length} problem(s)`);
+    process.exit(1);
+  }
+  console.log('docs: ok');
+} else {
+  console.error('usage: node scripts/docs.mjs write|check|build [--root <dir>]');
+  process.exit(2);
+}

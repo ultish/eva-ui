@@ -1,0 +1,61 @@
+{
+  "slug": "toast",
+  "title": "Toast",
+  "package": "eva-ember",
+  "specimens": ["toast"],
+  "sources": ["components/toast-stack.gts", "services/toast.ts"],
+  "summary": "Short notices pushed from code through the `toast` service and shown by `<EvaToastStack />`.",
+  "purpose": [
+    "Use a toast to report something that happened and needs no answer: a job finished, a target was identified.",
+    "If the user must decide something use `EvaAlertDialog`. For a message that belongs to one part of the page use a daisyUI `alert` there."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "The addon registers the `toast` service; inject it with `@service`. Put one `<EvaToastStack />` in your application template. It sits where you put it; daisyUI's positioning classes pin it to a corner:",
+      "code": "<div class=\"toast toast-top toast-end\">\n  <EvaToastStack />\n</div>"
+    }
+  ],
+  "examples": [
+    {
+      "file": "toast-push",
+      "title": "Stack and push",
+      "text": "The stack shows the newest first and holds three."
+    },
+    {
+      "file": "toast-dismiss",
+      "title": "Duration and dismiss",
+      "text": "Without `duration` a toast stays until dismissed. These appear in the stack of the example above."
+    }
+  ],
+  "accessibility": [
+    "The stack is an `aria-live=\"polite\"` region. Keep it rendered all the time, so that new toasts are announced.",
+    "Every toast has a button named \"Dismiss notification\"; Tab reaches it and Enter or Space presses it.",
+    "A toast never takes focus. With `duration` it disappears by itself, so use that only for what the user can afford to miss.",
+    "Emergency toasts are announced politely too. For an interruption use `EvaAlertDialog` or `EvaEmergency`.",
+    "With reduced motion the toast fades in without sliding."
+  ],
+  "themes": [
+    "Original: a 2px frame by variant, with a glow on emergency.",
+    "Modern: a hairline frame with a shadow and an upper-case message.",
+    "Mono: greys, with emergency in white."
+  ],
+  "related": [
+    {
+      "name": "Alert dialog",
+      "note": "`EvaAlertDialog` when an answer is needed."
+    },
+    {
+      "name": "Alert flash",
+      "note": "`EvaAlertFlash` for a full-screen alarm."
+    },
+    {
+      "slug": "button",
+      "name": "Button",
+      "note": "What usually triggers a toast."
+    }
+  ]
+}

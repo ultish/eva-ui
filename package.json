@@ -6,6 +6,8 @@
     "check:contract": "pnpm --filter eva-daisyui check",
     "check:styles": "node scripts/check-styles.mjs",
     "check:gaps": "node scripts/check-gaps.mjs",
+    "check:docs": "node scripts/docs.mjs check",
+    "docs:write": "node scripts/docs.mjs write",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {

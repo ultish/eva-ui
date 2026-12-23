@@ -42,7 +42,7 @@ const browser = await puppeteer.launch({
 });
 
 async function tabTo(page, selector) {
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < 600; i++) {
     await page.keyboard.press('Tab');
     if (await page.evaluate((s) => document.activeElement?.matches(s), selector)) return true;
   }

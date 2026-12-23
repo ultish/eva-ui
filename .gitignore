@@ -28,3 +28,7 @@ dist-demo/
 
 # vite build for scripts/check-styles.mjs
 demo-app/.style-check/
+
+# served docs, written by scripts/docs.mjs build
+demo-app/public/llms.txt
+demo-app/public/docs/

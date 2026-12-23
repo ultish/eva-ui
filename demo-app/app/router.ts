@@ -11,4 +11,6 @@ Router.map(function () {
   for (const page of PAGES) {
     this.route(page.route);
   }
+  // one detail page per documented component (app/docs)
+  this.route('component', { path: '/components/:slug' });
 });

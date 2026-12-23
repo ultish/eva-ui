@@ -29,6 +29,8 @@ Needs Ember 6 or later, and `eva-daisyui` with Tailwind CSS v4 and daisyUI v5. T
 
 ## Components
 
+`docs/` in this package has one markdown file per documented component, with its arguments, types and examples. The list is partial so far.
+
 Styled by `eva-daisyui`; colours follow `data-theme`.
 
 ```gts

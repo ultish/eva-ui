@@ -52,6 +52,9 @@ step types pnpm --dir demo-app lint:types
 step contract node packages/eva-daisyui/scripts/check-contract.mjs
 # every gap the style oracle records for the instruments has a reason in docs/COVERAGE.md, and the reverse
 step gaps node scripts/check-gaps.mjs
+# generated component docs are current and described (features/component-docs.md)
+step 'docs tests' node --test scripts/docs.test.mjs
+step docs node scripts/docs.mjs check
 
 server=
 if [ "$RUN_POPUPS" = 1 ]; then

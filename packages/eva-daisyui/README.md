@@ -34,4 +34,6 @@ The fonts come from `@fontsource` packages and your build bundles them, so nothi
 
 The import includes skins for `choices-ember`, `floating-ember`, `milkdown-ember` and `glide-data-grid-ember`. They match nothing when the addon is absent. If you use one, load its own CSS in `layer(components)`.
 
+`docs/` in this package has one markdown file per documented component. The list is partial so far.
+
 MIT. A port of EVA-UI; see `LICENSE`.

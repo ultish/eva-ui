@@ -9,8 +9,11 @@ export type GaugeSize = 'sm' | 'md' | 'lg';
 /** Where the value falls against low / high / optimum (as HTML meter reads it). */
 export type MeterLevel = 'optimum' | 'suboptimal' | 'critical';
 
+/** What `formatValue` receives beside the value. */
 export interface GaugeValueDetails {
+  /** The low end of the scale. */
   min: number;
+  /** The high end of the scale. */
   max: number;
   /** Where the value sits between min and max, 0 to 100. */
   percent: number;
@@ -18,41 +21,80 @@ export interface GaugeValueDetails {
 
 interface Signature {
   Args: {
+    /** The measured value. It is clamped to min and max for the bar. */
     value: number;
+    /**
+     * Low end of the scale.
+     * @default 0
+     */
     min?: number;
+    /**
+     * High end of the scale.
+     * @default 100
+     */
     max?: number;
+    /** Upper bound of the low region, as on HTML meter. Also marked on the track. */
     low?: number;
+    /** Lower bound of the high region, as on HTML meter. Also marked on the track. */
     high?: number;
-    /** Below `low` means low is good, above `high` means high is good. */
+    /**
+     * Where the good values are: below `low` means low is good, above `high`
+     * means high is good.
+     * @default the middle of min and max
+     */
     optimum?: number;
-    /** Text above the gauge, left. */
+    /** Text above the gauge, left. It also names the meter for screen readers. */
     label?: string;
-    /** Show the value above the gauge, right. */
+    /**
+     * Show the value above the gauge, right.
+     * @default false
+     */
     showValue?: boolean;
-    /** Replaces the default "64%"; also read to screen readers. */
+    /**
+     * Callback that formats the value: its result replaces the default text and
+     * is also read to screen readers.
+     * @default the value as a percentage, such as "64%"
+     */
     formatValue?: (
       value: number,
       details: GaugeValueDetails,
     ) => string | number;
-    /** Tick marks under the gauge: true for 10 intervals, or the count. */
+    /**
+     * Tick marks under the gauge: true for 10 intervals, or the count.
+     * @default false
+     */
     ticks?: boolean | number;
     /** Draw as this many cells instead of a continuous bar. */
     segments?: number;
-    /** Fixed colour. Omit to derive it from low / high / optimum. */
+    /**
+     * Fixed colour.
+     * @default derived from low, high and optimum
+     */
     tone?: GaugeTone;
-    /** Mark low and high on the track; on when either is given. */
+    /**
+     * Mark low and high on the track.
+     * @default true when low or high is given
+     */
     marks?: boolean;
+    /**
+     * Track thickness.
+     * @default 'md'
+     */
     size?: GaugeSize;
-    /** Draw the framed box around the gauge. */
+    /**
+     * Draw the framed box around the gauge.
+     * @default false
+     */
     box?: boolean;
   };
+  /** The `role="meter"` root: the whole gauge with its label and ticks. */
   Element: HTMLDivElement;
 }
 
 const clamp = (n: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, n));
 
-/** The HTML <meter> region algorithm. */
+/** Which region a value is in, by the HTML <meter> algorithm: what picks the tone. */
 export function meterLevel(
   value: number,
   {
@@ -61,7 +103,13 @@ export function meterLevel(
     low,
     high,
     optimum,
-  }: Pick<Signature['Args'], 'min' | 'max' | 'low' | 'high' | 'optimum'>,
+  }: {
+    min?: number;
+    max?: number;
+    low?: number;
+    high?: number;
+    optimum?: number;
+  },
 ): MeterLevel {
   const v = clamp(value, min, max);
   const lo = clamp(low ?? min, min, max);
