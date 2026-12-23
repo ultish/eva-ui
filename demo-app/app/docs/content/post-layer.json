@@ -4,10 +4,7 @@
   "package": "eva-ember-post",
   "group": "Foundations",
   "specimens": [],
-  "sources": [
-    "components/post-layer.gts",
-    "services/eva-post.ts"
-  ],
+  "sources": ["components/post-layer.gts", "services/eva-post.ts"],
   "summary": "An optional WebGPU bloom, film grain and vignette over the Modern and Mono themes.",
   "purpose": [
     "Add `<EvaPostLayer />` once if you want Eva's screen effects in Modern and Mono. No other package depends on it.",
