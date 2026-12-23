@@ -1,10 +1,12 @@
 'use strict';
 
+const basePath = require('./base-path.cjs');
+
 module.exports = function (environment) {
   const ENV = {
     modulePrefix: 'demo-app',
     environment,
-    rootURL: '/',
+    rootURL: basePath,
     locationType: 'history',
     EmberENV: {
       EXTEND_PROTOTYPES: false,

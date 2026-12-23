@@ -44,7 +44,17 @@ Make use of the many generators for code, try `pnpm ember help generate` for mor
 
 ### Deploying
 
-Specify what it takes to deploy your app.
+The demo is published at <https://ultish.github.io/eva-ui/> by GitHub Pages. `.github/workflows/pages.yml` builds and deploys it on every push to `main`, and on demand from the Actions tab. Pull requests do not deploy.
+
+Once, in the repository on GitHub: **Settings > Pages > Source: GitHub Actions**. The deployment fails until that is set.
+
+The site is served from a subpath, so the workflow runs `pnpm build:pages` with `EVA_BASE_PATH=/eva-ui/`. Unset, the base path is `/`, which is what `pnpm start`, `pnpm build` and the tests use. `build:pages` also writes `<route>.html` for each route and a `404.html`, because GitHub Pages has no rewrite rules. In app code, link to a file in `public/` with `asset()` from `app/asset.ts`, never with a leading `/`.
+
+To check the subpath build as GitHub Pages would serve it (needs Google Chrome), from the repo root:
+
+```sh
+node scripts/pages-check.mjs
+```
 
 ## Further Reading / Useful Links
 

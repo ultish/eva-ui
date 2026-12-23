@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { asset } from '../asset.ts';
 import {
   EvaTopoMap,
   geoProjection,
@@ -24,7 +25,7 @@ const patch = (lat: number, lng: number): TopoGeoSurface => ({
   lng,
   radiusKm: 5,
   zoom: 11,
-  tileUrl: '/topo/dem/{z}/{x}/{y}.png',
+  tileUrl: asset('topo/dem/{z}/{x}/{y}.png'),
 });
 const covered = (surface: TopoGeoSurface) =>
   geoTiles(surface).every((t) => BUNDLED.has(`${t.z}/${t.x}/${t.y}`));
