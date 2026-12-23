@@ -2,9 +2,7 @@
   "slug": "switch",
   "title": "Switch",
   "package": "eva-daisyui",
-  "specimens": [
-    "switch"
-  ],
+  "specimens": ["switch"],
   "sources": [],
   "summary": "Eva's Switch: daisyUI's `toggle` on a checkbox.",
   "purpose": [
