@@ -56,7 +56,7 @@ const unknown = [...names].filter((name) => !slugs.includes(name));
 if (unknown.length) usage(`no component named: ${unknown.join(', ')}`);
 if (navOnly + scrollOnly + (names.size > 0) > 1) usage('choose one of: component names, --nav, --scroll');
 if (!existsSync(join(DIST, 'index.html'))) usage(`no build in ${DIST}: run pnpm --dir demo-app build`);
-const wanted = (name) => names.size === 0 || names.has(name);
+const selected = (name) => names.size === 0 || names.has(name);
 const out = args.values.out ?? mkdtempSync(join(tmpdir(), 'eva-docs-'));
 mkdirSync(out, { recursive: true });
 
@@ -184,23 +184,23 @@ async function walk({ page, expect }) {
     );
     if (!names.size) expect(specimens.length > 0, `${gallery}: has specimens`);
     for (const [name, href] of specimens) {
-      if (wanted(name)) expect(href !== null, `${gallery}: ${name} links to a detail page`);
+      if (selected(name)) expect(href !== null, `${gallery}: ${name} links to a detail page`);
       const slug = href?.replace('/components/', '').split('?')[0];
       if (slug && !found.has(slug)) found.set(slug, [gallery, name]);
     }
   }
   await page.goto(`${base}/`, { waitUntil: 'networkidle0' });
-  if (wanted('theme')) expect((await page.$('a[href="/components/theme"]')) !== null, 'overview links the theme service page');
+  if (selected('theme')) expect((await page.$('a[href="/components/theme"]')) !== null, 'overview links the theme service page');
   found.set('theme', ['', null]);
 
   // the instrument and chart specimens: the other addons' widgets have no page
   await page.goto(`${base}/instruments`, { waitUntil: 'networkidle0' });
   for (const name of INSTRUMENTS) {
     const href = await page.$eval(`[data-component="${name}"]`, (el) => el.querySelector('a[data-doc-link]')?.getAttribute('href') ?? null);
-    if (wanted(name)) expect(href === `/components/${name}`, `instruments: ${name} links to its detail page`);
+    if (selected(name)) expect(href === `/components/${name}`, `instruments: ${name} links to its detail page`);
     found.set(name, ['instruments', name]);
   }
-  if (wanted('sync-model')) expect((await page.$('a[href="/components/sync-model"]')) !== null, 'instruments links the sync model page');
+  if (selected('sync-model')) expect((await page.$('a[href="/components/sync-model"]')) !== null, 'instruments links the sync model page');
   found.set('sync-model', ['instruments', null]);
   // no specimen: it is reached from the docs sidebar
   found.set('post-layer', ['components', null]);
@@ -473,7 +473,7 @@ async function served({ expect }) {
   };
   const index = await get('/llms.txt');
   expect(index !== null, '/llms.txt is served');
-  for (const slug of [...found.keys()].filter(wanted)) {
+  for (const slug of [...found.keys()].filter(selected)) {
     const md = await get(`/docs/${slug}.md`);
     expect(Boolean(index?.includes(`(docs/${slug}.md)`)) && Boolean(md?.startsWith('# ')), `${slug}: llms.txt links docs/${slug}.md and it is served`);
   }
