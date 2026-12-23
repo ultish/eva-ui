@@ -621,4 +621,6 @@ if (failures.length) {
   console.error(`component-docs: ${failures.length} failure(s)`);
   process.exit(1);
 }
-console.log('component-docs: ok');
+// not waiting for the event loop: a helper Chrome leaves behind can hold the
+// browser's stderr pipe open for minutes
+process.stdout.write('component-docs: ok\n', () => process.exit(0));
