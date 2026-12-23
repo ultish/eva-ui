@@ -27,7 +27,7 @@ The drive takes about ten to fifteen minutes. Needs Google Chrome (or `CHROME_PA
 
 ## Sidebar and picker navigation
 
-The whole drive runs these first. To run them alone, after `pnpm --dir demo-app build`:
+The whole drive runs these first. To run them alone, with the drive's other checks that need no walk through every page (among them the sidebar keeping its scroll position and Back returning to the page's), after `pnpm --dir demo-app build`:
 
 ```sh
 node scripts/component-docs.mjs --nav --out "${YAGURA_EVIDENCE:-$(mktemp -d)}"

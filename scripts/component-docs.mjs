@@ -267,6 +267,8 @@ try {
     expect(shownCount === examples.length, `${slug}: every example's source is reached and copied by keyboard (${shownCount}/${examples.length})`);
   }
 
+  }
+
   // Following a link from part way down a page starts at the title of the next
   // one, and Back returns to where the reader was.
   const settle = () => new Promise((resolve) => setTimeout(resolve, 500));
@@ -381,7 +383,6 @@ try {
     rmSync(dest, { recursive: true, force: true });
   }
 
-  }
   expect(external.length === 0, `no request left the server (${external.join(' ')})`);
   expect(errors.length === 0, `no page errors (${errors.join('; ')})`);
 } finally {
