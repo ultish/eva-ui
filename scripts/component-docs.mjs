@@ -141,7 +141,7 @@ try {
     for (const [slug, [gallery]] of Object.entries(PAGES)) {
       await page.goto(`${base}/${gallery}`, { waitUntil: 'networkidle0' });
       // the button and meter specimens are near the top; leave room to scroll
-      await page.addStyleTag({ content: 'main { padding-top: 800px }' });
+      await page.addStyleTag({ content: '[data-component]:first-of-type { padding-top: 800px }' });
       const label = `${slug} ${width} from the gallery`;
       await back(await follow(`[data-component="${slug}"] a[data-doc-link]`, slug, label), label);
     }
