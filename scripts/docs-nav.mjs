@@ -46,6 +46,9 @@ const browser = await puppeteer.launch({
   headless: true,
 });
 
+// the theme of the address is carried on every link
+const to = (path) => `:is([href="${path}"], [href^="${path}?"])`;
+
 async function open(page, path, theme, ready) {
   await page.mouse.move(0, 0);
   await page.goto(`${base}${path}?theme=${theme}`, { waitUntil: 'load' });
@@ -139,19 +142,19 @@ try {
       // following an entry moves the mark
       await open(page, '/components', theme, '[data-docs-nav]');
       for (const [text, href] of [ENTRIES[1], ENTRIES[2], ENTRIES[0]]) {
-        const link = await page.$(`${NAV} a[href="${href}"]`);
+        const link = await page.$(`${NAV} a${to(href)}`);
         if (!link) {
           expect(false, `${at}: no entry to follow to ${text}`);
           continue;
         }
         await link.click();
-        const moved = await page.waitForSelector(`${NAV} a[href="${href}"][aria-current="page"]`, { timeout: 5000 }).catch(() => null);
+        const moved = await page.waitForSelector(`${NAV} a${to(href)}[aria-current="page"]`, { timeout: 5000 }).catch(() => null);
         expect(Boolean(moved) && (await entries(page)).marked === 1, `${at}: following ${text} marks it alone`);
       }
 
       await open(page, '/components', theme, '[data-docs-landing]');
-      const start = await button(page, '[data-docs-landing] a.btn-primary[href="/components/getting-started"]');
-      const names = await button(page, '[data-docs-landing] a.btn[href="/components/class-names"]');
+      const start = await button(page, `[data-docs-landing] a.btn-primary${to('/components/getting-started')}`);
+      const names = await button(page, `[data-docs-landing] a.btn${to('/components/class-names')}`);
       expect(Boolean(start) && start.bottom <= 900, `${at}: the landing page opens with a Getting started button on screen`);
       expect(Boolean(start && names) && names.fill !== start.fill, `${at}: Eva class names is a secondary button there`);
       await page.screenshot({ path: join(out, `docs-${theme}-${width}.png`) });
@@ -160,8 +163,8 @@ try {
       await page.screenshot({ path: join(out, `getting-started-${theme}-${width}.png`) });
 
       await open(page, '/', theme, 'nav[aria-label="Component groups"]');
-      const go = await button(page, 'main a.btn-primary[href="/components/getting-started"]');
-      const index = await button(page, 'main a.btn[href="/components"]');
+      const go = await button(page, `main a.btn-primary${to('/components/getting-started')}`);
+      const index = await button(page, `main a.btn${to('/components')}`);
       expect(Boolean(go && index) && go.fill !== index.fill && go.bottom <= 900, `${at}: Overview has a primary Getting started and a secondary component index button`);
       await page.screenshot({ path: join(out, `overview-${theme}-${width}.png`) });
       expect((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, `${at}: Overview has no sideways overflow`);

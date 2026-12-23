@@ -5,13 +5,20 @@ import DocsIndex from '../../components/docs-index.gts';
 <template>
   {{pageTitle "Docs"}}
   <div class="max-w-prose space-y-4" data-docs-landing>
+    <section class="card card-border">
+      <div class="card-body">
+        <h2 class="card-title">New here? Start here</h2>
+        <p>Install the packages, load the theme and render a first component.</p>
+        <div class="card-actions">
+          <LinkTo @route="docs.getting-started" class="btn btn-primary">Getting
+            started</LinkTo>
+          <LinkTo @route="docs.class-names" class="btn">Eva class names</LinkTo>
+        </div>
+      </div>
+    </section>
     <h2 class="text-xl font-bold uppercase tracking-widest">Component index</h2>
     <p>Search by name, such as “meter” or “EvaMeter”; Enter opens the first
-      match, Escape clears. New to the packages? Read
-      <LinkTo @route="docs.getting-started" class="link link-primary">Getting
-        started</LinkTo>. Using a standard daisyUI theme? See
-      <LinkTo @route="docs.class-names" class="link link-primary">Eva class
-        names</LinkTo>.</p>
+      match, Escape clears.</p>
     <p>Each page starts with a live preview and its code, then setup, API,
       keyboard and theme notes.
       <LinkTo
