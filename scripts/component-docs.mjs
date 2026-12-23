@@ -46,6 +46,8 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
+  // Back from another document must load the page again, not wake a kept one
+  args: ['--disable-features=BackForwardCache'],
 });
 
 /**
@@ -304,6 +306,81 @@ try {
     await page.goto(`${base}/components/button`, { waitUntil: 'networkidle0' });
     const label = `related link ${width}`;
     await back(await follow('[data-doc-section="related"] a[href^="/components/toast"]', 'toast', label), label);
+  }
+
+  // a reload, and Back from another document, return to where the reader was,
+  // although the page renders only once its data has arrived
+  await page.setViewport({ width: 1440, height: 700 });
+  for (const path of ['/components/button', '/components/meter', '/components']) {
+    await page.goto(`${base}${path}`, { waitUntil: 'networkidle0' });
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await settle();
+    const from = await page.evaluate(() => window.scrollY);
+    const returned = async (how) => {
+      await settle();
+      const now = await page.evaluate(() => window.scrollY);
+      expect(from > 0 && Math.abs(now - from) <= 2, `${path}: ${how} returns to scrollY ${from} (at ${now})`);
+    };
+    await page.reload({ waitUntil: 'networkidle0' });
+    await returned('a reload');
+    await page.goto(`${base}/llms.txt`);
+    await page.goBack({ waitUntil: 'networkidle0' });
+    await returned('Back from another document');
+  }
+
+  // Back and Forward into a docs page from a reloaded gallery, when its data
+  // has to be loaded again, return to where the reader was
+  const scrollY = () => page.evaluate(() => window.scrollY);
+  const at = async (from, label) => {
+    await settle();
+    const now = await scrollY();
+    expect(from > 0 && Math.abs(now - from) <= 2, `${label} returns to scrollY ${from} (at ${now})`);
+  };
+  const scrollTo900 = async () => {
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await settle();
+    return scrollY();
+  };
+  // clicked from the script: the header is off screen, and must stay there
+  const headerLink = async (gallery) => {
+    await page.$eval(`a[href="/${gallery}"]`, (a) => a.click());
+    await page.waitForSelector('[data-component]');
+    await settle();
+  };
+  for (const width of [1440, 390]) {
+    await page.setViewport({ width, height: 700, hasTouch: width === 390 });
+    for (const [slug, gallery] of [['button', 'actions'], ['meter', 'forms']]) {
+      const specimens = PAGES[slug][0];
+      const label = `${slug} ${width}, ${gallery} reloaded`;
+      await page.goto(`${base}/components/${slug}`, { waitUntil: 'networkidle0' });
+      const from = await scrollTo900();
+      await headerLink(gallery);
+      await page.reload({ waitUntil: 'networkidle0' });
+      await page.goBack({ waitUntil: 'networkidle0' });
+      await at(from, `${label}: Back`);
+
+      // Forward: the docs page is left by Back this time
+      await page.goto(`${base}/${specimens}`, { waitUntil: 'networkidle0' });
+      await page.$eval(`[data-component="${slug}"] a[data-doc-link]`, (a) => a.click());
+      await page.waitForSelector(`[data-doc="${slug}"]`);
+      await settle();
+      const left = await scrollTo900();
+      await page.goBack();
+      await page.waitForSelector('[data-component]');
+      await page.reload({ waitUntil: 'networkidle0' });
+      await page.goForward({ waitUntil: 'networkidle0' });
+      await at(left, `${label}: Forward from ${specimens}`);
+
+      await page.goto(`${base}/${gallery}`, { waitUntil: 'networkidle0' });
+      await page.$eval('a[href="/components"]', (a) => a.click());
+      await page.waitForSelector('[data-docs-landing]');
+      const index = await scrollTo900();
+      await page.goBack();
+      await page.waitForSelector('[data-component]');
+      await page.reload({ waitUntil: 'networkidle0' });
+      await page.goForward({ waitUntil: 'networkidle0' });
+      await at(index, `${label}: Forward to the index`);
+    }
   }
 
   // the sidebar keeps its place from one component to the next

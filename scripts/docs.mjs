@@ -25,6 +25,8 @@ const rootFlag = args.indexOf('--root');
 const ROOT = resolve(rootFlag < 0 ? REPO : args[rootFlag + 1]);
 const DOCS = join(ROOT, 'demo-app/app/docs');
 const GENERATED = 'demo-app/app/docs/generated.json';
+// specimen to page slug: all a gallery page needs of the docs
+const SPECIMENS = 'demo-app/app/docs/specimens.json';
 const ADDONS = ['eva-ember', 'eva-ember-flow', 'eva-ember-topo', 'eva-ember-post'];
 
 const read = (file) => readFileSync(join(ROOT, file), 'utf8');
@@ -472,6 +474,7 @@ const llms = (pages) =>
 const pages = contents().map((content) => ({ ...content, api: packageApi(content), cutOff: [...cutOff] }));
 
 const outputs = new Map([
+  [SPECIMENS, JSON.stringify(Object.fromEntries(pages.flatMap((p) => p.specimens.map((name) => [name, p.slug]))), null, 2) + '\n'],
   [GENERATED, JSON.stringify(Object.fromEntries(pages.map((p) => [p.slug, p.api])), null, 2) + '\n'],
   ...pages.map((p) => [`packages/${p.package}/docs/${p.slug}.md`, markdown(p, pages)]),
   ['packages/eva-daisyui/docs/getting-started.md', guideMarkdown()],

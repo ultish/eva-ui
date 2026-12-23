@@ -6,7 +6,7 @@ import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
-import { DOC_GROUPS } from '../docs/pages.ts';
+import { docs } from '../docs/load.ts';
 import { focusDocTitle } from '../modifiers/doc-title.ts';
 
 const eq = (a: string, b: string | undefined) => a === b;
@@ -48,19 +48,21 @@ export default class DocsNav extends Component {
   }
 
   get currentTitle() {
-    return DOC_GROUPS.flatMap((group) => group.pages).find(
-      (page) => page.slug === this.current,
-    )?.title;
+    return docs()
+      .DOC_GROUPS.flatMap((group) => group.pages)
+      .find((page) => page.slug === this.current)?.title;
   }
 
   get groups() {
     const wanted = this.filter.trim().toLowerCase();
-    return DOC_GROUPS.map((group) => ({
-      ...group,
-      pages: group.pages.filter((page) =>
-        page.title.toLowerCase().includes(wanted),
-      ),
-    })).filter((group) => group.pages.length);
+    return docs()
+      .DOC_GROUPS.map((group) => ({
+        ...group,
+        pages: group.pages.filter((page) =>
+          page.title.toLowerCase().includes(wanted),
+        ),
+      }))
+      .filter((group) => group.pages.length);
   }
 
   get count() {

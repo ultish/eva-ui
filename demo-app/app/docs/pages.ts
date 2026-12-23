@@ -2,6 +2,7 @@
  * The documented components: the hand-written page (content/), the API
  * scripts/docs.mjs generates from the package sources (generated.json), and the
  * examples, each imported twice: to render it and as the text of its source.
+ * Import it through load.ts, so that only the docs area downloads it.
  */
 import type { ComponentLike } from '@glint/template';
 import { PAGES } from '../pages.ts';
@@ -89,15 +90,6 @@ const sources = import.meta.glob<string>('./examples/*.gts', {
 const BY_SLUG = new Map(
   Object.values(contents).map((content) => [content.slug, content]),
 );
-
-const BY_SPECIMEN = new Map(
-  [...BY_SLUG.values()].flatMap((content) =>
-    content.specimens.map((specimen) => [specimen, content.slug]),
-  ),
-);
-
-/** The page that covers a gallery specimen. */
-export const docFor = (specimen: string) => BY_SPECIMEN.get(specimen);
 
 // The sources of the gallery pages, and of the demos they are built from.
 const galleries = import.meta.glob<string>(
