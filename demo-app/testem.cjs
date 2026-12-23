@@ -13,6 +13,10 @@ if (typeof module !== 'undefined') {
     launch_in_ci: ['Chrome'],
     launch_in_dev: ['Chrome'],
     browser_start_timeout: 120,
+    // Seconds a page may keep its main thread busy before testem drops it
+    // (socket.io's pingTimeout; testem's default is 5). A dropped page never
+    // logs back in, so a longer browser_disconnect_timeout would not help.
+    socket_heartbeat_timeout: 120,
     browser_args: {
       Chrome: {
         ci: [
