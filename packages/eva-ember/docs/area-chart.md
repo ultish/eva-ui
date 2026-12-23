@@ -157,7 +157,7 @@ type ChartDatum = Record<string, number | string>;
 
 #### `ChartRange`
 
-A button that narrows the chart to the newest rows.
+A button that narrows the chart to the newest rows: `@ranges` of `EvaAreaChart` and `EvaBarChart`. `EvaLineChart` takes none.
 
 - `label` (`string`, required): Text on the button.
 - `points` (`number`, required): How many rows from the end to keep.

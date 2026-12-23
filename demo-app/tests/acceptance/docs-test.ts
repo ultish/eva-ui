@@ -90,7 +90,7 @@ module('Acceptance | component docs', function (hooks) {
     await visit('/');
     await click('nav[aria-label="Component groups"] a[href="/components"]');
     assert.strictEqual(currentURL(), '/components');
-    assert.dom('[data-docs-landing]').includesText('Pick a component');
+    assert.dom('[data-docs-landing]').includesText('Component index');
     assert.dom('[data-docs-nav] a[href="/components/button"]').exists();
   });
 
@@ -133,7 +133,7 @@ module('Acceptance | component docs', function (hooks) {
     assert.true(group('Actions').includes('toggle-group'));
     assert.true(group('Instruments').includes('meter'));
     assert.true(group('Data').includes('data-grid'));
-    assert.deepEqual(group('Foundations'), ['theme']);
+    assert.deepEqual(group('Foundations'), ['post-layer', 'theme']);
   });
 
   test('the filter narrows the sidebar by name, Enter opens the first match, and both stay put', async function (assert) {

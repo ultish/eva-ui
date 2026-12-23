@@ -180,7 +180,7 @@ type ChartDatum = Record<string, number | string>;
 
 #### `ChartRange`
 
-A button that narrows the chart to the newest rows.
+A button that narrows the chart to the newest rows: `@ranges` of `EvaAreaChart` and `EvaBarChart`. `EvaLineChart` takes none.
 
 - `label` (`string`, required): Text on the button.
 - `points` (`number`, required): How many rows from the end to keep.
@@ -223,6 +223,7 @@ type ChartTone = 'amber' | 'red' | 'blue' | 'mint' | 'grey';
 - Original: capsule stacks and a mint floor ruler; columns in `@highlight` stand out.
 - Modern: solid columns that grow from the floor.
 - Mono: greys, with alert in white.
+- Original draws no x labels: `@xKey` and `@formatX` show under Modern and Mono only. This is as Eva does it, not a fault in your data.
 
 ## Related
 

@@ -32,6 +32,8 @@ sh -c 'pnpm install --offline --frozen-lockfile && node scripts/fresh-app.mjs'
 
 Under yagura: `yagura evidence run --page packages --timeout 900 -- sh -c '…'`. It packs the packages, makes a new Ember app outside the workspace, follows `demo-app/app/docs/getting-started.json`, then builds, type-checks and renders it. Expect a JSON line with `"meter":true`, an Eva `token` and loaded `fonts`, `external requests: 0`, then `fresh-app: ok`. Needs the npm registry and Chrome.
 
+Add `--screen fixtures/agent-screen` for the screen an agent built from the generated markdown alone: the form is filled and submitted, and the run expects a meter, chart paths and a toast holding the typed name.
+
 ## Not checked by the script
 
 Read each README once: what the package is for, and that the CSS and setup it names are what the package needs.

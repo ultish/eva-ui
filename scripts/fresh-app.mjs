@@ -1,9 +1,11 @@
 // Follows getting started (demo-app/app/docs/getting-started.json) in a new
 // Ember app outside the workspace, with locally packed packages, then builds it,
 // type-checks it and renders it. Needs the npm registry and Google Chrome.
-//   node scripts/fresh-app.mjs [--keep <empty dir>]
+//   node scripts/fresh-app.mjs [--keep <empty dir>] [--screen <dir>]
+// --screen copies that directory's files over the app and drives the screen in
+// it: fixtures/agent-screen was written by an agent given only the markdown.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
@@ -12,6 +14,8 @@ import puppeteer from 'puppeteer-core';
 const PACKAGES = ['eva-daisyui', 'eva-ember', 'eva-ember-topo', 'eva-ember-flow', 'eva-ember-post'];
 const flag = process.argv.indexOf('--keep');
 const work = flag > 0 ? resolve(process.argv[flag + 1]) : mkdtempSync(join(tmpdir(), 'eva-fresh-'));
+const screenFlag = process.argv.indexOf('--screen');
+const screen = screenFlag > 0 ? process.argv[screenFlag + 1] : null;
 const run = (command, args, cwd) => {
   console.log(`$ ${command} ${args.join(' ')}`);
   execFileSync(command, args, { cwd, stdio: 'inherit' });
@@ -35,6 +39,7 @@ edit('index.html', (text) =>
   text.replace(/\s*<link[^>]*virtual\/app\.css">/, '').replace('<html>', '<html data-theme="eva-original">'),
 );
 
+if (screen) cpSync(screen, app, { recursive: true });
 run('pnpm', ['build'], app);
 run('pnpm', ['lint:types'], app);
 
@@ -68,13 +73,31 @@ try {
       button: style('.btn-primary')?.fontFamily,
     };
   });
-  await page.screenshot({ path: join(process.env.YAGURA_EVIDENCE ?? work, 'fresh-app.png') });
+  if (screen) {
+    await page.type('#pilot', 'IKARI');
+    await page.click('button[type="submit"]');
+    await page.waitForFunction(() => document.querySelector('[aria-live="polite"]')?.textContent.includes('IKARI'), { timeout: 5000 });
+    state = {
+      meter: true,
+      ...(await page.evaluate(() => ({
+        primary: getComputedStyle(document.querySelector('button[type="submit"]')).backgroundColor,
+        token: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
+        fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family),
+        form: document.querySelector('form .input, form input#pilot') !== null,
+        meterShown: document.querySelector('[role="meter"], meter') !== null,
+        chart: document.querySelectorAll('svg path, svg polyline').length,
+        toast: document.querySelector('[aria-live="polite"]').textContent.replace(/\s+/g, ' ').trim(),
+      }))),
+    };
+  }
+  await page.screenshot({ path: join(process.env.YAGURA_EVIDENCE ?? work, screen ? 'agent-screen.png' : 'fresh-app.png'), fullPage: true });
 } finally {
   await browser.close();
   server.close();
 }
 console.log(JSON.stringify(state), 'external requests:', external.length);
-const ok = state.meter && state.token && state.primary !== 'rgba(0, 0, 0, 0)' && state.fonts.length > 0 && external.length === 0;
+const ok = state.meter && state.token && state.primary !== 'rgba(0, 0, 0, 0)' && state.fonts.length > 0 && external.length === 0 &&
+  (!screen || (state.form && state.meterShown && state.chart > 0 && state.toast.includes('IKARI')));
 if (flag < 0) rmSync(work, { recursive: true, force: true });
 if (!ok) process.exit(1);
 console.log(`fresh-app: ok${flag > 0 ? ` (kept in ${app})` : ''}`);

@@ -328,7 +328,7 @@
       {
         "name": "ChartRange",
         "definition": null,
-        "description": "A button that narrows the chart to the newest rows.",
+        "description": "A button that narrows the chart to the newest rows: `@ranges` of `EvaAreaChart` and `EvaBarChart`. `EvaLineChart` takes none.",
         "members": [
           {
             "name": "label",
@@ -594,7 +594,7 @@
       {
         "name": "ChartRange",
         "definition": null,
-        "description": "A button that narrows the chart to the newest rows.",
+        "description": "A button that narrows the chart to the newest rows: `@ranges` of `EvaAreaChart` and `EvaBarChart`. `EvaLineChart` takes none.",
         "members": [
           {
             "name": "label",
@@ -2431,7 +2431,7 @@
       {
         "name": "ChartRange",
         "definition": null,
-        "description": "A button that narrows the chart to the newest rows.",
+        "description": "A button that narrows the chart to the newest rows: `@ranges` of `EvaAreaChart` and `EvaBarChart`. `EvaLineChart` takes none.",
         "members": [
           {
             "name": "label",

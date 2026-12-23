@@ -114,6 +114,8 @@ Blocks: none.
 
 - `EvaField` renders a real `<label for>`.
 - The clear button is named "Clear", is a Tab stop after the input, and returns focus to the input. The theme hides it while the input is disabled or read-only.
+- The CLR button is a `button type="button"`, so inside a form it clears and does not submit.
+- `EvaField` makes the `id` itself and takes no argument for it. To choose the id, write your own `<label class="label" for="pilot">` as on the Fieldset page.
 
 ## Themes
 
