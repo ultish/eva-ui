@@ -1,8 +1,9 @@
-import { fn } from '@ember/helper';
+import { concat, fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
 import type { TOC } from '@ember/component/template-only';
 import type { DocPage, Member } from '../docs/pages.ts';
+import { asset } from '../asset.ts';
 import docTitle from '../modifiers/doc-title.ts';
 import DocCode from './doc-code.gts';
 import DocPreview from './doc-preview.gts';
@@ -156,8 +157,10 @@ export default <template>
           href="#purpose"
           {{on "click" (fn goTo "purpose")}}
         >How to use</a>
-        <a class="link link-primary" href="/docs/{{@page.slug}}.md">This page as
-          markdown</a>
+        <a
+          class="link link-primary"
+          href={{asset (concat "docs/" @page.slug ".md")}}
+        >This page as markdown</a>
       </p>
     </header>
 
