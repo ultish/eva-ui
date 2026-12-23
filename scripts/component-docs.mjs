@@ -1,13 +1,17 @@
 // Drives the component detail pages in the built demo. See
 // .claude/skills/verify-eva-ui/features/component-docs.md.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import puppeteer from 'puppeteer-core';
 
+// pages that have their scroll position checked; every other one is found by
+// walking the galleries
 const PAGES = { button: ['actions', 'eva-daisyui'], meter: ['instruments', 'eva-ember'], toast: ['feedback', 'eva-ember'] };
+const GALLERIES = ['actions', 'forms', 'feedback', 'data', 'navigation'];
+const CONTENT = 'demo-app/app/docs/content';
 const THEMES = ['eva-original', 'eva-modern', 'eva-mono'];
 const SECTIONS = ['purpose', 'install', 'examples', 'api', 'accessibility', 'themes', 'related'];
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.woff': 'font/woff' };
@@ -62,10 +66,29 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
-  for (const [slug, [gallery]] of Object.entries(PAGES)) {
+  // every specimen on these galleries links to a page
+  const found = new Map([['meter', ['instruments', 'meter']]]);
+  await page.setViewport({ width: 1440, height: 900 });
+  for (const gallery of GALLERIES) {
+    await page.goto(`${base}/${gallery}`, { waitUntil: 'networkidle0' });
+    const specimens = await page.$$eval('[data-component]', (els) =>
+      els.map((el) => [el.dataset.component, el.querySelector('a[data-doc-link]')?.getAttribute('href') ?? null]),
+    );
+    expect(specimens.length > 0, `${gallery}: has specimens`);
+    for (const [name, href] of specimens) {
+      expect(href !== null, `${gallery}: ${name} links to a detail page`);
+      const slug = href?.replace('/components/', '').split('?')[0];
+      if (slug && !found.has(slug)) found.set(slug, [gallery, name]);
+    }
+  }
+  await page.goto(`${base}/`, { waitUntil: 'networkidle0' });
+  expect((await page.$('a[href="/components/theme"]')) !== null, 'overview links the theme service page');
+  found.set('theme', ['', null]);
+
+  for (const [slug, [gallery, specimen]] of found) {
     await page.setViewport({ width: 1440, height: 900 });
     await page.goto(`${base}/${gallery}`, { waitUntil: 'networkidle0' });
-    const link = `[data-component="${slug}"] a[data-doc-link]`;
+    const link = specimen ? `[data-component="${specimen}"] a[data-doc-link]` : 'a[href="/components/theme"]';
     const linked = (await page.$(link)) !== null && (await tabTo(page, link));
     expect(linked, `${slug}: gallery link is reached with Tab`);
     if (linked) await page.keyboard.press('Enter');
@@ -156,7 +179,7 @@ try {
   };
   const index = await get('/llms.txt');
   expect(index !== null, '/llms.txt is served');
-  for (const slug of Object.keys(PAGES)) {
+  for (const slug of found.keys()) {
     const md = await get(`/docs/${slug}.md`);
     expect(Boolean(index?.includes(`(docs/${slug}.md)`)) && Boolean(md?.startsWith('# ')), `${slug}: llms.txt links docs/${slug}.md and it is served`);
   }
@@ -166,7 +189,7 @@ try {
     execFileSync('pnpm', ['pack', '--pack-destination', dest], { cwd: join('packages', pkg), stdio: 'pipe' });
     const tgz = execFileSync('ls', [dest]).toString().trim();
     const listed = execFileSync('tar', ['-tzf', join(dest, tgz)]).toString().split('\n').filter((f) => /^package\/docs\/.*\.md$/.test(f)).map((f) => f.slice('package/docs/'.length)).sort();
-    const own = Object.keys(PAGES).filter((s) => PAGES[s][1] === pkg).map((s) => `${s}.md`).sort();
+    const own = readdirSync(CONTENT).map((f) => JSON.parse(readFileSync(join(CONTENT, f), 'utf8'))).filter((c) => c.package === pkg).map((c) => `${c.slug}.md`).sort();
     expect(JSON.stringify(listed) === JSON.stringify(own), `pnpm pack ${pkg} lists ${own} (got ${listed})`);
     rmSync(dest, { recursive: true, force: true });
   }
