@@ -86,6 +86,9 @@ module('Acceptance | component docs', function (hooks) {
     const preview = (selector: string) => `[data-example-preview] ${selector}`;
 
     await visit('/components/choices');
+    assert
+      .dom('[data-doc-section="purpose"] a')
+      .hasAttribute('href', 'https://github.com/ultish/choices-ember#readme');
     assert.true(
       setup().includes('choices.js/public/assets/styles/choices.css'),
     );

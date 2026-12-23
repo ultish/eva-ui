@@ -13,7 +13,12 @@ const SINGLE = {
   itemSelectText: '',
   labelId: 'doc-choices-lead',
 };
-const MULTI = { shouldSort: false, itemSelectText: '' };
+// placeholderValue also names the text input
+const MULTI = {
+  shouldSort: false,
+  itemSelectText: '',
+  placeholderValue: 'Add wing unit',
+};
 
 export default class Units extends Component {
   @tracked lead = 'EVA-01';

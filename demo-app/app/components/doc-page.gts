@@ -5,9 +5,23 @@ import DocCode from './doc-code.gts';
 
 const AT = '@';
 
-/** `code` spans in the hand-written prose, which is markdown in the .md files. */
+/**
+ * `code` spans and [links](https://…) in the hand-written prose, which is
+ * markdown in the .md files.
+ */
 const spans = (text: string) =>
-  text.split('`').map((part, i) => ({ part, code: i % 2 === 1 }));
+  text.split('`').flatMap((part, i) =>
+    i % 2 === 1
+      ? [{ part, code: true, href: '' }]
+      : part.split(/(\[[^\]]+\]\([^)]+\))/).map((piece) => {
+          const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(piece);
+          return {
+            part: link?.[1] ?? piece,
+            code: false,
+            href: link?.[2] ?? '',
+          };
+        }),
+  );
 
 const Prose = <template>
   {{#each (spans @text) as |span|~}}
@@ -15,6 +29,8 @@ const Prose = <template>
       <code
         class="[font-family:var(--eva-mono)] break-words"
       >{{span.part}}</code>
+    {{~else if span.href~}}
+      <a class="link link-primary" href={{span.href}}>{{span.part}}</a>
     {{~else~}}
       {{span.part}}
     {{~/if~}}

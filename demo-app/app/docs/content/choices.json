@@ -45,7 +45,7 @@
   },
   "accessibility": [
     "Arrows move, Enter selects, Escape closes.",
-    "Give every control a name; `labelId` in `@config` does it for a single select. The multiple select's text input needs its own `aria-label`, which the addon has no argument for."
+    "Give every control a name: `labelId` in `@config` points a single select at your label, and `placeholderValue` names the multiple select's text input."
   ],
   "themes": [
     "Original: accent frame and glow, solid accent highlight.",

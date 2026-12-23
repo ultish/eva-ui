@@ -54,9 +54,9 @@
   ],
   "related": [
     {
-      "slug": "join",
-      "name": "Join",
-      "note": "The switcher's buttons."
+      "slug": "toggle-group",
+      "name": "Toggle group",
+      "note": "Pressed buttons."
     }
   ]
 }

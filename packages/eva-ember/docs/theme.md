@@ -54,11 +54,11 @@ export default class Switcher extends Component {
   @service declare theme: ThemeService;
 
   <template>
-    <div class="join" role="group" aria-label="Theme (example)">
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Theme (example)">
       {{#each THEMES as |name|}}
         <button
           type="button"
-          class="btn join-item"
+          class="btn"
           data-example-theme={{name}}
           aria-pressed={{isSame name this.theme.current}}
           {{on "click" (fn this.theme.select name)}}
@@ -126,4 +126,4 @@ type Theme = (typeof THEMES)[number];
 
 ## Related
 
-- Join: The switcher's buttons.
+- [Toggle group](toggle-group.md): Pressed buttons.

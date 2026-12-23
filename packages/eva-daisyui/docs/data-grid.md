@@ -127,8 +127,8 @@ export default class Pilots extends Component {
 
 ## Accessibility and keyboard
 
-- The grid is one Tab stop; arrows move the selected cell.
-- Canvas cells are exposed through the addon's hidden table. Name the grid with `aria-label` on `.gdg-root`.
+- The grid is one Tab stop and Tab moves on from it; once a cell is selected, arrows move the selection.
+- The cells are drawn on a canvas and are not exposed to screen readers: offer the same data another way, such as a table, and give `.gdg-root` a `role="group"` and `aria-label`.
 
 ## Themes
 

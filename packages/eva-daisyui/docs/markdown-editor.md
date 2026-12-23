@@ -38,10 +38,20 @@ Set the theme on `<html>` or any container. Without it the Eva colours are not d
 ```gts
 import Component from '@glimmer/component';
 import MilkdownEditor from 'milkdown-ember/components/milkdown-editor';
+import { modifier } from 'ember-modifier';
 
 const BRIEFING = `## Sortie order
 
 Hold at the **Geofront**.`;
+
+// the editor keeps Tab for itself: hand it back, so keyboard users can leave
+const tabLeaves = modifier((element: HTMLElement) => {
+  const release = (event: KeyboardEvent) => {
+    if (event.key === 'Tab') event.stopPropagation();
+  };
+  element.addEventListener('keydown', release, true);
+  return () => element.removeEventListener('keydown', release, true);
+});
 
 export default class Briefing extends Component {
   markdown = BRIEFING;
@@ -49,7 +59,9 @@ export default class Briefing extends Component {
   save = (markdown: string) => (this.markdown = markdown);
 
   <template>
-    <MilkdownEditor @value={{BRIEFING}} @onChange={{this.save}} />
+    <div {{tabLeaves}}>
+      <MilkdownEditor @value={{BRIEFING}} @onChange={{this.save}} />
+    </div>
   </template>
 }
 ```
@@ -70,7 +82,7 @@ export default class Briefing extends Component {
 
 ## Accessibility and keyboard
 
-- The editable area is a textbox reached with Tab; the frame shows the focus ring.
+- On its own the editor keeps Tab (to indent), so a keyboard user who enters it cannot Tab out. The example's `tabLeaves` modifier gives Tab back to the browser; list items then cannot be indented with Tab. The frame shows the focus ring.
 - The addon gives it no name: add an `aria-label` to `.ProseMirror` if the page has no other cue.
 
 ## Themes

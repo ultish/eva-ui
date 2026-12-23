@@ -50,7 +50,12 @@ const SINGLE = {
   itemSelectText: '',
   labelId: 'doc-choices-lead',
 };
-const MULTI = { shouldSort: false, itemSelectText: '' };
+// placeholderValue also names the text input
+const MULTI = {
+  shouldSort: false,
+  itemSelectText: '',
+  placeholderValue: 'Add wing unit',
+};
 
 export default class Units extends Component {
   @tracked lead = 'EVA-01';
@@ -99,7 +104,7 @@ export default class Units extends Component {
 ## Accessibility and keyboard
 
 - Arrows move, Enter selects, Escape closes.
-- Give every control a name; `labelId` in `@config` does it for a single select. The multiple select's text input needs its own `aria-label`, which the addon has no argument for.
+- Give every control a name: `labelId` in `@config` points a single select at your label, and `placeholderValue` names the multiple select's text input.
 
 ## Themes
 
