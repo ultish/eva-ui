@@ -123,9 +123,8 @@ export function connectorsPreset(level: ConnectorsLevel): string[] {
 /** Timing of the autoplay loop, in ms. */
 export interface ConnectorsAutoplayOptions {
   /**
-   * False stops the loop and shows `target` as it is. Read by
-   * `connectorsAutoplayFrame` only: the `ConnectorsAutoplay` class ignores it
-   * here, so set `autoplay.running = false` on the instance.
+   * False stops the loop and shows `target` as it is. The `ConnectorsAutoplay`
+   * class takes it as the starting value of `autoplay.running`.
    * @default true
    */
   running?: boolean;

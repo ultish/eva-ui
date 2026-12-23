@@ -7,7 +7,7 @@
   "summary": "A range input with a thin track fill, drawn with the `range-fill` modifier.",
   "purpose": [
     "Use a slider to pick a number where the position matters more than the digits.",
-    "The fill needs `{{rangeFill}}`: without it the track shows no fill in WebKit and Chromium. If code changes `value` without an `input` event the fill stays where it was."
+    "The fill needs `{{rangeFill}}`: without it the track shows no fill in WebKit and Chromium. When code changes the value, pass it as in `{{rangeFill this.value}}`, with the same property bound to `value={{this.value}}`, and the fill follows."
   ],
   "install": [
     {
