@@ -17,7 +17,7 @@ export default <template>
         <LinkTo
           @route="component"
           @model={{@name}}
-          class="text-xs uppercase tracking-widest underline text-primary"
+          class="text-xs uppercase tracking-widest underline text-primary touch-manipulation [-webkit-tap-highlight-color:transparent]"
           aria-label="How to use {{@title}}"
           data-doc-link
         >How to use</LinkTo>

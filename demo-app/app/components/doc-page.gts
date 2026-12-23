@@ -84,8 +84,8 @@ export default <template>
         <code
           class="[font-family:var(--eva-mono)]"
         >{{@page.package}}</code>.</p>
-      <p><a class="underline text-primary" href="/docs/{{@page.slug}}.md">This
-          page as markdown</a></p>
+      <p><a class="link link-primary" href="/docs/{{@page.slug}}.md">This page
+          as markdown</a></p>
     </header>
 
     <section class="space-y-3" data-doc-section="purpose">
@@ -200,7 +200,7 @@ export default <template>
               <LinkTo
                 @route="component"
                 @model={{related.slug}}
-                class="underline text-primary"
+                class="link link-primary"
               >{{related.name}}</LinkTo>:
             {{else}}
               {{related.name}}:
