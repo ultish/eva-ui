@@ -76,6 +76,76 @@ module('Acceptance | component docs', function (hooks) {
     });
   }
 
+  const INSTRUMENTS = [
+    'alert-flash',
+    'emergency-hex',
+    'emergency',
+    'connectors',
+    'countdown',
+    'level-bars',
+    'stat-tile',
+    'status-plate',
+    'area-chart',
+    'bar-chart',
+    'line-chart',
+    'hex-field',
+    'waveform',
+    'phase-plot',
+    'scope',
+    'offset-strips',
+    'sync-block',
+  ];
+
+  for (const slug of INSTRUMENTS) {
+    test(`the ${slug} specimen links to a complete detail page`, async function (assert) {
+      await visit('/instruments');
+      await click(`[data-component="${slug}"] a[data-doc-link]`);
+      assert.strictEqual(currentURL(), `/components/${slug}`);
+      assert.deepEqual(
+        findAll('[data-doc-section]')
+          .filter((el) => el.textContent.trim())
+          .map((el) => el.getAttribute('data-doc-section')),
+        SECTIONS,
+      );
+      assert.true(findAll('[data-example-preview]').length > 0);
+    });
+  }
+
+  test('the gallery links the sync model page, where one model drives several instruments', async function (assert) {
+    await visit('/instruments');
+    await click('a[href="/components/sync-model"]');
+    assert.dom('[data-api="scenario"]').exists();
+    const shared = '[data-example="sync-model-shared"] [data-example-preview]';
+    for (const part of [
+      '.eu-sync-phase',
+      '.eu-sync-scope',
+      '.eu-sync-strips',
+      '.eu-sync-ro',
+      '.eu-sync-plate',
+    ]) {
+      assert.dom(`${shared} ${part}`).exists(part);
+    }
+  });
+
+  for (const [slug, mark] of [
+    ['area-chart', '.eu-ac-line'],
+    ['bar-chart', '.eu-bc-bar, .eu-bc-step'],
+    ['line-chart', '.eu-lc-line'],
+  ]) {
+    test(`the ${slug} page shows data changing over time`, async function (assert) {
+      await visit(`/components/${slug}`);
+      const live = `[data-example="${slug}-live"] [data-example-preview]`;
+      const drawn = () =>
+        findAll(`${live} :is(${mark})`)
+          .map((el) => el.getAttribute('d') ?? el.getAttribute('style'))
+          .join('|');
+      await waitUntil(() => drawn());
+      const first = drawn();
+      await waitUntil(() => drawn() !== first, { timeout: 4000 });
+      assert.notStrictEqual(drawn(), first);
+    });
+  }
+
   test('the theme service page is linked from the overview', async function (assert) {
     await visit('/');
     await click('a[href="/components/theme"]');
