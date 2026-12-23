@@ -119,7 +119,6 @@ export default class extends Component {
 import type Owner from '@ember/owner';
 import { registerDestructor } from '@ember/destroyable';
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
 import { EvaPhasePlot, SyncModel, type SyncChannel } from 'eva-ember';
 
 const channels: SyncChannel[] = [

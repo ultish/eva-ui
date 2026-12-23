@@ -94,11 +94,7 @@ Pass `autoplay.seated` as `@value`. It starts stopped here.
 import Component from '@glimmer/component';
 import { on } from '@ember/modifier';
 import { tracked } from '@glimmer/tracking';
-import {
-  ConnectorsAutoplay,
-  EvaConnectors,
-  connectorsPreset,
-} from 'eva-ember';
+import { ConnectorsAutoplay, EvaConnectors, connectorsPreset } from 'eva-ember';
 
 export default class extends Component {
   // `this` owns the timer and stops it when the component is destroyed
