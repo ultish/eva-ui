@@ -75,6 +75,7 @@ const downloads = [
   '| page | theme | Shippori chunks downloaded | KiB downloaded | faces loaded |',
   '|---|---|---|---|---|',
 ];
+let firstVisit;
 try {
   for (const name of PAGES) {
     for (const theme of THEMES) {
@@ -83,8 +84,10 @@ try {
       const page = await context.newPage();
       await page.setViewport({ width: 1440, height: 900 });
       const fetched = new Set();
+      const scripts = new Set();
       page.on('response', (response) => {
         const path = new URL(response.url()).pathname;
+        if (path.endsWith('.js')) scripts.add(path);
         if (SHIPPORI.test(path) && /\.(woff2?|ttf)$/.test(path)) fetched.add(path);
       });
       await page.goto(`${base}/${name}?theme=${theme}`, { waitUntil: 'networkidle0' });
@@ -99,6 +102,11 @@ try {
             (f) => f.family.includes('Shippori') && f.status === 'loaded',
           ).length,
       );
+      if (name === 'actions' && theme === THEMES[0])
+        firstVisit = row(
+          'JavaScript, first visit to /actions',
+          files.filter((f) => scripts.has(f.path.slice(DIST.length))),
+        );
       downloads.push(`| /${name} | ${theme} | ${fetched.size} | ${kb(bytes)} | ${faces} |`);
       await context.close();
     }
@@ -108,7 +116,15 @@ try {
   server.close();
 }
 
-const report = [...sizes, '', ...downloads];
+const report = [
+  '| group | files | raw KiB | gzip KiB |',
+  '|---|---|---|---|',
+  firstVisit,
+  '',
+  ...sizes,
+  '',
+  ...downloads,
+];
 console.log(report.join('\n'));
 
 const at = process.argv.indexOf('--check');

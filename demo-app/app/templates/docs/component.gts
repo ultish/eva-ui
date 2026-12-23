@@ -2,7 +2,9 @@ import { array } from '@ember/helper';
 import type { TOC } from '@ember/component/template-only';
 import { pageTitle } from 'ember-page-title';
 import DocPage from '../../components/doc-page.gts';
-import { findDoc } from '../../docs/pages.ts';
+import { docs } from '../../docs/load.ts';
+
+const findDoc = (slug: string) => docs().findDoc(slug);
 
 export default <template>
   {{#let (findDoc @model) as |page|}}
