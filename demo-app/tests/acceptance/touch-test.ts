@@ -58,7 +58,13 @@ module('Acceptance | touch behaviour', function (hooks) {
     test(`${theme}: every pressable control answers a touch as Eva does`, async function (assert) {
       const wrong = new Set<string>();
       const seen = { bars: 0, buttons: 0, ranges: 0, fields: 0 };
-      for (const { route } of PAGES) {
+      const routes = [
+        ...PAGES.map((page) => page.route),
+        'components/button',
+        'components/meter',
+        'components/toast',
+      ];
+      for (const route of routes) {
         await visit(`/${route}?theme=${theme}`);
         const all = [...document.querySelectorAll('#ember-testing *')].filter(
           (element) =>

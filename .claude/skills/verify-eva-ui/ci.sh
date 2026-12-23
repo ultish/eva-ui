@@ -39,7 +39,7 @@ install() {
   echo 'ok   pnpm install --frozen-lockfile'
 }
 
-CHECKS='Lint|Types|Token contract|Gap check|Demo tests'
+CHECKS='Lint|Types|Token contract|Gap check|Docs check|Demo tests'
 
 case $mode in
 pass)
@@ -91,6 +91,8 @@ TEST
   expect_fail 'Token contract' 'contract: FAILED'
   awk '/^## H\. / { h = 1 } h && !gone && /^\| [a-z]/ && !/^\| component/ { gone = 1; next } 1' docs/COVERAGE.md >"$tmp/coverage" && cp "$tmp/coverage" docs/COVERAGE.md
   expect_fail 'Gap check' 'gap with no row'
+  sed 's|/\*\* The measured value.*\*/||' packages/eva-ember/src/components/meter.gts >"$tmp/meter" && cp "$tmp/meter" packages/eva-ember/src/components/meter.gts
+  expect_fail 'Docs check' 'has no description'
   echo 'ci breaks: ok'
   ;;
 clone)

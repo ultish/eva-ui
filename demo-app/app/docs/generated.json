@@ -1,0 +1,299 @@
+{
+  "button": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "meter": {
+    "components": [
+      {
+        "name": "EvaMeter",
+        "args": [
+          {
+            "name": "value",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "The measured value. It is clamped to min and max for the bar."
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": "Low end of the scale."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": false,
+            "default": "100",
+            "description": "High end of the scale."
+          },
+          {
+            "name": "low",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Upper bound of the low region, as on HTML meter. Also marked on the track."
+          },
+          {
+            "name": "high",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Lower bound of the high region, as on HTML meter. Also marked on the track."
+          },
+          {
+            "name": "optimum",
+            "type": "number",
+            "required": false,
+            "default": "the middle of min and max",
+            "description": "Where the good values are: below `low` means low is good, above `high` means high is good."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Text above the gauge, left. It also names the meter for screen readers."
+          },
+          {
+            "name": "showValue",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Show the value above the gauge, right."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number, details: GaugeValueDetails) => string | number",
+            "required": false,
+            "default": "the value as a percentage, such as \"64%\"",
+            "description": "Callback that formats the value: its result replaces the default text and is also read to screen readers."
+          },
+          {
+            "name": "ticks",
+            "type": "boolean | number",
+            "required": false,
+            "default": "false",
+            "description": "Tick marks under the gauge: true for 10 intervals, or the count."
+          },
+          {
+            "name": "segments",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Draw as this many cells instead of a continuous bar."
+          },
+          {
+            "name": "tone",
+            "type": "GaugeTone",
+            "required": false,
+            "default": "derived from low, high and optimum",
+            "description": "Fixed colour."
+          },
+          {
+            "name": "marks",
+            "type": "boolean",
+            "required": false,
+            "default": "true when low or high is given",
+            "description": "Mark low and high on the track."
+          },
+          {
+            "name": "size",
+            "type": "GaugeSize",
+            "required": false,
+            "default": "'md'",
+            "description": "Track thickness."
+          },
+          {
+            "name": "box",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draw the framed box around the gauge."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The `role=\"meter\"` root: the whole gauge with its label and ticks."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "GaugeSize",
+        "definition": "'sm' | 'md' | 'lg'",
+        "description": "Track thickness.",
+        "members": []
+      },
+      {
+        "name": "GaugeTone",
+        "definition": "'mint' | 'amber' | 'red' | 'grey'",
+        "description": "The colour a gauge draws in. Each theme maps it (Mono to greys only).",
+        "members": []
+      },
+      {
+        "name": "GaugeValueDetails",
+        "definition": null,
+        "description": "What `formatValue` receives beside the value.",
+        "members": [
+          {
+            "name": "min",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "The low end of the scale."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "The high end of the scale."
+          },
+          {
+            "name": "percent",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "Where the value sits between min and max, 0 to 100."
+          }
+        ]
+      },
+      {
+        "name": "MeterLevel",
+        "definition": "'optimum' | 'suboptimal' | 'critical'",
+        "description": "Where the value falls against low / high / optimum (as HTML meter reads it).",
+        "members": []
+      }
+    ],
+    "functions": [
+      {
+        "name": "meterLevel",
+        "signature": "meterLevel(value: number, input: { min?: number; max?: number; low?: number; high?: number; optimum?: number; }): MeterLevel",
+        "description": "Which region a value is in, by the HTML <meter> algorithm: what picks the tone."
+      }
+    ]
+  },
+  "toast": {
+    "components": [
+      {
+        "name": "EvaToastStack",
+        "args": [],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The `.eva-toast-stack` root, an `aria-live=\"polite\"` region."
+        }
+      }
+    ],
+    "services": [
+      {
+        "name": "ToastService",
+        "key": "toast",
+        "description": "Holds the toasts that `<EvaToastStack />` shows. Three at most.",
+        "members": [
+          {
+            "name": "toasts",
+            "type": "readonly Toast[]",
+            "description": "Newest first."
+          },
+          {
+            "name": "push",
+            "type": "(input: ToastInput) => number",
+            "description": "Adds a toast on top and returns its id. A fourth toast drops the oldest."
+          },
+          {
+            "name": "dismiss",
+            "type": "(id: number) => void",
+            "description": "Removes the toast with this id; an unknown id does nothing."
+          }
+        ]
+      }
+    ],
+    "types": [
+      {
+        "name": "Toast",
+        "definition": null,
+        "description": "A toast that is on the stack.",
+        "members": [
+          {
+            "name": "id",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "The number `push` returned; pass it to `dismiss`."
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The text of the toast."
+          },
+          {
+            "name": "jp",
+            "type": "string | undefined",
+            "required": true,
+            "default": null,
+            "description": "The kanji before the message."
+          },
+          {
+            "name": "variant",
+            "type": "ToastVariant",
+            "required": true,
+            "default": null,
+            "description": "The toast's colour."
+          }
+        ]
+      },
+      {
+        "name": "ToastInput",
+        "definition": null,
+        "description": "What you pass to `push`.",
+        "members": [
+          {
+            "name": "message",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The text of the toast."
+          },
+          {
+            "name": "jp",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The kanji before the message."
+          },
+          {
+            "name": "variant",
+            "type": "ToastVariant",
+            "required": false,
+            "default": "'amber'",
+            "description": "The toast's colour."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "Dismissed after this many ms; without it the toast stays, as in Eva."
+          }
+        ]
+      },
+      {
+        "name": "ToastVariant",
+        "definition": "'amber' | 'mint' | 'emergency'",
+        "description": "The colour of a toast: amber, mint, or the alarm colour.",
+        "members": []
+      }
+    ],
+    "functions": []
+  }
+}

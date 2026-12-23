@@ -9,6 +9,7 @@ import type ToastService from '../services/toast.ts';
  * daisyUI's `toast toast-top toast-end` classes pin it to a corner.
  */
 export default class EvaToastStack extends Component<{
+  /** The `.eva-toast-stack` root, an `aria-live="polite"` region. */
   Element: HTMLDivElement;
 }> {
   @service declare toast: ToastService;

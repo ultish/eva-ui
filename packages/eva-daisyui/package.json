@@ -20,6 +20,7 @@
     "evangelion"
   ],
   "files": [
+    "docs",
     "src"
   ],
   "exports": {

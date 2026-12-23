@@ -36,6 +36,8 @@ jobs:
         run: pnpm check:contract
       - name: Gap check
         run: pnpm check:gaps
+      - name: Docs check
+        run: node --test scripts/docs.test.mjs && pnpm check:docs
       # Chrome comes with the runner image
       - name: Demo tests
         run: pnpm --dir demo-app test

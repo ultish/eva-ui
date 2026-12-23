@@ -1,0 +1,115 @@
+{
+  "slug": "button",
+  "title": "Button",
+  "package": "eva-daisyui",
+  "specimens": ["button"],
+  "sources": [],
+  "summary": "Eva's buttons as CSS classes on a native `<button>`.",
+  "purpose": [
+    "Use a button to start an action: submit, deploy, close. It is plain HTML with daisyUI's `btn` class, so there is nothing to import in a template.",
+    "To move to another page use a link. For an on/off setting that stays on, put `aria-pressed` on the button; for one choice out of several use a `join` group."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "button-variants",
+      "title": "Variants",
+      "text": "The default (Eva's secondary) is `btn` alone."
+    },
+    {
+      "file": "button-states",
+      "title": "Disabled and toggle",
+      "text": "A toggle is a button with `aria-pressed`; you keep the state."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "btn",
+        "description": "Required. Alone it is Eva's secondary (default) button."
+      },
+      { "name": "btn-secondary", "description": "The same as the default." },
+      { "name": "btn-primary", "description": "The main action." },
+      {
+        "name": "btn-nominal / btn-success",
+        "description": "A safe or nominal action."
+      },
+      { "name": "btn-info", "description": "An informational action." },
+      {
+        "name": "btn-emergency / btn-error",
+        "description": "A destructive or emergency action."
+      },
+      {
+        "name": "btn-monolith / btn-neutral",
+        "description": "The black monolith button, in the serif or wide face."
+      },
+      { "name": "btn-ghost", "description": "daisyUI's borderless button." },
+      {
+        "name": "btn-square / btn-circle",
+        "description": "A square or round button for a single glyph. Give it an `aria-label`."
+      },
+      {
+        "name": "btn-active",
+        "description": "Draws the toggled-on look without `aria-pressed`."
+      },
+      {
+        "name": "btn-disabled",
+        "description": "Draws the disabled look on an element that cannot take `disabled`."
+      }
+    ],
+    "markup": [
+      "`<button type=\"button\" class=\"btn\">Label</button>`. Use `type=\"submit\"` only to submit a form."
+    ],
+    "attributes": [
+      {
+        "name": "disabled",
+        "description": "Dims the button, keeps its colours, and stops clicks and focus."
+      },
+      {
+        "name": "aria-pressed",
+        "description": "Makes a toggle button (outside a `join`): smaller, softly framed, filled when `\"true\"`."
+      }
+    ],
+    "variables": [
+      {
+        "name": "--btn-p",
+        "description": "Inline padding. Set it on the `btn` element itself: the class declares it, so a value set on a parent is ignored."
+      },
+      {
+        "name": "--eu-accent, --eu-mint, --eu-blue, --eu-alert",
+        "description": "Theme tokens the variants read. They are set per theme; use the class, not a colour of your own."
+      }
+    ]
+  },
+  "accessibility": [
+    "A native button: Tab reaches it, Enter and Space press it.",
+    "Its text is its name. A button with only a glyph needs `aria-label`.",
+    "A toggle button announces its state from `aria-pressed`; keep the label the same in both states.",
+    "A `disabled` button is skipped by Tab. Hover and press effects are not the only sign of anything; with reduced motion the transition is off."
+  ],
+  "themes": [
+    "Original: 2px frame, caps label; primary and emergency are solid with a glow.",
+    "Modern: flat 40px buttons with no glow; secondary is a grey slab, nominal and monolith are hairline outlines, emergency is a red tint with red text.",
+    "Mono: as Modern in greys; the alarm colour is white, so say what is dangerous in the label."
+  ],
+  "related": [
+    {
+      "name": "Join",
+      "note": "`join` with `btn join-item` for a segmented control."
+    },
+    {
+      "name": "Toggle group",
+      "note": "`EvaToggleGroup` from eva-ember manages a set of toggle buttons."
+    },
+    { "slug": "toast", "name": "Toast", "note": "Confirm what an action did." }
+  ]
+}

@@ -43,6 +43,7 @@ Expect, in order, and exit status 0:
 - `pnpm --dir demo-app lint` exits 0: no line from it reports a problem, under any of its five `[lint:*]` prefixes;
 - `contract: ok (…)`;
 - `gaps: ok (…)`, from `scripts/check-gaps.mjs`;
+- `docs: ok`, after the docs check's tests and its list of components with no page yet ([component-docs.md](component-docs.md));
 - `styles: ok`;
 - `popups: ok`, after the check lines described in [popups-and-keyboard.md](popups-and-keyboard.md). prove.sh passes `--no-shots`, so there are no gallery PNGs;
 - `states: ok`, after one `ok` line for each hover and open check in each theme (prove.sh runs it whenever it runs popups);

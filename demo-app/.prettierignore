@@ -11,3 +11,8 @@
 /pnpm-lock.yaml
 ember-cli-update.json
 *.html
+
+# written by scripts/docs.mjs
+/app/docs/generated.json
+/public/docs/
+/public/llms.txt

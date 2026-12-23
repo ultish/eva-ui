@@ -1,0 +1,64 @@
+{
+  "slug": "meter",
+  "title": "Meter",
+  "package": "eva-ember",
+  "specimens": ["meter"],
+  "sources": ["components/meter.gts"],
+  "summary": "A gauge for one value in a known range, coloured by whether it is good.",
+  "purpose": [
+    "Use `<EvaMeter />` to show where a measured value sits now: battery, sync ratio, pressure. It takes HTML meter's `low`, `high` and `optimum`, and picks mint, amber or red from them.",
+    "For the progress of a task use daisyUI's `progress`. For several values side by side use `EvaLevelBars`."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import the component in a template:",
+      "code": "import { EvaMeter } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "meter-levels",
+      "title": "Levels",
+      "text": "The tone follows `@low`, `@high` and `@optimum`."
+    },
+    {
+      "file": "meter-format",
+      "title": "Cells, ticks and a formatted value",
+      "text": "`@formatValue` also sets what screen readers hear."
+    }
+  ],
+  "accessibility": [
+    "The root has `role=\"meter\"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` (the formatted value).",
+    "`@label` names it. Without a label it is named \"Meter\", so pass `aria-label` to say what it measures.",
+    "It is read-only and not focusable.",
+    "Colour is not announced: if red means trouble, say so in the label or the formatted value.",
+    "The default text is the value followed by a percent sign, whatever `@max` is. Pass `@formatValue` when the scale is not 0 to 100."
+  ],
+  "themes": [
+    "Original: a bordered track filled by tone.",
+    "Modern: a thinner hatched track; mint draws as yellow and amber as a yellow and red mix.",
+    "Mono: greys only, with red drawn white. Do not rely on tone to tell states apart."
+  ],
+  "related": [
+    {
+      "name": "Level bars",
+      "note": "`EvaLevelBars`: several columns with a safety line."
+    },
+    {
+      "name": "Stat tile",
+      "note": "`EvaStatTile`: a number without a range."
+    },
+    {
+      "name": "Progress",
+      "note": "daisyUI `progress` for how far a task has got."
+    }
+  ]
+}
