@@ -101,7 +101,7 @@ class SharedModel extends Component {
       <LinkTo
         @route="component"
         @model="sync-model"
-        class="text-xs uppercase tracking-widest underline text-primary"
+        class="text-xs uppercase tracking-widest underline text-primary touch-manipulation [-webkit-tap-highlight-color:transparent]"
       >How to share a sync model</LinkTo>
     </div>
   </template>
