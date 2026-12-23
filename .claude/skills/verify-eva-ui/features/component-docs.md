@@ -90,6 +90,29 @@ test "$fault" = 1 && test "$thrown" = 1 && test "$left" = 0 &&
 
 Expect the last command to exit 0, after `fault exit 1, throw exit 1, processes left 0`. The Chrome profiles are made under `TMPDIR`, so a Chrome this run left behind would show in the count.
 
+## A passing run exits at once
+
+Chrome starts helpers (crash handler, updater) that can outlive it and keep the script's end of the browser's stderr open. The script must not wait for them. Here a `sleep` that each Chrome leaves behind, holding that pipe, stands in for them. After `pnpm --dir demo-app build`:
+
+```sh
+T=$(mktemp -d)
+cat >"$T/chrome" <<EOF
+#!/bin/sh
+perl -MPOSIX -e 'fork and exit; POSIX::setsid(); exec "sh", "-c", q(echo \$\$ >>$T/holders; exec sleep 120)'
+exec "${CHROME_PATH:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}" "\$@"
+EOF
+chmod +x "$T/chrome"
+{ CHROME_PATH="$T/chrome" node scripts/component-docs.mjs kbd --out "$T/shots"; echo $? >"$T/code"; } 2>&1 | cat >"$T/log" &
+until grep -q '^component-docs: ' "$T/log" 2>/dev/null || test -f "$T/code"; do sleep 1; done
+sleep 10
+exited=$(cat "$T/code" 2>/dev/null || echo 'still running')
+echo "10s after the last line: $exited; $(grep -c . "$T/holders") pipe holder(s); $(tail -1 "$T/log")"
+kill $(cat "$T/holders") 2>/dev/null; wait
+test "$exited" = 0 && test -s "$T/holders" && test "$(tail -1 "$T/log")" = 'component-docs: ok'
+```
+
+Expect the last command to exit 0, after a line starting `10s after the last line: 0;` and ending `component-docs: ok`.
+
 ## Sidebar and picker navigation
 
 The whole drive runs these too. To run them alone, with the drive's other checks that need no walk through every page (among them the sidebar keeping its scroll position and Back returning to the page's), after `pnpm --dir demo-app build`:
