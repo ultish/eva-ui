@@ -39,16 +39,15 @@ node scripts/component-docs.mjs --dist <dir>   # check another copy of the build
 
 A name is a page's slug. An unknown one, two modes at once, or an unknown flag exits 2 and lists the names. Use names or `--scroll` for a quick answer; only the run with none of them is the whole check.
 
-Measured on a 12-core Mac that other agents were also using, one build, `pnpm --dir demo-app build` not counted:
+Measured on a 12-core Mac that other agents were also using, one build, `pnpm --dir demo-app build` not counted, the two full runs one straight after the other:
 
-| run | wall time | load average |
+| run | wall time | load average (1 min, before and after) |
 | --- | --- | --- |
-| starting version (5da6c68), one Chrome | more than 924 s: it stopped near the end when the disk filled | 6 rising to 23 |
-| full run, three Chromes, first | about 590 s | 40 to 80 |
-| full run, three Chromes, second | about 450 s | 28 to 40 |
+| starting version (5da6c68), one Chrome | 864 s | 16 and 14 |
+| full run, three Chromes | 337 s | 14 and 18 |
 | `button meter` | about 30 s | about 10 |
 
-The load was not the same for the two versions, and the heavier load was on the new one. Measure both again on a quiet machine before quoting a speed-up.
+The two full runs printed the same 1191 `ok` lines, measured numbers aside, and wrote the same 367 screenshot names.
 
 ## A fault fails the run
 
