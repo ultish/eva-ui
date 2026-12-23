@@ -1,0 +1,26 @@
+# Component docs
+
+Button, Meter and Toast each have a detail page at `/components/<slug>`, reached from their gallery specimen. The same content is served as markdown (`/llms.txt`, `/docs/<slug>.md`) and packed with the package that owns the component. `docs/COMPONENT-DOCS.md` says how to add a page.
+
+## Run
+
+From the repo root:
+
+```sh
+sh -c 'pnpm install --offline --frozen-lockfile &&
+node --test scripts/docs.test.mjs &&
+node scripts/docs.mjs check &&
+pnpm --dir demo-app build &&
+node scripts/component-docs.mjs --out "${YAGURA_EVIDENCE:-$(mktemp -d)}"'
+```
+
+Under yagura: `yagura evidence run --page component-docs --timeout 900 -- sh -c '…'` with the same command.
+
+## Expect
+
+- The tests pass: they show the check failing for an argument with no description and for stale generated docs.
+- `docs: ok`, after a list of public components that have no page yet. The list is a report and does not fail the check.
+- `component-docs: ok`. The script serves `demo-app/dist` on a free port, blocks every request to another host, and checks for Button, Meter and Toast: the gallery link reaches the page by keyboard; every section is there; Tab reaches each copy button and Enter copies the shown source; no horizontal page overflow at 1440 and 390 in all three themes; `/llms.txt` links a markdown file per page and each is served; `pnpm pack` of eva-daisyui and eva-ember lists that package's own markdown files.
+- Screenshots of each page, theme and width are in the output directory. Look at them.
+
+Needs Google Chrome (or `CHROME_PATH`). No network.
