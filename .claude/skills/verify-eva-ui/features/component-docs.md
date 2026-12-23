@@ -39,15 +39,17 @@ node scripts/component-docs.mjs --dist <dir>   # check another copy of the build
 
 A name is a page's slug. An unknown one, two modes at once, or an unknown flag exits 2 and lists the names. Use names or `--scroll` for a quick answer; only the run with none of them is the whole check.
 
-Measured on a 12-core Mac that other agents were also using, one build, `pnpm --dir demo-app build` not counted, the two full runs one straight after the other:
+Measured on a 12-core Mac that other agents were also using, one build, `pnpm --dir demo-app build` not counted, the runs one straight after another:
 
 | run | wall time | load average (1 min, before and after) |
 | --- | --- | --- |
 | starting version (5da6c68), one Chrome | 864 s | 16 and 14 |
 | full run, three Chromes | 337 s | 14 and 18 |
+| full run, again | 376 s | 17 and 138 |
+| full run, a third time | 347 s | 136 and 18 |
 | `button meter` | about 30 s | about 10 |
 
-The two full runs printed the same 1191 `ok` lines, measured numbers aside, and wrote the same 367 screenshot names.
+All four full runs printed the same 1191 `ok` lines, measured numbers aside, and wrote the same 367 screenshot names.
 
 ## A fault fails the run
 
