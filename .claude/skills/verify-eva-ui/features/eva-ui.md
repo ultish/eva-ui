@@ -43,7 +43,7 @@ Expect, in order, and exit status 0:
 - `pnpm --dir demo-app lint` exits 0: no line from it reports a problem, under any of its five `[lint:*]` prefixes;
 - `contract: ok (…)`;
 - `gaps: ok (…)`, from `scripts/check-gaps.mjs`;
-- `docs: ok`, after the docs check's tests and its list of components with no page yet ([component-docs.md](component-docs.md));
+- `docs: ok`, after the docs check's tests. Any `no page yet:` line is a failure ([component-docs.md](component-docs.md));
 - `styles: ok`;
 - `popups: ok`, after the check lines described in [popups-and-keyboard.md](popups-and-keyboard.md). prove.sh passes `--no-shots`, so there are no gallery PNGs;
 - `states: ok`, after one `ok` line for each hover and open check in each theme (prove.sh runs it whenever it runs popups);
@@ -57,7 +57,7 @@ The style oracle is `fixtures/style/oracle/*.json`, already in the repo. prove.s
 
 ## Scoping: run only what the change affects
 
-`prove.sh` diffs the working tree against the base (`git merge-base HEAD origin/main`) and runs only the Chrome steps the change affects. Install, the scope test, the gap check's tests (`scripts/check-gaps.test.mjs`), lint, types, the contract check and the gap check (`scripts/check-gaps.mjs`) always run. After install, and before every other step, it prints the plan: each changed file and where it was attributed (the list stops at the first file that makes everything run, which is named on the `everything runs:` line), then `RUN` or `SKIP` for demo tests, style check, popups and phone, with the reason. Each step prints its time, and the last lines list them.
+`prove.sh` diffs the working tree against the base (`git merge-base HEAD origin/main`) and runs only the Chrome steps the change affects. Install, the scope test, the gap check's tests (`scripts/check-gaps.test.mjs`), lint, types, the contract check, the gap check (`scripts/check-gaps.mjs`), the docs check's tests (`scripts/docs.test.mjs`) and the docs check (`scripts/docs.mjs check`) always run. After install, and before every other step, it prints the plan: each changed file and where it was attributed (the list stops at the first file that makes everything run, which is named on the `everything runs:` line), then `RUN` or `SKIP` for demo tests, style check, popups and phone, with the reason. Each step prints its time, and the last lines list them.
 
 ```sh
 sh .claude/skills/verify-eva-ui/prove.sh                      # what the diff affects
@@ -81,7 +81,7 @@ Run each step alone, by hand, for names:
 |---|---|---|
 | demo tests | `EVA_TEST_FILTER='/^(?:Acceptance \| popups)/i' pnpm --dir demo-app test` | a QUnit filter (module name prefix) |
 | style check | `pnpm check:styles select tooltip` | component names (`pnpm check:styles` lists them) |
-| popups | `node scripts/popups.mjs select modal` | a step (`modal tooltip dropdown select widgets`) or a component that has one (`dialog tooltip dropdown select alert-dialog popover toast choices input`) |
+| popups | `node scripts/popups.mjs select modal` | a step (`modal tooltip dropdown select widgets editor`) or a component that has one (`dialog tooltip dropdown select alert-dialog popover toast choices input markdown-editor`) |
 | phone width | `node scripts/phone.mjs forms actions` | a page (`index actions forms feedback data navigation instruments`) or a component on one |
 
 For the sync instruments, run the gallery, rendering and model tests together:
