@@ -41,7 +41,14 @@ A name is a page's slug. An unknown one, two modes at once, or an unknown flag e
 
 Measured on a 12-core Mac that other agents were also using, one build, `pnpm --dir demo-app build` not counted:
 
-TIMES
+| run | wall time | load average |
+| --- | --- | --- |
+| starting version (5da6c68), one Chrome | more than 924 s: it stopped near the end when the disk filled | 6 rising to 23 |
+| full run, three Chromes, first | about 590 s | 40 to 80 |
+| full run, three Chromes, second | about 450 s | 28 to 40 |
+| `button meter` | about 30 s | about 10 |
+
+The load was not the same for the two versions, and the heavier load was on the new one. Measure both again on a quiet machine before quoting a speed-up.
 
 ## A fault fails the run
 
