@@ -46,8 +46,12 @@ export async function startDemo() {
   // also covers an exit that skips stop(), such as a passed deadline
   process.on('exit', stop);
   // that group misses the terminal's Ctrl-C, and a signal skips 'exit'
-  for (const [signal, code] of [['SIGHUP', 129], ['SIGINT', 130], ['SIGTERM', 143]]) {
-    process.once(signal, () => process.exit(code));
+  for (const signal of ['SIGHUP', 'SIGINT', 'SIGTERM']) {
+    process.once(signal, () => {
+      stop();
+      // puppeteer's handlers close its browsers; with none, die of the signal
+      if (!process.listenerCount(signal)) process.kill(process.pid, signal);
+    });
   }
   let log = '';
   await new Promise((resolve, reject) => {
