@@ -190,7 +190,7 @@ one post
 one states
 one theme-switcher --out "$logs/shots"
 one a11y
-one class-names --out "$logs/class-names"
+one class-names --out "$logs/class-names-shots"
 wait $slow
 test ! -e "$logs/failed" && echo 'rest: ok'
 EOF
