@@ -204,5 +204,4 @@ try {
   await browser.close();
   server.close();
 }
-console.log(failed ? `class-names: ${failed} failed` : 'class-names: ok');
-process.exit(failed ? 1 : 0);
+process.stdout.write(`${failed ? `class-names: ${failed} failed` : 'class-names: ok'}\n`, () => process.exit(failed ? 1 : 0));

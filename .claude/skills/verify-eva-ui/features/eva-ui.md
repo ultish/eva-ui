@@ -175,6 +175,7 @@ sh <<'EOF'
 pnpm install --offline --frozen-lockfile >/dev/null || exit 1
 exits=.claude/skills/verify-eva-ui/exits.sh
 logs=$(mktemp -d)
+pnpm --dir demo-app build >"$logs/build" 2>&1 || { cat "$logs/build"; exit 1; }
 one() {
   name=$1; shift
   if sh $exits 0 "$name: ok" node scripts/$name.mjs "$@" >"$logs/$name" 2>&1; then r=pass; else r=FAIL; fi
@@ -189,9 +190,10 @@ one post
 one states
 one theme-switcher --out "$logs/shots"
 one a11y
+one class-names --out "$logs/class-names"
 wait $slow
 test ! -e "$logs/failed" && echo 'rest: ok'
 EOF
 ```
 
-Expect exit 0, a `pass` line for each of the seven scripts, and `rest: ok` last.
+Expect exit 0, a `pass` line for each of the eight scripts, and `rest: ok` last.
