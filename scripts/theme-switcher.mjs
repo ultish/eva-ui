@@ -127,5 +127,4 @@ try {
   demo?.stop();
   watchdog.done();
 }
-console.log(failures.length ? `theme-switcher: ${failures.length} failure(s)` : 'theme-switcher: ok');
-process.exit(failures.length ? 1 : 0);
+process.stdout.write(`${failures.length ? `theme-switcher: ${failures.length} failure(s)` : 'theme-switcher: ok'}\n`, () => process.exit(failures.length ? 1 : 0));

@@ -267,5 +267,4 @@ try {
   run.done();
 }
 console.log(out);
-console.log(failed ? 'post: FAILED' : 'post: ok');
-process.exit(failed ? 1 : 0);
+process.stdout.write(`${failed ? 'post: FAILED' : 'post: ok'}\n`, () => process.exit(failed ? 1 : 0));

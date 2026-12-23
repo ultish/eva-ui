@@ -295,5 +295,4 @@ if (failures.length) {
   console.log(`states: failed (${failures.length})`);
   process.exit(1);
 }
-console.log('states: ok');
-process.exit(0);
+process.stdout.write('states: ok\n', () => process.exit(0));

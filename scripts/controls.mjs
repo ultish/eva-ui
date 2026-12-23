@@ -161,3 +161,6 @@ for (const [theme, query] of Object.entries(THEMES)) {
   }
 }
 await browser.close();
+// not waiting for the event loop: a helper Chrome leaves behind can hold the
+// browser's stderr pipe open for minutes
+process.stdout.write('', () => process.exit(0));

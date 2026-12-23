@@ -137,4 +137,6 @@ if (failures.length) {
   console.error(`first-visit: ${failures.length} failure(s)`);
   process.exit(1);
 }
-console.log('first-visit: ok');
+// not waiting for the event loop: a helper Chrome leaves behind can hold the
+// browser's stderr pipe open for minutes
+process.stdout.write('first-visit: ok\n', () => process.exit(0));
