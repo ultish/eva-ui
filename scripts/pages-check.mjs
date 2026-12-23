@@ -81,6 +81,9 @@ const requested = new Set();
 function watch(page) {
   page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()} ${m.location().url ?? ''}`));
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  page.on('request', (r) => inflight.add(r));
+  page.on('requestfinished', (r) => inflight.delete(r));
+  page.on('requestfailed', (r) => inflight.delete(r));
   page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()} ${r.failure()?.errorText}`));
   page.on('response', (r) => {
     requested.add(new URL(r.url()).pathname);
@@ -103,14 +106,24 @@ async function scrollThrough(page) {
 
 const READY = 'nav[aria-label="Component groups"]';
 /**
- * No request for half a second. Not goto's 'networkidle0': Chrome holds that back
- * while the main thread is busy, as it always is when a Topo Map is drawn without
- * a GPU.
+ * No request in flight for half a second. Not goto's 'networkidle0': Chrome holds
+ * that back while the main thread is busy, as it always is when a Topo Map is
+ * drawn without a GPU. Not page.waitForNetworkIdle() either, which goes on
+ * counting what an earlier document left unfinished.
  */
-const idle = (page) => page.waitForNetworkIdle({ idleTime: 500, timeout: 30_000 });
+const inflight = new Set();
+async function idle() {
+  const end = Date.now() + 30_000;
+  for (let quiet = Date.now(); Date.now() - quiet < 500; ) {
+    if (inflight.size) quiet = Date.now();
+    if (Date.now() > end) throw new Error(`still loading ${[...inflight].map((r) => r.url()).slice(0, 3).join(' ')}`);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
 async function open(page, path) {
+  inflight.clear();
   const response = await page.goto(`${site}${path}`, { waitUntil: 'load', timeout: 30_000 });
-  await idle(page);
+  await idle();
   await page.waitForSelector(READY, { timeout: 5000 });
   return response;
 }
@@ -186,8 +199,9 @@ try {
     await open(page, 'components/meter?theme=eva-mono#api');
     for (const how of ['opened', 'refreshed']) {
       if (how === 'refreshed') {
+        inflight.clear();
         await page.reload({ waitUntil: 'load' });
-        await idle(page);
+        await idle();
       }
       await page.waitForSelector('[data-doc="meter"] #api');
       await settle();
@@ -209,7 +223,7 @@ try {
   try {
     await open(page, 'instruments');
     await scrollThrough(page);
-    await idle(page);
+    await idle();
   } catch (e) {
     problems.push(e.message);
   }
