@@ -871,7 +871,7 @@
       },
       {
         "name": "connectorsAutoplayFrame",
-        "signature": "connectorsAutoplayFrame(target: readonly string[], tick: number, input: ConnectorsAutoplayOptions): string[]",
+        "signature": "connectorsAutoplayFrame(target: readonly string[], tick: number, input?: ConnectorsAutoplayOptions): string[]",
         "description": "The ids seated at `tick` of the autoplay loop. Starting from `target` (the ids seated at rest), the loop severs them one by one in wall order, rests, seats them again in the same order, rests, and starts over."
       },
       {
@@ -980,8 +980,8 @@
       },
       {
         "name": "CountdownTempo",
-        "definition": "keyof typeof TEMPOS",
-        "description": "A drain lamp: how many seconds pass per second.",
+        "definition": "'stop' | 'slow' | 'normal' | 'racing' | 'danger'",
+        "description": "A drain lamp: how many seconds pass per second (0, 0.45, 1, 1.4 and 2.8).",
         "members": []
       }
     ],
@@ -1650,14 +1650,14 @@
             "type": "number",
             "required": false,
             "default": null,
-            "description": "Top of this column's scale; defaults to"
+            "description": "Top of this column's scale; defaults to `@max`."
           },
           {
             "name": "tone",
             "type": "GaugeTone",
             "required": false,
             "default": null,
-            "description": "Fixed colour; omit to turn red below the threshold."
+            "description": "Fixed colour: `mint`, `amber`, `red` or `grey`. Omit it for `mint` that turns `red` below the threshold."
           }
         ]
       }
@@ -2133,7 +2133,7 @@
             "type": "SyncScenario",
             "required": false,
             "default": "'locked'",
-            "description": "Where the channels are heading; a change starts a transition."
+            "description": "Where the channels are heading: `locked`, `drifting` or `lost`. A change starts a transition."
           },
           {
             "name": "duration",
@@ -2274,7 +2274,7 @@
       {
         "name": "OffsetStripTags",
         "definition": "Partial<Record<SyncState, { label: string; jp?: string; }>>",
-        "description": "The tag wording for each channel state; `jp` is the small second word.",
+        "description": "The tag wording for each channel state (`lock`, `drift`, `out`); `jp` is the small second word.",
         "members": []
       }
     ],
@@ -2304,7 +2304,7 @@
             "type": "SyncScenario",
             "required": false,
             "default": "'locked'",
-            "description": "Where the channels are heading; a change starts a transition."
+            "description": "Where the channels are heading: `locked`, `drifting` or `lost`. A change starts a transition."
           },
           {
             "name": "duration",
@@ -2466,7 +2466,7 @@
             "type": "SyncScenario",
             "required": false,
             "default": "'locked'",
-            "description": "Where the channels are heading; a change starts a transition."
+            "description": "Where the channels are heading: `locked`, `drifting` or `lost`. A change starts a transition."
           },
           {
             "name": "duration",
@@ -2852,7 +2852,7 @@
             "type": "SyncScenario",
             "required": false,
             "default": "'locked'",
-            "description": "Where the channels are heading; a change starts a transition."
+            "description": "Where the channels are heading: `locked`, `drifting` or `lost`. A change starts a transition."
           },
           {
             "name": "duration",
@@ -3151,7 +3151,7 @@
             "type": "SyncScenario",
             "required": false,
             "default": "'locked'",
-            "description": "Where the channels are heading; a change starts a transition."
+            "description": "Where the channels are heading: `locked`, `drifting` or `lost`. A change starts a transition."
           },
           {
             "name": "duration",
@@ -3311,7 +3311,7 @@
             "type": "SyncScenario",
             "required": false,
             "default": "'locked'",
-            "description": "Where the channels are heading; a change starts a transition."
+            "description": "Where the channels are heading: `locked`, `drifting` or `lost`. A change starts a transition."
           },
           {
             "name": "duration",

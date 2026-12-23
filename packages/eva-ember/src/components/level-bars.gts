@@ -10,9 +10,12 @@ export interface LevelBarsColumn {
   label?: string;
   /** The level, in the units of `max`. */
   value: number;
-  /** Top of this column's scale; defaults to @max. */
+  /** Top of this column's scale; defaults to `@max`. */
   max?: number;
-  /** Fixed colour; omit to turn red below the threshold. */
+  /**
+   * Fixed colour: `mint`, `amber`, `red` or `grey`. Omit it for `mint` that
+   * turns `red` below the threshold.
+   */
   tone?: GaugeTone;
 }
 

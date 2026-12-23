@@ -85,7 +85,8 @@ export interface SyncReading {
 /** How a model behaves. Angles are in degrees. */
 export interface SyncModelOptions {
   /**
-   * Where the channels are heading; a change starts a transition.
+   * Where the channels are heading: `locked`, `drifting` or `lost`. A change
+   * starts a transition.
    * @default 'locked'
    */
   scenario?: SyncScenario;

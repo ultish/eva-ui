@@ -86,10 +86,23 @@ function indexExports(pkg) {
 
 /** A parameter as a caller sees it: a destructured one has no name of its own. */
 const parameter = (p) =>
-  ts.isIdentifier(p.name) ? p.getText() : `input: ${p.type.getText()}`;
+  ts.isIdentifier(p.name)
+    ? p.getText()
+    : `input${p.initializer || p.questionToken ? '?' : ''}: ${p.type.getText()}`;
 
-const describe = (checker, symbol) =>
-  oneLine(ts.displayPartsToString(symbol.getDocumentationComment(checker)));
+/** Descriptions TypeScript ended early, at a bare `@name` it read as a JSDoc tag. */
+const cutOff = new Set();
+
+const describe = (checker, symbol) => {
+  for (const { name } of symbol.getJsDocTags(checker)) {
+    if (name === 'default') continue;
+    const owner = symbol.declarations[0].parent;
+    const type = ts.isInterfaceDeclaration(owner) || ts.isClassDeclaration(owner) ? owner.name.text : null;
+    const label = type && type !== 'Signature' ? `${type}.${symbol.getName()}` : symbol.getName();
+    cutOff.add(`the description of ${label} is cut off at "@${name}" (write it in backticks)`);
+  }
+  return oneLine(ts.displayPartsToString(symbol.getDocumentationComment(checker)));
+};
 
 const tag = (checker, symbol, name) => {
   const found = symbol.getJsDocTags(checker).find((t) => t.name === name);
@@ -167,6 +180,7 @@ function serviceApi(checker, name, declaration) {
 }
 
 function packageApi(content) {
+  cutOff.clear();
   const api = { components: [], services: [], types: [], functions: [] };
   if (!content.sources.length) return api;
   const src = join(ROOT, 'packages', content.package, 'src');
@@ -379,7 +393,7 @@ const llms = (pages) =>
 
 // ---- commands ---------------------------------------------------------------
 
-const pages = contents().map((content) => ({ ...content, api: packageApi(content) }));
+const pages = contents().map((content) => ({ ...content, api: packageApi(content), cutOff: [...cutOff] }));
 
 const outputs = new Map([
   [GENERATED, JSON.stringify(Object.fromEntries(pages.map((p) => [p.slug, p.api])), null, 2) + '\n'],
@@ -413,7 +427,7 @@ if (command === 'write') {
   console.log(`docs: built llms.txt and ${pages.length} markdown files`);
 } else if (command === 'check') {
   for (const item of withoutPage(pages)) console.log(`no page yet: ${item}`);
-  const problems = pages.flatMap((p) => undescribed(p.slug, p.api));
+  const problems = pages.flatMap((p) => [...undescribed(p.slug, p.api), ...p.cutOff.map((what) => `${p.slug}: ${what}`)]);
   for (const [file, text] of outputs) {
     if (!existsSync(join(ROOT, file)) || read(file) !== text)
       problems.push(`stale: ${file} (run pnpm docs:write)`);

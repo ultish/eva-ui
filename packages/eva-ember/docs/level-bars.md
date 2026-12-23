@@ -106,8 +106,8 @@ One column of `EvaLevelBars`.
 - `key` (`string`, required): Unique key, and the name when there is no label.
 - `label` (`string`, optional): Text under the column, and its accessible name.
 - `value` (`number`, required): The level, in the units of `max`.
-- `max` (`number`, optional): Top of this column's scale; defaults to
-- `tone` (`GaugeTone`, optional): Fixed colour; omit to turn red below the threshold.
+- `max` (`number`, optional): Top of this column's scale; defaults to `@max`.
+- `tone` (`GaugeTone`, optional): Fixed colour: `mint`, `amber`, `red` or `grey`. Omit it for `mint` that turns `red` below the threshold.
 
 ## Accessibility and keyboard
 

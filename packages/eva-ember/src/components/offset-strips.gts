@@ -25,7 +25,10 @@ const SHORT_TAG: Record<SyncState, string> = {
   out: 'OUT',
 };
 
-/** The tag wording for each channel state; `jp` is the small second word. */
+/**
+ * The tag wording for each channel state (`lock`, `drift`, `out`); `jp` is the
+ * small second word.
+ */
 export type OffsetStripTags = Partial<
   Record<SyncState, { label: string; jp?: string }>
 >;

@@ -203,7 +203,7 @@ type ConnectorsLevel = "standby" | "contact" | "critical" | "berserk";
 
 - `const CONNECTORS_TOTAL: number`: How many connectors the wall has.
 
-- `connectorsAutoplayFrame(target: readonly string[], tick: number, input: ConnectorsAutoplayOptions): string[]`: The ids seated at `tick` of the autoplay loop. Starting from `target` (the ids seated at rest), the loop severs them one by one in wall order, rests, seats them again in the same order, rests, and starts over.
+- `connectorsAutoplayFrame(target: readonly string[], tick: number, input?: ConnectorsAutoplayOptions): string[]`: The ids seated at `tick` of the autoplay loop. Starting from `target` (the ids seated at rest), the loop severs them one by one in wall order, rests, seats them again in the same order, rests, and starts over.
 
 - `connectorsPreset(level: ConnectorsLevel): string[]`: Which connectors are seated at each alert level. The right-hand bank is the hostile one.
 

@@ -127,10 +127,10 @@ type CountdownPower = 'internal' | 'external';
 
 #### `CountdownTempo`
 
-A drain lamp: how many seconds pass per second.
+A drain lamp: how many seconds pass per second (0, 0.45, 1, 1.4 and 2.8).
 
 ```ts
-type CountdownTempo = keyof typeof TEMPOS;
+type CountdownTempo = 'stop' | 'slow' | 'normal' | 'racing' | 'danger';
 ```
 
 ## Accessibility and keyboard

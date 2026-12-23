@@ -88,7 +88,7 @@ export default class extends Component {
 
 - `@model` (`SyncModel`, optional): A shared model. With it, the channels and the model options are ignored.
 - `@channels` (`SyncChannel[]`, optional): The channels of the part's own model, when no `model` is given.
-- `@scenario` (`SyncScenario`, optional, default `'locked'`): Where the channels are heading; a change starts a transition.
+- `@scenario` (`SyncScenario`, optional, default `'locked'`): Where the channels are heading: `locked`, `drifting` or `lost`. A change starts a transition.
 - `@duration` (`number`, optional, default `6000`): How long a scenario change takes, ms.
 - `@offsets` (`Record<string, number>`, optional): Exact offsets by channel id, degrees. Overrides scenario and noise.
 - `@threshold` (`number`, optional, default `30`): Past it a channel is out; past half of it, drifting. Fixed when the model is made.
@@ -116,7 +116,7 @@ Blocks: none.
 
 #### `OffsetStripTags`
 
-The tag wording for each channel state; `jp` is the small second word.
+The tag wording for each channel state (`lock`, `drift`, `out`); `jp` is the small second word.
 
 ```ts
 type OffsetStripTags = Partial<Record<SyncState, { label: string; jp?: string; }>>;

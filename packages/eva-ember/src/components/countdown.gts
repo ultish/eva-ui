@@ -8,17 +8,17 @@ import EvaCountdownDigits from './countdown-digits.gts';
 /** Internal power drains the clock; external recharges it. */
 export type CountdownPower = 'internal' | 'external';
 
+/** A drain lamp: how many seconds pass per second (0, 0.45, 1, 1.4 and 2.8). */
+export type CountdownTempo = 'stop' | 'slow' | 'normal' | 'racing' | 'danger';
+
 /** Seconds drained per second of wall clock. */
-const TEMPOS = {
+const TEMPOS: Record<CountdownTempo, number> = {
   stop: 0,
   slow: 0.45,
   normal: 1,
   racing: 1.4,
   danger: 2.8,
-} as const;
-
-/** A drain lamp: how many seconds pass per second. */
-export type CountdownTempo = keyof typeof TEMPOS;
+};
 
 interface Signature {
   Args: {
