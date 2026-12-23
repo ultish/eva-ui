@@ -13,9 +13,11 @@ export default class DocsIndex extends Component {
 
   get found() {
     const wanted = this.search.trim().toLowerCase();
-    return docs().DOC_INDEX.filter((page) =>
-      page.words.some((word) => word.includes(wanted)),
-    ).sort((a, b) => a.title.localeCompare(b.title));
+    return docs()
+      .DOC_INDEX.filter((page) =>
+        page.words.some((word) => word.includes(wanted)),
+      )
+      .sort((a, b) => a.title.localeCompare(b.title));
   }
 
   type = (event: Event) =>

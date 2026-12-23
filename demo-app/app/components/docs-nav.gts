@@ -48,19 +48,21 @@ export default class DocsNav extends Component {
   }
 
   get currentTitle() {
-    return docs().DOC_GROUPS.flatMap((group) => group.pages).find(
-      (page) => page.slug === this.current,
-    )?.title;
+    return docs()
+      .DOC_GROUPS.flatMap((group) => group.pages)
+      .find((page) => page.slug === this.current)?.title;
   }
 
   get groups() {
     const wanted = this.filter.trim().toLowerCase();
-    return docs().DOC_GROUPS.map((group) => ({
-      ...group,
-      pages: group.pages.filter((page) =>
-        page.title.toLowerCase().includes(wanted),
-      ),
-    })).filter((group) => group.pages.length);
+    return docs()
+      .DOC_GROUPS.map((group) => ({
+        ...group,
+        pages: group.pages.filter((page) =>
+          page.title.toLowerCase().includes(wanted),
+        ),
+      }))
+      .filter((group) => group.pages.length);
   }
 
   get count() {
