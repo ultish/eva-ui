@@ -1,6 +1,6 @@
 # CI
 
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`: install from the lockfile, `pnpm --dir demo-app lint`, `pnpm -r lint:types` (demo-app and the four addons), `pnpm check:contract`, `pnpm check:gaps`, then `pnpm --dir demo-app test`. pnpm's version comes from `packageManager` in the root `package.json`.
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`: install from the lockfile, `pnpm --dir demo-app lint`, `pnpm -r lint:types` (demo-app and the four addons), `pnpm check:contract`, `pnpm check:gaps`, the docs check (`scripts/docs.test.mjs`, then `pnpm check:docs`), then `pnpm --dir demo-app test`. pnpm's version comes from `packageManager` in the root `package.json`.
 
 `pnpm check:styles` is not in CI: its oracles (`fixtures/style/oracle`) were measured with macOS Chrome, and font metrics on Linux may differ. Run it on a Mac after a CSS change. `popups.mjs`, `states.mjs` and `phone.mjs` are not in CI either; `prove.sh` runs them.
 
@@ -19,13 +19,13 @@ Both read the commands out of the workflow's `run:` lines and run them in a thro
 sh .claude/skills/verify-eva-ui/ci.sh pass
 ```
 
-Expect one `ok` line for the workflow's shape, then `Install`, `Lint`, `Types`, `Token contract`, `Gap check` and `Demo tests`, then `ci pass: ok` and exit 0.
+Expect one `ok` line for the workflow's shape, then `Install`, `Lint`, `Types`, `Token contract`, `Gap check`, `Docs check` and `Demo tests`, then `ci pass: ok` and exit 0.
 
 ```sh
 sh .claude/skills/verify-eva-ui/ci.sh breaks
 ```
 
-Expect, after the install line, one line per check with a non-zero exit code and the reason: `Lint` (`no-unused-vars`, an unused variable added), `Types` (`TS2322` in an addon's source), `Demo tests` (`not ok … ci-break`, a failing test, run alone through `EVA_TEST_FILTER`), `Token contract` (`contract: FAILED`, a literal colour in `themes.css`) and `Gap check` (`gap with no row`, a row removed from `docs/COVERAGE.md`). It ends `ci breaks: ok` and exits 0.
+Expect, after the install line, one line per check with a non-zero exit code and the reason: `Lint` (`no-unused-vars`, an unused variable added), `Types` (`TS2322` in an addon's source), `Demo tests` (`not ok … ci-break`, a failing test, run alone through `EVA_TEST_FILTER`), `Token contract` (`contract: FAILED`, a literal colour in `themes.css`) `Gap check` (`gap with no row`, a row removed from `docs/COVERAGE.md`) and `Docs check` (`has no description`, a Meter argument's comment removed). It ends `ci breaks: ok` and exits 0.
 
 ```sh
 sh .claude/skills/verify-eva-ui/ci.sh nogpu
