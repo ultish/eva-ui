@@ -142,7 +142,11 @@ module('Acceptance | gallery', function (hooks) {
 
   test('every gallery specimen is on a page reached from the navigation', async function (assert) {
     await visit('/');
-    assert.deepEqual(texts(`${NAV} a`), ['Overview', ...Object.keys(PAGES)]);
+    assert.deepEqual(texts(`${NAV} a`), [
+      'Overview',
+      ...Object.keys(PAGES),
+      'Docs',
+    ]);
 
     for (const [page, components] of Object.entries(PAGES)) {
       const link = findAll(`${NAV} a`).find(

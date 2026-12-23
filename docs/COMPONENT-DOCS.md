@@ -2,10 +2,26 @@
 
 Each documented component has a page at `/components/<slug>` and a markdown file, both made from the same sources. Add one like this.
 
+## Layout
+
+The docs area is under `/components`, reached from **Docs** in the main navigation. `app/templates/docs.gts` holds the sidebar (`components/docs-nav.gts`: filter, grouped list, current page marked; behind a picker button below the `lg` breakpoint) beside the page. The route is named `docs`, because Ember reserves `templates/components/`; the URL is not `/docs`, which is the folder of the markdown files.
+
+A page (`components/doc-page.gts`) has two parts:
+
+1. **Preview**: one live example at a time, tabs to switch when there are several, and Preview / Code tabs with copy.
+2. **How to use**: When to use it, Install and setup, Import, Basic usage, API, Accessibility and keyboard, Themes, Related, with "On this page" links (`/components/<slug>#api`). It holds text and code only, never a live example.
+
+Nothing in the content files is new for this layout:
+
+- **Sidebar group:** the gallery page that shows the page's specimen (`app/pages.ts`). A page no gallery shows is under Foundations.
+- **Import:** the examples' `import` statements from packages other than Ember's.
+- **Basic usage:** the source of the first example, so put the plainest one first.
+
 ## Add a page
 
 1. **Prose:** `demo-app/app/docs/content/<slug>.json`. Copy `button.json` (CSS classes), `meter.json` (component) or `toast.json` (component and service).
    - `slug` is a gallery specimen's `data-component` name. `specimens` lists the gallery specimens the page covers; each of them links to it.
+   - The sidebar groups a page by the gallery that shows its specimen. A page with no specimen names its group in `group` (`sync-model.json`), or lands under Foundations.
    - `package` is the package that owns the component and ships its markdown.
    - `sources` lists files under that package's `src/`. Every name `index.ts` exports from them is documented. A CSS-only component has `[]` and a `css` object (classes, markup, attributes, variables).
    - Backticks in prose become code.

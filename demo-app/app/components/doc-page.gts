@@ -1,47 +1,72 @@
+import { fn } from '@ember/helper';
+import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
 import type { TOC } from '@ember/component/template-only';
 import type { DocPage, Member } from '../docs/pages.ts';
 import DocCode from './doc-code.gts';
+import DocPreview from './doc-preview.gts';
+import Prose from './doc-prose.gts';
 
 const AT = '@';
 
+const SECTIONS = {
+  purpose: 'When to use it',
+  install: 'Install and setup',
+  import: 'Import',
+  usage: 'Basic usage',
+  api: 'API',
+  accessibility: 'Accessibility and keyboard',
+  themes: 'Themes',
+  related: 'Related',
+} as const;
+
+const TOC_LINKS = Object.entries(SECTIONS).map(([id, title]) => ({
+  id,
+  title,
+}));
+
+const titleOf = (id: keyof typeof SECTIONS) => SECTIONS[id];
+
 /**
- * `code` spans and [links](https://…) in the hand-written prose, which is
- * markdown in the .md files.
+ * Goes to a section and puts its address in the URL, without adding a history
+ * entry: Back leaves the page, and lands where the reader came from.
  */
-const spans = (text: string) =>
-  text.split('`').flatMap((part, i) =>
-    i % 2 === 1
-      ? [{ part, code: true, href: '' }]
-      : part.split(/(\[[^\]]+\]\([^)]+\))/).map((piece) => {
-          const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(piece);
-          return {
-            part: link?.[1] ?? piece,
-            code: false,
-            href: link?.[2] ?? '',
-          };
-        }),
-  );
+function goTo(id: string, event: Event) {
+  const { button, metaKey, ctrlKey, shiftKey } = event as MouseEvent;
+  if (button || metaKey || ctrlKey || shiftKey) return;
+  event.preventDefault();
+  const { pathname, search } = window.location;
+  history.replaceState(history.state, '', `${pathname}${search}#${id}`);
+  const section = document.getElementById(id)!;
+  section.focus({ preventScroll: true });
+  section.scrollIntoView();
+}
 
-const Prose = <template>
-  {{#each (spans @text) as |span|~}}
-    {{~#if span.code~}}
-      <code
-        class="[font-family:var(--eva-mono)] break-words"
-      >{{span.part}}</code>
-    {{~else if span.href~}}
-      <a class="link link-primary" href={{span.href}}>{{span.part}}</a>
-    {{~else~}}
-      {{span.part}}
-    {{~/if~}}
-  {{~/each}}
-</template> satisfies TOC<{ Args: { text: string } }>;
+/** One section of the how-to-use part, reachable as #id. */
+const Section = <template>
+  <section
+    id={{@id}}
+    tabindex="-1"
+    class="min-w-0 scroll-mt-4 space-y-4"
+    data-doc-section={{@id}}
+  >
+    <h4 class="text-sm uppercase tracking-widest text-base-content/60">{{titleOf
+        @id
+      }}</h4>
+    {{yield}}
+  </section>
+</template> satisfies TOC<{
+  Args: { id: keyof typeof SECTIONS };
+  Blocks: { default: [] };
+}>;
 
-const Heading = <template>
+const Part = <template>
   <h3
-    class="text-sm uppercase tracking-widest text-base-content/60"
+    class="text-lg font-bold uppercase tracking-widest text-primary"
   >{{yield}}</h3>
 </template> satisfies TOC<{ Blocks: { default: [] } }>;
+
+const first = <T,>(items: T[]) => items[0]!;
 
 const Bullets = <template>
   <ul class="list-disc space-y-1 pl-5">
@@ -49,44 +74,66 @@ const Bullets = <template>
   </ul>
 </template> satisfies TOC<{ Args: { items: string[] } }>;
 
-/** Names with their types and descriptions, stacked so they fit a phone. */
+const head = 'text-left align-top';
+const cell = 'align-top @max-2xl:block @max-2xl:!border-0 @max-2xl:!py-1';
+
+/**
+ * Names with their types and descriptions: a table where the column is wide
+ * enough, and one block per name where it is not.
+ */
 const Entries = <template>
-  <dl class="space-y-3">
-    {{#each @items as |item|}}
-      <div data-api="{{@prefix}}{{item.name}}">
-        <dt class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <code
-            class="font-bold break-words [font-family:var(--eva-mono)] text-primary"
-          >{{@prefix}}{{item.name}}</code>
-          {{#if item.type}}
-            <code
-              class="min-w-0 text-xs break-words [font-family:var(--eva-mono)]"
-            >{{item.type}}</code>
+  <div class="min-w-0 @container">
+    <table class="table w-full @max-2xl:block">
+      <thead class="border-b @max-2xl:hidden">
+        <tr>
+          <th scope="col" class={{head}}>Name</th>
+          {{#if @typed}}<th scope="col" class={{head}}>Type</th>{{/if}}
+          {{#if @flags}}<th scope="col" class={{head}}>Default</th>{{/if}}
+          <th scope="col" class={{head}}>Description</th>
+        </tr>
+      </thead>
+      <tbody class="w-full @max-2xl:block">
+        {{#each @items as |item|}}
+          <tr
+            class="align-top @max-2xl:block @max-2xl:py-1"
+            data-api="{{@prefix}}{{item.name}}"
+          >
+            <th scope="row" class="{{cell}} text-left"><code
+                class="font-bold break-words [font-family:var(--eva-mono)] text-primary"
+              >{{@prefix}}{{item.name}}</code></th>
+            {{#if @typed}}
+              <td class={{cell}}><code
+                  class="break-words [font-family:var(--eva-mono)]"
+                >{{item.type}}</code></td>
+            {{/if}}
             {{#if @flags}}
-              <span class="text-xs text-base-content/60">
+              <td class="{{cell}} text-base-content/60">
                 {{if item.required "required" "optional"}}
                 {{#if item.default}}
                   · default
                   {{item.default}}
                 {{/if}}
-              </span>
+              </td>
             {{/if}}
-          {{/if}}
-        </dt>
-        <dd><Prose @text={{item.description}} /></dd>
-      </div>
-    {{/each}}
-  </dl>
+            <td class="{{cell}} break-words"><Prose
+                @text={{item.description}}
+              /></td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
 </template> satisfies TOC<{
   Args: {
     items: (Partial<Member> & { name: string; description: string })[];
     prefix?: string;
+    typed?: boolean;
     flags?: boolean;
   };
 }>;
 
 const Name = <template>
-  <h4 class="font-bold break-words">{{yield}}</h4>
+  <h5 class="font-bold break-words">{{yield}}</h5>
 </template> satisfies TOC<{ Blocks: { default: [] } }>;
 
 export default <template>
@@ -100,147 +147,189 @@ export default <template>
         <code
           class="[font-family:var(--eva-mono)]"
         >{{@page.package}}</code>.</p>
-      <p><a class="link link-primary" href="/docs/{{@page.slug}}.md">This page
-          as markdown</a></p>
+      <p class="flex flex-wrap gap-x-4">
+        <a
+          class="link link-primary"
+          href="#purpose"
+          {{on "click" (fn goTo "purpose")}}
+        >How to use</a>
+        <a class="link link-primary" href="/docs/{{@page.slug}}.md">This page as
+          markdown</a>
+      </p>
     </header>
 
-    <section class="space-y-3" data-doc-section="purpose">
-      <Heading>When to use it</Heading>
-      {{#each @page.purpose as |text|}}<p><Prose @text={{text}} /></p>{{/each}}
+    <section class="space-y-3" data-doc-part="preview">
+      <Part>Preview</Part>
+      <DocPreview @examples={{@page.examples}} />
     </section>
 
-    <section class="space-y-3" data-doc-section="install">
-      <Heading>Install and setup</Heading>
-      {{#each @page.install as |step|}}
-        <p><Prose @text={{step.text}} /></p>
-        <DocCode @code={{step.code}} @label="setup code" />
-      {{/each}}
-    </section>
+    <div
+      class="space-y-4 border-t-2 border-base-300 pt-6"
+      data-doc-part="usage"
+    >
+      <Part>How to use</Part>
+      <div class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_12rem]">
+        <nav
+          aria-label="On this page"
+          class="text-xs uppercase tracking-widest xl:sticky xl:top-4 xl:order-last xl:self-start"
+        >
+          <ul class="flex flex-wrap gap-x-4 gap-y-2 xl:flex-col">
+            {{#each TOC_LINKS as |link|}}
+              <li><a
+                  class="link link-primary touch-manipulation [-webkit-tap-highlight-color:transparent]"
+                  href="#{{link.id}}"
+                  {{on "click" (fn goTo link.id)}}
+                >{{link.title}}</a></li>
+            {{/each}}
+          </ul>
+        </nav>
 
-    <section class="space-y-6" data-doc-section="examples">
-      <Heading>Examples</Heading>
-      {{#each @page.examples as |example|}}
-        <div class="space-y-3" data-example={{example.file}}>
-          <Name>{{example.title}}</Name>
-          <p><Prose @text={{example.text}} /></p>
-          <div class="grid gap-4 lg:grid-cols-2">
-            <div class="min-w-0" data-example-preview>
-              <example.component />
-            </div>
-            <DocCode
-              @code={{example.source}}
-              @label="source of {{example.title}}"
-            />
-          </div>
-        </div>
-      {{/each}}
-    </section>
+        <div class="min-w-0 space-y-8">
+          <Section @id="purpose">
+            {{#each @page.purpose as |text|}}<p><Prose
+                  @text={{text}}
+                /></p>{{/each}}
+          </Section>
 
-    <section class="space-y-4" data-doc-section="api">
-      <Heading>API</Heading>
-      {{#if @page.css}}
-        {{#if @page.css.classes.length}}
-          <Name>Classes</Name>
-          <Entries @items={{@page.css.classes}} />
-        {{/if}}
-        {{#if @page.css.markup.length}}
-          <Name>Required markup</Name>
-          <Bullets @items={{@page.css.markup}} />
-        {{/if}}
-        {{#if @page.css.attributes.length}}
-          <Name>Data and ARIA attributes</Name>
-          <Entries @items={{@page.css.attributes}} />
-        {{/if}}
-        {{#if @page.css.variables.length}}
-          <Name>CSS variables</Name>
-          <Entries @items={{@page.css.variables}} />
-        {{/if}}
-      {{/if}}
-      {{#each @page.api.components as |entry|}}
-        <Name>&lt;{{entry.name}}&gt; arguments</Name>
-        {{#if entry.args.length}}
-          <Entries @items={{entry.args}} @prefix={{AT}} @flags={{true}} />
-        {{else}}
-          <p>None.</p>
-        {{/if}}
-        {{#if entry.blocks.length}}
-          <Name>Blocks</Name>
-          <Entries @items={{entry.blocks}} />
-        {{else}}
-          <p>Blocks: none.</p>
-        {{/if}}
-        {{#if entry.element}}
-          <p>
-            <code class="[font-family:var(--eva-mono)]">...attributes</code>
-            goes to an
-            <code
-              class="break-words [font-family:var(--eva-mono)]"
-            >{{entry.element.type}}</code>:
-            <Prose @text={{entry.element.description}} />
-          </p>
-        {{/if}}
-      {{/each}}
-      {{#each @page.api.services as |service|}}
-        <Name>{{service.key}} service ({{service.name}})</Name>
-        <p><Prose @text={{service.description}} /></p>
-        <Entries @items={{service.members}} />
-      {{/each}}
-      {{#each @page.api.classes as |entry|}}
-        <Name>Class {{entry.name}}</Name>
-        <p><Prose @text={{entry.description}} /></p>
-        <p><code
-            class="text-xs break-words [font-family:var(--eva-mono)]"
-          >{{entry.signature}}</code></p>
-        <Entries @items={{entry.members}} />
-      {{/each}}
-      {{#each @page.api.types as |type|}}
-        <Name>Type {{type.name}}</Name>
-        <p><Prose @text={{type.description}} /></p>
-        {{#if type.definition}}
-          <p><code
-              class="text-xs break-words [font-family:var(--eva-mono)]"
-            >{{type.definition}}</code></p>
-        {{else}}
-          <Entries @items={{type.members}} @flags={{true}} />
-        {{/if}}
-      {{/each}}
-      {{#each @page.api.functions as |fn|}}
-        <Name>Helper {{fn.name}}</Name>
-        <p><code
-            class="text-xs break-words [font-family:var(--eva-mono)]"
-          >{{fn.signature}}</code></p>
-        <p><Prose @text={{fn.description}} /></p>
-      {{/each}}
-    </section>
+          <Section @id="install">
+            {{#each @page.install as |step|}}
+              <p><Prose @text={{step.text}} /></p>
+              <DocCode @code={{step.code}} @label="setup code" />
+            {{/each}}
+          </Section>
 
-    <section class="space-y-3" data-doc-section="accessibility">
-      <Heading>Accessibility and keyboard</Heading>
-      <Bullets @items={{@page.accessibility}} />
-    </section>
-
-    <section class="space-y-3" data-doc-section="themes">
-      <Heading>Themes</Heading>
-      <Bullets @items={{@page.themes}} />
-    </section>
-
-    <section class="space-y-3" data-doc-section="related">
-      <Heading>Related</Heading>
-      <ul class="list-disc space-y-1 pl-5">
-        {{#each @page.related as |related|}}
-          <li>
-            {{#if related.linked}}
-              <LinkTo
-                @route="component"
-                @model={{related.slug}}
-                class="link link-primary"
-              >{{related.name}}</LinkTo>:
+          <Section @id="import">
+            {{#if @page.imports}}
+              <DocCode @code={{@page.imports}} @label="import statements" />
             {{else}}
-              {{related.name}}:
+              <p>Nothing to import: it is plain markup, styled by the stylesheet
+                from Install and setup.</p>
             {{/if}}
-            <Prose @text={{related.note}} />
-          </li>
-        {{/each}}
-      </ul>
-    </section>
+          </Section>
+
+          <Section @id="usage">
+            {{#let (first @page.examples) as |example|}}
+              <p>The source of the “{{example.title}}” example.
+                <Prose @text={{example.text}} /></p>
+              <DocCode @code={{example.source}} @label="basic usage code" />
+            {{/let}}
+          </Section>
+
+          <Section @id="api">
+            {{#if @page.css}}
+              {{#if @page.css.classes.length}}
+                <Name>Classes</Name>
+                <Entries @items={{@page.css.classes}} />
+              {{/if}}
+              {{#if @page.css.markup.length}}
+                <Name>Required markup</Name>
+                <Bullets @items={{@page.css.markup}} />
+              {{/if}}
+              {{#if @page.css.attributes.length}}
+                <Name>Data and ARIA attributes</Name>
+                <Entries @items={{@page.css.attributes}} />
+              {{/if}}
+              {{#if @page.css.variables.length}}
+                <Name>CSS variables</Name>
+                <Entries @items={{@page.css.variables}} />
+              {{/if}}
+            {{/if}}
+            {{#each @page.api.components as |entry|}}
+              <Name>&lt;{{entry.name}}&gt; arguments</Name>
+              {{#if entry.args.length}}
+                <Entries
+                  @items={{entry.args}}
+                  @prefix={{AT}}
+                  @typed={{true}}
+                  @flags={{true}}
+                />
+              {{else}}
+                <p>None.</p>
+              {{/if}}
+              {{#if entry.blocks.length}}
+                <Name>Blocks</Name>
+                <Entries @items={{entry.blocks}} @typed={{true}} />
+              {{else}}
+                <p>Blocks: none.</p>
+              {{/if}}
+              {{#if entry.element}}
+                <p>
+                  <code
+                    class="[font-family:var(--eva-mono)]"
+                  >...attributes</code>
+                  goes to an
+                  <code
+                    class="break-words [font-family:var(--eva-mono)]"
+                  >{{entry.element.type}}</code>:
+                  <Prose @text={{entry.element.description}} />
+                </p>
+              {{/if}}
+            {{/each}}
+            {{#each @page.api.services as |service|}}
+              <Name>{{service.key}} service ({{service.name}})</Name>
+              <p><Prose @text={{service.description}} /></p>
+              <Entries @items={{service.members}} @typed={{true}} />
+            {{/each}}
+            {{#each @page.api.classes as |entry|}}
+              <Name>Class {{entry.name}}</Name>
+              <p><Prose @text={{entry.description}} /></p>
+              <p><code
+                  class="text-xs break-words [font-family:var(--eva-mono)]"
+                >{{entry.signature}}</code></p>
+              <Entries @items={{entry.members}} @typed={{true}} />
+            {{/each}}
+            {{#each @page.api.types as |type|}}
+              <Name>Type {{type.name}}</Name>
+              <p><Prose @text={{type.description}} /></p>
+              {{#if type.definition}}
+                <p><code
+                    class="text-xs break-words [font-family:var(--eva-mono)]"
+                  >{{type.definition}}</code></p>
+              {{else}}
+                <Entries
+                  @items={{type.members}}
+                  @typed={{true}}
+                  @flags={{true}}
+                />
+              {{/if}}
+            {{/each}}
+            {{#each @page.api.functions as |fn|}}
+              <Name>Helper {{fn.name}}</Name>
+              <p><code
+                  class="text-xs break-words [font-family:var(--eva-mono)]"
+                >{{fn.signature}}</code></p>
+              <p><Prose @text={{fn.description}} /></p>
+            {{/each}}
+          </Section>
+
+          <Section @id="accessibility">
+            <Bullets @items={{@page.accessibility}} />
+          </Section>
+
+          <Section @id="themes">
+            <Bullets @items={{@page.themes}} />
+          </Section>
+
+          <Section @id="related">
+            <ul class="list-disc space-y-1 pl-5">
+              {{#each @page.related as |related|}}
+                <li>
+                  {{#if related.linked}}
+                    <LinkTo
+                      @route="docs.component"
+                      @model={{related.slug}}
+                      class="link link-primary"
+                    >{{related.name}}</LinkTo>:
+                  {{else}}
+                    {{related.name}}:
+                  {{/if}}
+                  <Prose @text={{related.note}} />
+                </li>
+              {{/each}}
+            </ul>
+          </Section>
+        </div>
+      </div>
+    </div>
   </article>
 </template> satisfies TOC<{ Args: { page: DocPage } }>;

@@ -4,6 +4,7 @@
  * examples, each imported twice: to render it and as the text of its source.
  */
 import type { ComponentLike } from '@glint/template';
+import { PAGES } from '../pages.ts';
 import generated from './generated.json';
 
 export interface Named {
@@ -60,6 +61,8 @@ interface Content {
     attributes?: Named[];
     variables?: Named[];
   };
+  /** The sidebar group, for a page no gallery specimen places. */
+  group?: string;
   /** The gallery specimens this page covers. */
   specimens: string[];
   accessibility: string[];
@@ -96,17 +99,84 @@ const BY_SPECIMEN = new Map(
 /** The page that covers a gallery specimen. */
 export const docFor = (specimen: string) => BY_SPECIMEN.get(specimen);
 
+// The sources of the gallery pages, and of the demos they are built from.
+const galleries = import.meta.glob<string>(
+  ['../templates/*.gts', '../components/*-{demo,demos}.gts'],
+  { eager: true, query: '?raw', import: 'default' },
+);
+
+/** The specimens shown on a gallery page, read from its source. */
+function specimensOn(route: string): Set<string> {
+  const template = galleries[`../templates/${route}.gts`]!;
+  const demos = [
+    ...template.matchAll(/'\.\.\/components\/([\w-]+-demos?)\.gts'/g),
+  ].map((match) => galleries[`../components/${match[1]}.gts`]!);
+  return new Set(
+    [template, ...demos].flatMap((source) =>
+      [
+        ...source.matchAll(/(?:<Specimen\s+@name|data-component)="([^"]+)"/g),
+      ].map((match) => match[1]!),
+    ),
+  );
+}
+
+/**
+ * Every documented component, grouped as the galleries group them. A page no
+ * gallery shows, such as the theme service, is under Foundations.
+ */
+export const DOC_GROUPS = (() => {
+  const shown = PAGES.map((page) => ({
+    title: page.title,
+    specimens: specimensOn(page.route),
+  }));
+  const groups = new Map<string, { slug: string; title: string }[]>(
+    ['Foundations' as string, ...shown.map((g) => g.title)].map((title) => [
+      title,
+      [],
+    ]),
+  );
+  for (const { slug, title, specimens, group: named } of BY_SLUG.values()) {
+    const group =
+      named ??
+      [...specimens, slug]
+        .map((name) => shown.find((g) => g.specimens.has(name))?.title)
+        .find(Boolean);
+    groups.get(group ?? 'Foundations')!.push({ slug, title });
+  }
+  return [...groups]
+    .filter(([, pages]) => pages.length)
+    .map(([title, pages]) => ({
+      title,
+      pages: pages.sort((a, b) => a.title.localeCompare(b.title)),
+    }));
+})();
+
+/**
+ * The import statements the examples take from packages other than the
+ * framework's: what a reader's module needs to use the component.
+ */
+function importsOf(sources: string[]) {
+  const lines = sources.flatMap((source) =>
+    [...source.matchAll(/^import [^;]*?from '([^']+)';/gm)]
+      .filter((m) => !/^(\.|@ember|@glimmer|ember-)/.test(m[1]!))
+      .map((m) => m[0]),
+  );
+  return [...new Set(lines)].join('\n');
+}
+
 export function findDoc(slug: string) {
   const content = BY_SLUG.get(slug);
   if (!content) return undefined;
+  const examples = content.examples.map((example) => ({
+    ...example,
+    component: rendered[`./examples/${example.file}.gts`]!,
+    source: sources[`./examples/${example.file}.gts`]!,
+  }));
   return {
     ...content,
+    imports: importsOf(examples.map((example) => example.source)),
     api: (generated as Record<string, Api>)[slug]!,
-    examples: content.examples.map((example) => ({
-      ...example,
-      component: rendered[`./examples/${example.file}.gts`]!,
-      source: sources[`./examples/${example.file}.gts`]!,
-    })),
+    examples,
     related: content.related.map((related) => ({
       ...related,
       linked: Boolean(related.slug && BY_SLUG.has(related.slug)),

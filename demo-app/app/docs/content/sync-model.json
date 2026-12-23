@@ -2,6 +2,7 @@
   "slug": "sync-model",
   "title": "Sync model",
   "package": "eva-ember",
+  "group": "Instruments",
   "specimens": [],
   "sources": ["sync-model.ts"],
   "summary": "The simulation behind the sync instruments, and how to share one between them.",

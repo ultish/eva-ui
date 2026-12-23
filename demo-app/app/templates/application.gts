@@ -1,4 +1,5 @@
 import { LinkTo } from '@ember/routing';
+import type RouterService from '@ember/routing/router-service';
 import { pageTitle } from 'ember-page-title';
 import { EvaPostLayer } from 'eva-ember-post';
 import type { ThemeService } from 'eva-ember';
@@ -10,10 +11,18 @@ import { PAGES } from '../pages.ts';
 
 export default class Application extends Component {
   @service declare theme: ThemeService;
+  @service declare router: RouterService;
+
+  /** The docs area has a sidebar, so it is wider than the gallery. */
+  get width() {
+    return this.router.currentRouteName?.startsWith('docs')
+      ? 'max-w-7xl'
+      : 'max-w-5xl';
+  }
 
   <template>
     {{pageTitle "Eva"}}
-    <div class="mx-auto max-w-5xl space-y-8 p-6">
+    <div class="mx-auto {{this.width}} space-y-8 p-6">
       <header class="flex flex-wrap items-center justify-between gap-4">
         <h1
           class="text-2xl font-bold uppercase tracking-widest text-primary"
@@ -37,6 +46,10 @@ export default class Application extends Component {
                 @activeClass="menu-active"
               >{{page.title}}</LinkTo></li>
           {{/each}}
+          <li><LinkTo
+              @route="docs"
+              @activeClass="menu-active"
+            >Docs</LinkTo></li>
         </ul>
       </nav>
 

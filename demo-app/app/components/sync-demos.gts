@@ -99,7 +99,7 @@ class SharedModel extends Component {
       </div>
       <EvaPhasePlot @model={{this.model}} />
       <LinkTo
-        @route="component"
+        @route="docs.component"
         @model="sync-model"
         class="text-xs uppercase tracking-widest underline text-primary touch-manipulation [-webkit-tap-highlight-color:transparent]"
       >How to share a sync model</LinkTo>

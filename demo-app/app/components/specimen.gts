@@ -16,7 +16,7 @@ export default <template>
       {{#let (docFor @name) as |slug|}}
         {{#if slug}}
           <LinkTo
-            @route="component"
+            @route="docs.component"
             @model={{slug}}
             class="text-xs uppercase tracking-widest underline text-primary touch-manipulation [-webkit-tap-highlight-color:transparent]"
             aria-label="How to use {{@title}}"
