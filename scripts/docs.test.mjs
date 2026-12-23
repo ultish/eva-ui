@@ -41,8 +41,10 @@ const METER = 'packages/eva-ember/src/components/meter.gts';
 test('the committed docs pass, and public components with no page are listed', () => {
   const { status, text } = run('check', copy());
   assert.equal(status, 0, text);
-  assert.match(text, /no page yet:.*EvaCountdown\b/);
-  assert.match(text, /no page yet:.*gallery: waveform/);
+  assert.match(text, /no page yet: EvaFlow\b/);
+  assert.match(text, /no page yet: gallery: flow\n/);
+  // the instruments and charts are all documented
+  assert.doesNotMatch(text, /no page yet: (ConnectorsAutoplay|Eva(AlertFlash|Emergency|EmergencyHex|EmergencyTrigger|Countdown|CountdownDigits|LevelBars|StatTile|StatusPlate|AreaChart|BarChart|LineChart|HexField|Waveform|Scope|PhasePlot|OffsetStrips|SyncBlock|Connectors)\b)/);
   assert.doesNotMatch(text, /no page yet:.*(EvaMeter|EvaToastStack|gallery: (button|meter|toast)\b)/);
   // every specimen of these gallery pages, and every component they use
   for (const gallery of ['actions', 'forms', 'feedback', 'data', 'navigation']) {
