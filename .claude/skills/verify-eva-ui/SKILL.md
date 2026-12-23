@@ -79,7 +79,7 @@ kill "$SERVER"; rm -f "$LOG"
 
 | command | does |
 |---|---|
-| `sh .claude/skills/verify-eva-ui/prove.sh [--all \| --components a,b]` | install, scope test, gap tests, lint, types, contract, gap check always; demo tests, style check, popups, phone width for what the diff against the base affects (`--all`: everything); prints the plan, step times, `verify-eva-ui: ok`. See features/eva-ui.md |
+| `sh .claude/skills/verify-eva-ui/prove.sh [--all \| --components a,b]` | install, scope test, gap tests, lint, types, contract, gap check, docs tests, docs check always; demo tests, style check, popups, phone width for what the diff against the base affects (`--all`: everything); prints the plan, step times, `verify-eva-ui: ok`. See features/eva-ui.md |
 | `pnpm check:styles [component ...] [--update]` | reference CSS against the compiled theme. No network. See features/compare-with-live.md |
 | `pnpm screenshots <component> [--out <dir>]` | manual: demo and live screenshots, computed styles, focus, reduced motion, fonts |
 | `node scripts/popups.mjs [step\|component ...] [--out <dir>] [--no-shots]` | opens popups by mouse and keyboard and drives the Phase 2 widgets by keyboard, in all themes. `--no-shots` skips the PNGs |
