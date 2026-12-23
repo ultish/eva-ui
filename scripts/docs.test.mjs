@@ -95,6 +95,32 @@ test('a signature whose type resolves to any fails the check', () => {
   assert.match(text, /connectors: CONNECTORS_TOTAL is documented as any/);
 });
 
+test('a bare @name in a doc comment, which cuts the description off, fails the check', () => {
+  const file = 'packages/eva-ember/src/components/level-bars.gts';
+  for (const [from, to, where] of [
+    ['Text under the column, and', 'Text under the column, from @label, and', 'LevelBarsColumn.label is cut off at "@label"'],
+    ['One column of `EvaLevelBars`.', 'One column, see @columns here.', 'LevelBarsColumn is cut off at "@columns"'],
+    ['Cells per column.', 'Cells per column, see @box.', 'segments is cut off at "@box"'],
+  ]) {
+    const root = copy();
+    edit(root, file, from, to);
+    run('write', root);
+    const { status, text } = run('check', root);
+    assert.equal(status, 1, text);
+    assert.ok(text.includes(`level-bars: the description of ${where}`), text);
+  }
+});
+
+test('the API entries give whole descriptions, usable values and optional arguments', () => {
+  const md = (slug) => readFileSync(join(ROOT, `packages/eva-ember/docs/${slug}.md`), 'utf8');
+  assert.match(md('level-bars'), /- `max` \(`number`, optional\): .*defaults to `@max`/);
+  assert.match(md('level-bars'), /- `tone` \(`GaugeTone`, optional\): .*`mint`.*`amber`.*`red`.*`grey`/);
+  assert.match(md('countdown'), /type CountdownTempo = 'stop' \| 'slow' \| 'normal' \| 'racing' \| 'danger';/);
+  assert.match(md('connectors'), /connectorsAutoplayFrame\(target: readonly string\[\], tick: number, input\?: ConnectorsAutoplayOptions\)/);
+  // no default, so a caller must pass it
+  assert.match(md('meter'), /meterLevel\(value: number, input: \{/);
+});
+
 test('generated arguments carry type, required, default and description', () => {
   const md = readFileSync(join(ROOT, 'packages/eva-ember/docs/meter.md'), 'utf8');
   assert.match(md, /- `@value` \(`number`, required\)/);
