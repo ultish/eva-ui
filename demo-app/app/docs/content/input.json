@@ -1,0 +1,92 @@
+{
+  "slug": "input",
+  "title": "Input, textarea and field",
+  "package": "eva-ember",
+  "specimens": ["input"],
+  "sources": ["components/field.gts", "components/input-group.gts"],
+  "summary": "Text fields, with Eva's caps label and a clear button.",
+  "purpose": [
+    "Use `class=\"input\"` or `class=\"textarea\"` on native controls. `<EvaField />` puts a label over one control; `<EvaInputGroup />` is a text input with a CLR button."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import in a template or module:",
+      "code": "import { EvaField, EvaInputGroup } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "input-field",
+      "title": "Field and input group",
+      "text": "Give `field.id` to the control so the label names it."
+    },
+    {
+      "file": "input-textarea",
+      "title": "Textarea",
+      "text": ""
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "input",
+        "description": "A text input."
+      },
+      {
+        "name": "textarea",
+        "description": "A multi-line input."
+      },
+      {
+        "name": "eva-field",
+        "description": "The field wrapper."
+      },
+      {
+        "name": "eva-field-label",
+        "description": "The caps label."
+      },
+      {
+        "name": "eva-input-group",
+        "description": "The framed row."
+      },
+      {
+        "name": "eva-input-clear",
+        "description": "The CLR button."
+      }
+    ],
+    "attributes": [
+      {
+        "name": "disabled / readonly",
+        "description": "Hides the clear button."
+      }
+    ]
+  },
+  "accessibility": [
+    "`EvaField` renders a real `<label for>`.",
+    "The clear button is named \"Clear\", is a Tab stop after the input, and returns focus to the input. The theme hides it while the input is disabled or read-only."
+  ],
+  "themes": [
+    "Original: a full 1.5px frame on the page colour.",
+    "Modern: an underline only.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "fieldset",
+      "name": "Fieldset",
+      "note": "Several fields with one legend."
+    },
+    {
+      "slug": "select",
+      "name": "Select",
+      "note": "Choosing from a list."
+    }
+  ]
+}

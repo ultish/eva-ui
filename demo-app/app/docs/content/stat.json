@@ -1,0 +1,65 @@
+{
+  "slug": "stat",
+  "title": "Stat",
+  "package": "eva-daisyui",
+  "specimens": ["stat"],
+  "sources": [],
+  "summary": "daisyUI's `stats`: large figures with a title and a note.",
+  "purpose": [
+    "Use stats for a few headline numbers. For a value with tones use `EvaStatTile`; for a value in a range use the meter."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "stat-basic",
+      "title": "Two figures",
+      "text": ""
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "stats",
+        "description": "The container."
+      },
+      {
+        "name": "stat",
+        "description": "One figure."
+      },
+      {
+        "name": "stat-title / stat-value / stat-desc",
+        "description": "Title, figure, note."
+      }
+    ]
+  },
+  "accessibility": [
+    "Plain text: the title is read before the value.",
+    "Changes are not announced."
+  ],
+  "themes": [
+    "Original: framed, soft dividers, display numerals.",
+    "Modern: a flat card with a small title in the muted accent.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "meter",
+      "name": "Meter",
+      "note": "A value in a known range."
+    },
+    {
+      "slug": "card",
+      "name": "Card",
+      "note": "Free content."
+    }
+  ]
+}

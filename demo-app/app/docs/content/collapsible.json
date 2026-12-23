@@ -1,0 +1,76 @@
+{
+  "slug": "collapsible",
+  "title": "Collapsible",
+  "package": "eva-daisyui",
+  "specimens": ["collapsible"],
+  "sources": [],
+  "summary": "One section that opens and closes under a header with a Reveal button.",
+  "purpose": [
+    "Use a collapsible to keep detail out of the way until asked for."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "collapsible-basic",
+      "title": "Bio-metrics",
+      "text": "A checkbox holds the open state."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "collapse",
+        "description": "Required."
+      },
+      {
+        "name": "eva-collapsible",
+        "description": "Eva's header layout."
+      },
+      {
+        "name": "collapse-title / collapse-content",
+        "description": "Header and body."
+      },
+      {
+        "name": "eva-coll-jp",
+        "description": "Kanji above the title."
+      },
+      {
+        "name": "eva-when-open / eva-when-closed",
+        "description": "Show one of two labels by state."
+      },
+      {
+        "name": "eva-kv-row",
+        "description": "A label and value row."
+      },
+      {
+        "name": "btn",
+        "description": "The look of the header's label."
+      }
+    ]
+  },
+  "accessibility": [
+    "The checkbox is the control: give it an `aria-label`; Space opens and closes it.",
+    "The button-like label is `aria-hidden`; it only shows the state."
+  ],
+  "themes": [
+    "Original: 2px frame.",
+    "Modern: a flat surface.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "accordion",
+      "name": "Accordion",
+      "note": "Several sections."
+    }
+  ]
+}

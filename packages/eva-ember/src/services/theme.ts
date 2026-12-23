@@ -7,8 +7,9 @@ import { parseTheme, type Theme } from '../theme.ts';
 
 const STORAGE_KEY = 'eva-theme';
 
+/** Holds the active theme and writes it to `<html data-theme>`. */
 export default class ThemeService extends Service {
-  @service declare router: RouterService;
+  @service private declare router: RouterService;
 
   @tracked private remembered: Theme =
     parseTheme(localStorage.getItem(STORAGE_KEY)) ?? 'eva-original';
@@ -22,13 +23,13 @@ export default class ThemeService extends Service {
     );
   }
 
-  /** The active theme. `?theme=` in the URL wins over the remembered one. */
+  /** The active theme. `?theme=` in the URL wins over the one remembered in `localStorage` (key `eva-theme`); the first visit gives `eva-original`. */
   get current(): Theme {
     const param = this.router.currentRoute?.queryParams['theme'];
     return parseTheme(param) ?? this.remembered;
   }
 
-  /** Applies and remembers a theme, and puts it in the URL when routing. */
+  /** Applies and remembers a theme, and puts it in the URL when routing (the application controller must declare the `theme` query param). */
   select = (theme: Theme) => {
     localStorage.setItem(STORAGE_KEY, theme);
     this.remembered = theme;

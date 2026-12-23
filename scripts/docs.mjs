@@ -186,6 +186,20 @@ function packageApi(content) {
         description: describe(checker, symbol),
         members: members(checker, checker.getDeclaredTypeOfSymbol(symbol)),
       });
+    } else if (ts.isExportAssignment(declaration)) {
+      // export default modifier((element: T, positional, named) => ...)
+      const [element, ...rest] = declaration.expression.arguments[0].parameters;
+      api.functions.push({
+        name,
+        signature: oneLine(`{{${name}${rest.length ? ' ...' : ''}}} on an ${element.type.getText()}`),
+        description: describe(checker, symbol),
+      });
+    } else if (ts.isVariableDeclaration(declaration)) {
+      api.functions.push({
+        name,
+        signature: oneLine(`const ${name} = ${declaration.initializer.getText()}`),
+        description: describe(checker, symbol),
+      });
     } else {
       api.types.push({
         name,
@@ -265,10 +279,11 @@ const argLine = (prefix) => (a) =>
 function apiMarkdown(page) {
   const out = [];
   if (page.css) {
-    out.push('### Classes', named(page.css.classes));
-    out.push('### Required markup', bullets(page.css.markup));
-    out.push('### Data and ARIA attributes', named(page.css.attributes));
-    out.push('### CSS variables', named(page.css.variables));
+    const { classes, markup, attributes, variables } = page.css;
+    if (classes?.length) out.push('### Classes', named(classes));
+    if (markup?.length) out.push('### Required markup', bullets(markup));
+    if (attributes?.length) out.push('### Data and ARIA attributes', named(attributes));
+    if (variables?.length) out.push('### CSS variables', named(variables));
   }
   for (const c of page.api.components) {
     out.push(`### \`<${c.name}>\` arguments`, c.args.length ? c.args.map(argLine('@')).join('\n') : 'None.');

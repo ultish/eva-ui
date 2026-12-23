@@ -1,0 +1,63 @@
+{
+  "slug": "data-grid",
+  "title": "Data grid (glide-data-grid-ember)",
+  "package": "eva-daisyui",
+  "specimens": ["data-grid"],
+  "sources": [],
+  "summary": "glide-data-grid-ember with a theme read from Eva's tokens.",
+  "purpose": [
+    "Use it for large or scrolling data. For a few rows use the table.",
+    "The grid paints a canvas, so CSS cannot colour it: you read the tokens and pass `@theme`, and read them again when the theme changes.",
+    "This page covers the Eva theme. For every argument see [glide-data-grid-ember](https://github.com/ultish/glide-data-grid-ember)."
+  ],
+  "install": [
+    {
+      "text": "Install `glide-data-grid-ember`. The addon imports its own CSS; your app imports the Eva theme:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "data-grid-basic",
+      "title": "A themed grid",
+      "text": "Give the grid a height, `eva-grid` around it, and `@theme`."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "eva-grid",
+        "description": "Put it around the grid: it defines the selection colour and the focus ring."
+      }
+    ],
+    "markup": [
+      "Required: a sized container, and `@theme` read from the tokens."
+    ],
+    "variables": [
+      {
+        "name": "--eva-grid-selection",
+        "description": "The selection fill, derived from the accent."
+      }
+    ]
+  },
+  "accessibility": [
+    "The grid is one Tab stop and Tab moves on from it; once a cell is selected, arrows move the selection.",
+    "The cells are drawn on a canvas and are not exposed to screen readers: offer the same data another way, such as a table, and give `.gdg-root` a `role=\"group\"` and `aria-label`."
+  ],
+  "themes": [
+    "Original: accent header and selection.",
+    "Modern: hairlines and Geist Mono cells.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "table",
+      "name": "Table",
+      "note": "Small data."
+    }
+  ]
+}

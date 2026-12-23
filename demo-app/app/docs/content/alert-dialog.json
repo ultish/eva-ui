@@ -1,0 +1,74 @@
+{
+  "slug": "alert-dialog",
+  "title": "Alert dialog",
+  "package": "eva-ember",
+  "specimens": ["alert-dialog"],
+  "sources": ["components/alert-dialog.gts"],
+  "summary": "A modal that asks for confirmation of something destructive.",
+  "purpose": [
+    "Use `<EvaAlertDialog />` when the user must answer: a click outside does not close it. For other modal tasks use a `dialog` with `modal`."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import in a template or module:",
+      "code": "import { EvaAlertDialog } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "alert-dialog-confirm",
+      "title": "Confirm a severance",
+      "text": "Keep `@open` yourself and close it in `@onClose`."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "modal / modal-box / modal-action",
+        "description": "The component renders them."
+      },
+      {
+        "name": "eva-emergency",
+        "description": "The alarm frame."
+      },
+      {
+        "name": "eva-hazard",
+        "description": "The bar."
+      },
+      {
+        "name": "eva-dialog-jp",
+        "description": "`@jp`."
+      }
+    ]
+  },
+  "accessibility": [
+    "`role=\"alertdialog\"`, named by the title and described by the block.",
+    "Focus starts on the first button (cancel). Escape gives `false`.",
+    "With reduced motion it opens without scaling."
+  ],
+  "themes": [
+    "Original: alarm frame, glow and hazard bar.",
+    "Modern: hairline with a fine hatch.",
+    "Mono: the alarm is white."
+  ],
+  "related": [
+    {
+      "slug": "dialog",
+      "name": "Modal",
+      "note": "Other modal tasks."
+    },
+    {
+      "slug": "toast",
+      "name": "Toast",
+      "note": "No answer needed."
+    }
+  ]
+}

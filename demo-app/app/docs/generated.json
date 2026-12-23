@@ -1,5 +1,248 @@
 {
+  "accordion": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "alert-dialog": {
+    "components": [
+      {
+        "name": "EvaAlertDialog",
+        "args": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": true,
+            "default": null,
+            "description": "Opens the dialog as a modal while true. Set it to false in `@onClose`."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The heading, which names the dialog."
+          },
+          {
+            "name": "jp",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The kanji above the title."
+          },
+          {
+            "name": "cancel",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The safe button; it has focus when the dialog opens."
+          },
+          {
+            "name": "confirm",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The destructive button's text."
+          },
+          {
+            "name": "onClose",
+            "type": "(confirmed: boolean) => void",
+            "required": true,
+            "default": null,
+            "description": "Called when the dialog closes; Escape and cancel give false."
+          }
+        ],
+        "blocks": [
+          {
+            "name": "default",
+            "type": "[]",
+            "required": true,
+            "default": null,
+            "description": "The description, under the title."
+          }
+        ],
+        "element": {
+          "type": "HTMLDialogElement",
+          "description": "The dialog."
+        }
+      }
+    ],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "alert": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "badge": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
   "button": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "card": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "checkbox": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "choices": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "collapsible": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "data-grid": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "dialog": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "divider": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "dropdown": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "fieldset": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "file-input": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "floating-tooltip": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "hazard": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "input": {
+    "components": [
+      {
+        "name": "EvaField",
+        "args": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The label's text."
+          }
+        ],
+        "blocks": [
+          {
+            "name": "default",
+            "type": "[field: { id: string; }]",
+            "required": true,
+            "default": null,
+            "description": "Give `field.id` to the control, so the label names it."
+          }
+        ],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The field wrapper."
+        }
+      },
+      {
+        "name": "EvaInputGroup",
+        "args": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The text in the input. The component keeps no state of its own."
+          },
+          {
+            "name": "onInput",
+            "type": "(value: string) => void",
+            "required": true,
+            "default": null,
+            "description": "Called with the new text on every keystroke, and with `''` on clear."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLInputElement",
+          "description": "Attributes go to the input."
+        }
+      }
+    ],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "join": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "kbd": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "link": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "markdown-editor": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "menu": {
     "components": [],
     "services": [],
     "types": [],
@@ -180,6 +423,182 @@
       }
     ]
   },
+  "navbar": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "progress": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "radio": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "segmented-control": {
+    "components": [
+      {
+        "name": "EvaSegmented",
+        "args": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Names the radio group."
+          },
+          {
+            "name": "options",
+            "type": "SegmentOption[]",
+            "required": true,
+            "default": null,
+            "description": "The segments, in order."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The selected value. The component keeps no state of its own."
+          },
+          {
+            "name": "onChange",
+            "type": "(value: string) => void",
+            "required": true,
+            "default": null,
+            "description": "Called with the value of a clicked or arrowed-to segment."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The radio group."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "SegmentOption",
+        "definition": null,
+        "description": "One segment of `<EvaSegmented />`.",
+        "members": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Unique among the options; what `@value` and `@onChange` carry."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The segment's text and accessible name."
+          },
+          {
+            "name": "tone",
+            "type": "'mint' | 'alert'",
+            "required": false,
+            "default": null,
+            "description": "Colours the segment while selected: mint for nominal, alert for alarm."
+          }
+        ]
+      }
+    ],
+    "functions": []
+  },
+  "select": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "slider": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": [
+      {
+        "name": "rangeFill",
+        "signature": "{{rangeFill}} on an HTMLInputElement",
+        "description": "Keeps `--eva-pct` in sync with a range input, so that the Eva track fill draws. It reads `min`, `max` and `value` when it is installed and on every `input` event; it takes no arguments."
+      }
+    ]
+  },
+  "stat": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "switch": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "table": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "tabs": {
+    "components": [],
+    "services": [],
+    "types": [],
+    "functions": []
+  },
+  "theme": {
+    "components": [],
+    "services": [
+      {
+        "name": "ThemeService",
+        "key": "theme",
+        "description": "Holds the active theme and writes it to `<html data-theme>`.",
+        "members": [
+          {
+            "name": "current",
+            "type": "Theme",
+            "description": "The active theme. `?theme=` in the URL wins over the one remembered in `localStorage` (key `eva-theme`); the first visit gives `eva-original`."
+          },
+          {
+            "name": "select",
+            "type": "(theme: Theme) => void",
+            "description": "Applies and remembers a theme, and puts it in the URL when routing (the application controller must declare the `theme` query param)."
+          }
+        ]
+      }
+    ],
+    "types": [
+      {
+        "name": "Theme",
+        "definition": "(typeof THEMES)[number]",
+        "description": "One of the names in `THEMES`.",
+        "members": []
+      }
+    ],
+    "functions": [
+      {
+        "name": "THEMES",
+        "signature": "const THEMES = ['eva-original', 'eva-modern', 'eva-mono'] as const",
+        "description": "The three theme names, in display order."
+      },
+      {
+        "name": "parseTheme",
+        "signature": "parseTheme(value: unknown): Theme | undefined",
+        "description": "The theme named by `value`, or `undefined` for anything else. Use it on a URL or stored value."
+      }
+    ]
+  },
   "toast": {
     "components": [
       {
@@ -294,6 +713,79 @@
         "members": []
       }
     ],
+    "functions": []
+  },
+  "toggle-group": {
+    "components": [
+      {
+        "name": "EvaToggleGroup",
+        "args": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Names the group."
+          },
+          {
+            "name": "options",
+            "type": "ToggleOption[]",
+            "required": true,
+            "default": null,
+            "description": "The buttons, in order."
+          },
+          {
+            "name": "value",
+            "type": "string[]",
+            "required": true,
+            "default": null,
+            "description": "The pressed values."
+          },
+          {
+            "name": "onChange",
+            "type": "(value: string[]) => void",
+            "required": true,
+            "default": null,
+            "description": "Called with the new list of pressed values."
+          }
+        ],
+        "blocks": [],
+        "element": {
+          "type": "HTMLDivElement",
+          "description": "The group."
+        }
+      }
+    ],
+    "services": [],
+    "types": [
+      {
+        "name": "ToggleOption",
+        "definition": null,
+        "description": "One button of `<EvaToggleGroup />`.",
+        "members": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Unique among the options; what `@value` and `@onChange` carry."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The button's text and accessible name."
+          }
+        ]
+      }
+    ],
+    "functions": []
+  },
+  "tooltip": {
+    "components": [],
+    "services": [],
+    "types": [],
     "functions": []
   }
 }

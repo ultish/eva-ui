@@ -1,0 +1,63 @@
+{
+  "slug": "switch",
+  "title": "Switch",
+  "package": "eva-daisyui",
+  "specimens": ["switch"],
+  "sources": [],
+  "summary": "Eva's Switch: daisyUI's `toggle` on a checkbox.",
+  "purpose": [
+    "Use a switch for a setting that applies at once. Eva's \"Toggle\" is something else: a pressed button."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "switch-basic",
+      "title": "On and off",
+      "text": ""
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "toggle",
+        "description": "Required."
+      }
+    ],
+    "attributes": [
+      {
+        "name": "checked",
+        "description": "On."
+      }
+    ]
+  },
+  "accessibility": [
+    "A native checkbox, announced as one. Space toggles it. To have it announced as a switch add `role=\"switch\"`; that alone is enough. The browser exposes the checked state, so do not set `aria-checked` on the input.",
+    "With reduced motion the thumb jumps."
+  ],
+  "themes": [
+    "Original: square frame; on is a mint frame, fill and thumb.",
+    "Modern: on is a solid accent slab.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "checkbox",
+      "name": "Checkbox",
+      "note": "Applied on submit."
+    },
+    {
+      "slug": "toggle-group",
+      "name": "Toggle group",
+      "note": "Pressed buttons."
+    }
+  ]
+}

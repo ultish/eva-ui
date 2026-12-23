@@ -1,6 +1,25 @@
-import { click, currentURL, findAll, visit } from '@ember/test-helpers';
+import {
+  click,
+  currentURL,
+  find,
+  findAll,
+  visit,
+  waitFor,
+  waitUntil,
+} from '@ember/test-helpers';
+import { openTooltip } from 'floating-ember/test-support';
 import { module, test } from 'qunit';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
+
+const SECTIONS = [
+  'purpose',
+  'install',
+  'examples',
+  'api',
+  'accessibility',
+  'themes',
+  'related',
+];
 
 const source = (example: Element) =>
   example.querySelector('pre code')!.textContent;
@@ -23,18 +42,96 @@ module('Acceptance | component docs', function (hooks) {
         findAll('[data-doc-section]').map((el) =>
           el.getAttribute('data-doc-section'),
         ),
-        [
-          'purpose',
-          'install',
-          'examples',
-          'api',
-          'accessibility',
-          'themes',
-          'related',
-        ],
+        SECTIONS,
       );
     });
   }
+
+  for (const gallery of [
+    'actions',
+    'forms',
+    'feedback',
+    'data',
+    'navigation',
+  ]) {
+    test(`every ${gallery} specimen links to a detail page`, async function (assert) {
+      await visit(`/${gallery}`);
+      const names = findAll('[data-component]').map((el) =>
+        el.getAttribute('data-component')!,
+      );
+      assert.true(names.length > 0);
+      for (const name of names) {
+        await visit(`/${gallery}`);
+        const link = `[data-component="${name}"] a[data-doc-link]`;
+        assert.dom(link).exists(name);
+        await click(link);
+        assert.deepEqual(
+          findAll('[data-doc-section]')
+            .filter((el) => el.textContent.trim())
+            .map((el) => el.getAttribute('data-doc-section')),
+          SECTIONS,
+          name,
+        );
+      }
+    });
+  }
+
+  test('the theme service page is linked from the overview', async function (assert) {
+    await visit('/');
+    await click('a[href="/components/theme"]');
+    assert.dom('[data-api="select"]').includesText('(theme: Theme) => void');
+  });
+
+  test('the theme page gives the controller step the service needs', async function (assert) {
+    await visit('/components/theme');
+    assert
+      .dom('[data-doc-section="install"]')
+      .includesText("queryParams = ['theme'];")
+      .includesText('@tracked theme: string | null = null;');
+  });
+
+  test('the checkbox page shows an indeterminate native checkbox', async function (assert) {
+    await visit('/components/checkbox');
+    const boxes = findAll(
+      '[data-example-preview] input[type="checkbox"]',
+    ) as HTMLInputElement[];
+    const mixed = boxes.filter((box) => box.indeterminate);
+    assert.strictEqual(mixed.length, 1);
+    assert.dom(mixed[0]).doesNotHaveAttribute('aria-checked');
+  });
+
+  test('the four addon pages show the Eva CSS and a working example', async function (assert) {
+    const setup = () => find('[data-doc-section="install"]')!.textContent;
+    const preview = (selector: string) => `[data-example-preview] ${selector}`;
+
+    await visit('/components/choices');
+    assert
+      .dom('[data-doc-section="purpose"] a')
+      .hasAttribute('href', 'https://github.com/ultish/choices-ember#readme');
+    assert.true(
+      setup().includes('choices.js/public/assets/styles/choices.css'),
+    );
+    assert.dom(preview('.choices__inner')).exists();
+
+    await visit('/components/floating-tooltip');
+    assert.true(setup().includes('floating-ember/styles/floating.css'));
+    await openTooltip(find(preview('[data-example-tooltip]'))!);
+    // the tooltip is moved to <body>, outside what waitFor searches
+    await waitUntil(() => document.querySelector('[role="tooltip"]'));
+    assert
+      .dom(document.querySelector('[role="tooltip"]'))
+      .hasText('Sync ratio 41.3%');
+
+    await visit('/components/markdown-editor');
+    assert.true(setup().includes('milkdown-ember/styles/theme.css'));
+    await waitFor(preview('.ProseMirror h2'));
+    assert.dom(preview('.ProseMirror h2')).hasText('Sortie order');
+
+    await visit('/components/data-grid');
+    assert.true(setup().includes('@import "eva-daisyui";'));
+    await waitFor(preview('canvas'));
+    assert.dom(preview('canvas')).exists();
+  });
 
   test('the source beside an example is the one that renders it, and Copy copies it', async function (assert) {
     const written: string[] = [];

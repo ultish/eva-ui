@@ -1,0 +1,63 @@
+{
+  "slug": "navbar",
+  "title": "Navbar",
+  "package": "eva-daisyui",
+  "specimens": ["navbar"],
+  "sources": [],
+  "summary": "daisyUI's `navbar`: the bar across the top of an app.",
+  "purpose": ["Use a navbar for the product name and the main destinations."],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "navbar-basic",
+      "title": "Brand and links",
+      "text": ""
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "navbar",
+        "description": "The bar."
+      },
+      {
+        "name": "navbar-start / navbar-end",
+        "description": "Its ends."
+      },
+      {
+        "name": "menu / menu-horizontal",
+        "description": "The links."
+      }
+    ]
+  },
+  "accessibility": [
+    "Use a `<nav>` with a label so it is a landmark.",
+    "Links are reached with Tab."
+  ],
+  "themes": [
+    "Original: surface with a rule under it.",
+    "Modern: the same, with accent type on the highlighted link.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "menu",
+      "name": "Menu",
+      "note": "The links inside."
+    },
+    {
+      "slug": "link",
+      "name": "Link",
+      "note": "A link in text."
+    }
+  ]
+}

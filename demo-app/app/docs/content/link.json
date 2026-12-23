@@ -1,0 +1,49 @@
+{
+  "slug": "link",
+  "title": "Link",
+  "package": "eva-daisyui",
+  "specimens": ["link"],
+  "sources": [],
+  "summary": "daisyUI's `link` in the accent.",
+  "purpose": ["Use a link to go to another place. For an action use a button."],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "link-basic",
+      "title": "In a sentence",
+      "text": ""
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "link",
+        "description": "The accent underline."
+      }
+    ]
+  },
+  "accessibility": [
+    "A native anchor: Tab reaches it, Enter follows it. Its text should say where it goes."
+  ],
+  "themes": [
+    "Original: accent, underlined.",
+    "Modern: accent, underlined.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "button",
+      "name": "Button",
+      "note": "For actions."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import type { TOC } from '@ember/component/template-only';
 import { LinkTo } from '@ember/routing';
-import { hasDoc } from '../docs/pages.ts';
+import { docFor } from '../docs/pages.ts';
 
 /**
  * One component's section on a gallery page. @name is the component's slug on
@@ -13,15 +13,17 @@ export default <template>
       <h2
         class="text-sm uppercase tracking-widest text-base-content/60"
       >{{@title}}</h2>
-      {{#if (hasDoc @name)}}
-        <LinkTo
-          @route="component"
-          @model={{@name}}
-          class="text-xs uppercase tracking-widest underline text-primary touch-manipulation [-webkit-tap-highlight-color:transparent]"
-          aria-label="How to use {{@title}}"
-          data-doc-link
-        >How to use</LinkTo>
-      {{/if}}
+      {{#let (docFor @name) as |slug|}}
+        {{#if slug}}
+          <LinkTo
+            @route="component"
+            @model={{slug}}
+            class="text-xs uppercase tracking-widest underline text-primary touch-manipulation [-webkit-tap-highlight-color:transparent]"
+            aria-label="How to use {{@title}}"
+            data-doc-link
+          >How to use</LinkTo>
+        {{/if}}
+      {{/let}}
     </div>
     {{yield}}
   </section>

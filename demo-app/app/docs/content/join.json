@@ -1,0 +1,72 @@
+{
+  "slug": "join",
+  "title": "Join",
+  "package": "eva-daisyui",
+  "specimens": ["join"],
+  "sources": [],
+  "summary": "daisyUI's `join`: buttons pushed together into one strip.",
+  "purpose": [
+    "Use `join` to group related buttons, such as a date range.",
+    "If exactly one must be selected and you want keyboard behaviour, use `EvaSegmented`."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "join-range",
+      "title": "A range picker",
+      "text": "You keep the state and set `aria-pressed`."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "join",
+        "description": "The wrapper."
+      },
+      {
+        "name": "join-item",
+        "description": "Each child."
+      },
+      {
+        "name": "btn",
+        "description": "The buttons."
+      }
+    ],
+    "attributes": [
+      {
+        "name": "aria-pressed",
+        "description": "`\"true\"` on the selected button."
+      }
+    ]
+  },
+  "accessibility": [
+    "Give the wrapper `role=\"group\"` and an `aria-label`.",
+    "Each button is its own Tab stop."
+  ],
+  "themes": [
+    "Original: the selected button is solid mint.",
+    "Modern: the selected button takes accent type and a faint tint.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "segmented-control",
+      "name": "Segmented control",
+      "note": "Single choice with arrow keys."
+    },
+    {
+      "slug": "button",
+      "name": "Button",
+      "note": "The buttons inside."
+    }
+  ]
+}

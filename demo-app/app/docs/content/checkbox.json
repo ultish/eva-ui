@@ -1,0 +1,78 @@
+{
+  "slug": "checkbox",
+  "title": "Checkbox",
+  "package": "eva-daisyui",
+  "specimens": ["checkbox"],
+  "sources": [],
+  "summary": "A square box with a small square mark, usually in an Eva row.",
+  "purpose": [
+    "Use a checkbox for an option that takes effect when the form is sent. For an immediate setting use the switch."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "checkbox-rows",
+      "title": "Rows with kanji captions",
+      "text": "The whole row is the label. The last box is indeterminate, set by a modifier."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "checkbox",
+        "description": "Required."
+      },
+      {
+        "name": "eva-row",
+        "description": "The strip that holds control and label."
+      },
+      {
+        "name": "eva-row-label",
+        "description": "The label text."
+      },
+      {
+        "name": "eva-jp",
+        "description": "The kanji caption."
+      }
+    ],
+    "attributes": [
+      {
+        "name": "checked",
+        "description": "On."
+      },
+      {
+        "name": "indeterminate",
+        "description": "A DOM property, not an HTML attribute: set `input.indeterminate = true` in code to draw the dash. The browser announces it as mixed. A click clears it."
+      }
+    ]
+  },
+  "accessibility": [
+    "A native checkbox: Space toggles it. The row's text is its name, including the caption. Do not set `aria-checked` on it; the browser exposes checked and `indeterminate` itself."
+  ],
+  "themes": [
+    "Original: accent frame, mint square when checked.",
+    "Modern: hairline box, accent square.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "radio",
+      "name": "Radio",
+      "note": "One of several."
+    },
+    {
+      "slug": "switch",
+      "name": "Switch",
+      "note": "Immediate on/off."
+    }
+  ]
+}

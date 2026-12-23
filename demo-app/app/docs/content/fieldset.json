@@ -1,0 +1,58 @@
+{
+  "slug": "fieldset",
+  "title": "Fieldset",
+  "package": "eva-daisyui",
+  "specimens": ["fieldset"],
+  "sources": [],
+  "summary": "daisyUI's `fieldset` with Eva legend, labels and hint.",
+  "purpose": ["Use a fieldset for fields that belong together."],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "fieldset-basic",
+      "title": "Registration",
+      "text": ""
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "fieldset",
+        "description": "The group."
+      },
+      {
+        "name": "fieldset-legend",
+        "description": "Its caption."
+      },
+      {
+        "name": "label",
+        "description": "A field label; on a `<p>`, a hint."
+      }
+    ]
+  },
+  "accessibility": [
+    "The legend names the group.",
+    "Join each `label` to its field with `for`. A `p.label` hint is not tied to a field unless you use `aria-describedby`."
+  ],
+  "themes": [
+    "Original: caps accent legend and labels, muted mono hint.",
+    "Modern: underline fields inside.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "input",
+      "name": "Input",
+      "note": "`EvaField` for one field."
+    }
+  ]
+}

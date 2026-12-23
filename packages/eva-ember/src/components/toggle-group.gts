@@ -4,8 +4,11 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { focusSibling, rovingIndex } from '../roving.ts';
 
+/** One button of `<EvaToggleGroup />`. */
 export interface ToggleOption {
+  /** Unique among the options; what `@value` and `@onChange` carry. */
   value: string;
+  /** The button's text and accessible name. */
   label: string;
 }
 
@@ -13,11 +16,14 @@ interface Signature {
   Args: {
     /** Names the group. */
     label: string;
+    /** The buttons, in order. */
     options: ToggleOption[];
     /** The pressed values. */
     value: string[];
+    /** Called with the new list of pressed values. */
     onChange: (value: string[]) => void;
   };
+  /** The group. */
   Element: HTMLDivElement;
 }
 

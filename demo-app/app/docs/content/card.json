@@ -1,0 +1,106 @@
+{
+  "slug": "card",
+  "title": "Card",
+  "package": "eva-daisyui",
+  "specimens": ["card"],
+  "sources": [],
+  "summary": "A framed surface, with three show variants: episode, monolith and chamber.",
+  "purpose": [
+    "Use a card to group one subject: a unit, a report.",
+    "The variants are show pieces. In Original they have Eva's own fixed colours, and Modern and Mono redraw them. Use the plain card for app content."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "card-basic",
+      "title": "Card with an action",
+      "text": ""
+    },
+    {
+      "file": "card-variants",
+      "title": "Episode, monolith and chamber",
+      "text": "The chamber card is a button; `data-vote` picks its colour."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "card",
+        "description": "Required."
+      },
+      {
+        "name": "card-body",
+        "description": "The padded content."
+      },
+      {
+        "name": "card-title",
+        "description": "The heading."
+      },
+      {
+        "name": "card-actions",
+        "description": "The action row."
+      },
+      {
+        "name": "eva-card-episode",
+        "description": "Episode title card."
+      },
+      {
+        "name": "eva-ep-kicker / eva-ep-jp / eva-ep-sub",
+        "description": "Its number, stacked kanji (one `span` per line) and rule-topped subtitle."
+      },
+      {
+        "name": "eva-card-monolith",
+        "description": "Council monolith card."
+      },
+      {
+        "name": "eva-mono-top / eva-mono-num / eva-mono-label",
+        "description": "Its top line, outlined numeral and red-ruled label."
+      },
+      {
+        "name": "eva-card-chamber",
+        "description": "Clipped vote card."
+      },
+      {
+        "name": "eva-chamber-code / eva-chamber-name / eva-chamber-verdict",
+        "description": "Its three lines."
+      }
+    ],
+    "attributes": [
+      {
+        "name": "data-vote",
+        "description": "On a chamber card: `approved` (the default), `rejected` or `deliberating`."
+      }
+    ]
+  },
+  "accessibility": [
+    "A card has no role of its own; put a heading inside it.",
+    "A chamber card that does something must be a `<button>`; its text is its name and it shows a focus ring inside the clip.",
+    "The vote is also written out in the verdict line, so it does not depend on colour."
+  ],
+  "themes": [
+    "Original: a 2px frame on the card surface. The variants have fixed colours: an ivory-framed black episode card, a near-black monolith with a red rule, and a chamber filled solid mint, red or blue by vote.",
+    "Modern: a flat surface with no frame or shadow. Episode and monolith become ink cards with a 1px line. The chamber becomes dark tinted glass with its type in the vote colour: accent for approved, red for rejected, blue for deliberating.",
+    "Mono: as Modern in greys, with rejected in white. The votes differ only in brightness, so keep the verdict in words."
+  ],
+  "related": [
+    {
+      "slug": "stat",
+      "name": "Stat",
+      "note": "Numbers in a card-like surface."
+    },
+    {
+      "slug": "button",
+      "name": "Button",
+      "note": "Card actions."
+    }
+  ]
+}

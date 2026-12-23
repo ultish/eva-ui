@@ -1,0 +1,58 @@
+{
+  "slug": "tooltip",
+  "title": "Tooltip",
+  "package": "eva-daisyui",
+  "specimens": ["tooltip"],
+  "sources": [],
+  "summary": "daisyUI's CSS tooltip in Eva's frame.",
+  "purpose": [
+    "Use it for a short hint on a control. If it must be read by screen readers or placed automatically use floating-ember's tooltip."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "tooltip-basic",
+      "title": "Hint on a button",
+      "text": ""
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "tooltip",
+        "description": "The wrapper."
+      }
+    ],
+    "attributes": [
+      {
+        "name": "data-tip",
+        "description": "The text."
+      }
+    ]
+  },
+  "accessibility": [
+    "It shows on hover and on keyboard focus of the control inside.",
+    "The text is CSS-generated and not reliably announced: do not put information only there."
+  ],
+  "themes": [
+    "Original: 2px accent frame and glow, no tail.",
+    "Modern: hairline and shadow.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "floating-tooltip",
+      "name": "Tooltip (floating-ember)",
+      "note": "Positioned and announced."
+    }
+  ]
+}

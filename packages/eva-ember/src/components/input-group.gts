@@ -3,7 +3,9 @@ import Component from '@glimmer/component';
 
 interface Signature {
   Args: {
+    /** The text in the input. The component keeps no state of its own. */
     value: string;
+    /** Called with the new text on every keystroke, and with `''` on clear. */
     onInput: (value: string) => void;
   };
   /** Attributes go to the input. */

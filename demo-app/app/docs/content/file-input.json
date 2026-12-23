@@ -1,0 +1,49 @@
+{
+  "slug": "file-input",
+  "title": "File input",
+  "package": "eva-daisyui",
+  "specimens": ["file-input"],
+  "sources": [],
+  "summary": "A native file input drawn as an Eva field.",
+  "purpose": ["Use it to let the user choose files."],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "file-input-basic",
+      "title": "Choose a file",
+      "text": ""
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "file-input",
+        "description": "Required."
+      }
+    ]
+  },
+  "accessibility": [
+    "A native control: Tab reaches it, Enter or Space opens the chooser. Name it with `aria-label` or a `<label>`."
+  ],
+  "themes": [
+    "Original: framed field with a caps button.",
+    "Modern: underline field, grey button.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "input",
+      "name": "Input",
+      "note": "Text fields."
+    }
+  ]
+}

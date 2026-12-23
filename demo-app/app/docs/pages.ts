@@ -49,11 +49,13 @@ interface Content {
   examples: { file: string; title: string; text: string }[];
   /** For CSS-only components, in place of a generated API. */
   css?: {
-    classes: Named[];
-    markup: string[];
-    attributes: Named[];
-    variables: Named[];
+    classes?: Named[];
+    markup?: string[];
+    attributes?: Named[];
+    variables?: Named[];
   };
+  /** The gallery specimens this page covers. */
+  specimens: string[];
   accessibility: string[];
   themes: string[];
   related: { slug?: string; name: string; note: string }[];
@@ -79,7 +81,14 @@ const BY_SLUG = new Map(
   Object.values(contents).map((content) => [content.slug, content]),
 );
 
-export const hasDoc = (slug: string) => BY_SLUG.has(slug);
+const BY_SPECIMEN = new Map(
+  [...BY_SLUG.values()].flatMap((content) =>
+    content.specimens.map((specimen) => [specimen, content.slug]),
+  ),
+);
+
+/** The page that covers a gallery specimen. */
+export const docFor = (specimen: string) => BY_SPECIMEN.get(specimen);
 
 export function findDoc(slug: string) {
   const content = BY_SLUG.get(slug);

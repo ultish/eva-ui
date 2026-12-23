@@ -1,0 +1,79 @@
+{
+  "slug": "tabs",
+  "title": "Tabs",
+  "package": "eva-daisyui",
+  "specimens": ["tabs"],
+  "sources": [],
+  "summary": "A framed tab strip over one panel.",
+  "purpose": [
+    "Use tabs to switch between views of one subject without leaving the page. To choose a value use `EvaSegmented`."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "tabs-basic",
+      "title": "Switching panels",
+      "text": "You keep the selected tab and set `aria-selected`."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "eva-tabs",
+        "description": "The frame."
+      },
+      {
+        "name": "tabs / tabs-box",
+        "description": "The strip."
+      },
+      {
+        "name": "tab",
+        "description": "One tab."
+      },
+      {
+        "name": "tab-active",
+        "description": "The selected look without `aria-selected`."
+      },
+      {
+        "name": "eva-tabpanel",
+        "description": "The panel."
+      }
+    ],
+    "attributes": [
+      {
+        "name": "aria-selected",
+        "description": "`\"true\"` draws the selected tab."
+      }
+    ]
+  },
+  "accessibility": [
+    "CSS only: it has the look, not the keyboard pattern. Each tab is a Tab stop; add arrow keys, `aria-controls` and panel ids if you need the full tabs pattern.",
+    "Set `aria-selected` so the selected tab is announced."
+  ],
+  "themes": [
+    "Original: boxed, selected is a solid accent slab.",
+    "Modern: a card, selected is white type on a tint.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "segmented-control",
+      "name": "Segmented control",
+      "note": "For a value."
+    },
+    {
+      "slug": "accordion",
+      "name": "Accordion",
+      "note": "Stacked sections."
+    }
+  ]
+}

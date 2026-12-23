@@ -1,0 +1,55 @@
+{
+  "slug": "divider",
+  "title": "Divider",
+  "package": "eva-daisyui",
+  "specimens": ["divider"],
+  "sources": [],
+  "summary": "daisyUI's `divider`: a soft rule, with or without a word.",
+  "purpose": ["Use a divider to separate blocks of content."],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "divider-basic",
+      "title": "With and without text",
+      "text": ""
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "divider",
+        "description": "The rule."
+      }
+    ],
+    "variables": [
+      {
+        "name": "--divider-color",
+        "description": "The theme sets it to `--eu-border-soft`."
+      }
+    ]
+  },
+  "accessibility": [
+    "Decorative. Use headings, not dividers, for structure a screen reader should hear."
+  ],
+  "themes": [
+    "Original: a soft accent rule.",
+    "Modern: a hairline with a muted word.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "card",
+      "name": "Card",
+      "note": "To group instead of separate."
+    }
+  ]
+}

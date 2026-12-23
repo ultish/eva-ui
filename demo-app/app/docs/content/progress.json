@@ -1,0 +1,66 @@
+{
+  "slug": "progress",
+  "title": "Progress",
+  "package": "eva-daisyui",
+  "specimens": ["progress"],
+  "sources": [],
+  "summary": "daisyUI's `progress` with Eva's gauge tones and two sizes.",
+  "purpose": [
+    "Use progress for how far a task has got. For a measured value use the meter."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "progress-tones",
+      "title": "Tones and sizes",
+      "text": ""
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "progress",
+        "description": "Required; amber by default."
+      },
+      {
+        "name": "progress-success / progress-error / progress-grey",
+        "description": "Mint, red, grey."
+      },
+      {
+        "name": "progress-sm / progress-lg",
+        "description": "Height."
+      }
+    ],
+    "attributes": [
+      {
+        "name": "value",
+        "description": "How far, out of `max`."
+      }
+    ]
+  },
+  "accessibility": [
+    "Native `progress`: give it an `aria-label`.",
+    "Tone is not announced."
+  ],
+  "themes": [
+    "Original: bordered 12px track.",
+    "Modern: hatched thin track; mint draws as the accent.",
+    "Mono: grey ramp; red draws white."
+  ],
+  "related": [
+    {
+      "slug": "meter",
+      "name": "Meter",
+      "note": "A measured value."
+    }
+  ]
+}
