@@ -15,6 +15,10 @@
       "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
     },
     {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
       "text": "The addon registers the `toast` service; inject it with `@service`. Put one `<EvaToastStack />` in your application template. It sits where you put it; daisyUI's positioning classes pin it to a corner:",
       "code": "<div class=\"toast toast-top toast-end\">\n  <EvaToastStack />\n</div>"
     }

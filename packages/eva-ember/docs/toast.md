@@ -23,6 +23,12 @@ From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:
 @source "../../node_modules/eva-ember/dist";
 ```
 
+Set the theme on `<html>` or any container. Without it the Eva colours are not defined:
+
+```
+<html data-theme="eva-original">
+```
+
 The addon registers the `toast` service; inject it with `@service`. Put one `<EvaToastStack />` in your application template. It sits where you put it; daisyUI's positioning classes pin it to a corner:
 
 ```

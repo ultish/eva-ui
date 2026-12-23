@@ -23,7 +23,7 @@ export default class ComponentRoute extends Route {
         to?.name === 'component' &&
         from &&
         (from.name !== 'component' ||
-          from.params['slug'] !== to.params['slug']);
+          from.params?.['slug'] !== to.params?.['slug']);
       if (entered && !popped) window.scrollTo(0, 0);
       popped = false;
     };

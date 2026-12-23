@@ -100,7 +100,7 @@ export default class ButtonStates extends Component {
 
 ### CSS variables
 
-- `--btn-p`: Inline padding of one button or a group.
+- `--btn-p`: Inline padding. Set it on the `btn` element itself: the class declares it, so a value set on a parent is ignored.
 - `--eu-accent, --eu-mint, --eu-blue, --eu-alert`: Theme tokens the variants read. They are set per theme; use the class, not a colour of your own.
 
 ## Accessibility and keyboard

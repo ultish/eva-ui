@@ -18,9 +18,9 @@ Under yagura: `yagura evidence run --page component-docs --timeout 900 -- sh -c 
 
 ## Expect
 
-- The tests pass: they show the check failing for an argument with no description and for stale generated docs.
+- The tests pass: they show the check failing for an argument with no description and for stale generated docs, and that each page says to set the theme.
 - `docs: ok`, after a list of public components that have no page yet. The list is a report and does not fail the check.
-- `component-docs: ok`. The script serves `demo-app/dist` on a free port, blocks every request to another host, and checks for Button, Meter and Toast: the gallery link reaches the page by keyboard; every section is there; Tab reaches each copy button and Enter copies the shown source; no horizontal page overflow at 1440 and 390 in all three themes; `/llms.txt` links a markdown file per page and each is served; `pnpm pack` of eva-daisyui and eva-ember lists that package's own markdown files.
+- `component-docs: ok`. The script serves `demo-app/dist` on a free port, blocks every request to another host, and checks for Button, Meter and Toast: the gallery link reaches the page by keyboard; a link followed from part way down (gallery and related) starts with the title in view, and Back returns to the same scroll position; every section is there; Tab reaches each copy button and Enter copies the shown source; no horizontal page overflow at 1440 and 390 in all three themes; `/llms.txt` links a markdown file per page and each is served; `pnpm pack` of eva-daisyui and eva-ember lists that package's own markdown files.
 - Screenshots of each page, theme and width are in the output directory. Look at them.
 
 Needs Google Chrome (or `CHROME_PATH`). No network.

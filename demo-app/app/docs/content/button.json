@@ -82,7 +82,7 @@
     "variables": [
       {
         "name": "--btn-p",
-        "description": "Inline padding of one button or a group."
+        "description": "Inline padding. Set it on the `btn` element itself: the class declares it, so a value set on a parent is ignored."
       },
       {
         "name": "--eu-accent, --eu-mint, --eu-blue, --eu-alert",

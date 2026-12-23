@@ -15,6 +15,10 @@
       "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
     },
     {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
       "text": "Import the component in a template:",
       "code": "import { EvaMeter } from 'eva-ember';"
     }
@@ -48,7 +52,10 @@
       "name": "Level bars",
       "note": "`EvaLevelBars`: several columns with a safety line."
     },
-    { "name": "Stat tile", "note": "`EvaStatTile`: a number without a range." },
+    {
+      "name": "Stat tile",
+      "note": "`EvaStatTile`: a number without a range."
+    },
     {
       "name": "Progress",
       "note": "daisyUI `progress` for how far a task has got."
