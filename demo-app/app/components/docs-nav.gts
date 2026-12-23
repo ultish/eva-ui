@@ -69,7 +69,7 @@ export default class DocsNav extends Component {
     const first = this.groups[0]?.pages[0];
     if (key === 'Enter' && first) {
       this.close();
-      this.router.transitionTo('components.component', first.slug);
+      this.router.transitionTo('docs.component', first.slug);
     }
   };
 
@@ -114,7 +114,7 @@ export default class DocsNav extends Component {
               <ul class="menu w-full">
                 {{#each group.pages key="slug" as |page|}}
                   <li><LinkTo
-                      @route="components.component"
+                      @route="docs.component"
                       @model={{page.slug}}
                       @activeClass="menu-active"
                       aria-current={{if (eq page.slug this.current) "page"}}

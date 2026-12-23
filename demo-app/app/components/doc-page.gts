@@ -308,7 +308,7 @@ export default <template>
                 <li>
                   {{#if related.linked}}
                     <LinkTo
-                      @route="components.component"
+                      @route="docs.component"
                       @model={{related.slug}}
                       class="link link-primary"
                     >{{related.name}}</LinkTo>:

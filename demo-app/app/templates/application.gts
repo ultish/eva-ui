@@ -15,7 +15,7 @@ export default class Application extends Component {
 
   /** The docs area has a sidebar, so it is wider than the gallery. */
   get width() {
-    return this.router.currentRouteName?.startsWith('components')
+    return this.router.currentRouteName?.startsWith('docs')
       ? 'max-w-7xl'
       : 'max-w-5xl';
   }
@@ -47,7 +47,7 @@ export default class Application extends Component {
               >{{page.title}}</LinkTo></li>
           {{/each}}
           <li><LinkTo
-              @route="components"
+              @route="docs"
               @activeClass="menu-active"
             >Docs</LinkTo></li>
         </ul>

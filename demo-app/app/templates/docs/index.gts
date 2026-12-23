@@ -13,7 +13,7 @@ import { pageTitle } from 'ember-page-title';
       has the setup, import, usage, API, keyboard and theme notes.</p>
     <p>Start with
       <LinkTo
-        @route="components.component"
+        @route="docs.component"
         @model="theme"
         class="link link-primary"
       >the theme service</LinkTo>

@@ -22,7 +22,7 @@ export default class ComponentRoute extends Route {
     // a popstate within one page is a move between its sections
     const onPop = () => (popped = window.location.pathname !== path);
     const onChange = ({ from, to }: Transition) => {
-      const name = 'components.component';
+      const name = 'docs.component';
       // no `from` is a first load or reload; the same slug is a query param change
       const entered =
         to?.name === name &&
