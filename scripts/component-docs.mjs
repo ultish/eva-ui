@@ -151,9 +151,9 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
 
   await navigation(page);
+  const found = new Map([['meter', ['instruments', 'meter']]]);
   if (!navOnly) {
   // every specimen on these galleries links to a page
-  const found = new Map([['meter', ['instruments', 'meter']]]);
   await page.setViewport({ width: 1440, height: 900 });
   for (const gallery of GALLERIES) {
     await page.goto(`${base}/${gallery}`, { waitUntil: 'networkidle0' });
