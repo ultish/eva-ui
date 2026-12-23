@@ -48,7 +48,7 @@ export default class DocCode extends Component<{
       {{! scrolls sideways by itself, so keyboard users must be able to focus it }}
       {{! template-lint-disable no-nested-interactive }}
       <pre
-        class="max-w-full overflow-x-auto border border-base-300 bg-base-200 p-3 text-xs [font-family:var(--eva-mono)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content"
+        class="max-w-full overflow-x-auto border border-(--eu-border) bg-base-300 p-3 text-xs [font-family:var(--eva-mono)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content"
         role="region"
         aria-label={{@label}}
         tabindex="0"

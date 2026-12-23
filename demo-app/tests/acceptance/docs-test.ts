@@ -492,4 +492,55 @@ module('Acceptance | component index and getting started', function (hooks) {
       assert.true(text.includes(needle), needle);
     }
   });
+
+  const entries = () =>
+    findAll('nav[aria-label="Documentation"] a').map((a) => [
+      a.textContent.trim().replace(/\s+/g, ' '),
+      a.getAttribute('aria-current'),
+    ]);
+  const marked = (current?: string) =>
+    ['Index', 'Getting started', 'Eva class names'].map((name) => [
+      name,
+      name === current ? 'page' : null,
+    ]);
+
+  test('the docs section links mark the current page', async function (assert) {
+    for (const [url, current] of [
+      ['/components', 'Index'],
+      ['/components/getting-started', 'Getting started'],
+      ['/components/class-names', 'Eva class names'],
+      ['/components/button', undefined],
+    ] as const) {
+      await visit(url);
+      assert.deepEqual(entries(), marked(current), url);
+    }
+  });
+
+  test('following a docs section link moves the mark', async function (assert) {
+    await visit('/components/button');
+    await click(
+      'nav[aria-label="Documentation"] a[href="/components/getting-started"]',
+    );
+    assert.strictEqual(currentURL(), '/components/getting-started');
+    assert.deepEqual(entries(), marked('Getting started'));
+  });
+
+  test('the docs landing page calls to Getting started', async function (assert) {
+    await visit('/components');
+    assert
+      .dom('[data-docs-landing] a.btn-primary')
+      .hasText('Getting started')
+      .hasAttribute('href', '/components/getting-started');
+    await click('[data-docs-landing] a.btn[href="/components/class-names"]');
+    assert.strictEqual(currentURL(), '/components/class-names');
+  });
+
+  test('the Overview page leads into the docs', async function (assert) {
+    await visit('/');
+    await click('main a.btn-primary[href="/components/getting-started"]');
+    assert.strictEqual(currentURL(), '/components/getting-started');
+    await visit('/');
+    await click('main a.btn[href="/components"]');
+    assert.strictEqual(currentURL(), '/components');
+  });
 });
