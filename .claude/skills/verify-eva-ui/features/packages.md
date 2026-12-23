@@ -10,6 +10,7 @@ From the repo root:
 sh -c 'pnpm install --offline --frozen-lockfile &&
 node scripts/check-packages.mjs &&
 pnpm --dir demo-app build &&
+node scripts/first-visit.mjs &&
 node scripts/bundle-size.mjs --check docs/BUNDLE-SIZE.md'
 ```
 
@@ -18,7 +19,8 @@ Under yagura: `yagura evidence run --page packages --timeout 900 -- sh -c '…'`
 ## Expect
 
 - `packages: ok`. The script runs `pnpm pack` for eva-daisyui, eva-ember, eva-ember-flow, eva-ember-topo and eva-ember-post into a temporary directory and checks each archive: `README.md`; a `LICENSE` that credits EVA-UI and holds the MIT permission text; description, licence, keywords, homepage, bugs and repository in `package.json`; every `exports` target present; README "Install" and "Setup" sections; and at least one example whose imports (named ones too) resolve inside the archive. It also checks `PLAN.md`: the README, licence and bundle size entries are ticked, and every open entry in Phase 6 and Housekeeping says `Owner:` or `Open:`.
-- Two tables, then `bundle-size: ok`: raw and gzip sizes of JavaScript, CSS and fonts (Shippori Mincho apart), and the Shippori chunks each gallery page downloads in each theme. File and chunk counts must equal the document's; sizes may differ by 5%. If they differ because the app changed, record the new tables in `docs/BUNDLE-SIZE.md`.
+- `first-visit: ok`. The script serves `demo-app/dist`, visits `/actions` with an empty cache and requires that no JavaScript file fetched holds a docs example's source or a description from the generated API data. It then follows "How to use" to `/components/button`, which must fetch more JavaScript holding both, show a preview, code and API entries, and request nothing from another origin. A `FAIL` line with exit 1 is a failure.
+- Tables, then `bundle-size: ok`: the JavaScript a first visit to `/actions` transfers, raw and gzip sizes of JavaScript, CSS and fonts (Shippori Mincho apart), and the Shippori chunks each gallery page downloads in each theme. File and chunk counts must equal the document's; sizes may differ by 5%. If they differ because the app changed, record the new tables in `docs/BUNDLE-SIZE.md`.
 
 Any line naming a package, `PLAN.md` or a table row, with exit 1, is a failure.
 
