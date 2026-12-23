@@ -10,6 +10,15 @@
 - `breaks` each step's command exits non-zero when its check fails. The subpath check's failure is driven by `ci.sh pages` ([pages.md](pages.md)).
 - `grey` `scripts/progress.mjs` allows 1 per channel on Original's translucent grey fill, and nothing on Modern's and Mono's opaque ones.
 - `spikes` the topo map's Spikes toggle test fails when the switch does nothing.
+- `block` a test page busy for 60s does not end the test run; a crashed or hung one still does.
+
+## A busy or hung test page
+
+Testem and its page talk over a socket. The page cannot answer while its main thread is busy (software WebGL on a loaded machine or a runner). `socket_heartbeat_timeout: 120` in `demo-app/testem.cjs` lets it stay silent for 120s, and the run carries on when it answers.
+
+**The limit:** a page that never answers fails the run within 155s of going silent: at most 25s to testem's next ping, 120s for the answer, then 10s (`browser_disconnect_timeout`, testem's default).
+
+**`Browser timeout exceeded: 10s`** therefore does not mean the page had only 10s. It means testem lost the page and it did not log back in within 10s. It lost it either because the main thread was silent for over 120s (a hang, or a test far too slow for the machine) or because the socket closed (the tab crashed). The message names the test that was running. A page testem has dropped never logs back in, so raising the 10s only delays the failure. A browser that dies whole may instead report `Browser exited unexpectedly`.
 
 ## Driving it
 
@@ -44,6 +53,12 @@ sh .claude/skills/verify-eva-ui/ci.sh spikes
 ```
 
 Runs the `topo map geo gallery` tests with the GPU and without, as committed and with the demo's Spikes switch disconnected (the spikes drawn even when it is off). Expect the install line, then `GPU, as committed: pass`, `GPU, Spikes switch does nothing: fail` with `Spikes off draws no spike (… pixels)`, the same two for `no GPU`, then `ci spikes: ok` and exit 0.
+
+```sh
+yagura evidence run --page ci --timeout 900 -- sh .claude/skills/verify-eva-ui/ci.sh block
+```
+
+Takes about 7 minutes. It adds tests that block the main thread to the throwaway clone, builds once and runs testem on them with the `topo map geo` modules. Expect the install and build lines, then: `a 60 s block: exit 0` with every test counted once; `the same without socket_heartbeat_timeout: exit 1` with `Browser timeout exceeded: 10s`; `Chrome killed` and `the tab crashed`, each a non-zero exit within 30s; `a page that never answers`, a non-zero exit after 120 to 175s. Each leaves no Chrome process. It ends `ci block: ok` and exits 0.
 
 ## On GitHub
 
