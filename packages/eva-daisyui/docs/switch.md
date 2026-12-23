@@ -55,7 +55,7 @@ Set the theme on `<html>` or any container. Without it the Eva colours are not d
 
 ## Accessibility and keyboard
 
-- A native checkbox, announced as one. Space toggles it. To have it announced as a switch add `role="switch"` and keep `aria-checked` in step with it.
+- A native checkbox, announced as one. Space toggles it. To have it announced as a switch add `role="switch"`; that alone is enough. The browser exposes the checked state, so do not set `aria-checked` on the input.
 - With reduced motion the thumb jumps.
 
 ## Themes

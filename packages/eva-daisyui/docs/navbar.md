@@ -62,7 +62,7 @@ Set the theme on `<html>` or any container. Without it the Eva colours are not d
 
 ## Themes
 
-- Original: surface with a soft rule under it.
+- Original: surface with a rule under it.
 - Modern: the same, with accent type on the highlighted link.
 - Mono: as Modern in greys.
 

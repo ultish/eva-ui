@@ -4,7 +4,7 @@ The `theme` service switches between the three themes and remembers the choice. 
 
 ## When to use it
 
-Inject `theme` to read or change the theme. It sets `data-theme` on `<html>`, so you need no markup of your own. It remembers the choice in `localStorage` and `?theme=` in the URL wins over it.
+Inject `theme` to read or change the theme. It sets `data-theme` on `<html>`, so you need no markup of your own. `select` remembers the choice in `localStorage`. A `?theme=` in the URL wins over it and is not itself remembered.
 
 If your app never switches, set `data-theme` on `<html>` and skip the service. The attribute is applied when the service is first looked up, so inject it in your application template's class.
 
@@ -33,6 +33,20 @@ The addon registers the service; inject it with `@service`. It needs the router 
 
 ```
 @service declare theme: ThemeService;
+```
+
+Declare the query param on your application controller. The addon cannot do this for you. Without it `select` does not put `?theme=` in the URL, and Ember does not keep the param across links:
+
+```
+// app/controllers/application.ts
+import Controller from '@ember/controller';
+import { tracked } from '@glimmer/tracking';
+
+export default class ApplicationController extends Controller {
+  queryParams = ['theme'];
+
+  @tracked theme: string | null = null;
+}
 ```
 
 ## Examples
@@ -95,7 +109,7 @@ const describe = (value: string) => parseTheme(value) ?? 'not a theme';
 Holds the active theme and writes it to `<html data-theme>`.
 
 - `current` (`Theme`): The active theme. `?theme=` in the URL wins over the one remembered in `localStorage` (key `eva-theme`); the first visit gives `eva-original`.
-- `select` (`(theme: Theme) => void`): Applies and remembers a theme, and puts it in the URL when routing.
+- `select` (`(theme: Theme) => void`): Applies and remembers a theme, and puts it in the URL when routing (the application controller must declare the `theme` query param).
 
 ### Exported types
 

@@ -7,7 +7,7 @@
   "summary": "A framed surface, with three show variants: episode, monolith and chamber.",
   "purpose": [
     "Use a card to group one subject: a unit, a report.",
-    "The variants are show pieces with Eva's own fixed colours; use the plain card for app content."
+    "The variants are show pieces. In Original they have Eva's own fixed colours, and Modern and Mono redraw them. Use the plain card for app content."
   ],
   "install": [
     {
@@ -28,7 +28,7 @@
     {
       "file": "card-variants",
       "title": "Episode, monolith and chamber",
-      "text": "The chamber card is a button; `data-vote` picks its fill."
+      "text": "The chamber card is a button; `data-vote` picks its colour."
     }
   ],
   "css": {
@@ -77,7 +77,7 @@
     "attributes": [
       {
         "name": "data-vote",
-        "description": "On a chamber card: `approved` (the default fill), `rejected` or `deliberating`."
+        "description": "On a chamber card: `approved` (the default), `rejected` or `deliberating`."
       }
     ]
   },
@@ -87,9 +87,9 @@
     "The vote is also written out in the verdict line, so it does not depend on colour."
   ],
   "themes": [
-    "Original: a 2px frame on the card surface.",
-    "Modern: a flat surface with no frame or shadow.",
-    "Mono: as Modern in greys. The three variants keep their own colours in every theme."
+    "Original: a 2px frame on the card surface. The variants have fixed colours: an ivory-framed black episode card, a near-black monolith with a red rule, and a chamber filled solid mint, red or blue by vote.",
+    "Modern: a flat surface with no frame or shadow. Episode and monolith become ink cards with a 1px line. The chamber becomes dark tinted glass with its type in the vote colour: accent for approved, red for rejected, blue for deliberating.",
+    "Mono: as Modern in greys, with rejected in white. The votes differ only in brightness, so keep the verdict in words."
   ],
   "related": [
     {

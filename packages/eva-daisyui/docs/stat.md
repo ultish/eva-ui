@@ -63,7 +63,7 @@ Set the theme on `<html>` or any container. Without it the Eva colours are not d
 ## Themes
 
 - Original: framed, soft dividers, display numerals.
-- Modern: a flat card with a small muted title.
+- Modern: a flat card with a small title in the muted accent.
 - Mono: as Modern in greys.
 
 ## Related

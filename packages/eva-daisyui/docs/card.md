@@ -6,7 +6,7 @@ A framed surface, with three show variants: episode, monolith and chamber. Packa
 
 Use a card to group one subject: a unit, a report.
 
-The variants are show pieces with Eva's own fixed colours; use the plain card for app content.
+The variants are show pieces. In Original they have Eva's own fixed colours, and Modern and Mono redraw them. Use the plain card for app content.
 
 ## Install and setup
 
@@ -48,7 +48,7 @@ Set the theme on `<html>` or any container. Without it the Eva colours are not d
 
 ### Episode, monolith and chamber
 
-The chamber card is a button; `data-vote` picks its fill.
+The chamber card is a button; `data-vote` picks its colour.
 
 ```gts
 <template>
@@ -90,7 +90,7 @@ The chamber card is a button; `data-vote` picks its fill.
 
 ### Data and ARIA attributes
 
-- `data-vote`: On a chamber card: `approved` (the default fill), `rejected` or `deliberating`.
+- `data-vote`: On a chamber card: `approved` (the default), `rejected` or `deliberating`.
 
 ## Accessibility and keyboard
 
@@ -100,9 +100,9 @@ The chamber card is a button; `data-vote` picks its fill.
 
 ## Themes
 
-- Original: a 2px frame on the card surface.
-- Modern: a flat surface with no frame or shadow.
-- Mono: as Modern in greys. The three variants keep their own colours in every theme.
+- Original: a 2px frame on the card surface. The variants have fixed colours: an ivory-framed black episode card, a near-black monolith with a red rule, and a chamber filled solid mint, red or blue by vote.
+- Modern: a flat surface with no frame or shadow. Episode and monolith become ink cards with a 1px line. The chamber becomes dark tinted glass with its type in the vote colour: accent for approved, red for rejected, blue for deliberating.
+- Mono: as Modern in greys, with rejected in white. The votes differ only in brightness, so keep the verdict in words.
 
 ## Related
 

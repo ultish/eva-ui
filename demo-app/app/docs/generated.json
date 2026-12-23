@@ -573,7 +573,7 @@
           {
             "name": "select",
             "type": "(theme: Theme) => void",
-            "description": "Applies and remembers a theme, and puts it in the URL when routing."
+            "description": "Applies and remembers a theme, and puts it in the URL when routing (the application controller must declare the `theme` query param)."
           }
         ]
       }

@@ -29,7 +29,7 @@ export default class ThemeService extends Service {
     return parseTheme(param) ?? this.remembered;
   }
 
-  /** Applies and remembers a theme, and puts it in the URL when routing. */
+  /** Applies and remembers a theme, and puts it in the URL when routing (the application controller must declare the `theme` query param). */
   select = (theme: Theme) => {
     localStorage.setItem(STORAGE_KEY, theme);
     this.remembered = theme;

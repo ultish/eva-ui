@@ -22,7 +22,7 @@
     {
       "file": "checkbox-rows",
       "title": "Rows with kanji captions",
-      "text": "The whole row is the label."
+      "text": "The whole row is the label. The last box is indeterminate, set by a modifier."
     }
   ],
   "css": {
@@ -50,13 +50,13 @@
         "description": "On."
       },
       {
-        "name": "aria-checked",
-        "description": "`\"mixed\"` draws the indeterminate dash."
+        "name": "indeterminate",
+        "description": "A DOM property, not an HTML attribute: set `input.indeterminate = true` in code to draw the dash. The browser announces it as mixed. A click clears it."
       }
     ]
   },
   "accessibility": [
-    "A native checkbox: Space toggles it. The row's text is its name, including the caption."
+    "A native checkbox: Space toggles it. The row's text is its name, including the caption. Do not set `aria-checked` on it; the browser exposes checked and `indeterminate` itself."
   ],
   "themes": [
     "Original: accent frame, mint square when checked.",
