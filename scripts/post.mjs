@@ -11,7 +11,7 @@ import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
 
 const { values } = parseArgs({
-  options: { out: { type: 'string' }, deadline: { type: 'string', default: '200' } },
+  options: { out: { type: 'string' }, deadline: { type: 'string', default: '400' } },
 });
 const out = values.out ?? (await mkdtemp(path.join(tmpdir(), 'eva-post-')));
 await mkdir(out, { recursive: true });
@@ -39,8 +39,9 @@ async function open(query, before, { route = 'instruments', motion = 'reduce' } 
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   if (before) await page.evaluateOnNewDocument(before);
-  await page.goto(`${demo.url}/${route}?${query}`, { waitUntil: 'load' });
-  await page.waitForSelector('nav[aria-label="Component groups"]');
+  // no limit of their own: a slow load is not a fault, and the deadline bounds it
+  await page.goto(`${demo.url}/${route}?${query}`, { waitUntil: 'load', timeout: 0 });
+  await page.waitForSelector('nav[aria-label="Component groups"]', { timeout: 0 });
   await page.evaluate(() => document.fonts.ready);
   return { page, errors };
 }
@@ -123,6 +124,8 @@ try {
   demo = await startDemo();
   browser = await puppeteer.launch({
     headless: true,
+    // or Page.navigate gives up after 180s, ahead of the deadline
+    protocolTimeout: 0,
     executablePath:
       process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     args: ['--enable-unsafe-webgpu', '--enable-gpu', '--use-angle=metal'].filter(

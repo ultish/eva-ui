@@ -23,7 +23,7 @@ node scripts/post.mjs --out "${YAGURA_EVIDENCE:-$(mktemp -d)}"
 ```
 
 The `glows` lines measure the share of pixels the bloom pass lights inside the part (`progress` lines: filled part / past the value).
-Expect a `step: …` line before each step, only `ok` lines for the checks, the output directory, then `post: ok`, and exit status 0. It writes `<theme>-{on,off}.png`.
+Expect a `step: …` line before each step, only `ok` lines for the checks, the output directory, then `post: ok`, and exit status 0. It writes `<theme>-{on,off}.png`. A quiet run takes about a minute and a half. A page load has no limit of its own; the whole run stops at `--deadline <seconds>` (default 400) with `post: deadline of <n>s passed during step: <step>`.
 On a machine whose Chrome has no WebGPU adapter it fails at `WebGPU adapter`: report the effects as unverified there.
 
 ## Gotchas

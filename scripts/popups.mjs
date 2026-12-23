@@ -75,6 +75,19 @@ const EVA = {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Waits until no transition or animation of the element is still running, 10s at most. */
+const settled = (page, selector) =>
+  page.$eval(selector, (el) => {
+    const finished = async () => {
+      let running;
+      while ((running = el.getAnimations().filter((a) => a.playState !== 'finished')).length) {
+        // a cancelled transition rejects, and may have been replaced
+        await Promise.allSettled(running.map((a) => a.finished));
+      }
+    };
+    return Promise.race([finished(), new Promise((resolve) => setTimeout(resolve, 10_000))]);
+  });
+
 /** The Phase 2 widgets, keyboard only, then a screenshot of each. */
 async function widgets(page, theme, open, shot, equal) {
   const press = async (key) => {
@@ -152,7 +165,7 @@ async function widgets(page, theme, open, shot, equal) {
       await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: motion }]);
       await (await page.$(item)).hover();
       await page.mouse.down();
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await settled(page, item);
       equal(
         `${theme} ${name} pressed, motion ${motion}`,
         await page.$eval(item, (el) => getComputedStyle(el).scale),

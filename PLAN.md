@@ -108,6 +108,7 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 
 ## Housekeeping
 
+- [x] Check scripts give the same answer on a loaded machine: `post.mjs` and `phone.mjs` page loads are bounded by their deadline only; `popups.mjs` reads the pressed scale after the transition ends
 - [x] Clean-clone check: `git clone`, `pnpm install`, `pnpm start` in `demo-app`, `pnpm test`
 - [ ] Create a yagura project on the `eva-ui` environment, run `yagura env doctor eva-ui`. Open: the project and environment are in use; the developer has to confirm and close this
 - [ ] Fill the `publish` answer in the `eva-ui` yagura environment once packages are ready (and add any internal npm mirror as a value). Owner: the developer
