@@ -4,9 +4,10 @@
 #   prove.sh --all               run every step in full
 #   prove.sh --components a,b    run those components, ignoring the diff
 #   prove.sh --base <ref>        diff against that ref instead of origin/main
-# Install, the scope test, the gap tests, lint, types, the contract check and the gap
-# check always run. The plan, with the reason for every skipped step, is printed
-# after install, before every other step; every step prints its time.
+# Install, the scope test, the gap tests, lint, types, the contract check, the gap
+# check, the docs tests and the docs check always run. The plan, with the reason for
+# every skipped step, is printed after install, before every other step; every step
+# prints its time.
 set -eu
 cd "$(dirname "$0")/../../.."
 out=${YAGURA_EVIDENCE:-$(mktemp -d)}
