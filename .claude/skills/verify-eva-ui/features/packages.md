@@ -24,6 +24,14 @@ Any line naming a package, `PLAN.md` or a table row, with exit 1, is a failure.
 
 Needs Google Chrome (or `CHROME_PATH`). The script serves `demo-app/dist` itself on a free port.
 
+## Getting started in a fresh app
+
+```sh
+sh -c 'pnpm install --offline --frozen-lockfile && node scripts/fresh-app.mjs'
+```
+
+Under yagura: `yagura evidence run --page packages --timeout 900 -- sh -c '…'`. It packs the packages, makes a new Ember app outside the workspace, follows `demo-app/app/docs/getting-started.json`, then builds, type-checks and renders it. Expect a JSON line with `"meter":true`, an Eva `token` and loaded `fonts`, `external requests: 0`, then `fresh-app: ok`. Needs the npm registry and Chrome.
+
 ## Not checked by the script
 
 Read each README once: what the package is for, and that the CSS and setup it names are what the package needs.

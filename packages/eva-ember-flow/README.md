@@ -34,4 +34,6 @@ import { EvaFlow, EVA_FLOW_SAMPLE, EVA_FLOW_SAMPLE_FIT } from 'eva-ember-flow';
 
 `EvaFlowIntrusion` drives a breach that spreads through a graph.
 
+[Logic Flow](docs/flow.md) gives every argument, type and the breach driver.
+
 MIT. See `LICENSE`.
