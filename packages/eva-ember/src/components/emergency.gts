@@ -8,36 +8,57 @@ import { modifier } from 'ember-modifier';
 import EvaEmergencyHex from './emergency-hex.gts';
 import { layoutWall, type EmergencyFrom } from '../emergency-wall.ts';
 
+/** What the full wall does: flash, hold, dim slowly or blink. */
 export type EmergencyPulse = 'strobe' | 'steady' | 'breathe' | 'blink';
 
 /** What the takeover takes besides being open or closed. */
 export interface EmergencyOptions {
-  /** Word printed on every tile, and the dialog's accessible name. */
+  /**
+   * Word printed on every tile, and the dialog's accessible name.
+   * @default 'EMERGENCY'
+   */
   label?: string;
   /** Short operator message in the dock; the dialog description. */
   message?: string;
   /** Incident code in the dock. */
   code?: string;
-  /** Allow Escape and show ACKNOWLEDGE. When false, only the parent closes it. */
+  /**
+   * Allow Escape and show ACKNOWLEDGE. When false, only the parent closes it.
+   * @default true
+   */
   dismissible?: boolean;
   /** Called when ACKNOWLEDGE is pressed, before `onOpenChange`. */
   onAcknowledge?: () => void;
-  /** Seed for the tile ignition jitter. */
+  /**
+   * Seed for the tile ignition jitter.
+   * @default 1995
+   */
   seed?: number;
-  /** How the wall fills. */
+  /**
+   * How the wall fills.
+   * @default 'scatter'
+   */
   from?: EmergencyFrom;
-  /** How long the wall takes to fill, ms. */
+  /**
+   * How long the wall takes to fill, ms.
+   * @default 2800
+   */
   igniteMs?: number;
-  /** What the full wall does. */
+  /**
+   * What the full wall does.
+   * @default 'strobe'
+   */
   pulse?: EmergencyPulse;
 }
 
 interface Signature {
   Args: EmergencyOptions & {
+    /** The takeover is raised while true. */
     open: boolean;
     /** Called with false on Escape and ACKNOWLEDGE. */
     onOpenChange?: (open: boolean) => void;
   };
+  /** The dialog, `role="alertdialog"`, rendered while open or fading out. */
   Element: HTMLDialogElement;
 }
 

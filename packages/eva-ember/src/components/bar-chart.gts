@@ -27,35 +27,68 @@ import {
 
 interface Signature {
   Args: {
+    /** Rows in x order. Each row has the x field and one number per series key. */
     data: ChartDatum[];
+    /** The field of each row that holds the x label. */
     xKey: string;
-    /** stacked bottom to top in order */
+    /** The fields to draw, stacked bottom to top in order. */
     series: ChartSeries[];
-    /** columns drawn as capsule stacks (Original) or accent bars */
+    /** Column indexes in `@data` drawn as capsule stacks (Original) or accent bars. */
     highlight?: number[];
     /** a column total at or past this turns amber */
     warn?: number;
     /** a column total at or past this turns red */
     alert?: number;
-    /** true slams every column to the ceiling; false keeps headroom for it */
+    /** True slams every column to the ceiling. Passing true or false keeps headroom for it. */
     spike?: boolean;
-    /** the tallest resting column sits at 1/spikeScale of the plot */
+    /**
+     * the tallest resting column sits at 1/spikeScale of the plot
+     * @default 2.8
+     */
     spikeScale?: number;
+    /** Readouts in the card head; the head needs `@title` or `@status`. */
     status?: ChartStatus[];
     /** outlined tags under the plot */
     tags?: string[];
+    /**
+     * Show y ticks.
+     * @default false
+     */
     axes?: boolean;
+    /**
+     * Show the series names under the plot.
+     * @default false
+     */
     legend?: boolean;
+    /**
+     * Plot height in px.
+     * @default 240
+     */
     height?: number;
+    /** Heading of the card, and the accessible name of the chart. */
     title?: string;
+    /** Secondary heading beside the title; needs `@title`. */
     titleJp?: string;
+    /** Line under the title. */
     description?: string;
+    /** Main line under the plot. */
     footer?: string;
+    /** Muted line under the footer. */
     footerNote?: string;
+    /** Buttons that keep the last `points` rows. The first one starts pressed. */
     ranges?: ChartRange[];
+    /**
+     * Writes an x label.
+     * @default String
+     */
     formatX?: (v: number | string) => string;
+    /**
+     * Writes a value in ticks and the tooltip.
+     * @default 1234 as "1.2k", else rounded
+     */
     formatY?: (v: number) => string;
   };
+  /** The chart card. */
   Element: HTMLDivElement;
 }
 

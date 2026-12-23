@@ -1,3 +1,4 @@
+import { LinkTo } from '@ember/routing';
 import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import {
@@ -97,6 +98,11 @@ class SharedModel extends Component {
         <EvaStatusPlate @tone={{this.worst.plate}} @label={{this.worst.word}} />
       </div>
       <EvaPhasePlot @model={{this.model}} />
+      <LinkTo
+        @route="component"
+        @model="sync-model"
+        class="text-xs uppercase tracking-widest underline text-primary"
+      >How to share a sync model</LinkTo>
     </div>
   </template>
 }

@@ -30,6 +30,12 @@ export interface Api {
     description: string;
     members: Member[];
   }[];
+  classes?: {
+    name: string;
+    signature: string;
+    description: string;
+    members: Member[];
+  }[];
   types: {
     name: string;
     definition: string | null;

@@ -1,0 +1,63 @@
+{
+  "slug": "line-chart",
+  "title": "Line chart",
+  "package": "eva-ember",
+  "specimens": ["line-chart"],
+  "sources": ["components/line-chart.gts", "chart.ts"],
+  "summary": "Traces on a ruled field with an optional limit line.",
+  "purpose": [
+    "Use it to watch values against a `@limit`. When any value reaches it, the `@alarm` words appear.",
+    "Data is an array of rows (`ChartDatum`): one field, named by `@xKey`, holds the x label and each `ChartSeries.key` names a number field. The y axis starts at 0; a missing or non-numeric value draws as 0.",
+    "To feed live data assign a new array to a tracked property (do not push into the old one), and drop old rows yourself."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaLineChart } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "line-chart-basic",
+      "title": "Two series with status",
+      "text": "`@status` lines appear one after another in the card head."
+    },
+    {
+      "file": "line-chart-live",
+      "title": "Data changing over time",
+      "text": "A row a second against a limit of 85."
+    }
+  ],
+  "accessibility": [
+    "The SVG is an image named by `@title`. The values are not read out: give the same numbers in text or a table if they matter.",
+    "The hover tooltip is pointer only; the chart takes no keyboard focus.",
+    "The alarm words are in a polite live region.",
+    "Lines draw themselves once, on mount. Flashing: the alarm words blink once a second.",
+    "With reduced motion the lines and status appear at once and the alarm words hold still."
+  ],
+  "themes": [
+    "Original: a ruler, crosses and glowing traces.",
+    "Modern: a plain grid with thin lines.",
+    "Mono: greys; tell series apart by the legend."
+  ],
+  "related": [
+    {
+      "slug": "area-chart",
+      "name": "Area chart",
+      "note": "`EvaAreaChart`: volume and shares over time."
+    },
+    {
+      "slug": "bar-chart",
+      "name": "Bar chart",
+      "note": "`EvaBarChart`: stacked columns with alarm levels."
+    }
+  ]
+}

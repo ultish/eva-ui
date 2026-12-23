@@ -2,27 +2,45 @@
 import { htmlSafe } from '@ember/template';
 import { modifier } from 'ember-modifier';
 
+/** A series colour, resolved by the theme. */
 export type ChartTone = 'amber' | 'red' | 'blue' | 'mint' | 'grey';
+/** How points are joined: smooth (never overshoots), straight or stepped. */
 export type ChartCurve = 'natural' | 'linear' | 'step';
 
 /** Series colours come from tones, so each theme keeps to its own palette. */
 export interface ChartSeries {
+  /** The field of each row that holds this series’ values. */
   key: string;
+  /** Name in the legend and tooltip. */
   label: string;
+  /**
+   * Colour of the series or readout value.
+   * @default the next of the chart’s own tones
+   */
   tone?: ChartTone;
 }
 
+/** One row: the x field and a number per series key. A missing or non-numeric value draws as 0. */
 export type ChartDatum = Record<string, number | string>;
 
+/** A button that narrows the chart to the newest rows. */
 export interface ChartRange {
+  /** Text on the button. */
   label: string;
-  /** keep the last `points` rows */
+  /** How many rows from the end to keep. */
   points: number;
 }
 
+/** A readout in the card head. */
 export interface ChartStatus {
+  /** What is read, e.g. "SOURCE". */
   label: string;
+  /** Its value, already formatted. */
   value: string;
+  /**
+   * Colour of the series or readout value.
+   * @default 'amber'
+   */
   tone?: 'amber' | 'red' | 'mint';
 }
 

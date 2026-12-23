@@ -2,10 +2,13 @@ import Component from '@glimmer/component';
 import { htmlSafe } from '@ember/template';
 import type { GaugeTone } from './meter.gts';
 
+/** One column of `EvaLevelBars`. */
 export interface LevelBarsColumn {
+  /** Unique key, and the name when there is no label. */
   key: string;
   /** Text under the column, and its accessible name. */
   label?: string;
+  /** The level, in the units of `max`. */
   value: number;
   /** Top of this column's scale; defaults to @max. */
   max?: number;
@@ -15,21 +18,41 @@ export interface LevelBarsColumn {
 
 interface Signature {
   Args: {
+    /** One entry per column. */
     columns: LevelBarsColumn[];
-    /** Cells per column. */
+    /**
+     * Cells per column.
+     * @default 8
+     */
     segments?: number;
+    /**
+     * Top of every column that sets no `max` of its own.
+     * @default 100
+     */
     max?: number;
     /** A level in max units: columns below it turn red, and a line marks it. */
     threshold?: number;
-    /** false keeps the red columns but hides the line. */
+    /**
+     * false keeps the red columns but hides the line.
+     * @default true
+     */
     thresholdLine?: boolean;
     /** Text at the right of the heading, e.g. "MIN 55%". */
     thresholdLabel?: string;
+    /** Heading over the columns, and the accessible name of the group. */
     label?: string;
-    /** Show the column labels row. */
+    /**
+     * Show the column labels row.
+     * @default true
+     */
     labels?: boolean;
+    /**
+     * Draw a frame around the gauge.
+     * @default false
+     */
     box?: boolean;
   };
+  /** The root, `role="group"`. */
   Element: HTMLDivElement;
 }
 

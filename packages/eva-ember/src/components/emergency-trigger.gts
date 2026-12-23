@@ -4,9 +4,15 @@ import { on } from '@ember/modifier';
 import EvaEmergency, { type EmergencyOptions } from './emergency.gts';
 
 interface Signature {
-  Args: { emergency?: EmergencyOptions };
-  /** The button's text. */
-  Blocks: { default: [] };
+  Args: {
+    /** Passed to the takeover: label, message, code, pulse and the rest. */
+    emergency?: EmergencyOptions;
+  };
+  Blocks: {
+    /** The button's text; "RAISE EMERGENCY" without it. */
+    default: [];
+  };
+  /** The trigger button; give it a class such as `btn btn-emergency`. */
   Element: HTMLButtonElement;
 }
 

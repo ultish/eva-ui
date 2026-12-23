@@ -4,21 +4,43 @@ import { htmlSafe } from '@ember/template';
 
 interface Signature {
   Args: {
-    /** The word across the middle; also the tile's accessible name. */
+    /**
+     * The word across the middle; also the tile's accessible name.
+     * @default 'EMERGENCY'
+     */
     word?: string;
-    /** Width in px; the height follows. */
+    /**
+     * Width in px; the height follows.
+     * @default 200
+     */
     size?: number;
-    /** Plate colour in Original; Modern and Mono draw every tone alike. */
+    /**
+     * Plate colour in Original; Modern and Mono draw every tone alike.
+     * @default 'red'
+     */
     tone?: 'red' | 'amber' | 'grey';
-    /** Modern and Mono fill a lit tile instead of drawing it in outline. */
+    /**
+     * Modern and Mono fill a lit tile instead of drawing it in outline.
+     * @default false
+     */
     lit?: boolean;
-    /** Flash hot once on mount and settle. */
+    /**
+     * Flash hot once on mount and settle.
+     * @default false
+     */
     ignite?: boolean;
-    /** Film grain: true, false, or an amount from 0 to 1. */
+    /**
+     * Film grain: true, false, or an amount from 0 to 1.
+     * @default true (0.26)
+     */
     grain?: boolean | number;
-    /** Hide from assistive technology (one tile of a wall). */
+    /**
+     * Hide from assistive technology (one tile of a wall).
+     * @default false
+     */
     decorative?: boolean;
   };
+  /** The tile, an image named by the word unless `@decorative`. */
   Element: SVGSVGElement;
 }
 

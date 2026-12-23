@@ -135,18 +135,28 @@ function componentApi(checker, name, declaration) {
   };
 }
 
+/** A class a caller constructs: its constructor and public members. */
+function classApi(checker, name, declaration) {
+  const { description, members } = serviceApi(checker, name, declaration);
+  const built = declaration.members.find(ts.isConstructorDeclaration);
+  const parameters = (built?.parameters ?? []).map((p) => `${p.name.getText()}${p.initializer || p.questionToken ? '?' : ''}: ${p.type.getText()}`);
+  return { name, signature: oneLine(`new ${name}(${parameters.join(', ')})`), description, members };
+}
+
 /** The public methods and tracked state of a service class. */
 function serviceApi(checker, name, declaration) {
   const list = [];
   for (const member of declaration.members) {
-    if (!member.name || ts.isConstructorDeclaration(member)) continue;
+    if (!member.name || ts.isConstructorDeclaration(member) || ts.isPrivateIdentifier(member.name)) continue;
     const hidden = ts.getCombinedModifierFlags(member) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected);
     if (hidden) continue;
     const symbol = checker.getSymbolAtLocation(member.name);
     const fn = member.initializer && ts.isArrowFunction(member.initializer) ? member.initializer : null;
     const signature = fn
       ? `(${fn.parameters.map(parameter).join(', ')}) => ${fn.type?.getText() ?? 'void'}`
-      : (member.type?.getText() ?? '');
+      : ts.isMethodDeclaration(member)
+        ? `(${member.parameters.map(parameter).join(', ')}) => ${member.type?.getText() ?? 'void'}`
+        : (member.type?.getText() ?? checker.typeToString(checker.getTypeOfSymbolAtLocation(symbol, declaration)));
     list.push({
       name: member.name.getText(),
       type: oneLine(signature),
@@ -171,7 +181,8 @@ function packageApi(content) {
     const declaration = symbol.declarations[0];
     if (ts.isClassDeclaration(declaration)) {
       if (from.startsWith('services/')) api.services.push(serviceApi(checker, name, declaration));
-      else api.components.push(componentApi(checker, name, declaration));
+      else if (declaration.heritageClauses) api.components.push(componentApi(checker, name, declaration));
+      else (api.classes ??= []).push(classApi(checker, name, declaration));
     } else if (ts.isFunctionDeclaration(declaration)) {
       const parameters = declaration.parameters.map(parameter).join(', ');
       api.functions.push({
@@ -197,7 +208,14 @@ function packageApi(content) {
     } else if (ts.isVariableDeclaration(declaration)) {
       api.functions.push({
         name,
-        signature: oneLine(`const ${name} = ${declaration.initializer.getText()}`),
+        // a computed value reads better as its type than as its expression
+        signature: oneLine(
+          declaration.type
+            ? `const ${name}: ${declaration.type.getText()}`
+            : ts.isBinaryExpression(declaration.initializer) || ts.isPropertyAccessExpression(declaration.initializer)
+              ? `const ${name}: ${checker.typeToString(checker.getTypeOfSymbolAtLocation(symbol, declaration))}`
+              : `const ${name} = ${declaration.initializer.getText()}`,
+        ),
         description: describe(checker, symbol),
       });
     } else {
@@ -235,6 +253,10 @@ function undescribed(slug, api) {
   for (const service of api.services) {
     need(service, `service ${service.name}`);
     for (const member of service.members) need(member, `service member "${member.name}"`);
+  }
+  for (const entry of api.classes ?? []) {
+    need(entry, `class ${entry.name}`);
+    for (const member of entry.members) need(member, `member "${entry.name}.${member.name}"`);
   }
   for (const type of api.types) {
     need(type, `type ${type.name}`);
@@ -294,6 +316,10 @@ function apiMarkdown(page) {
   for (const s of page.api.services) {
     out.push(`### \`${s.key}\` service (\`${s.name}\`)`, s.description);
     out.push(bullets(s.members.map((m) => `\`${m.name}\` (\`${m.type}\`): ${m.description}`)));
+  }
+  for (const c of page.api.classes ?? []) {
+    out.push(`### Class \`${c.name}\``, c.description, fence(c.signature, 'ts'));
+    out.push(bullets(c.members.map((m) => `\`${m.name}\` (\`${m.type}\`): ${m.description}`)));
   }
   if (page.api.types.length) out.push('### Exported types');
   for (const t of page.api.types) {

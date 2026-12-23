@@ -17,16 +17,43 @@ const F_LEAD = 84;
 
 interface Signature {
   Args: SyncSourceArgs & {
-    /** Caption at the top left; null or "" hides it. */
+    /**
+     * Caption at the top left; null or "" hides it.
+     * @default 'PHASE CONVERGENCE'
+     */
     caption?: string | null;
+    /**
+     * Second part of the caption; null hides it.
+     * @default '位相収束'
+     */
     captionJp?: string | null;
-    /** Unit at the top right. */
+    /**
+     * Text at the top right; null hides it.
+     * @default 'OFFSET Δφ °'
+     */
     unit?: string | null;
+    /**
+     * Show channel names.
+     * @default true
+     */
     showLabels?: boolean;
+    /**
+     * Number the offset axis.
+     * @default true
+     */
     showScale?: boolean;
+    /**
+     * Draw the limit band.
+     * @default true
+     */
     showLimit?: boolean;
+    /**
+     * Accessible name of the drawing.
+     * @default "<caption>: N channels, limit ±T degrees"
+     */
     ariaLabel?: string;
   };
+  /** The SVG, an image with a summary as its name. */
   Element: SVGSVGElement;
 }
 

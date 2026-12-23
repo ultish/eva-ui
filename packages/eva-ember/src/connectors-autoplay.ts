@@ -16,7 +16,9 @@ import {
  */
 export default class ConnectorsAutoplay {
   @tracked private tick = 0;
+  /** The ids seated at rest, where each loop starts. */
   @tracked target: readonly string[];
+  /** False holds the wall on `target`. */
   @tracked running = true;
   private options: ConnectorsAutoplayOptions;
   private timer: number | undefined;
@@ -36,6 +38,7 @@ export default class ConnectorsAutoplay {
     }
   }
 
+  /** The ids seated right now. */
   get seated(): string[] {
     return connectorsAutoplayFrame(this.target, this.tick, {
       ...this.options,

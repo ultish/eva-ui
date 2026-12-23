@@ -1,7 +1,15 @@
 import Component from '@glimmer/component';
 
 interface Signature {
-  Args: { mins: string; secs: string; centis: string };
+  Args: {
+    /** Minutes, one character: a digit, "-" or " ". */
+    mins: string;
+    /** Seconds, two characters. */
+    secs: string;
+    /** Hundredths, two characters. */
+    centis: string;
+  };
+  /** The SVG, an image named "M:SS.cc". */
   Element: SVGSVGElement;
 }
 

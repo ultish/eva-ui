@@ -25,6 +25,7 @@ const SHORT_TAG: Record<SyncState, string> = {
   out: 'OUT',
 };
 
+/** The tag wording for each channel state; `jp` is the small second word. */
 export type OffsetStripTags = Partial<
   Record<SyncState, { label: string; jp?: string }>
 >;
@@ -55,19 +56,50 @@ const measure = modifier(
 
 interface Signature {
   Args: SyncSourceArgs & {
-    /** Caption at the top left; null or "" hides it. */
+    /**
+     * Caption at the top left; null or "" hides it.
+     * @default 'OFFSET HISTORY'
+     */
     caption?: string | null;
+    /**
+     * Second part of the caption; null hides it.
+     * @default '位相偏差履歴'
+     */
     captionJp?: string | null;
-    /** Text at the top right; defaults to the range and history; null hides it. */
+    /**
+     * Text at the top right; null hides it.
+     * @default "±<range>° · LAST <history> s"
+     */
     unit?: string | null;
+    /**
+     * Show channel names.
+     * @default true
+     */
     showLabels?: boolean;
+    /**
+     * Show the current offset.
+     * @default true
+     */
     showValues?: boolean;
+    /**
+     * Show the state tag.
+     * @default true
+     */
     showTags?: boolean;
+    /**
+     * Show seconds under the strips.
+     * @default true
+     */
     showTimeAxis?: boolean;
     /** Tag wording per state. */
     tags?: OffsetStripTags;
+    /**
+     * Accessible name of the drawing.
+     * @default "<caption>: N channels over the last H seconds, …"
+     */
     ariaLabel?: string;
   };
+  /** The SVG, an image with a summary as its name. */
   Element: SVGSVGElement;
 }
 

@@ -1,0 +1,56 @@
+{
+  "slug": "waveform",
+  "title": "Waveform",
+  "package": "eva-ember",
+  "specimens": ["waveform"],
+  "sources": ["components/waveform.gts"],
+  "summary": "A live ribbon of two tubes whose separation shows a phase error.",
+  "purpose": [
+    "Use it to show one signed phase value as a picture. `@phase` is -50 to +50; past `@tolerance` the offset tube turns to its alert colour.",
+    "To feed it, change `@phase`. It does not plot your samples: the wave itself is generated.",
+    "With no title, readout or legend it is the bare plot and fills its parent, so the parent needs a height."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaWaveform } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "waveform-live",
+      "title": "Feeding the phase",
+      "text": "`@readout={{true}}` shows the signed phase; pass a `WaveformReadout` to show your own label, value and unit."
+    }
+  ],
+  "accessibility": [
+    "The canvas is an image named `@ariaLabel`, or by `@title`. The wave is not described, so use `@readout` to give the number.",
+    "The readout is a polite live region: with fast data it can speak too often. Update it less often or leave it off.",
+    "Nothing flashes. With reduced motion the wave stands still and repaints only when an argument changes. `@paused` does the same on demand.",
+    "Frames stop while it is offscreen or the tab is hidden."
+  ],
+  "themes": [
+    "Original: magenta and amber tubes with glow. `--wf-*` properties or `@colors` override them.",
+    "Modern and Mono: thinner strands in their palettes."
+  ],
+  "related": [
+    {
+      "slug": "hex-field",
+      "name": "Hex field",
+      "note": "`EvaHexField`: a live hexagonal lattice."
+    },
+    {
+      "slug": "scope",
+      "name": "Scope",
+      "note": "`EvaScope`: traces against a reference wave."
+    }
+  ]
+}

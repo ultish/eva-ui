@@ -91,9 +91,10 @@ function barsOf(col: Column): Bar[] {
 export const BARS: Bar[] = COLUMNS.flatMap(barsOf);
 export const ALL_IDS = BARS.map((b) => b.id);
 const LAST_STEP = Math.max(...COLUMNS.map((c) => c.step));
-/** the whole sweep (ms) */
+/** How long the whole sweep takes, ms. */
 export const CONNECTORS_SWEEP_MS = (LAST_STEP + 1) * COL_STEP + 12 * ROW_STEP + 160;
 
+/** How many connectors the wall has. */
 export const CONNECTORS_TOTAL = BARS.length;
 
 /** Every connector id in wall order: column by column from the left, top to bottom inside a column. */
@@ -102,6 +103,7 @@ export const CONNECTORS_ORDER: readonly string[] = [...BARS]
   .map((b) => b.id);
 export const ORDER_INDEX = new Map(CONNECTORS_ORDER.map((id, n) => [id, n]));
 
+/** An alert level, from every connector seated to mostly severed. */
 export type ConnectorsLevel = "standby" | "contact" | "critical" | "berserk";
 
 const where = (test: (col: string, i: number) => boolean) =>
@@ -118,14 +120,27 @@ export function connectorsPreset(level: ConnectorsLevel): string[] {
 }
 
 /* ---- autoplay ---------------------------------------------------------------- */
+/** Timing of the autoplay loop, in ms. */
 export interface ConnectorsAutoplayOptions {
-  /** stop the loop and show `target` as it is */
+  /**
+   * stop the loop and show `target` as it is
+   * @default true
+   */
   running?: boolean;
-  /** time between two connectors (ms) */
+  /**
+   * time between two connectors (ms)
+   * @default 60
+   */
   stepMs?: number;
-  /** how long the wall rests fully seated before it starts severing (ms) */
+  /**
+   * how long the wall rests fully seated before it starts severing (ms)
+   * @default 2600
+   */
   holdMs?: number;
-  /** how long it rests fully severed before it starts seating (ms) */
+  /**
+   * how long it rests fully severed before it starts seating (ms)
+   * @default 900
+   */
   severedHoldMs?: number;
 }
 

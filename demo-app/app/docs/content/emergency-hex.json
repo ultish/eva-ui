@@ -1,0 +1,55 @@
+{
+  "slug": "emergency-hex",
+  "title": "Emergency hex",
+  "package": "eva-ember",
+  "specimens": ["emergency-hex"],
+  "sources": ["components/emergency-hex.gts"],
+  "summary": "One hexagonal warning tile, drawn in SVG.",
+  "purpose": [
+    "Use it as an emblem beside a message or to build your own wall of tiles.",
+    "For the whole-screen wall use `EvaEmergency`."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaEmergencyHex } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "emergency-hex-tiles",
+      "title": "Words, tones and lit tiles",
+      "text": "`@size` is the width in pixels; the height follows."
+    }
+  ],
+  "accessibility": [
+    "The tile is an image named by `@word`. In a wall set `@decorative={{true}}` and name the group once.",
+    "Flashing: `@ignite` flashes the plate hot once, on mount. Nothing repeats.",
+    "With reduced motion the ignite flash is off."
+  ],
+  "themes": [
+    "Original: red, amber and grey plates by `@tone`.",
+    "Modern: tiles are outlined, filled only when `@lit`; every tone looks alike.",
+    "Mono: greys and white."
+  ],
+  "related": [
+    {
+      "slug": "emergency",
+      "name": "Emergency",
+      "note": "`EvaEmergency`: a takeover that waits for ACKNOWLEDGE."
+    },
+    {
+      "slug": "alert-flash",
+      "name": "Alert flash",
+      "note": "`EvaAlertFlash`: a full-screen alarm card."
+    }
+  ]
+}

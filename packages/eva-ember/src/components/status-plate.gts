@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 
+/** The state a plate shows. */
 export type StatusTone = 'neutral' | 'ok' | 'warn' | 'alert';
 
 const DEFAULT_LABEL: Record<StatusTone, string> = {
@@ -11,13 +12,25 @@ const DEFAULT_LABEL: Record<StatusTone, string> = {
 
 interface Signature {
   Args: {
+    /**
+     * Colour and default word.
+     * @default 'neutral'
+     */
     tone?: StatusTone;
-    /** Main text; defaults to a word for the tone. null hides it. */
+    /**
+     * Main text; defaults to a word for the tone. null hides it.
+     * @default a word for the tone
+     */
     label?: string | null;
+    /** Secondary text after the label, e.g. "同期". */
     labelJp?: string;
-    /** role="status" with aria-live="polite"; false for a static badge. */
+    /**
+     * role="status" with aria-live="polite"; false for a static badge.
+     * @default true
+     */
     live?: boolean;
   };
+  /** The plate. */
   Element: HTMLDivElement;
 }
 

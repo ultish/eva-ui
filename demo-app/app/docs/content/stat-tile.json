@@ -1,0 +1,60 @@
+{
+  "slug": "stat-tile",
+  "title": "Stat tile",
+  "package": "eva-ember",
+  "specimens": ["stat-tile"],
+  "sources": ["components/stat-tile.gts"],
+  "summary": "A key line, a large value with a unit and a caption.",
+  "purpose": [
+    "Use it for a number that has no range worth drawing.",
+    "Format the value yourself. For a value in a range use `EvaMeter`."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaStatTile } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "stat-tile-live",
+      "title": "Live value",
+      "text": "Change the tracked state the tile is given."
+    }
+  ],
+  "accessibility": [
+    "Plain text, read in order: label, value, unit, caption.",
+    "It is not a live region. Put changes that must be announced in an `EvaStatusPlate`.",
+    "It does not animate, so there is nothing to change under reduced motion."
+  ],
+  "themes": [
+    "Original: large telop numerals with glow.",
+    "Modern: a smaller number under a small grey label.",
+    "Mono: greys, with alert in white."
+  ],
+  "related": [
+    {
+      "slug": "status-plate",
+      "name": "Status plate",
+      "note": "`EvaStatusPlate`: a state in words."
+    },
+    {
+      "slug": "meter",
+      "name": "Meter",
+      "note": "`EvaMeter`: one value in a range."
+    },
+    {
+      "slug": "sync-block",
+      "name": "Sync block",
+      "note": "`EvaSyncBlock`: the whole dashboard."
+    }
+  ]
+}

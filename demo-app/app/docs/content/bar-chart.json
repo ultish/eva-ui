@@ -1,0 +1,64 @@
+{
+  "slug": "bar-chart",
+  "title": "Bar chart",
+  "package": "eva-ember",
+  "specimens": ["bar-chart"],
+  "sources": ["components/bar-chart.gts", "chart.ts"],
+  "summary": "Stacked columns with warning levels and a spike.",
+  "purpose": [
+    "Use it for amounts per bucket. A column total at `@warn` turns amber and at `@alert` red.",
+    "Data is an array of rows (`ChartDatum`): one field, named by `@xKey`, holds the x label and each `ChartSeries.key` names a number field. The y axis starts at 0; a missing or non-numeric value draws as 0.",
+    "To feed live data assign a new array to a tracked property (do not push into the old one), and drop old rows yourself."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaBarChart } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "bar-chart-spike",
+      "title": "Alarm levels and spike",
+      "text": "`@spike` slams every column to the ceiling until you set it false."
+    },
+    {
+      "file": "bar-chart-live",
+      "title": "Data changing over time",
+      "text": "A row a second, keeping the last twelve."
+    }
+  ],
+  "accessibility": [
+    "The SVG is an image named by `@title`. The values are not read out: give the same numbers in text or a table if they matter.",
+    "The hover tooltip is pointer only; the chart takes no keyboard focus.",
+    "`@ranges` buttons are real buttons with `aria-pressed`.",
+    "Columns ease to new values. A spike rises in under half a second, then the column heights jitter about 12 times a second.",
+    "Flashing: during a spike the columns at or past `@alert` flash twice a second until it is reset.",
+    "With reduced motion there is no entry animation, easing, jitter or flash: a spike jumps to its final height."
+  ],
+  "themes": [
+    "Original: capsule stacks and a mint floor ruler; columns in `@highlight` stand out.",
+    "Modern: solid columns that grow from the floor.",
+    "Mono: greys, with alert in white."
+  ],
+  "related": [
+    {
+      "slug": "line-chart",
+      "name": "Line chart",
+      "note": "`EvaLineChart`: traces against a limit."
+    },
+    {
+      "slug": "area-chart",
+      "name": "Area chart",
+      "note": "`EvaAreaChart`: volume and shares over time."
+    }
+  ]
+}

@@ -185,6 +185,14 @@ export default <template>
         <p><Prose @text={{service.description}} /></p>
         <Entries @items={{service.members}} />
       {{/each}}
+      {{#each @page.api.classes as |entry|}}
+        <Name>Class {{entry.name}}</Name>
+        <p><Prose @text={{entry.description}} /></p>
+        <p><code
+            class="text-xs break-words [font-family:var(--eva-mono)]"
+          >{{entry.signature}}</code></p>
+        <Entries @items={{entry.members}} />
+      {{/each}}
       {{#each @page.api.types as |type|}}
         <Name>Type {{type.name}}</Name>
         <p><Prose @text={{type.description}} /></p>

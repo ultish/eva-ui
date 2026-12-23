@@ -1,0 +1,71 @@
+{
+  "slug": "sync-block",
+  "title": "Sync block",
+  "package": "eva-ember",
+  "specimens": ["sync-block"],
+  "sources": ["components/sync-block.gts"],
+  "summary": "Header, four readouts, phase plot, scope and history on one model.",
+  "purpose": [
+    "Use it for a whole synchronization panel. Turn parts off with the `@show…` arguments.",
+    "A channel (`SyncChannel`) needs `id` and `label`. Feed measurements with `@offsets`, degrees by channel id, or let a `@scenario` (`locked`, `drifting`, `lost`) move the channels toward their `target`.",
+    "Given `@channels`, it makes its own model. To keep several parts on one clock pass each the same `@model` (see Sync model)."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import it in a template:",
+      "code": "import { EvaSyncBlock } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "sync-block-scenarios",
+      "title": "Scenarios",
+      "text": "`syncPreset` gives sample channels."
+    },
+    {
+      "file": "sync-block-offsets",
+      "title": "Your own offsets",
+      "text": "Fixed measurements; reassign `offsets` as readings arrive."
+    }
+  ],
+  "accessibility": [
+    "The status plate is a polite live region and announces a change of state. The plots are images; the readout tiles give the numbers as text.",
+    "Flashing: the scope alarm plate and out-of-phase tags blink once a second, and hold still with reduced motion.",
+    "With reduced motion (or `@paused`) it draws still frames and a scenario change jumps to its end. Frames stop while it is offscreen or the tab is hidden."
+  ],
+  "themes": [
+    "Original: amber, mint and red on a ruled grid.",
+    "Modern: hairlines and small labels, no glow.",
+    "Mono: greys, with out of phase in white."
+  ],
+  "related": [
+    {
+      "slug": "sync-model",
+      "name": "Sync model",
+      "note": "`SyncModel`: share one clock between instruments."
+    },
+    {
+      "slug": "phase-plot",
+      "name": "Phase plot",
+      "note": "`EvaPhasePlot`: current offsets on one scale."
+    },
+    {
+      "slug": "scope",
+      "name": "Scope",
+      "note": "`EvaScope`: traces against a reference wave."
+    },
+    {
+      "slug": "offset-strips",
+      "name": "Offset strips",
+      "note": "`EvaOffsetStrips`: offset history per channel."
+    }
+  ]
+}

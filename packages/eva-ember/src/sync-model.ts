@@ -17,69 +17,120 @@
  */
 import { tracked } from '@glimmer/tracking';
 
+/** Where the channels head: in phase, apart, or slipping away. */
 export type SyncScenario = 'locked' | 'drifting' | 'lost';
+/** A preset level for `syncPreset`. */
 export type SyncAlert = 'standby' | 'contact' | 'critical' | 'berserk';
+/** A channel: within half the limit, past half of it, or past it. */
 export type SyncState = 'lock' | 'drift' | 'out';
 
+/** One line measured against the reference. */
 export interface SyncChannel {
+  /** Unique key; `offsets` and `reading` use it. */
   id: string;
   /** shown at the left of its row, e.g. "LINK 03" */
   label: string;
-  /** Hz; defaults to the reference frequency. Only changes the trace's shape and the ms conversion. */
+  /**
+   * Hz. Only changes the trace shape and the ms conversion.
+   * @default the reference frequency
+   */
   frequency?: number;
-  /** 0..1 of the scope's half height; default 1 */
+  /**
+   * 0 to 1 of the scope's half height.
+   * @default 1
+   */
   amplitude?: number;
-  /** fixed offset from the reference, degrees, in every scenario; default 0 */
+  /**
+   * Fixed offset from the reference in every scenario.
+   * @default 0
+   */
   phase?: number;
-  /** jitter on the offset, degrees; default 1.2 */
+  /**
+   * Jitter on the offset, degrees.
+   * @default 1.2
+   */
   noise?: number;
-  /** offset the channel eases to when the scenario is "drifting" or "lost", degrees; default 0 */
+  /**
+   * Offset the channel eases to when drifting or lost.
+   * @default 0
+   */
   target?: number;
-  /** slip rate once the scenario is "lost", degrees per second; default 0 */
+  /**
+   * Slip once lost, degrees per second.
+   * @default 0
+   */
   drift?: number;
 }
 
+/** The numbers behind the readouts and state colours. */
 export interface SyncReading {
-  /** 0..100: the mean of max(0, cos offset) over the channels */
+  /** 0 to 100: the mean of max(0, cos offset) over the channels. */
   ratio: number;
-  /** the channel furthest from the reference */
+  /** The channel furthest from the reference: id, label, offset in degrees and in ms. */
   worst: { id: string; label: string; offset: number; ms: number };
-  /** the fastest-moving channel's offset change over the last second, degrees per second */
+  /** The fastest offset change over the last second, degrees per second. */
   drift: number;
+  /** The channel that change belongs to. */
   fastest: { id: string; label: string };
-  /** ids past the limit */
+  /** Ids of the channels past the limit. */
   out: string[];
-  /** the worst channel state */
+  /** The worst channel state. */
   state: SyncState;
-  /** stepped state by id */
+  /** State by channel id. */
   states: Record<string, SyncState>;
-  /** current offsets by id, degrees in -180..180 */
+  /** Offset by channel id, degrees in -180 to 180. */
   offsets: Record<string, number>;
 }
 
+/** How a model behaves. Angles are in degrees. */
 export interface SyncModelOptions {
-  /** where the channels are heading; every change starts a new transition from where they are now */
+  /**
+   * Where the channels are heading; a change starts a transition.
+   * @default 'locked'
+   */
   scenario?: SyncScenario;
-  /** how long a scenario change takes, ms */
+  /**
+   * How long a scenario change takes, ms.
+   * @default 6000
+   */
   duration?: number;
-  /** controlled mode: exact offsets by channel id, degrees. Overrides scenario and noise. */
+  /** Exact offsets by channel id, degrees. Overrides scenario and noise. */
   offsets?: Record<string, number>;
-  /** the limit, degrees: past it a channel is out; past half of it, drifting */
+  /**
+   * Past it a channel is out; past half of it, drifting. Fixed when the model is made.
+   * @default 30
+   */
   threshold?: number;
-  /** the offset scale runs from -range to +range degrees */
+  /**
+   * The offset scales run from -range to +range. Fixed when the model is made.
+   * @default 90
+   */
   range?: number;
-  /** reference frequency, Hz (used for the ms readout and the scope) */
+  /**
+   * Reference frequency, Hz. Fixed when the model is made.
+   * @default 1
+   */
   frequency?: number;
-  /** seconds of offset history kept */
+  /**
+   * Seconds of offset history kept. Fixed when the model is made.
+   * @default 12
+   */
   history?: number;
-  /** freeze on the current frame */
+  /**
+   * Freeze on the current frame.
+   * @default false
+   */
   paused?: boolean;
-  /** scales how far the channels fan apart (targets and slip); default 1 */
+  /**
+   * Scales how far the channels fan apart.
+   * @default 1
+   */
   spread?: number;
-  /** called when the stepped state changes: any channel's state, or the aggregate */
+  /** Called when any channel state, or the worst one, changes. */
   onStateChange?: (reading: SyncReading) => void;
 }
 
+/** A channel with every default filled in, as `model.channels` holds it. */
 export type ResolvedSyncChannel = Required<SyncChannel>;
 
 /** one frame of the clock, handed to subscribers */
@@ -88,6 +139,7 @@ export interface SyncFrame {
   t: number;
   /** offsets by channel index, degrees in -180..180 */
   offsets: number[];
+  /** State by channel index. */
   states: SyncState[];
   /** 0..1: how far into the "lost" scenario the channels are (tangles the scope) */
   loss: number;
@@ -132,7 +184,12 @@ const AMPS = [1, 0.94, 0.97, 0.9, 0.96, 0.92];
 const FREQ_SKEW = [0, 0.01, -0.015, 0.02, -0.01, 0.015];
 
 /** Channels, scenario and limit for an alert level, from all locked to all lost. */
-export function syncPreset(alert: SyncAlert) {
+export function syncPreset(alert: SyncAlert): {
+  channels: SyncChannel[];
+  scenario: SyncScenario;
+  threshold: number;
+  duration: number;
+} {
   const row = PRESETS[alert];
   return {
     channels: LINKS.map(
@@ -153,7 +210,7 @@ export function syncPreset(alert: SyncAlert) {
 }
 
 /* ---- maths ------------------------------------------------------------------ */
-/** history sample period, s */
+/** The history sample period, in seconds. */
 export const SYNC_STEP = 0.05;
 const TEXT_EVERY = 0.12; // readings update rate, s
 
@@ -254,13 +311,21 @@ const resolve = (
 const reducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)');
 
+/**
+ * Eases channel offsets between scenarios, or follows offsets you give it.
+ * Pass one to several instruments as `@model` and they run on one clock.
+ */
 export class SyncModel {
   /** live readings, refreshed a few times a second and on every state change */
   @tracked declare reading: SyncReading;
 
+  /** The channels with every default filled in. */
   readonly channels: ResolvedSyncChannel[];
+  /** The limit, degrees. */
   readonly threshold: number;
+  /** The offset scale, plus and minus, degrees. */
   readonly range: number;
+  /** Reference frequency, Hz. */
   readonly frequency: number;
   /** seconds of history */
   readonly history: number;
@@ -582,7 +647,9 @@ export class SyncModel {
 
 /** What a part takes: a shared model, or channels and model options to run its own. */
 export interface SyncSourceArgs extends SyncModelOptions {
+  /** A shared model. With it, the channels and the model options are ignored. */
   model?: SyncModel;
+  /** The channels of the part's own model, when no `model` is given. */
   channels?: SyncChannel[];
 }
 

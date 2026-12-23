@@ -5,6 +5,7 @@ import { on } from '@ember/modifier';
 import { modifier } from 'ember-modifier';
 import EvaCountdownDigits from './countdown-digits.gts';
 
+/** Internal power drains the clock; external recharges it. */
 export type CountdownPower = 'internal' | 'external';
 
 /** Seconds drained per second of wall clock. */
@@ -16,15 +17,28 @@ const TEMPOS = {
   danger: 2.8,
 } as const;
 
+/** A drain lamp: how many seconds pass per second. */
 export type CountdownTempo = keyof typeof TEMPOS;
 
 interface Signature {
   Args: {
-    /** Where the clock starts. */
+    /**
+     * Where the clock starts, in seconds. Read once.
+     * @default 294.08
+     */
     seconds?: number;
+    /**
+     * Which drain lamp starts selected. Read once.
+     * @default 'racing'
+     */
     tempo?: CountdownTempo;
+    /**
+     * Which supply starts on: internal drains, external recharges. Read once.
+     * @default 'internal'
+     */
     power?: CountdownPower;
   };
+  /** The chassis around the digits, lamps and switches. */
   Element: HTMLDivElement;
 }
 
