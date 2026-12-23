@@ -1,0 +1,49 @@
+{
+  "slug": "kbd",
+  "title": "Kbd",
+  "package": "eva-daisyui",
+  "specimens": ["kbd"],
+  "sources": [],
+  "summary": "daisyUI's `kbd`: a key cap.",
+  "purpose": ["Use `<kbd>` to name a key or shortcut in text."],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "kbd-basic",
+      "title": "A shortcut",
+      "text": ""
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "kbd",
+        "description": "The key cap."
+      }
+    ]
+  },
+  "accessibility": [
+    "Use the `<kbd>` element; the styling does not add meaning."
+  ],
+  "themes": [
+    "Original: a 1.5px box in the mono face.",
+    "Modern: a hairline box.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "input",
+      "name": "Input",
+      "note": "Where the typing goes."
+    }
+  ]
+}

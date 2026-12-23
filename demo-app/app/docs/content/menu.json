@@ -1,0 +1,71 @@
+{
+  "slug": "menu",
+  "title": "Menu",
+  "package": "eva-daisyui",
+  "specimens": ["menu"],
+  "sources": [],
+  "summary": "daisyUI's `menu`: a list of places or commands.",
+  "purpose": [
+    "Use a menu for a side list of pages or views. For commands behind a button use a dropdown."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "menu-basic",
+      "title": "Vertical menu",
+      "text": "Mark the current item."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "menu",
+        "description": "The list."
+      },
+      {
+        "name": "menu-active",
+        "description": "Draws the current item."
+      },
+      {
+        "name": "menu-horizontal",
+        "description": "In a row."
+      }
+    ],
+    "attributes": [
+      {
+        "name": "aria-current",
+        "description": "`page` also draws the current item."
+      }
+    ]
+  },
+  "accessibility": [
+    "Items are ordinary links or buttons reached with Tab; no arrow-key menu behaviour.",
+    "Set `aria-current=\"page\"` on the current item."
+  ],
+  "themes": [
+    "Original: the current or focused item is solid accent.",
+    "Modern: accent type on a faint tint.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "navbar",
+      "name": "Navbar",
+      "note": "A horizontal bar."
+    },
+    {
+      "slug": "dropdown",
+      "name": "Dropdown",
+      "note": "A menu behind a button."
+    }
+  ]
+}

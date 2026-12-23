@@ -1,6 +1,8 @@
 import { modifier } from 'ember-modifier';
 
-/** Keeps --eva-pct in sync with an <input type="range"> so the EVA track fill draws. */
+/**
+ * Keeps `--eva-pct` in sync with a range input, so that the Eva track fill draws. It reads `min`, `max` and `value` when it is installed and on every `input` event; it takes no arguments.
+ */
 export default modifier((el: HTMLInputElement) => {
   const sync = () => {
     const min = Number(el.min || 0);

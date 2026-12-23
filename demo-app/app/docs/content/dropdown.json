@@ -1,0 +1,66 @@
+{
+  "slug": "dropdown",
+  "title": "Dropdown",
+  "package": "eva-daisyui",
+  "specimens": ["dropdown"],
+  "sources": [],
+  "summary": "daisyUI's `dropdown`: a list that opens under a button while it has focus.",
+  "purpose": [
+    "Use a dropdown for a short list of commands. To pick a form value use a select."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "dropdown-basic",
+      "title": "Unit options",
+      "text": ""
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "dropdown",
+        "description": "The wrapper."
+      },
+      {
+        "name": "dropdown-content",
+        "description": "The panel."
+      },
+      {
+        "name": "menu",
+        "description": "Draws the panel as Eva's select list."
+      }
+    ],
+    "markup": ["A focusable trigger followed by the `dropdown-content`."]
+  },
+  "accessibility": [
+    "It is open while focus is inside: Tab reaches the trigger and the items.",
+    "It is CSS only: Escape does not close it and arrow keys do not move. Use floating-ember's `Popover` when you need that."
+  ],
+  "themes": [
+    "Original: 2px accent frame and glow.",
+    "Modern: hairline and a large shadow.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "select",
+      "name": "Select",
+      "note": "To pick a value."
+    },
+    {
+      "slug": "floating-tooltip",
+      "name": "Popover (floating-ember)",
+      "note": "A panel that closes on Escape."
+    }
+  ]
+}

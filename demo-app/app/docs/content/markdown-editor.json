@@ -1,0 +1,62 @@
+{
+  "slug": "markdown-editor",
+  "title": "Markdown editor (milkdown-ember)",
+  "package": "eva-daisyui",
+  "specimens": ["markdown-editor"],
+  "sources": [],
+  "summary": "milkdown-ember's editor drawn as an Eva field.",
+  "purpose": [
+    "Use it to edit markdown as formatted text. For plain text use a textarea.",
+    "This page covers the Eva theme. For every argument see [milkdown-ember](https://github.com/ultish/milkdown-ember#readme)."
+  ],
+  "install": [
+    {
+      "text": "Install `milkdown-ember`. Import the Eva theme and both addon stylesheets, `chrome.css` first:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n@import \"milkdown-ember/styles/chrome.css\" layer(components);\n@import \"milkdown-ember/styles/theme.css\" layer(components);"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "markdown-editor-basic",
+      "title": "Editing a briefing",
+      "text": "`@onChange` gives you the markdown."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "milkdown",
+        "description": "The addon renders it; `eva-daisyui` themes it."
+      }
+    ],
+    "markup": [
+      "Required: `chrome.css` and then `theme.css`, both in `layer(components)`, under an Eva `data-theme`."
+    ],
+    "variables": [
+      {
+        "name": "--milkdown-ember-surface",
+        "description": "One of the `--milkdown-ember-*` variables the integration maps to Eva tokens."
+      }
+    ]
+  },
+  "accessibility": [
+    "The editable area is a textbox reached with Tab; the frame shows the focus ring.",
+    "The addon gives it no name: add an `aria-label` to `.ProseMirror` if the page has no other cue."
+  ],
+  "themes": [
+    "Original: framed like a textarea, headings in caps.",
+    "Modern: underline only.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "input",
+      "name": "Textarea",
+      "note": "Plain text."
+    }
+  ]
+}

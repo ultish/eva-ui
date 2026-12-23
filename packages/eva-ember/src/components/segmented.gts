@@ -3,9 +3,13 @@ import { on } from '@ember/modifier';
 import Component from '@glimmer/component';
 import { focusSibling, rovingIndex } from '../roving.ts';
 
+/** One segment of `<EvaSegmented />`. */
 export interface SegmentOption {
+  /** Unique among the options; what `@value` and `@onChange` carry. */
   value: string;
+  /** The segment's text and accessible name. */
   label: string;
+  /** Colours the segment while selected: mint for nominal, alert for alarm. */
   tone?: 'mint' | 'alert';
 }
 
@@ -13,10 +17,14 @@ interface Signature {
   Args: {
     /** Names the radio group. */
     label: string;
+    /** The segments, in order. */
     options: SegmentOption[];
+    /** The selected value. The component keeps no state of its own. */
     value: string;
+    /** Called with the value of a clicked or arrowed-to segment. */
     onChange: (value: string) => void;
   };
+  /** The radio group. */
   Element: HTMLDivElement;
 }
 

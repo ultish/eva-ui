@@ -1,0 +1,61 @@
+{
+  "slug": "hazard",
+  "title": "Hazard bar and caption",
+  "package": "eva-daisyui",
+  "specimens": ["hazard"],
+  "sources": [],
+  "summary": "The diagonal hazard stripe (`eva-hazard`) and the squashed Japanese caption (`eva-jp`).",
+  "purpose": [
+    "Use the bar to mark something dangerous and the caption as a second-language label. Both are decoration: the words next to them must carry the meaning."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "hazard-basic",
+      "title": "Bar and caption",
+      "text": ""
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "eva-hazard",
+        "description": "The stripe."
+      },
+      {
+        "name": "eva-jp",
+        "description": "The caption, in the mincho face."
+      }
+    ]
+  },
+  "accessibility": [
+    "Hide the bar with `aria-hidden=\"true\"`.",
+    "Set `lang=\"ja\"` on captions so they are read in Japanese, or hide them if they only repeat the title."
+  ],
+  "themes": [
+    "Original: a 14px red stripe.",
+    "Modern: a finer red hatch.",
+    "Mono: a white hatch."
+  ],
+  "related": [
+    {
+      "slug": "alert",
+      "name": "Alert",
+      "note": "Uses the stripe for emergencies."
+    },
+    {
+      "slug": "alert-dialog",
+      "name": "Alert dialog",
+      "note": "Has the bar built in."
+    }
+  ]
+}

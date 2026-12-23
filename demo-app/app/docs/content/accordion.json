@@ -1,0 +1,73 @@
+{
+  "slug": "accordion",
+  "title": "Accordion",
+  "package": "eva-daisyui",
+  "specimens": ["accordion"],
+  "sources": [],
+  "summary": "A numbered list of sections, one open at a time.",
+  "purpose": [
+    "Use an accordion for several sections of which one is read at a time. For a single section use the collapsible."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "accordion-basic",
+      "title": "Numbered sections",
+      "text": "Radios with one `name` keep one section open."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "eva-accordion",
+        "description": "The frame."
+      },
+      {
+        "name": "collapse",
+        "description": "One section."
+      },
+      {
+        "name": "collapse-title / collapse-content",
+        "description": "Header and body."
+      },
+      {
+        "name": "eva-acc-num",
+        "description": "The number column."
+      },
+      {
+        "name": "eva-jp",
+        "description": "The kanji column."
+      }
+    ]
+  },
+  "accessibility": [
+    "The title is not the control: the radio laid over it is. Give each an `aria-label` with the title's words.",
+    "It behaves as a radio group: one Tab stop, arrows move and open."
+  ],
+  "themes": [
+    "Original: one framed list; the open title takes a nested fill and accent text.",
+    "Modern: accent type and a left bar on the open section.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "collapsible",
+      "name": "Collapsible",
+      "note": "One section."
+    },
+    {
+      "slug": "tabs",
+      "name": "Tabs",
+      "note": "Views side by side."
+    }
+  ]
+}

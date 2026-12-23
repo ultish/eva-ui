@@ -123,14 +123,22 @@ export default <template>
     <section class="space-y-4" data-doc-section="api">
       <Heading>API</Heading>
       {{#if @page.css}}
-        <Name>Classes</Name>
-        <Entries @items={{@page.css.classes}} />
-        <Name>Required markup</Name>
-        <Bullets @items={{@page.css.markup}} />
-        <Name>Data and ARIA attributes</Name>
-        <Entries @items={{@page.css.attributes}} />
-        <Name>CSS variables</Name>
-        <Entries @items={{@page.css.variables}} />
+        {{#if @page.css.classes.length}}
+          <Name>Classes</Name>
+          <Entries @items={{@page.css.classes}} />
+        {{/if}}
+        {{#if @page.css.markup.length}}
+          <Name>Required markup</Name>
+          <Bullets @items={{@page.css.markup}} />
+        {{/if}}
+        {{#if @page.css.attributes.length}}
+          <Name>Data and ARIA attributes</Name>
+          <Entries @items={{@page.css.attributes}} />
+        {{/if}}
+        {{#if @page.css.variables.length}}
+          <Name>CSS variables</Name>
+          <Entries @items={{@page.css.variables}} />
+        {{/if}}
       {{/if}}
       {{#each @page.api.components as |entry|}}
         <Name>&lt;{{entry.name}}&gt; arguments</Name>

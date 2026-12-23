@@ -1,0 +1,78 @@
+{
+  "slug": "badge",
+  "title": "Badge",
+  "package": "eva-daisyui",
+  "specimens": ["badge"],
+  "sources": [],
+  "summary": "A short status word, as CSS classes on a `<span>`.",
+  "purpose": [
+    "Use a badge to state what condition something is in. It is not interactive; for an action use a button."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "badge-variants",
+      "title": "Variants",
+      "text": "The variant says what kind of status it is."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "badge",
+        "description": "Required. Alone it is the accent."
+      },
+      {
+        "name": "badge-info",
+        "description": "Blue, for information."
+      },
+      {
+        "name": "badge-nominal / badge-success",
+        "description": "Nominal or ok."
+      },
+      {
+        "name": "badge-emergency / badge-error",
+        "description": "Alarm."
+      },
+      {
+        "name": "badge-monolith / badge-neutral",
+        "description": "Ivory on black."
+      },
+      {
+        "name": "badge-plate",
+        "description": "Solid alarm plate."
+      }
+    ],
+    "markup": ["`<span class=\"badge\">Label</span>`."]
+  },
+  "accessibility": [
+    "A badge is plain text to a screen reader. The word must carry the meaning; colour alone does not.",
+    "It is not focusable."
+  ],
+  "themes": [
+    "Original: a 1.5px box with caps text.",
+    "Modern: bare coloured caps text, no box.",
+    "Mono: greys; emergency is white."
+  ],
+  "related": [
+    {
+      "slug": "button",
+      "name": "Button",
+      "note": "For something that can be pressed."
+    },
+    {
+      "slug": "alert",
+      "name": "Alert",
+      "note": "For a message with an explanation."
+    }
+  ]
+}

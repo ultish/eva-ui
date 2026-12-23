@@ -5,18 +5,24 @@ import { modifier } from 'ember-modifier';
 
 interface Signature {
   Args: {
+    /** Opens the dialog as a modal while true. Set it to false in `@onClose`. */
     open: boolean;
+    /** The heading, which names the dialog. */
     title: string;
     /** The kanji above the title. */
     jp?: string;
     /** The safe button; it has focus when the dialog opens. */
     cancel: string;
+    /** The destructive button's text. */
     confirm: string;
     /** Called when the dialog closes; Escape and cancel give false. */
     onClose: (confirmed: boolean) => void;
   };
-  /** The description. */
-  Blocks: { default: [] };
+  Blocks: {
+    /** The description, under the title. */
+    default: [];
+  };
+  /** The dialog. */
   Element: HTMLDialogElement;
 }
 

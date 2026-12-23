@@ -1,0 +1,78 @@
+{
+  "slug": "toggle-group",
+  "title": "Toggle group",
+  "package": "eva-ember",
+  "specimens": ["toggle-group"],
+  "sources": ["components/toggle-group.gts"],
+  "summary": "Buttons that are each pressed or not, held by one Tab stop.",
+  "purpose": [
+    "Use `<EvaToggleGroup />` for several independent on/off settings that belong together.",
+    "For one choice out of several use `EvaSegmented`. For a single on/off setting use a switch or a button with `aria-pressed`."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import in a template or module:",
+      "code": "import { EvaToggleGroup } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "toggle-group-basic",
+      "title": "Pressed values",
+      "text": "You hold the list of pressed values."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "eva-toggle-group",
+        "description": "The wrapping row. The component renders it."
+      },
+      {
+        "name": "btn",
+        "description": "Each button."
+      }
+    ],
+    "attributes": [
+      {
+        "name": "aria-pressed",
+        "description": "The component sets it from `@value`."
+      }
+    ]
+  },
+  "accessibility": [
+    "The group has `role=\"group\"` named by `@label`; each button announces its pressed state.",
+    "One Tab stop: arrows, Home and End move between buttons; Space or Enter presses.",
+    "With reduced motion the press scale is dropped."
+  ],
+  "themes": [
+    "Original: outlined accent buttons; pressed is solid mint.",
+    "Modern: hairline, upper-cased; pressed is an accent outline with a faint tint.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "segmented-control",
+      "name": "Segmented control",
+      "note": "One choice of a few."
+    },
+    {
+      "slug": "switch",
+      "name": "Switch",
+      "note": "A single setting."
+    },
+    {
+      "slug": "button",
+      "name": "Button",
+      "note": "`aria-pressed` on one button."
+    }
+  ]
+}

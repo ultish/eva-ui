@@ -1,0 +1,82 @@
+{
+  "slug": "segmented-control",
+  "title": "Segmented control",
+  "package": "eva-ember",
+  "specimens": ["segmented-control"],
+  "sources": ["components/segmented.gts"],
+  "summary": "One choice out of a few, shown side by side.",
+  "purpose": [
+    "Use `<EvaSegmented />` when two to four choices should all be visible and one is always selected.",
+    "For many choices use a select. For independent settings use `EvaToggleGroup`."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "Import in a template or module:",
+      "code": "import { EvaSegmented } from 'eva-ember';"
+    }
+  ],
+  "examples": [
+    {
+      "file": "segmented-control-tones",
+      "title": "Tones",
+      "text": "`tone` colours a segment while it is selected."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "eva-seg",
+        "description": "The frame. The component renders it."
+      },
+      {
+        "name": "eva-seg-item",
+        "description": "One segment."
+      }
+    ],
+    "attributes": [
+      {
+        "name": "aria-checked",
+        "description": "Marks the selected segment."
+      },
+      {
+        "name": "data-tone",
+        "description": "`mint` or `alert`, from the option's `tone`."
+      }
+    ]
+  },
+  "accessibility": [
+    "A `radiogroup` named by `@label`, with a `radio` per option.",
+    "One Tab stop on the selected segment; arrow keys move and select, wrapping at the ends.",
+    "With reduced motion the press scale is dropped."
+  ],
+  "themes": [
+    "Original: accent frame, selected is a solid slab (mint or alert by tone).",
+    "Modern: a quiet track; selected is white type on a faint tint.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "toggle-group",
+      "name": "Toggle group",
+      "note": "Several independent settings."
+    },
+    {
+      "slug": "tabs",
+      "name": "Tabs",
+      "note": "To switch what a panel shows."
+    },
+    {
+      "slug": "radio",
+      "name": "Radio",
+      "note": "Choices listed one per row."
+    }
+  ]
+}

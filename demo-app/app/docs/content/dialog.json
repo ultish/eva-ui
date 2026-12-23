@@ -1,0 +1,65 @@
+{
+  "slug": "dialog",
+  "title": "Modal",
+  "package": "eva-daisyui",
+  "specimens": ["dialog"],
+  "sources": [],
+  "summary": "A native `<dialog>` with daisyUI's `modal`.",
+  "purpose": [
+    "Use a modal for a short task that must be finished or dismissed before going on. For a destructive confirmation use the alert dialog."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "dialog-basic",
+      "title": "Open and close",
+      "text": "A `form method=\"dialog\"` closes it."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "modal",
+        "description": "The dialog."
+      },
+      {
+        "name": "modal-box",
+        "description": "The panel."
+      },
+      {
+        "name": "modal-action",
+        "description": "The button row."
+      },
+      {
+        "name": "eva-dialog-jp",
+        "description": "Kanji above the title."
+      }
+    ]
+  },
+  "accessibility": [
+    "`showModal()` traps focus and Escape closes it; focus returns to the opener.",
+    "Name it with `aria-labelledby`.",
+    "With reduced motion it opens without scaling."
+  ],
+  "themes": [
+    "Original: 2.5px accent frame and glow.",
+    "Modern: hairline overlay with a large shadow.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "alert-dialog",
+      "name": "Alert dialog",
+      "note": "Confirmations."
+    }
+  ]
+}

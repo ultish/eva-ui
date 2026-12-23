@@ -1,0 +1,62 @@
+{
+  "slug": "choices",
+  "title": "Select list (choices-ember)",
+  "package": "eva-daisyui",
+  "specimens": ["choices"],
+  "sources": [],
+  "summary": "choices-ember (Choices.js) drawn as Eva's select.",
+  "purpose": [
+    "Use it for search, multiple selection or long lists. For a short plain list the native select is enough.",
+    "This page covers the Eva theme. For every argument see [choices-ember](https://github.com/ultish/choices-ember#readme)."
+  ],
+  "install": [
+    {
+      "text": "Install `choices-ember` and `choices.js`. Import the Eva theme (which holds the Choices rules) and the stock Choices stylesheet below the utilities:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n@import \"choices.js/public/assets/styles/choices.css\" layer(components);"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "choices-single",
+      "title": "Single and multiple",
+      "text": "`labelId` names the control from your own label."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "choices",
+        "description": "The addon renders it; `eva-daisyui` themes it."
+      }
+    ],
+    "markup": [
+      "Required options: the stock stylesheet in `layer(components)`, and `@theme=\"default\"` (the default). The `daisy` preset adds utility classes that beat Eva's rules."
+    ],
+    "variables": [
+      {
+        "name": "--choices-primary-color",
+        "description": "One of the `--choices-*` variables the integration maps to Eva tokens."
+      }
+    ]
+  },
+  "accessibility": [
+    "Arrows move, Enter selects, Escape closes.",
+    "Give every control a name; `labelId` in `@config` does it for a single select. The multiple select's text input needs its own `aria-label`, which the addon has no argument for."
+  ],
+  "themes": [
+    "Original: accent frame and glow, solid accent highlight.",
+    "Modern: underline trigger, tinted highlight.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "select",
+      "name": "Select",
+      "note": "The native control."
+    }
+  ]
+}

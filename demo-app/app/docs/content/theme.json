@@ -1,0 +1,62 @@
+{
+  "slug": "theme",
+  "title": "Theme service",
+  "package": "eva-ember",
+  "specimens": [],
+  "sources": ["services/theme.ts", "theme.ts"],
+  "summary": "The `theme` service switches between the three themes and remembers the choice.",
+  "purpose": [
+    "Inject `theme` to read or change the theme. It sets `data-theme` on `<html>`, so you need no markup of your own. It remembers the choice in `localStorage` and `?theme=` in the URL wins over it.",
+    "If your app never switches, set `data-theme` on `<html>` and skip the service. The attribute is applied when the service is first looked up, so inject it in your application template's class."
+  ],
+  "install": [
+    {
+      "text": "From `eva-ember`, styled by `eva-daisyui`. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n/* relative to this CSS file */\n@source \"../../node_modules/eva-ember/dist\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    },
+    {
+      "text": "The addon registers the service; inject it with `@service`. It needs the router service, which every Ember app has.",
+      "code": "@service declare theme: ThemeService;"
+    }
+  ],
+  "examples": [
+    {
+      "file": "theme-switcher",
+      "title": "A switcher",
+      "text": "Selecting changes the whole page."
+    },
+    {
+      "file": "theme-parse",
+      "title": "Checking a stored name",
+      "text": "`parseTheme` returns `undefined` for anything that is not a theme."
+    }
+  ],
+  "css": {
+    "attributes": [
+      {
+        "name": "data-theme",
+        "description": "On `<html>`: `eva-original`, `eva-modern` or `eva-mono`. The service writes it."
+      }
+    ]
+  },
+  "accessibility": [
+    "Offer the switch as buttons with `aria-pressed` or a radio group, as in the example.",
+    "Changing theme does not move focus."
+  ],
+  "themes": [
+    "Original is the default.",
+    "Modern and Mono change structure as well as colour.",
+    "Canvas components re-read their colours when `data-theme` changes."
+  ],
+  "related": [
+    {
+      "slug": "join",
+      "name": "Join",
+      "note": "The switcher's buttons."
+    }
+  ]
+}

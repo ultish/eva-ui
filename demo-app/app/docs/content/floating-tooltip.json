@@ -1,0 +1,81 @@
+{
+  "slug": "floating-tooltip",
+  "title": "Tooltip and popover (floating-ember)",
+  "package": "eva-daisyui",
+  "specimens": ["floating-tooltip", "floating-popover", "popover"],
+  "sources": [],
+  "summary": "floating-ember tooltips and popovers in Eva's floating surface.",
+  "purpose": [
+    "Use the tooltip for a hint and the popover for a panel with content or controls. Both are positioned by Floating UI and drawn into `<body>`.",
+    "This page covers the Eva theme. For every argument see [floating-ember](https://github.com/ultish/floating-ember#readme)."
+  ],
+  "install": [
+    {
+      "text": "Install `floating-ember`. Import the Eva theme and the addon's structural stylesheet below the utilities:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";\n\n@import \"floating-ember/styles/floating.css\" layer(components);"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "floating-tooltip-tooltip",
+      "title": "Tooltip",
+      "text": "As a modifier, or as a component for rich content."
+    },
+    {
+      "file": "floating-tooltip-popover",
+      "title": "Popover",
+      "text": "`eva-popover` content classes give the kanji, title and description."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "eva-popover",
+        "description": "Pass as `@contentClass` for a popover."
+      },
+      {
+        "name": "eva-pop-jp / eva-pop-title / eva-pop-desc",
+        "description": "Kanji, title and description inside it."
+      }
+    ],
+    "markup": [
+      "Required: `data-theme` on `<html>`, because the panels are moved to `<body>`."
+    ],
+    "attributes": [
+      {
+        "name": "data-state",
+        "description": "The addon sets `open`; the theme styles `[role=\"tooltip\"]` and `[role=\"dialog\"]` in that state."
+      }
+    ]
+  },
+  "accessibility": [
+    "The tooltip opens on focus as well as hover.",
+    "The popover trigger opens with Enter or Space and Escape closes it. Name its `dialog` as in the example."
+  ],
+  "themes": [
+    "Original: 2px accent frame and glow.",
+    "Modern: hairline and a large shadow.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "tooltip",
+      "name": "Tooltip",
+      "note": "CSS only."
+    },
+    {
+      "slug": "dropdown",
+      "name": "Dropdown",
+      "note": "CSS only menu."
+    },
+    {
+      "slug": "dialog",
+      "name": "Modal",
+      "note": "For blocking tasks."
+    }
+  ]
+}

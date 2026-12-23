@@ -1,0 +1,69 @@
+{
+  "slug": "radio",
+  "title": "Radio",
+  "package": "eva-daisyui",
+  "specimens": ["radio"],
+  "sources": [],
+  "summary": "A square radio button: one choice of several.",
+  "purpose": [
+    "Use radios when every choice should be readable at once, one per row."
+  ],
+  "install": [
+    {
+      "text": "CSS only, from the `eva-daisyui` package. Needs Tailwind CSS v4 and daisyUI v5. In your app's CSS:",
+      "code": "@import \"tailwindcss\";\n\n@plugin \"daisyui\";\n\n@import \"eva-daisyui\";"
+    },
+    {
+      "text": "Set the theme on `<html>` or any container. Without it the Eva colours are not defined:",
+      "code": "<html data-theme=\"eva-original\">"
+    }
+  ],
+  "examples": [
+    {
+      "file": "radio-rows",
+      "title": "A group",
+      "text": "Radios with one `name` form a group."
+    }
+  ],
+  "css": {
+    "classes": [
+      {
+        "name": "radio",
+        "description": "Required."
+      },
+      {
+        "name": "eva-row",
+        "description": "The strip."
+      },
+      {
+        "name": "eva-row-label",
+        "description": "The label."
+      },
+      {
+        "name": "eva-jp",
+        "description": "The caption."
+      }
+    ]
+  },
+  "accessibility": [
+    "One Tab stop per group; arrows move and select.",
+    "Put the group in a `fieldset` with a `legend`."
+  ],
+  "themes": [
+    "Original: square box, square accent dot.",
+    "Modern: hairline box.",
+    "Mono: as Modern in greys."
+  ],
+  "related": [
+    {
+      "slug": "segmented-control",
+      "name": "Segmented control",
+      "note": "Compact single choice."
+    },
+    {
+      "slug": "checkbox",
+      "name": "Checkbox",
+      "note": "Independent options."
+    }
+  ]
+}

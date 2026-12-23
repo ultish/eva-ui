@@ -55,17 +55,14 @@ module('Acceptance | component docs', function (hooks) {
   ]) {
     test(`every ${gallery} specimen links to a detail page`, async function (assert) {
       await visit(`/${gallery}`);
-      const names = findAll('[data-component]').map(
-        (el) => el.getAttribute('data-component')!,
+      const names = findAll('[data-component]').map((el) =>
+        el.getAttribute('data-component')!,
       );
       assert.true(names.length > 0);
       for (const name of names) {
         await visit(`/${gallery}`);
         const link = `[data-component="${name}"] a[data-doc-link]`;
-        if (!findAll(link).length) {
-          assert.true(false, `${name} has no link`);
-          continue;
-        }
+        assert.dom(link).exists(name);
         await click(link);
         assert.deepEqual(
           findAll('[data-doc-section]')
@@ -85,13 +82,13 @@ module('Acceptance | component docs', function (hooks) {
   });
 
   test('the four addon pages show the Eva CSS and a working example', async function (assert) {
-    const setup = () =>
-      find('[data-doc-section="install"]')!.textContent;
-    const preview = (selector: string) =>
-      `[data-example-preview] ${selector}`;
+    const setup = () => find('[data-doc-section="install"]')!.textContent;
+    const preview = (selector: string) => `[data-example-preview] ${selector}`;
 
     await visit('/components/choices');
-    assert.true(setup().includes('choices.js/public/assets/styles/choices.css'));
+    assert.true(
+      setup().includes('choices.js/public/assets/styles/choices.css'),
+    );
     assert.dom(preview('.choices__inner')).exists();
 
     await visit('/components/floating-tooltip');
