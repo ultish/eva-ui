@@ -81,6 +81,32 @@ module('Unit | sync model', function () {
     assert.strictEqual(model.reading.offsets['a'], 40, 'timed from the change');
   });
 
+  test('paused and on screen, a scenario change draws one frame near the old offsets', async function (assert) {
+    const time = clock();
+    const options = { paused: true, duration: 4000 };
+    const model = new SyncModel(CHANNELS, options, time.now);
+    const el = document.createElement('div');
+    document.body.append(el);
+    const drawn: number[] = [];
+    const unsubscribe = model.subscribe((f) => drawn.push(f.offsets[0]!));
+    const unobserve = model.observe(el);
+    const wait = () => new Promise((r) => setTimeout(r, 200));
+    await wait();
+    drawn.length = 0;
+
+    model.update({ ...options, scenario: 'drifting' });
+    await wait();
+    assert.deepEqual(drawn, [0], 'one frame, not at the new offset of 40');
+
+    time.t += 2;
+    await wait();
+    assert.deepEqual(drawn, [0], 'no more frames while paused');
+
+    unobserve();
+    unsubscribe();
+    el.remove();
+  });
+
   test('lost, a channel slips on at its drift rate', function (assert) {
     const time = clock();
     const model = new SyncModel(

@@ -37,7 +37,7 @@
     {
       "file": "connectors-autoplay",
       "title": "Autoplay",
-      "text": "Pass `autoplay.seated` as `@value`. It starts stopped here."
+      "text": "Pass `autoplay.seated` as `@value`. It starts stopped here, with `running: false`."
     }
   ],
   "accessibility": [

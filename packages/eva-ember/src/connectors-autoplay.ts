@@ -12,14 +12,15 @@ import {
  *
  * The loop waits while the tab is hidden and does not run under
  * prefers-reduced-motion. Create it with the owner (a component) that should
- * stop it; set `running = false` to hold the wall on `target`.
+ * stop it. Pass `running: false`, or set `running` to false later, to hold the
+ * wall on `target`.
  */
 export default class ConnectorsAutoplay {
   @tracked private tick = 0;
   /** The ids seated at rest, where each loop starts. */
   @tracked target: readonly string[];
   /** False holds the wall on `target`. */
-  @tracked running = true;
+  @tracked running: boolean;
   private options: ConnectorsAutoplayOptions;
   private timer: number | undefined;
 
@@ -30,6 +31,7 @@ export default class ConnectorsAutoplay {
   ) {
     this.target = target;
     this.options = options;
+    this.running = options.running ?? true;
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.timer = window.setInterval(() => {
         if (this.running && !document.hidden) this.tick += 1;

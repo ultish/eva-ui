@@ -88,34 +88,28 @@ export default class extends Component {
 
 ### Autoplay
 
-Pass `autoplay.seated` as `@value`. It starts stopped here.
+Pass `autoplay.seated` as `@value`. It starts stopped here, with `running: false`.
 
 ```gts
 import Component from '@glimmer/component';
 import { on } from '@ember/modifier';
-import { tracked } from '@glimmer/tracking';
 import { ConnectorsAutoplay, EvaConnectors, connectorsPreset } from 'eva-ember';
 
 export default class extends Component {
   // `this` owns the timer and stops it when the component is destroyed
-  autoplay = new ConnectorsAutoplay(this, connectorsPreset('contact'));
-  @tracked running = false;
-
-  constructor(owner: ConstructorParameters<typeof Component>[0], args: object) {
-    super(owner, args);
-    this.autoplay.running = false;
-  }
+  autoplay = new ConnectorsAutoplay(this, connectorsPreset('contact'), {
+    running: false,
+  });
 
   toggle = () => {
-    this.running = !this.running;
-    this.autoplay.running = this.running;
+    this.autoplay.running = !this.autoplay.running;
   };
 
   <template>
     <button
       type="button"
       class="btn btn-sm"
-      aria-pressed={{if this.running "true" "false"}}
+      aria-pressed={{if this.autoplay.running "true" "false"}}
       {{on "click" this.toggle}}
     >Autoplay</button>
     <EvaConnectors
@@ -150,7 +144,7 @@ Blocks: none.
 
 ### Class `ConnectorsAutoplay`
 
-Plays the wall by itself. Starting from `target` (the ids seated at rest), `seated` severs them one by one in wall order, rests, seats them again in the same order, rests, and loops. Pass it to `EvaConnectors` as `@value`. The loop waits while the tab is hidden and does not run under prefers-reduced-motion. Create it with the owner (a component) that should stop it; set `running = false` to hold the wall on `target`.
+Plays the wall by itself. Starting from `target` (the ids seated at rest), `seated` severs them one by one in wall order, rests, seats them again in the same order, rests, and loops. Pass it to `EvaConnectors` as `@value`. The loop waits while the tab is hidden and does not run under prefers-reduced-motion. Create it with the owner (a component) that should stop it. Pass `running: false`, or set `running` to false later, to hold the wall on `target`.
 
 ```ts
 new ConnectorsAutoplay(owner: object, target: readonly string[], options?: ConnectorsAutoplayOptions)
@@ -182,7 +176,7 @@ type ConnectorsVariant = 'slab' | 'coupling';
 
 Timing of the autoplay loop, in ms.
 
-- `running` (`boolean`, optional, default `true`): False stops the loop and shows `target` as it is. Read by `connectorsAutoplayFrame` only: the `ConnectorsAutoplay` class ignores it here, so set `autoplay.running = false` on the instance.
+- `running` (`boolean`, optional, default `true`): False stops the loop and shows `target` as it is. The `ConnectorsAutoplay` class takes it as the starting value of `autoplay.running`.
 - `stepMs` (`number`, optional, default `60`): time between two connectors (ms)
 - `holdMs` (`number`, optional, default `2600`): how long the wall rests fully seated before it starts severing (ms)
 - `severedHoldMs` (`number`, optional, default `900`): how long it rests fully severed before it starts seating (ms)
