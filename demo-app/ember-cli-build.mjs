@@ -21,5 +21,9 @@ export default async function (defaults) {
     },
   });
 
-  return compatBuild(app, buildOnce);
+  return compatBuild(app, buildOnce, {
+    // Not every module under app/ goes into the entry chunk: app/docs is only
+    // what is imported, so app/docs/load.ts can leave the docs data for later.
+    staticAppPaths: ['docs'],
+  });
 }

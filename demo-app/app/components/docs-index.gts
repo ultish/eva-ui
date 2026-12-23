@@ -4,7 +4,7 @@ import type RouterService from '@ember/routing/router-service';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { DOC_INDEX } from '../docs/pages.ts';
+import { docs } from '../docs/load.ts';
 
 /** Every component, searchable by title, export or gallery name. */
 export default class DocsIndex extends Component {
@@ -13,7 +13,7 @@ export default class DocsIndex extends Component {
 
   get found() {
     const wanted = this.search.trim().toLowerCase();
-    return DOC_INDEX.filter((page) =>
+    return docs().DOC_INDEX.filter((page) =>
       page.words.some((word) => word.includes(wanted)),
     ).sort((a, b) => a.title.localeCompare(b.title));
   }

@@ -1,6 +1,11 @@
 import type { TOC } from '@ember/component/template-only';
 import { LinkTo } from '@ember/routing';
-import { docFor } from '../docs/pages.ts';
+// only the slugs: the rest of the docs loads with the docs area (docs/load.ts)
+import specimens from '../docs/specimens.json';
+
+/** The page that covers a gallery specimen. */
+const docFor = (specimen: string) =>
+  (specimens as Record<string, string>)[specimen];
 
 /**
  * One component's section on a gallery page. @name is the component's slug on
