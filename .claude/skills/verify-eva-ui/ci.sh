@@ -1,13 +1,14 @@
 #!/bin/sh
 # Drives .github/workflows/ci.yml from a throwaway clone of HEAD. See features/ci.md.
 #   ci.sh pass     every step's own command exits 0
+#   ci.sh pages    both workflows' subpath check passes, and fails on a root-absolute asset
 #   ci.sh breaks   each check's command exits non-zero when its check fails
 #   ci.sh nogpu    the demo tests pass with Chrome denied the GPU, as on the runner
 #   ci.sh grey     progress.mjs allows 1 per channel on Original's translucent grey, no more
 #   ci.sh spikes   the Spikes toggle test fails when the switch does nothing, with and without the GPU
 #   ci.sh clone    a fresh clone installs, serves with `pnpm start` and passes `pnpm test`
 set -eu
-mode=${1:?usage: ci.sh pass|breaks|clone|nogpu|grey|spikes}
+mode=${1:?usage: ci.sh pass|pages|breaks|clone|nogpu|grey|spikes}
 root=$(cd "$(dirname "$0")/../../.." && pwd)
 tmp=$(mktemp -d)
 server=
@@ -39,7 +40,7 @@ install() {
   echo 'ok   pnpm install --frozen-lockfile'
 }
 
-CHECKS='Lint|Types|Token contract|Gap check|Docs check|Demo tests'
+CHECKS='Lint|Types|Token contract|Gap check|Docs check|Demo tests|Build for Pages|Subpath check'
 
 case $mode in
 pass)
@@ -59,6 +60,57 @@ pass)
     echo "ok   $name: $c"
   done
   echo 'ci pass: ok'
+  ;;
+pages)
+  # the line number of the first line matching $2 inside job $1 of $wf
+  in_job() {
+    awk -v head="  $1:" -v want="$2" '
+      $0 == head { job = 1; next }
+      job && /^  [^ #]/ { job = 0 }
+      job && index($0, want) { print NR; exit }
+    ' "$wf"
+  }
+  [ -n "$(in_job pages '- name: Subpath check')" ] || fail "$wf has no job 'pages' with a 'Subpath check' step"
+  [ -z "$(in_job ci 'pages')" ] || fail "$wf: the 'ci' job builds or checks Pages too"
+  echo "ok   $wf runs the subpath check in a job of its own"
+  wf=.github/workflows/pages.yml
+  built=$(in_job build '- name: Build')
+  checked=$(in_job build '- name: Subpath check')
+  uploaded=$(in_job build 'actions/upload-pages-artifact')
+  [ -n "$built" ] && [ -n "$checked" ] && [ -n "$uploaded" ] && [ "$built" -lt "$checked" ] && [ "$checked" -lt "$uploaded" ] ||
+    fail "$wf: the build job does not run Build, then Subpath check, then the upload"
+  step 'Subpath check' | grep -q -- '--dist demo-app/dist' || fail "$wf: the check does not drive the built demo-app/dist"
+  echo "ok   $wf checks demo-app/dist after the build and before the upload"
+  c=$(step Install); sh -ec "$c" >"$tmp/out" 2>&1 || { cat "$tmp/out"; fail "$c"; }
+  base=$(awk '$1 == "EVA_BASE_PATH:" { print $2 }' "$wf")
+  [ "$base" = /eva-ui/ ] || fail "$wf: EVA_BASE_PATH is '$base'"
+  # subpath <workflow> <build step>: the workflow's build and check commands, output in $tmp/out
+  subpath() {
+    wf=.github/workflows/$1
+    build=$(step "$2")
+    check=$(step 'Subpath check')
+    # pages.yml gives the base path as the step's env, ci.yml in the command
+    if [ "$1" = pages.yml ]; then build="EVA_BASE_PATH=$base $build"; fi
+    sh -ec "$build" >"$tmp/build.log" 2>&1 || { tail -40 "$tmp/build.log"; fail "$1: $build"; }
+    sh -ec "$check" >"$tmp/out" 2>&1
+  }
+  for pair in 'ci.yml:Build for Pages' 'pages.yml:Build'; do
+    w=${pair%%:*}
+    subpath "$w" "${pair#*:}" || { grep -v '^ok' "$tmp/out" | tail -30; fail "$w: the subpath check exits non-zero"; }
+    grep -qx 'pages-check: ok' "$tmp/out" || { tail -30 "$tmp/out"; fail "$w: no 'pages-check: ok'"; }
+    echo "ok   $w: exit 0, $(grep -c '^ok' "$tmp/out") ok lines, pages-check: ok"
+  done
+  demo=demo-app/app/components/topo-map-demo.gts
+  sed "s|asset('topo/heightmap.png')|'/topo/heightmap.png'|" "$demo" >"$tmp/demo" && cp "$tmp/demo" "$demo"
+  ! git diff --quiet "$demo" || fail 'the heightmap path was not changed'
+  for pair in 'ci.yml:Build for Pages' 'pages.yml:Build'; do
+    w=${pair%%:*}
+    if subpath "$w" "${pair#*:}"; then fail "$w: exit 0 with a root-absolute heightmap"; else code=$?; fi
+    line=$(grep -m1 '^FAIL .*404 http://[^ ]*/topo/heightmap\.png' "$tmp/out") ||
+      { grep -v '^ok' "$tmp/out" | tail -30; fail "$w: no FAIL line naming /topo/heightmap.png"; }
+    echo "ok   $w, root-absolute heightmap: exit $code, $(printf '%s' "$line" | cut -c1-200)"
+  done
+  echo 'ci pages: ok'
   ;;
 breaks)
   install
