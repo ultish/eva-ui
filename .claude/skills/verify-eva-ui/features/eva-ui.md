@@ -166,4 +166,32 @@ Every script in `scripts/` that launches Chrome ends a passing run with an expli
 sh .claude/skills/verify-eva-ui/exits.sh all
 ```
 
-Expect exit 0, one `10s after the last line:` line per run, and `exits: ok` last. Needs Chrome and the npm registry. `screenshots.mjs` and `controls.mjs` compare with the live page and are not driven: read their last lines.
+Expect exit 0, one `10s after the last line:` line per run, and `exits: ok` last. Needs Chrome and the npm registry. `screenshots.mjs`, `controls.mjs`, `canvases.mjs`, `emergency.mjs` and `motion.mjs` load the live page and are not driven: read their last lines.
+
+The other scripts that need only this checkout (about 15 minutes; `reduced-motion.mjs` alone takes 8):
+
+```sh
+sh <<'EOF'
+pnpm install --offline --frozen-lockfile >/dev/null || exit 1
+exits=.claude/skills/verify-eva-ui/exits.sh
+logs=$(mktemp -d)
+one() {
+  name=$1; shift
+  if sh $exits 0 "$name: ok" node scripts/$name.mjs "$@" >"$logs/$name" 2>&1; then r=pass; else r=FAIL; fi
+  echo "$r $(grep '^== ' "$logs/$name" | tail -n 1)"
+  [ $r = pass ] || { tail -n 30 "$logs/$name"; : >"$logs/failed"; }
+}
+one reduced-motion &
+slow=$!
+one flow-interaction
+one phone
+one post
+one states
+one theme-switcher --out "$logs/shots"
+one a11y
+wait $slow
+test ! -e "$logs/failed" && echo 'rest: ok'
+EOF
+```
+
+Expect exit 0, a `pass` line for each of the seven scripts, and `rest: ok` last.
