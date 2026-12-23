@@ -1,0 +1,41 @@
+# Eva class names
+
+The Docs area has an "Eva class names" page at `/components/class-names`: every class `eva-daisyui` adds beyond daisyUI v5, and a CSS block that makes the aliases and variants work in a standard daisyUI theme. The same content is `/docs/class-names.md`, linked from `llms.txt` and packed with `eva-daisyui`.
+
+## Run
+
+From the repo root:
+
+```sh
+sh -c 'pnpm install --offline --frozen-lockfile &&
+node --test scripts/docs.test.mjs &&
+node scripts/docs.mjs check &&
+pnpm --dir demo-app build &&
+node scripts/class-names.mjs --out "${YAGURA_EVIDENCE:-$(mktemp -d)}"'
+```
+
+Under yagura: `yagura evidence run --page class-names --timeout 900 -- sh -c '…'` with the same command. Needs Google Chrome (or `CHROME_PATH`). No network.
+
+## Expect
+
+- The tests pass. They show the check naming a class added to the CSS and not listed, and a listed class gone from the CSS, and that an `eu-*` class needs no entry.
+- `docs: ok`.
+- `class-names: ok`, with no `FAIL` line. The page is reached from the docs landing page and from Getting started, and by its address, at 1440 and 390 with no sideways scroll. The CSS block read off the page, compiled with Tailwind and daisyUI alone, gives each alias the background, text and border colours of its daisyUI class under `light` and `dark` (plain, outline, soft, disabled and hover), and each variant differs from the plain component. Compiled with `eva-daisyui`, adding the block changes no computed style in the three Eva themes.
+- `note` lines say where an Eva alias and its daisyUI class differ in an Eva theme. The page must say the same.
+- Screenshots of the page and of the block under `light` and `dark` are in the output directory. Look at them.
+- `node scripts/component-docs.mjs --nav` also checks that `pnpm pack` of `eva-daisyui` lists `class-names.md` (features/component-docs.md), and `node scripts/pages-check.mjs` opens the page under `/eva-ui/` (features/pages.md).
+
+## A fault fails the check
+
+```sh
+sh -c 'T=$(mktemp -d); for p in demo-app/app packages; do mkdir -p "$T/$p"; (cd $p && tar -cf - --exclude node_modules --exclude dist --exclude declarations .) | tar -xf - -C "$T/$p"; done
+css="$T/packages/eva-daisyui/src/components.css"
+printf "\n.btn-frantic { color: var(--eu-ink); }\n" >> "$css"
+node scripts/docs.mjs check --root "$T"; a=$?
+sed -i.bak "/btn-frantic/d; s/\.eva-toast-x/.btn/g" "$css"
+sed -i.bak "s/\.eva-toast-x/.btn/g" "$T/packages/eva-daisyui/src/modern.css"
+node scripts/docs.mjs check --root "$T"; b=$?
+rm -rf "$T"; echo "added exit $a, removed exit $b"; test $a = 1 && test $b = 1'
+```
+
+Expect `class-names: .btn-frantic is in the CSS but not listed …`, then `class-names: .eva-toast-x is listed but not in the CSS`, then `added exit 1, removed exit 1` and exit 0.

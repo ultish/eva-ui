@@ -269,3 +269,56 @@ test('the post layer page says how bare data-bloom, box and combined values glow
   for (const value of ['`data-bloom`', '`box`', '`text`', '`box text`', '`::before`', '`::after`', '`<canvas>`', '`<svg>`'])
     assert.ok(md.includes(value), value);
 });
+
+// ---- the Eva class names page ------------------------------------------------
+
+const CLASS_MD = 'packages/eva-daisyui/docs/class-names.md';
+const COMPONENTS_CSS = 'packages/eva-daisyui/src/components.css';
+
+test('a class added to the CSS fails the check, by name, until the class names page lists it', () => {
+  for (const name of ['eva-new-part', 'btn-frantic']) {
+    const root = copy();
+    appendFileSync(join(root, COMPONENTS_CSS), `\n[data-theme^="eva-"] .${name} { color: var(--eu-ink); }\n`);
+    const { status, text } = run('check', root);
+    assert.equal(status, 1, text);
+    assert.ok(text.includes(`class-names: .${name} is in the CSS but not listed`), text);
+  }
+});
+
+test('a listed class that leaves the CSS fails the check, by name', () => {
+  for (const name of ['eva-toast-x', 'badge-plate', 'btn-monolith', 'gdg-root']) {
+    const root = copy();
+    const src = join(root, 'packages/eva-daisyui/src');
+    for (const file of readdirSync(src, { recursive: true }).filter((f) => f.endsWith('.css'))) {
+      const path = join(src, file);
+      writeFileSync(path, readFileSync(path, 'utf8').replaceAll(new RegExp(`\\.${name}(?![\\w-])`, 'g'), '.btn'));
+    }
+    const { status, text } = run('check', root);
+    assert.equal(status, 1, text);
+    assert.ok(text.includes(`class-names: .${name} is listed but not in the CSS`), text);
+  }
+});
+
+test('an internal eu- class needs no entry on the class names page', () => {
+  const root = copy();
+  appendFileSync(join(root, COMPONENTS_CSS), '\n.eu-new-internal { color: var(--eu-ink); }\n');
+  const { status, text } = run('check', root);
+  assert.equal(status, 0, text);
+});
+
+test('the class names markdown says where the styling applies and lists each name once', () => {
+  const md = readFileSync(join(ROOT, CLASS_MD), 'utf8');
+  assert.ok(md.includes('`[data-theme^="eva-"]`'), 'the scoping selector');
+  for (const name of ['btn-nominal', 'btn-emergency', 'btn-monolith', 'badge-nominal', 'badge-emergency', 'badge-monolith', 'badge-plate', 'progress-grey', 'progress-sm', 'progress-lg', 'eva-hazard', 'eva-jp', 'eva-seg', 'eva-row', 'eva-card-episode', 'eva-toast', 'eva-grid']) {
+    const rows = md.split('\n').filter((line) => line.startsWith(`| \`${name}\` |`));
+    assert.equal(rows.length, 1, name);
+  }
+});
+
+test('the copyable block holds no colour literal and no Eva variable', () => {
+  const md = readFileSync(join(ROOT, CLASS_MD), 'utf8');
+  const block = md.split('```css\n')[1].split('```')[0].replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(block, /\.btn-nominal/);
+  assert.doesNotMatch(block, /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(|--(eu|eva|fx)-/i);
+  assert.doesNotMatch(block, /\b(white|black|grey|gray|red|green|blue|amber|transparent)\b(?![\w-])(?=\s*[;,)])/i);
+});
