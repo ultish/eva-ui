@@ -1,8 +1,10 @@
 import {
   click,
   currentURL,
+  fillIn,
   find,
   findAll,
+  triggerKeyEvent,
   visit,
   waitFor,
   waitUntil,
@@ -11,18 +13,38 @@ import { openTooltip } from 'floating-ember/test-support';
 import { module, test } from 'qunit';
 import { setupApplicationTest } from 'demo-app/tests/helpers';
 
+// the how-to-use part, in order; the live preview is a part of its own
 const SECTIONS = [
   'purpose',
   'install',
-  'examples',
+  'import',
+  'usage',
   'api',
   'accessibility',
   'themes',
   'related',
 ];
 
-const source = (example: Element) =>
-  example.querySelector('pre code')!.textContent;
+const USAGE = '[data-doc-part="usage"]';
+// anything a reader could operate or watch, other than copy buttons
+const LIVE =
+  'input, select, textarea, canvas, video, [role="tab"], [role="slider"], [role="progressbar"], meter, progress, button:not([data-copy]), [data-example-preview]';
+
+const sections = () =>
+  findAll(`${USAGE} [data-doc-section]`)
+    .filter((el) => el.textContent.trim())
+    .map((el) => el.getAttribute('data-doc-section'));
+
+const navLinks = () =>
+  findAll('[data-docs-nav] a').map((a) => a.getAttribute('href')!);
+
+const tab = (name: string) =>
+  findAll('[data-doc-part="preview"] [role="tab"]').find(
+    (el) => el.textContent.trim() === name,
+  )!;
+
+const code = () =>
+  find('[data-doc-part="preview"] pre code')!.textContent;
 
 module('Acceptance | component docs', function (hooks) {
   setupApplicationTest(hooks);
@@ -38,12 +60,7 @@ module('Acceptance | component docs', function (hooks) {
       await visit(`/${gallery}`);
       await click(`[data-component="${slug}"] a[data-doc-link]`);
       assert.strictEqual(currentURL(), `/components/${slug}`);
-      assert.deepEqual(
-        findAll('[data-doc-section]').map((el) =>
-          el.getAttribute('data-doc-section'),
-        ),
-        SECTIONS,
-      );
+      assert.deepEqual(sections(), SECTIONS);
     });
   }
 
@@ -65,16 +82,126 @@ module('Acceptance | component docs', function (hooks) {
         const link = `[data-component="${name}"] a[data-doc-link]`;
         assert.dom(link).exists(name);
         await click(link);
-        assert.deepEqual(
-          findAll('[data-doc-section]')
-            .filter((el) => el.textContent.trim())
-            .map((el) => el.getAttribute('data-doc-section')),
-          SECTIONS,
-          name,
-        );
+        assert.dom('[data-doc]').exists(name);
       }
     });
   }
+
+  test('Docs in the main navigation opens a landing page that explains how to pick', async function (assert) {
+    await visit('/');
+    await click('nav[aria-label="Component groups"] a[href="/components"]');
+    assert.strictEqual(currentURL(), '/components');
+    assert.dom('[data-docs-landing]').includesText('Pick a component');
+    assert.dom('[data-docs-nav] a[href="/components/button"]').exists();
+  });
+
+  test('every page keeps the live preview apart from a how-to-use part of text and code', async function (assert) {
+    await visit('/components');
+    const hrefs = navLinks();
+    assert.true(hrefs.length >= 38, `${hrefs.length} pages listed`);
+    for (const href of hrefs) {
+      await visit(href);
+      assert.dom('[data-doc-part="preview"] [data-example-preview]').exists({ count: 1 }, href);
+      assert.deepEqual(sections(), SECTIONS, href);
+      assert.strictEqual(find(USAGE)!.querySelectorAll(LIVE).length, 0, `${href}: nothing live in how to use`);
+      assert.deepEqual(navLinks(), hrefs, `${href}: every page is one click away`);
+      assert.dom('[data-docs-nav] [aria-current="page"]').exists({ count: 1 }, href);
+      assert.dom('[data-docs-nav] [aria-current="page"]').hasAttribute('href', href);
+    }
+  });
+
+  test('the sidebar groups pages as the galleries do', async function (assert) {
+    await visit('/components');
+    const group = (name: string) =>
+      findAll(`[data-docs-group="${name}"] a`).map((a) =>
+        a.getAttribute('href')!.replace('/components/', ''),
+      );
+    assert.true(group('Actions').includes('button'));
+    assert.true(group('Actions').includes('toggle-group'));
+    assert.true(group('Instruments').includes('meter'));
+    assert.true(group('Data').includes('data-grid'));
+    assert.deepEqual(group('Foundations'), ['theme']);
+  });
+
+  test('the filter narrows the sidebar by name, Enter opens the first match, and both stay put', async function (assert) {
+    await visit('/components/button');
+    const nav = find('[data-docs-nav]');
+    await fillIn('[data-docs-filter]', 'TOG');
+    assert.deepEqual(navLinks(), ['/components/toggle-group']);
+    await triggerKeyEvent('[data-docs-filter]', 'keydown', 'Enter');
+    assert.strictEqual(currentURL(), '/components/toggle-group');
+    assert.strictEqual(find('[data-docs-nav]'), nav, 'the sidebar is not redrawn');
+    assert.dom('[data-docs-filter]').hasValue('TOG');
+
+    await fillIn('[data-docs-filter]', 'zzz');
+    assert.deepEqual(navLinks(), []);
+    assert.dom('[data-docs-nav]').includesText('No component matches');
+    await triggerKeyEvent('[data-docs-filter]', 'keydown', 'Escape');
+    assert.dom('[data-docs-filter]').hasValue('');
+    assert.true(navLinks().length >= 38);
+  });
+
+  test('the picker button opens and closes the component list', async function (assert) {
+    await visit('/components/meter');
+    assert.dom('[data-docs-picker]').hasAttribute('aria-expanded', 'false').includesText('Meter');
+    await click('[data-docs-picker]');
+    assert.dom('[data-docs-picker]').hasAttribute('aria-expanded', 'true');
+    await click('[data-docs-nav] a[href="/components/toast"]');
+    assert.dom('[data-docs-picker]').hasAttribute('aria-expanded', 'false').includesText('Toast');
+  });
+
+  test('one example shows at a time, chosen by pointer or arrow keys', async function (assert) {
+    await visit('/components/button');
+    assert.dom(tab('Variants')).hasAttribute('aria-selected', 'true');
+    assert.dom('[data-example="button-variants"] [data-example-preview]').isVisible();
+    await click(tab('Disabled and toggle'));
+    assert.dom(tab('Disabled and toggle')).hasAttribute('aria-selected', 'true');
+    assert.dom(tab('Variants')).hasAttribute('aria-selected', 'false').hasAttribute('tabindex', '-1');
+    assert.dom('[data-example-preview]').exists({ count: 1 });
+    assert.dom('[data-example="button-states"] [data-example-preview]').isVisible();
+
+    await triggerKeyEvent(tab('Disabled and toggle'), 'keydown', 'ArrowRight');
+    assert.dom(tab('Variants')).hasAttribute('aria-selected', 'true').isFocused();
+
+    // a different component starts again from its first example and Preview
+    await click(tab('Code'));
+    await click('[data-docs-nav] a[href="/components/meter"]');
+    assert.dom(tab('Preview')).hasAttribute('aria-selected', 'true');
+    assert.dom('[data-example-preview] .eu-field-label').exists();
+  });
+
+  test('Preview and Code are tabs that swap the running example for its source', async function (assert) {
+    await visit('/components/button');
+    assert.dom('[data-doc-part="preview"] pre').isNotVisible();
+    await triggerKeyEvent(tab('Preview'), 'keydown', 'ArrowRight');
+    assert.dom(tab('Code')).hasAttribute('aria-selected', 'true').isFocused();
+    assert.dom('[data-doc-part="preview"] pre').isVisible();
+    assert.dom('[data-example-preview]').isNotVisible();
+    const panel = tab('Code').getAttribute('aria-controls')!;
+    assert.dom(`#${panel}`).hasAttribute('role', 'tabpanel').isVisible();
+  });
+
+  test('how to use shows the import and the basic usage code', async function (assert) {
+    await visit('/components/meter');
+    assert.dom('[data-doc-section="import"] pre code').hasText("import { EvaMeter } from 'eva-ember';");
+    assert.dom('[data-doc-section="usage"] pre code').includesText('<EvaMeter');
+    await visit('/components/button');
+    assert.dom('[data-doc-section="import"]').includesText('Nothing to import');
+  });
+
+  test('on-this-page links go to each section', async function (assert) {
+    const before = window.location.hash;
+    await visit('/components/meter');
+    const links = findAll('nav[aria-label="On this page"] a');
+    assert.deepEqual(
+      links.map((a) => a.getAttribute('href')),
+      SECTIONS.map((id) => `#${id}`),
+    );
+    await click(links[4]!);
+    assert.dom('#api').isFocused();
+    assert.strictEqual(window.location.hash, '#api');
+    history.replaceState(history.state, '', window.location.pathname + window.location.search + before);
+  });
 
   test('the theme service page is linked from the overview', async function (assert) {
     await visit('/');
@@ -142,17 +269,14 @@ module('Acceptance | component docs', function (hooks) {
     };
     try {
       await visit('/components/meter');
-      const example = findAll('[data-example]')[0]!;
-      const code = source(example);
-      assert.true(code.includes("from 'eva-ember'"), 'is a full module');
-      const label = /@label="([^"]+)"/.exec(code)![1]!;
-      assert
-        .dom('[data-example-preview] .eu-field-label', example)
-        .hasText(label);
+      const label = () => /@label="([^"]+)"/.exec(code())![1]!;
+      assert.true(code().includes("from 'eva-ember'"), 'is a full module');
+      assert.dom('[data-example-preview] .eu-field-label').hasText(label());
 
-      await click(example.querySelector('[data-copy]')!);
-      assert.deepEqual(written, [code]);
-      assert.dom('[data-copy-status]', example).hasText('Copied');
+      await click(tab('Code'));
+      await click('[data-doc-part="preview"] [data-copy]');
+      assert.deepEqual(written, [code()]);
+      assert.dom('[data-doc-part="preview"] [data-copy-status]').hasText('Copied');
     } finally {
       navigator.clipboard.writeText = original;
     }
