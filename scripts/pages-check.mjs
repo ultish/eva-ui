@@ -73,7 +73,7 @@ const browser = await puppeteer.launch({
 
 const slugs = readdirSync('demo-app/app/docs/content').map((f) => f.replace('.json', ''));
 const galleries = [...readFileSync('demo-app/app/pages.ts', 'utf8').matchAll(/route: '([^']+)'/g)].map((m) => m[1]);
-const routes = ['', ...galleries, 'components', 'components/getting-started', ...slugs.map((s) => `components/${s}`)];
+const routes = ['', ...galleries, 'components', 'components/getting-started', 'components/class-names', ...slugs.map((s) => `components/${s}`)];
 
 /** Failed requests, error responses and console errors since the last reset. */
 const problems = [];
@@ -156,7 +156,7 @@ try {
   // the overview, galleries, docs landing and component pages, clean in the browser
   const fontsSeen = () => [...requested].some((p) => p.startsWith(`${BASE}assets/`) && p.endsWith('.woff2'));
   const links = new Set();
-  const full = ['', ...galleries, 'components', 'components/getting-started', ...['button', 'meter', 'topo-map', 'flow', 'data-grid', 'markdown-editor'].map((s) => `components/${s}`)];
+  const full = ['', ...galleries, 'components', 'components/getting-started', 'components/class-names', ...['button', 'meter', 'topo-map', 'flow', 'data-grid', 'markdown-editor'].map((s) => `components/${s}`)];
   for (const route of full) {
     problems.length = 0;
     try {
@@ -234,7 +234,7 @@ try {
 
   // the markdown links open
   const badMd = [];
-  for (const route of ['components/getting-started', ...slugs.map((s) => `components/${s}`)]) {
+  for (const route of ['components/getting-started', 'components/class-names', ...slugs.map((s) => `components/${s}`)]) {
     try {
       await page.goto(`${site}${route}`, { waitUntil: 'load' });
       const href = await (await page.waitForSelector('main a[href$=".md"]', { timeout: 5000 })).evaluate((a) => a.href);

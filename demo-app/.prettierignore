@@ -14,6 +14,7 @@ ember-cli-update.json
 
 # written by scripts/docs.mjs
 /app/docs/generated.json
+/app/docs/class-names.generated.json
 /app/docs/specimens.json
 /public/docs/
 /public/llms.txt
