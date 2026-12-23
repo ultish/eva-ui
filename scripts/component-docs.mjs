@@ -206,6 +206,74 @@ async function walk({ page, expect }) {
   found.set('post-layer', ['components', null]);
 }
 
+/**
+ * The code blocks of the page shown. Each needs an edge and a fill a reader can
+ * tell from what is behind it, readable text on that fill, and, when a line is
+ * too long, its own sideways scroll inside the screen.
+ */
+const codeBlocks = (page) =>
+  page.evaluate(() => {
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    // the colour seen when each of these is painted over the one before
+    const paint = (colours) => {
+      for (const colour of ['#000', ...colours]) {
+        ctx.fillStyle = colour;
+        ctx.fillRect(0, 0, 1, 1);
+      }
+      return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    };
+    const light = (rgb) => {
+      const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+    const blocks = [...document.querySelectorAll('main pre')];
+    const bad = [];
+    let scrolled = 0;
+    blocks.forEach((pre, i) => {
+      const behind = [];
+      for (let el = pre.parentElement; el; el = el.parentElement) behind.unshift(getComputedStyle(el).backgroundColor);
+      const style = getComputedStyle(pre);
+      const around = paint(behind);
+      const fill = paint([...behind, style.backgroundColor]);
+      if (fill.join() === around.join()) bad.push(`block ${i}: fill ${fill} is the page's`);
+      for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+        const edge = paint([...behind, style.backgroundColor, style[`border${side}Color`]]);
+        const seen = parseFloat(style[`border${side}Width`]) >= 1 && style[`border${side}Style`] !== 'none' && contrast(edge, around) >= 1.3;
+        if (!seen) bad.push(`block ${i}: no visible ${side.toLowerCase()} edge (${contrast(edge, around).toFixed(2)}:1)`);
+      }
+      const text = contrast(paint([...behind, style.backgroundColor, getComputedStyle(pre.querySelector('code')).color]), fill);
+      if (text < 4.5) bad.push(`block ${i}: text ${text.toFixed(2)}:1`);
+      // a block behind the Code tab has no box
+      if (!pre.checkVisibility()) return;
+      const box = pre.getBoundingClientRect();
+      if (box.left < 0 || box.right > document.documentElement.clientWidth + 0.5) bad.push(`block ${i}: leaves the screen (${box.left}-${box.right})`);
+      if (pre.scrollWidth <= pre.clientWidth) return;
+      pre.scrollLeft = pre.scrollWidth;
+      if (['auto', 'scroll'].includes(style.overflowX) && pre.scrollLeft > 0) scrolled++;
+      else bad.push(`block ${i}: a long line does not scroll`);
+      pre.scrollLeft = 0;
+    });
+    return { count: blocks.length, scrolled, bad };
+  });
+
+/** The docs pages with code blocks that no component has. */
+async function guides({ page, expect }) {
+  for (const theme of THEMES) {
+    for (const width of [1440, 390]) {
+      await page.setViewport({ width, height: 900, hasTouch: width === 390 });
+      for (const slug of ['getting-started', 'class-names']) {
+        await page.goto(`${base}/components/${slug}?theme=${theme}`, { waitUntil: 'networkidle0' });
+        const { count, scrolled, bad } = await codeBlocks(page);
+        const applied = await page.evaluate(() => document.documentElement.dataset.theme);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(applied === theme && count > 0 && (width === 1440 || scrolled > 0) && over <= 0 && bad.length === 0, `${slug} ${theme} ${width}: ${count} code blocks stand out, ${scrolled} scroll, overflow ${over}px (${bad.slice(0, 3).join('; ')})`);
+        await page.screenshot({ path: join(out, `${slug}-${theme}-${width}.png`), fullPage: true });
+      }
+    }
+  }
+}
+
 async function componentPage({ page, expect }, slug) {
   const [gallery, specimen] = found.get(slug);
   await page.setViewport({ width: 1440, height: 900 });
@@ -235,6 +303,8 @@ async function componentPage({ page, expect }, slug) {
       );
       expect(state.theme === theme && state.missing.length === 0 && state.preview === 1 && state.live === 0 && state.over <= 0, `${slug} ${theme} ${width}: sections (missing: ${state.missing}), ${state.preview} preview, ${state.live} live in how-to-use, overflow ${state.over}px`);
       await page.screenshot({ path: join(out, `${slug}-${theme}-${width}.png`), fullPage: true });
+      const code = await codeBlocks(page);
+      expect(code.count > 0 && code.bad.length === 0, `${slug} ${theme} ${width}: ${code.count} code blocks stand out, ${code.scrolled} scroll (${code.bad.slice(0, 3).join('; ')})`);
 
       // every other page is one click away: in the sidebar, or through the picker
       const reach = () =>
@@ -596,6 +666,7 @@ try {
     parts = [
       // first: it takes longest of the parts that are not pages
       ['packed docs', packed],
+      ['guide code blocks', guides],
       ...scrollParts,
       ['picker navigation', picker],
       ...THEMES.map((theme) => [`sidebar ${theme}`, (at) => openedDirectly(at, theme)]),
