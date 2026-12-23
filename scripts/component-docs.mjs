@@ -17,6 +17,8 @@ const THEMES = ['eva-original', 'eva-modern', 'eva-mono'];
 const SECTIONS = ['purpose', 'install', 'import', 'usage', 'api', 'accessibility', 'themes', 'related'];
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 
+// --nav: only the sidebar and picker navigation checks
+const navOnly = process.argv.includes('--nav');
 const flag = process.argv.indexOf('--out');
 const out = flag > 0 ? process.argv[flag + 1] : mkdtempSync(join(tmpdir(), 'eva-docs-'));
 mkdirSync(out, { recursive: true });
@@ -46,6 +48,87 @@ const browser = await puppeteer.launch({
   headless: true,
 });
 
+/**
+ * Opening a page directly shows its sidebar entry, and choosing a page in the
+ * narrow screen's picker moves focus to that page's title.
+ */
+async function navigation(page) {
+  const slugs = readdirSync(CONTENT).map((f) => f.replace('.json', ''));
+  const entry = () =>
+    page.evaluate(() => {
+      const list = document.querySelector('[data-docs-scroll]').getBoundingClientRect();
+      const at = document.querySelector('[data-docs-scroll] [aria-current="page"]').getBoundingClientRect();
+      return {
+        shown: at.top >= Math.max(list.top, 0) && at.bottom <= Math.min(list.bottom, window.innerHeight),
+        y: window.scrollY,
+        at: `${Math.round(at.top)}-${Math.round(at.bottom)}`,
+      };
+    });
+  const frames = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await page.setViewport({ width: 1440, height: 900 });
+  for (const theme of THEMES) {
+    const hidden = [];
+    for (const slug of slugs) {
+      await page.goto(`${base}/components/${slug}?theme=${theme}`, { waitUntil: 'load' });
+      await page.waitForSelector('[data-docs-scroll] [aria-current="page"]');
+      await page.evaluate(() => document.fonts.ready);
+      await frames();
+      const state = await entry();
+      if (!state.shown || state.y !== 0) hidden.push(`${slug} (${state.at}, scrollY ${state.y})`);
+    }
+    expect(slugs.length > 50 && hidden.length === 0, `${theme} 1440x900: all ${slugs.length} pages opened directly show their sidebar entry (hidden: ${hidden.join(', ')})`);
+  }
+
+  // from the foot of a gallery, where the page is scrolled when the sidebar appears
+  for (const slug of ['topo-map', 'sync-model']) {
+    await page.goto(`${base}/instruments`, { waitUntil: 'networkidle0' });
+    await page.$eval(`a[href="/components/${slug}"]`, (a) => {
+      a.scrollIntoView({ block: 'center' });
+      a.click();
+    });
+    await page.waitForSelector(`[data-doc="${slug}"]`);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const state = await entry();
+    expect(state.shown, `${slug} from the gallery: its sidebar entry is shown (${state.at}, scrollY ${state.y})`);
+  }
+
+  const focused = async (slug) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return page.evaluate((s) => {
+      const title = document.querySelector(`[data-doc="${s}"] h2`);
+      const box = title?.getBoundingClientRect();
+      const active = document.activeElement;
+      const picker = document.querySelector('[data-docs-picker]').getAttribute('aria-expanded');
+      return `picker ${picker}, focus ${active === title ? 'title' : active.tagName}, title ${box && box.top >= 0 && box.bottom <= window.innerHeight ? 'in view' : 'out of view'}`;
+    }, slug);
+  };
+  const open = async () => {
+    await tabTo(page, '[data-docs-picker]');
+    await page.keyboard.press('Enter');
+  };
+  const wanted = 'picker false, focus title, title in view';
+  await page.setViewport({ width: 390, height: 844, hasTouch: true });
+  for (const theme of THEMES) {
+    for (const [from, slug] of [['/components/button', 'toast'], ['/components', 'meter'], ['/components/toast', 'toast']]) {
+      await page.goto(`${base}${from}?theme=${theme}`, { waitUntil: 'networkidle0' });
+      await open();
+      await tabTo(page, `[data-docs-nav] a[href^="/components/${slug}"]`);
+      await page.keyboard.press('Enter');
+      let got = await focused(slug);
+      expect(got === wanted, `${theme} 390, Enter on the ${slug} link from ${from}: ${got}`);
+
+      await page.goto(`${base}${from}?theme=${theme}`, { waitUntil: 'networkidle0' });
+      await open();
+      await tabTo(page, '[data-docs-filter]');
+      await page.keyboard.type(slug);
+      await page.keyboard.press('Enter');
+      got = await focused(slug);
+      expect(got === wanted, `${theme} 390, Enter in the filter for ${slug} from ${from}: ${got}`);
+    }
+  }
+  await page.screenshot({ path: join(out, 'picker-title-390.png') });
+}
+
 async function tabTo(page, selector) {
   for (let i = 0; i < 600; i++) {
     await page.keyboard.press('Tab');
@@ -67,6 +150,8 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
+  await navigation(page);
+  if (!navOnly) {
   // every specimen on these galleries links to a page
   const found = new Map([['meter', ['instruments', 'meter']]]);
   await page.setViewport({ width: 1440, height: 900 });
@@ -296,6 +381,7 @@ try {
     rmSync(dest, { recursive: true, force: true });
   }
 
+  }
   expect(external.length === 0, `no request left the server (${external.join(' ')})`);
   expect(errors.length === 0, `no page errors (${errors.join('; ')})`);
 } finally {
