@@ -156,9 +156,6 @@ importers:
       concurrently:
         specifier: ^9.2.5
         version: 9.2.5
-      content-tag:
-        specifier: ^4.3.0
-        version: 4.3.0
       daisyui:
         specifier: ^5.8.3
         version: 5.8.3

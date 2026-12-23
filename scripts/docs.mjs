@@ -13,7 +13,11 @@ import { fileURLToPath } from 'node:url';
 const REPO = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(join(REPO, 'demo-app/package.json'));
 const ts = require('typescript');
-const { Preprocessor } = require('content-tag');
+// The template preprocessor the gts tooling already installs. Borrowed, not
+// added: a new lockfile entry breaks the offline installs.
+const { Preprocessor } = createRequire(
+  require.resolve('prettier-plugin-ember-template-tag'),
+)('content-tag');
 
 const args = process.argv.slice(2);
 const command = args[0];
