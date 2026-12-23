@@ -222,3 +222,50 @@ test('the addon pages give every argument, model and preset of the map, flow and
   has(md('eva-ember-post', 'post-layer'), ['@theme', 'enabled', 'setEnabled', 'toggle', 'unavailable'], 'post-layer');
   assert.match(md('eva-ember-post', 'post-layer'), /data-bloom/);
 });
+
+test('a public component, service or modifier exported by name needs a page too', () => {
+  const add = (file, source, line) => (root) => {
+    writeFileSync(join(root, `packages/eva-ember/src/${file}`), source);
+    appendFileSync(join(root, 'packages/eva-ember/src/index.ts'), line + '\n');
+  };
+  const component = "import Component from '@glimmer/component';\nexport class Named extends Component {}\n";
+  for (const [change, missing] of [
+    [add('components/named.gts', component, "export { Named as EvaNamed } from './components/named.gts';"), 'EvaNamed'],
+    [add('components/plate.gts', 'export const Plate = <template><p>plate</p></template>;\n', "export { Plate as EvaPlate } from './components/plate.gts';"), 'EvaPlate'],
+    [add('services/clock.ts', "import Service from '@ember/service';\nexport class Clock extends Service {}\n", "export { Clock as ClockService } from './services/clock.ts';"), 'ClockService'],
+    [add('modifiers/glow.ts', "import { modifier } from 'ember-modifier';\nexport const glow = modifier(() => {});\n", "export { glow } from './modifiers/glow.ts';"), 'glow'],
+    // neither the folder nor the export form hides one
+    [add('elsewhere.ts', component, "export * from './elsewhere.ts';"), 'Named'],
+  ]) {
+    const { status, text } = checkAfter(change);
+    assert.equal(status, 1, text);
+    assert.ok(text.includes(`no page yet: ${missing} (eva-ember)\n`), `${missing}\n${text}`);
+  }
+});
+
+test('an exported helper or type in those folders needs no page of its own', () => {
+  const { status, text } = checkAfter((root) => {
+    writeFileSync(join(root, 'packages/eva-ember/src/components/helpers.ts'), "export function level(n: number) { return n; }\nexport const LIMIT = 3;\nexport type Level = 'a' | 'b';\nexport interface Row { a: number }\n");
+    appendFileSync(join(root, 'packages/eva-ember/src/index.ts'), "export { level, LIMIT, type Level, type Row } from './components/helpers.ts';\n");
+  });
+  assert.equal(status, 0, text);
+});
+
+test('the Logic Flow page shows methods as callable and names only types it gives', () => {
+  const md = readFileSync(join(ROOT, 'packages/eva-ember-flow/docs/flow.md'), 'utf8');
+  for (const line of [
+    '- `zoomIn` (`() => void`',
+    '- `zoomOut` (`() => void`',
+    '- `fitView` (`(options?: EvaFlowFitOptions) => void`',
+    '- `getViewport` (`() => { x: number; y: number; zoom: number }`',
+  ])
+    assert.ok(md.includes(line), line);
+  assert.doesNotMatch(md, /ReturnType<|\bViewport\b|`plan`|Ported from/);
+  assert.match(md, /#### `EvaFlowCellState`\n\n[^\n]*`ok`[^\n]*`breach`/);
+});
+
+test('the post layer page says how bare data-bloom, box and combined values glow', () => {
+  const md = readFileSync(join(ROOT, 'packages/eva-ember-post/docs/post-layer.md'), 'utf8');
+  for (const value of ['`data-bloom`', '`box`', '`text`', '`box text`', '`::before`', '`::after`', '`<canvas>`', '`<svg>`'])
+    assert.ok(md.includes(value), value);
+});
