@@ -3,6 +3,8 @@ import type { TOC } from '@ember/component/template-only';
 import type { DocPage, Member } from '../docs/pages.ts';
 import DocCode from './doc-code.gts';
 
+const AT = '@';
+
 /** `code` spans in the hand-written prose, which is markdown in the .md files. */
 const spans = (text: string) =>
   text.split('`').map((part, i) => ({ part, code: i % 2 === 1 }));
@@ -133,7 +135,7 @@ export default <template>
       {{#each @page.api.components as |entry|}}
         <Name>&lt;{{entry.name}}&gt; arguments</Name>
         {{#if entry.args.length}}
-          <Entries @items={{entry.args}} @prefix={{"@"}} @flags={{true}} />
+          <Entries @items={{entry.args}} @prefix={{AT}} @flags={{true}} />
         {{else}}
           <p>None.</p>
         {{/if}}
