@@ -74,9 +74,12 @@ try {
   watchdog.step('start the demo server');
   demo = await startDemo();
   watchdog.step('start the browser');
-  browser = await puppeteer.launch(
-    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
-  );
+  browser = await puppeteer.launch({
+    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
+    // the deadline bounds the run: a navigation is a protocol command too, which
+    // Puppeteer would otherwise end after 180s whatever goto was told
+    protocolTimeout: 0,
+  });
   watchdog.watch(browser);
   const page = await browser.newPage();
   const guard = reloadGuard(page);

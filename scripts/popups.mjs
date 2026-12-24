@@ -421,11 +421,12 @@ const browsers = [];
 try {
   run.step('start the browsers');
   await eachTheme(THEMES, async (theme, log) => {
-  const browser = await puppeteer.launch(
-    process.env.CHROME_PATH
-      ? { executablePath: process.env.CHROME_PATH }
-      : { channel: 'chrome' },
-  );
+  const browser = await puppeteer.launch({
+    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
+    // the deadline bounds the run: a navigation is a protocol command too, which
+    // Puppeteer would otherwise end after 180s whatever goto was told
+    protocolTimeout: 0,
+  });
   run.watch(browser);
   browsers.push(browser);
   const page = await browser.newPage();

@@ -138,9 +138,11 @@ case $case_ in
     inject "$reload_always"
     ;;
   switcher-never)
-    args='--deadline 300'
+    # past twice 180s, when a navigation cut short at that limit and the read
+    # that follows it would be taken for a reload
+    args='--deadline 450'
     expect=fail
-    message='deadline of 300s passed during step: eva-original 1440'
+    message='deadline of 450s passed during step: eva-original 1440'
     never=1
     serve "(req, res, next) => { if (!req.url.startsWith('/actions')) next(); }"
     ;;

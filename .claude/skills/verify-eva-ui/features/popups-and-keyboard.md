@@ -64,7 +64,7 @@ sh scripts/demo-check-mutation.sh popups-never                 # a page that nev
 sh scripts/demo-check-mutation.sh switcher-never               # the same
 ```
 
-Each ends `demo-check-mutation <case>: ok` with exit 0. A second argument names a ref whose script runs against the same demo first; where the current one must pass, that one must fail. `623665b` is the last commit before the guard.
+Each ends `demo-check-mutation <case>: ok` with exit 0. The two `never` cases run past Puppeteer's 180s protocol limit, which both scripts lift (`protocolTimeout: 0`), and also fail if the output says a page reloaded: `popups-never` takes about 11 minutes and `switcher-never` about 8, so give a recorded run `--timeout 900`. A second argument names a ref whose script runs against the same demo first; where the current one must pass, that one must fail. `623665b` is the last commit before the guard.
 
 ## Theme switcher focus ring
 
