@@ -8,6 +8,7 @@ import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
+import { reloadGuard } from './reload-guard.mjs';
 import { eachTheme } from './themes.mjs';
 
 const THEMES = ['eva-original', 'eva-modern', 'eva-mono'];
@@ -246,11 +247,7 @@ try {
     // a still page, so that only the ring differs between the two pixel reads
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     page.setDefaultTimeout(20_000);
-    // a session for each attempt: detaching it rejects whatever it still waits on
-    let cdp;
-    // set while an attempt has its page loaded: what a new document means then
-    let onReplaced;
-    page.on('domcontentloaded', () => onReplaced?.());
+    const guard = reloadGuard(page);
     // what the attempt under way has to say, kept until it proves to count
     let lines = [];
     let failed = [];
@@ -263,22 +260,18 @@ try {
       rings: RINGS, fui: theme !== 'eva-original', ink, yellow, tags: TAGS,
     });
     const check = async (where, found, looked) => {
-      const { name, role } = await accessibleName(cdp);
+      const { name, role } = await accessibleName(guard.cdp);
       const label = `${where} ${found.section} ${found.what}`;
       if (values.list) say(`     ${theme} ${label} [${role}] "${name}"`);
       if (!name) fail(`${label} [${role}]: no accessible name`);
       if (!looked.has(label)) {
         looked.add(label);
-        if (!(await painted(page, cdp))) found.problems.push('no ring pixels on screen');
+        if (!(await painted(page, guard.cdp))) found.problems.push('no ring pixels on screen');
       }
       for (const problem of found.problems) fail(`${label} "${name}": ${problem}`);
     };
     const open = async (route) => {
-      // no limit of their own: a slow load is not a fault, and the deadline bounds it
-      await page.goto(`${demo.url}/${route}?theme=${theme}&post=0`, { waitUntil: 'networkidle0', timeout: 0 });
-      onReplaced = () => cdp.detach().catch(() => {});
-      // lost with the document, so attempt() can tell that the page reloaded
-      await page.evaluate(() => (window.__a11yLoaded = true));
+      await guard.load(`${demo.url}/${route}?theme=${theme}&post=0`, { waitUntil: 'networkidle0' });
       await page.waitForSelector(`html[data-theme="${theme}"]`, { timeout: 0 });
       await page.waitForSelector('nav[aria-label="Component groups"]', { timeout: 0 });
       await page.evaluate(() => document.fonts.ready);
@@ -286,36 +279,13 @@ try {
       // read the ring's end state, not a frame of its transition
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
     };
-    /**
-     * Runs one page's checks. The dev server can reload every page it serves at
-     * any time (Vite does after optimising a dependency), and what was read
-     * across a reload says nothing: drop it and check that page again.
-     */
+    /** Runs one page's checks, again if the page reloads under them (reload-guard.mjs). */
     const attempt = async (where, checks) => {
-      for (let tries = 1; ; tries++) {
-        lines = [];
-        failed = [];
-        let error;
-        cdp = await page.createCDPSession();
-        // every time: a reload that lands on a screenshot leaves the tab at the window's own size
-        await page.setViewport(VIEWPORT);
-        await checks().catch((e) => (error = e));
-        onReplaced = null;
-        await cdp.detach().catch(() => {});
-        if (await page.evaluate(() => window.__a11yLoaded === true).catch(() => false)) {
-          if (error) throw error;
-          break;
-        }
-        if (tries === 3) {
-          lines = [];
-          failed = [];
-          fail(`${where}: the page reloaded under all ${tries} attempts${error ? `, last: ${error.message}` : ''}`);
-          break;
-        }
-        log(`     ${theme} ${where}: the page reloaded under the check, checking it again`);
-      }
-      lines.forEach(log);
-      failures.push(...failed);
+      const found = await guard.attempt(`${theme} ${where}`, { viewport: VIEWPORT, log }, (record) => {
+        ({ lines, failed } = record);
+        return checks();
+      });
+      failures.push(...found);
     };
     const walk = async (route) => {
       await open(route);
