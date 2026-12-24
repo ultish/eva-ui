@@ -51,7 +51,7 @@ Measured on a 12-core Mac that other agents were also using, one build, `pnpm --
 | full run, a third time | 347 s | 136 and 18 |
 | `button meter` | about 30 s | about 10 |
 
-All four full runs printed the same 1191 `ok` lines, measured numbers aside, and wrote the same 367 screenshot names.
+All four full runs printed the same 1191 `ok` lines, measured numbers aside, and wrote the same 367 screenshot names. Both counts grow with the pages: a `--serial` run on 2026-12-24 (75b48bd) printed 1563 `ok` lines, wrote 379 screenshots and took 844 s, at a load average of 8 to 14.
 
 ## A fault fails the run
 
