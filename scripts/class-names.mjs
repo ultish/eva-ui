@@ -77,6 +77,7 @@ async function thePage() {
       groups: [...document.querySelectorAll('[data-class-group]')].map((g) => g.dataset.classGroup),
       names: [...document.querySelectorAll('[data-class]')].map((e) => e.dataset.class),
       block: document.querySelector('[data-port-css] pre code')?.textContent ?? '',
+      monolith: document.querySelector('[data-class="btn-monolith"]')?.textContent ?? '',
     }));
     block = seen.block;
     expect(seen.over <= 0, `opened directly at ${width}: no horizontal overflow (${seen.over}px)`);
@@ -85,6 +86,7 @@ async function thePage() {
     const listed = [...ALIASES.map((a) => a[1]), ...VARIANTS.map((v) => v[1]), 'eva-hazard', 'eva-jp', 'eva-seg', 'eva-row', 'eva-card-episode', 'eva-toast'];
     const wrong = listed.filter((name) => seen.names.filter((n) => n === name).length !== 1);
     expect(wrong.length === 0, `${width}: each class listed once (${wrong})`);
+    expect(seen.monolith.includes('btn-monolith') && !seen.monolith.includes('near-black'), `${width}: btn-monolith is not said to differ from btn-neutral in the Eva themes`);
     await page.screenshot({ path: join(out, `page-${width}.png`), fullPage: true });
   }
   const md = await fetch(`${base}/docs/class-names.md`);
@@ -97,13 +99,13 @@ async function thePage() {
 }
 
 /** A reader's stylesheet, compiled as Tailwind compiles it for them. */
-async function compile(imports, block) {
+async function compile(imports, block, extra = []) {
   const root = resolve('demo-app');
   const vite = createRequire(realpathSync(join(root, 'node_modules/@tailwindcss/vite/package.json')));
   const { compile } = await import(vite.resolve('@tailwindcss/node'));
   const built = await compile(`@import "tailwindcss" source(none);\n@plugin "daisyui";\n${imports}\n${block}`, { base: root, onDependency() {} });
   const classes = ['btn', 'badge', 'progress', 'btn-outline', 'btn-soft', 'btn-disabled', 'badge-outline', 'badge-soft'];
-  return built.build([...classes, ...ALIASES.flatMap((a) => [a[1], a[2]]), ...VARIANTS.map((v) => v[1])]);
+  return built.build([...classes, ...ALIASES.flatMap((a) => [a[1], a[2]]), ...VARIANTS.map((v) => v[1]), ...extra]);
 }
 
 const COMBOS = { btn: ['', 'btn-outline', 'btn-soft', 'btn-disabled'], badge: ['', 'badge-outline', 'badge-soft'] };
@@ -150,6 +152,83 @@ const CSS_ID = (id) => id.replace(/[^\w-]/g, '\\$&');
 
 const differing = (a, b, props = Object.keys(a)) => props.filter((p) => a[p] !== b[p]).map((p) => `${p}: ${a[p]} != ${b[p]}`);
 
+// eva-daisyui's btn-neutral and btn-monolith with daisyUI's button styles
+const NAMES = ['btn-neutral', 'btn-monolith'];
+const STYLES = ['btn-outline', 'btn-soft', 'btn-dash', 'btn-ghost', 'btn-link'];
+const SIDES = ['top', 'right', 'bottom', 'left'];
+const SAME = [
+  'color', 'text-decoration-color', 'background-color', 'background-image',
+  'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing',
+  ...SIDES.flatMap((side) => ['color', 'style', 'width'].map((k) => `border-${side}-${k}`)),
+];
+
+/** The label colour and what is painted behind it, as 8-bit sRGB. A canvas
+ * reads any CSS colour and blends the see-through ones; the hover filter
+ * brightens both. */
+function painted(page, id) {
+  return page.evaluate((id, props) => {
+    const el = document.getElementById(id);
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const paint = (colour) => {
+      ctx.fillStyle = colour;
+      ctx.fillRect(0, 0, 1, 1);
+      return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    };
+    const style = getComputedStyle(el);
+    const gain = Number(/brightness\(([\d.]+)\)/.exec(style.filter)?.[1] ?? 1);
+    const lit = (rgb) => rgb.map((v) => Math.min(255, Math.round(v * gain)));
+    const chain = [];
+    for (let e = el; e; e = e.parentElement) chain.unshift(getComputedStyle(e).backgroundColor);
+    paint('#fff');
+    const behind = chain.map(paint).at(-1);
+    return {
+      behind: lit(behind),
+      label: lit(paint(style.color)),
+      hovered: el.matches(':hover'),
+      opacity: style.opacity,
+      same: Object.fromEntries(props.map((p) => [p, style.getPropertyValue(p)])),
+    };
+  }, id, SAME);
+}
+
+const luminance = (rgb) => {
+  const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+/** btn-neutral and btn-monolith: a readable label, and one look for both names. */
+async function neutralStyles(page, css, theme) {
+  const buttons = NAMES.flatMap((name) => STYLES.map((style) => `<div><button id="${name}--${style}" class="btn ${name} ${style}">${name} ${style}</button></div>`));
+  // the far corner: a button sits at (0, 0)
+  const away = () => page.mouse.move(790, 890);
+  await away();
+  await page.setContent(`<!doctype html><html data-theme="${theme}"><head><style>${css}</style><style>*{transition:none!important;animation:none!important}</style></head><body>${buttons.join('')}</body></html>`);
+  await page.screenshot({ path: join(out, `neutral-${theme}.png`) });
+  for (const style of STYLES) {
+    for (const state of ['rest', 'hover']) {
+      const got = [];
+      for (const name of NAMES) {
+        const id = `${name}--${style}`;
+        await away();
+        if (state === 'hover') await page.hover(`#${id}`);
+        const seen = await painted(page, id);
+        const ratio = contrast(seen.label, seen.behind);
+        expect(
+          ratio >= 4.5 && seen.opacity === '1' && seen.hovered === (state === 'hover'),
+          `${theme}: ${name} ${style} ${state}: label rgb(${seen.label}) on rgb(${seen.behind}), ${ratio.toFixed(2)}:1`,
+        );
+        got.push(seen.same);
+      }
+      const bad = differing(got[0], got[1]);
+      expect(bad.length === 0, `${theme}: ${style} ${state}: btn-neutral and btn-monolith look the same ${bad.slice(0, 3).join('; ')}`);
+    }
+  }
+}
+
 try {
   const block = await thePage();
   const page = await browser.newPage();
@@ -177,6 +256,7 @@ try {
 
   const eva = await compile('@import "eva-daisyui";', '');
   const both = await compile('@import "eva-daisyui";', block);
+  const styled = await compile('@import "eva-daisyui";', '', ['btn', ...NAMES, ...STYLES]);
   for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) {
     await load(page, eva, theme);
     const without = await styles(page);
@@ -200,6 +280,7 @@ try {
     }
     expect(!seen.some((d) => d.endsWith(' plain')), `${theme}: a plain alias looks like its daisyUI class`);
   }
+  for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) await neutralStyles(page, styled, theme);
 } finally {
   await browser.close();
   server.close();

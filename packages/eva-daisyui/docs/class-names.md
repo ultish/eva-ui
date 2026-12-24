@@ -12,7 +12,7 @@ Classes that daisyUI v5 already has (`btn-success`, `badge-neutral`, `progress-e
 | --- | --- | --- | --- |
 | `btn-nominal` | `btn-success` | A safe or nominal action. | Nothing visible. |
 | `btn-emergency` | `btn-error` | A destructive or emergency action. | Nothing visible. |
-| `btn-monolith` | `btn-neutral` | The black monolith button, in the serif or wide face. | The solid button looks the same. With `btn-outline` or `btn-soft`, `btn-monolith` draws its label in near-black, while `btn-neutral` uses the theme's `--color-neutral`. |
+| `btn-monolith` | `btn-neutral` | The black monolith button, in the serif or wide face. | Nothing visible. |
 | `badge-nominal` | `badge-success` | Nominal or ok. | Nothing visible. |
 | `badge-emergency` | `badge-error` | Alarm. | Nothing visible. |
 | `badge-monolith` | `badge-neutral` | Ivory on black. | Nothing visible. |
