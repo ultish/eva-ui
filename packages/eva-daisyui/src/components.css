@@ -815,10 +815,14 @@
     /* daisyUI letters these styles in --btn-color, which is near-black on the neutral
        pair and the colour of the fill on primary and error: use the ink of the plain
        button, which follows each theme. A toggled or disabled primary or error
-       button, and a Toggle button, keep their own look. */
+       button, and a Toggle button, keep their own look, except that a toggled
+       link button keeps the fill of its role and so needs the ink too. */
     .btn:is(.btn-neutral, .btn-monolith):is(.btn-outline, .btn-soft, .btn-dash, .btn-ghost, .btn-link),
     .btn:is(.btn-primary, .btn-error, .btn-emergency):is(.btn-outline, .btn-soft, .btn-dash, .btn-ghost, .btn-link):not(
         [aria-pressed]:not(.join-item), [aria-pressed="true"], .btn-active, :checked, :disabled, .btn-disabled
+      ),
+    .btn.btn-link:is(.btn-primary, .btn-error, .btn-emergency):is(.btn-active, [aria-pressed="true"], :checked):not(
+        [aria-pressed]:not(.join-item), :disabled, .btn-disabled
       ) {
       --btn-color: var(--btn-fg);
     }
