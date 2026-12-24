@@ -46,7 +46,9 @@ case $case_ in
   reload)
     # once in each tab, shortly after its first load
     page=forms
-    message='Execution context was destroyed'
+    # the old check throws whatever the reload lands on: an evaluate, a node
+    # handle or a screenshot (the last after three minutes)
+    message='Execution context was destroyed|does not belong to the document|captureScreenshot timed out'
     inject "if (!sessionStorage.reloaded) addEventListener('load', () => setTimeout(() => { sessionStorage.reloaded = 1; location.reload(); }, 850));"
     ;;
   reload-on-list)
@@ -86,7 +88,7 @@ if [ -n "$ref" ]; then
   check a11y-ref.mjs
   case $case_ in
     reload | reload-on-list | reload-on-screenshot)
-      { [ "$status" -ne 0 ] && printf '%s\n' "$out" | grep -q "$message"; } ||
+      { [ "$status" -ne 0 ] && printf '%s\n' "$out" | grep -qE "$message"; } ||
         { echo "NOT PROVEN: $ref's check does not fail with: $message"; failed=1; }
       ;;
   esac
