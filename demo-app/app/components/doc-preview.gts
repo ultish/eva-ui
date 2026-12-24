@@ -95,7 +95,7 @@ export default class DocPreview extends Component<{
       {{#each (array this.example) key="file" as |example|}}
         <div
           id="{{this.id}}-preview"
-          class="min-w-0 border border-base-300 p-4"
+          class="min-w-0 border border-(--eu-border) p-4"
           role="tabpanel"
           aria-labelledby={{tabId (concat this.id "-preview") "preview"}}
           hidden={{this.showsCode}}
