@@ -57,6 +57,21 @@ node scripts/a11y.mjs
 
 Expect exit status 0 and `a11y: ok` last, in about a minute. It fails, with a `FAIL` line naming theme, page, component and element, when a tab stop has no accessible name, when its ring is not the one in `docs/COVERAGE.md` §I or paints no pixels, or when a control or a pointer-cursor element cannot be reached with Tab. `--list` prints every stop. Name pages to run only those.
 
+On a slow machine it waits for each state it checks, within the run's `--deadline`. A dev server can reload every open page at any time (Vite does after optimising a dependency); the script then prints `<theme> <page>: the page reloaded under the check, checking it again`, drops what it read and checks that page once more, three attempts at most. `arrows highlight no option` means that in the focused Choices list ArrowDown opened nothing, or a second ArrowDown did not move the highlight.
+
+Prove that in a throwaway copy of `HEAD`, one case at a time:
+
+```sh
+sh scripts/a11y-mutation.sh deaf-list        # the list ignores the arrows: the check must fail
+sh scripts/a11y-mutation.sh reload           # a reload shortly after the first load: it must pass
+sh scripts/a11y-mutation.sh reload-on-list   # a reload while the list is walked: it must pass
+sh scripts/a11y-mutation.sh reload-on-screenshot  # a reload as a screenshot is taken: it must pass
+sh scripts/a11y-mutation.sh slow-list        # each arrow key arrives 2s late: it must pass
+sh scripts/a11y-mutation.sh ring             # no focus ring in Original: it must fail
+```
+
+Each ends `a11y-mutation <case>: ok` with exit 0. A second argument names a ref whose `a11y.mjs` runs against the same demo first; on the reload cases it must fail, so `reload 73cffcd` and `reload-on-list 73cffcd` show the old script failing. The `reload` case reloads while the script's style sheet is loading, so `73cffcd` throws `Execution context was destroyed`. The three reload cases also need the new script to print that the page reloaded. `reload-on-screenshot 4f45bd1` shows a script that waits on the unanswered screenshot until its deadline, and takes about four minutes.
+
 ## Reduced motion
 
 ```sh
