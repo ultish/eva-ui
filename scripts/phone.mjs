@@ -26,11 +26,13 @@ const demo = await startDemo();
 let failed = routes.length < 1;
 const browsers = [];
 const launch = async () => {
-  const browser = await puppeteer.launch(
-    process.env.CHROME_PATH
+  const browser = await puppeteer.launch({
+    ...(process.env.CHROME_PATH
       ? { executablePath: process.env.CHROME_PATH }
-      : { channel: 'chrome' },
-  );
+      : { channel: 'chrome' }),
+    // or Page.navigate gives up after 180s, ahead of the deadline
+    protocolTimeout: 0,
+  });
   run.watch(browser);
   browsers.push(browser);
   return browser;
@@ -42,9 +44,10 @@ try {
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     for (const route of routes) {
       run.step(`${theme} /${route}`);
-      await page.goto(`${demo.url}/${route}?theme=${theme}`, { waitUntil: 'load' });
-      await page.waitForSelector(`html[data-theme="${theme}"]`);
-      await page.waitForSelector('nav[aria-label="Component groups"]');
+      // no limit of their own: a slow load is not a fault, and the deadline bounds it
+      await page.goto(`${demo.url}/${route}?theme=${theme}`, { waitUntil: 'load', timeout: 0 });
+      await page.waitForSelector(`html[data-theme="${theme}"]`, { timeout: 0 });
+      await page.waitForSelector('nav[aria-label="Component groups"]', { timeout: 0 });
       // widgets size themselves after mount
       await page.evaluate(() => document.fonts.ready);
       await new Promise((resolve) => setTimeout(resolve, 1500));
