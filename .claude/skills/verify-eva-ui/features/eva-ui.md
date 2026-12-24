@@ -168,7 +168,7 @@ sh .claude/skills/verify-eva-ui/exits.sh all
 
 Expect exit 0, one `10s after the last line:` line per run, and `exits: ok` last. Needs Chrome and the npm registry. `screenshots.mjs`, `controls.mjs`, `canvases.mjs`, `emergency.mjs` and `motion.mjs` load the live page and are not driven: read their last lines.
 
-The other scripts that need only this checkout (about 15 minutes; `reduced-motion.mjs` alone takes 8):
+The other scripts that need only this checkout (about 10 minutes, set by `reduced-motion.mjs`, which runs beside the others; 566 s measured at a load average of 4 to 14):
 
 ```sh
 sh <<'EOF'
