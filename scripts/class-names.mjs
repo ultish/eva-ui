@@ -14,6 +14,9 @@ import { tmpdir } from 'node:os';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
+import { holdAwake } from './awake.mjs';
+
+holdAwake();
 
 const DIST = 'demo-app/dist';
 const { values } = parseArgs({ options: { out: { type: 'string' }, against: { type: 'string' } } });

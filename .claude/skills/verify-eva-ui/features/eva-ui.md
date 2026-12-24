@@ -11,6 +11,7 @@ A fresh checkout installs, passes its tests, lint, types and token contract, mat
 - `phone` no demo page is wider than a 390px touch screen.
 - `serial` the three browser scripts run the themes in parallel; `--serial` runs them one at a time (see below).
 
+- `awake` on macOS `prove.sh` holds the display awake until it ends ([SKILL.md](../SKILL.md), "Keep the display awake").
 - `fresh-clone` a new clone installs from the lockfile, serves the demo with `pnpm start` and passes `pnpm test`.
 
 ## Driving a fresh clone
@@ -37,6 +38,7 @@ sh .claude/skills/verify-eva-ui/prove.sh
 
 Expect, in order, and exit status 0:
 
+- the awake tests (`node --test scripts/awake.test.mjs`) report `fail 0`;
 - the demo tests report `# fail  0` and end `# ok`;
   They include `Acceptance | touch behaviour`, which fails when a pressable control on a demo page (connector bars and `.btn` among them) loses `touch-action: manipulation` or the transparent tap highlight;
 - `progress: ok`, the last line of the demo tests: `scripts/progress.mjs` measures the track, fill and grey of the daisyUI progress bars from screenshot pixels in all three themes, one `ok` line each;
@@ -57,7 +59,7 @@ The style oracle is `fixtures/style/oracle/*.json`, already in the repo. prove.s
 
 ## Scoping: run only what the change affects
 
-`prove.sh` diffs the working tree against the base (`git merge-base HEAD origin/main`) and runs only the Chrome steps the change affects. Install, the scope test, the gap check's tests (`scripts/check-gaps.test.mjs`), lint, types, the contract check, the gap check (`scripts/check-gaps.mjs`), the docs check's tests (`scripts/docs.test.mjs`) and the docs check (`scripts/docs.mjs check`) always run. After install, and before every other step, it prints the plan: each changed file and where it was attributed (the list stops at the first file that makes everything run, which is named on the `everything runs:` line), then `RUN` or `SKIP` for demo tests, style check, popups and phone, with the reason. Each step prints its time, and the last lines list them.
+`prove.sh` diffs the working tree against the base (`git merge-base HEAD origin/main`) and runs only the Chrome steps the change affects. Install, the scope test, the gap check's tests (`scripts/check-gaps.test.mjs`), the awake tests (`scripts/awake.test.mjs`), lint, types, the contract check, the gap check (`scripts/check-gaps.mjs`), the docs check's tests (`scripts/docs.test.mjs`) and the docs check (`scripts/docs.mjs check`) always run. After install, and before every other step, it prints the plan: each changed file and where it was attributed (the list stops at the first file that makes everything run, which is named on the `everything runs:` line), then `RUN` or `SKIP` for demo tests, style check, popups and phone, with the reason. Each step prints its time, and the last lines list them.
 
 ```sh
 sh .claude/skills/verify-eva-ui/prove.sh                      # what the diff affects

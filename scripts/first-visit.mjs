@@ -6,6 +6,9 @@ import { createServer } from 'node:http';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import puppeteer from 'puppeteer-core';
+import { holdAwake } from './awake.mjs';
+
+holdAwake();
 
 const DIST = 'demo-app/dist';
 const APP = 'demo-app/app';

@@ -12,6 +12,9 @@ import { extname, join } from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 import puppeteer from 'puppeteer-core';
 import { serial } from './themes.mjs';
+import { holdAwake } from './awake.mjs';
+
+holdAwake();
 
 // pages that have their scroll position checked; every other one is found by
 // walking the galleries

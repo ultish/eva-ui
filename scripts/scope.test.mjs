@@ -136,6 +136,6 @@ test('the printed plan names every check that always runs', () => {
   const { stderr } = spawnSync(process.execPath, [cli, '--components', 'button'], { encoding: 'utf8' });
   assert.equal(
     stderr.split('\n').find((line) => line.includes('always runs:')),
-    '  always runs: install, scope test, gap tests, lint, types, contract, gap check, docs tests, docs check',
+    '  always runs: install, scope test, gap tests, awake tests, lint, types, contract, gap check, docs tests, docs check',
   );
 });
