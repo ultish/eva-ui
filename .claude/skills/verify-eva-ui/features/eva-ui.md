@@ -191,9 +191,11 @@ one states
 one theme-switcher --out "$logs/shots"
 one a11y
 one class-names --out "$logs/class-names-shots"
+one docs-nav --out "$logs/docs-nav-shots"
+one docs-width --out "$logs/docs-width-shots"
 wait $slow
 test ! -e "$logs/failed" && echo 'rest: ok'
 EOF
 ```
 
-Expect exit 0, a `pass` line for each of the eight scripts, and `rest: ok` last.
+Expect exit 0, a `pass` line for each of the ten scripts, and `rest: ok` last.
