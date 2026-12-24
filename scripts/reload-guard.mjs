@@ -80,7 +80,7 @@ export function reloadGuard(page) {
         armed = false;
         await detach();
         if (!replaced && (await intact())) {
-          record.lines.forEach(log);
+          for (const line of record.lines) log(line);
           if (error) throw error;
           return record.failed;
         }
