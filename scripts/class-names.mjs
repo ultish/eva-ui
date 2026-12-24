@@ -1,19 +1,22 @@
 // Drives the Eva class names page of the built demo, then tries the CSS block it
 // shows: compiled with Tailwind and daisyUI alone (light, dark), and with
 // eva-daisyui (the three Eva themes, with and without the block).
-//   node scripts/class-names.mjs [--out <dir>]
+//   node scripts/class-names.mjs [--out <dir>] [--against <git ref>]
+// --against also requires every button the toggled-link rule is not about to
+// compute the same styles as with eva-daisyui's CSS at that ref.
 // Build first: pnpm --dir demo-app build. See
 // .claude/skills/verify-eva-ui/features/class-names.md.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { extname, join, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
 
 const DIST = 'demo-app/dist';
-const { values } = parseArgs({ options: { out: { type: 'string' } } });
+const { values } = parseArgs({ options: { out: { type: 'string' }, against: { type: 'string' } } });
 const out = values.out ?? mkdtempSync(join(tmpdir(), 'eva-class-names-'));
 mkdirSync(out, { recursive: true });
 
@@ -259,6 +262,134 @@ async function buttonStyles(page, css, theme) {
   }
 }
 
+// A toggled btn-link on a role whose plain label ink differs from its fill: by
+// class, pressed inside a join, and as a checked input.
+const LINK_ROLES = ['btn-primary', 'btn-error', 'btn-emergency'];
+const TOGGLES = {
+  'btn-active': (id, cls) => `<button id="${id}" class="btn ${cls} btn-active">Toggled</button>`,
+  'aria-pressed in a join': (id, cls) => `<div class="join"><button id="${id}" class="btn join-item ${cls}" aria-pressed="true">Toggled</button></div>`,
+  checked: (id, cls) => `<input id="${id}" type="checkbox" class="btn ${cls}" aria-label="Toggled" checked>`,
+};
+const TOGGLE_IDS = Object.keys(TOGGLES);
+
+const sheet = (theme, css, html) =>
+  `<!doctype html><html data-theme="${theme}"><head><style>${css}</style><style>*{transition:none!important;animation:none!important}</style></head><body>${html}</body></html>`;
+
+/** Each toggled link button is lettered like the plain button of its role. */
+async function toggledLinks(page, css, theme) {
+  const away = () => page.mouse.move(790, 890);
+  await away();
+  const rows = LINK_ROLES.map(
+    (role) => `<div style="display:flex;gap:12px;padding:8px"><button id="${role}--plain" class="btn ${role}">Plain</button>${TOGGLE_IDS.map(
+      (how, i) => TOGGLES[how](`${role}--${i}`, `${role} btn-link`),
+    ).join('')}</div>`,
+  );
+  await page.setContent(sheet(theme, css, rows.join('')));
+  await page.screenshot({ path: join(out, `toggled-links-${theme}.png`) });
+  const look = async (id, state) => {
+    await away();
+    if (state === 'hover') await page.hover(`#${id}`);
+    const seen = await painted(page, id);
+    return { ...seen, ratio: contrast(seen.label, seen.behind) };
+  };
+  for (const state of ['rest', 'hover'])
+    for (const role of LINK_ROLES) {
+      const plain = await look(`${role}--plain`, state);
+      for (const [i, how] of TOGGLE_IDS.entries()) {
+        const seen = await look(`${role}--${i}`, state);
+        expect(
+          seen.same.color === plain.same.color && String(seen.label) !== String(seen.behind) &&
+            seen.opacity === '1' && seen.hovered === (state === 'hover'),
+          `${theme}: toggled ${role} btn-link (${how}) ${state}: label rgb(${seen.label}) on rgb(${seen.behind}), ${seen.ratio.toFixed(2)}:1; plain label rgb(${plain.label}), ${plain.ratio.toFixed(2)}:1`,
+        );
+      }
+    }
+  // standalone Toggle buttons are another matter: measured, not required
+  for (const role of LINK_ROLES)
+    for (const pressed of [false, true]) {
+      await away();
+      await page.setContent(sheet(theme, css, `<button id="t" class="btn ${role} btn-link" aria-pressed="${pressed}">Toggle</button>`));
+      const seen = await painted(page, 't');
+      console.log(`note ${theme}: standalone Toggle ${role} btn-link aria-pressed=${pressed}: label rgb(${seen.label}) on rgb(${seen.behind}), ${contrast(seen.label, seen.behind).toFixed(2)}:1`);
+    }
+}
+
+/** Every button that must not change, keyed by id. */
+function untouched() {
+  const roles = ['', 'btn-secondary', 'btn-neutral', 'btn-monolith', 'btn-info', 'btn-success', 'btn-nominal', ...LINK_ROLES];
+  const found = [];
+  const add = (role, style, state, html) => found.push([`${role || 'btn'}--${style || 'plain'}--${state}`, html]);
+  for (const role of roles)
+    for (const style of ['', ...STYLES]) {
+      const cls = `${role} ${style}`;
+      const button = (state, attrs, more = '') =>
+        add(role, style, state, `<button id="${role || 'btn'}--${style || 'plain'}--${state}" class="btn ${cls} ${more}" ${attrs}>Label</button>`);
+      button('rest', '');
+      button('disabled', 'disabled');
+      button('btn-disabled', '', 'btn-disabled');
+      button('disabled-active', 'disabled', 'btn-active');
+      button('toggle-off', 'aria-pressed="false"');
+      button('toggle-on', 'aria-pressed="true"');
+      button('toggle-active', 'aria-pressed="false"', 'btn-active');
+      if (style === 'btn-link' && LINK_ROLES.includes(role)) continue;
+      for (const [i, how] of TOGGLE_IDS.entries()) add(role, style, `toggled-${i}`, TOGGLES[how](`${role || 'btn'}--${style || 'plain'}--toggled-${i}`, cls));
+    }
+  return found;
+}
+
+/** Computed styles of the buttons above are the same under both stylesheets. */
+async function unchanged(page, css, before, theme) {
+  const list = untouched();
+  const read = async (sheetCss) => {
+    await page.mouse.move(790, 890);
+    await page.setContent(sheet(theme, sheetCss, `<main style="display:flex;flex-wrap:wrap;gap:8px;width:760px">${list.map(([, html]) => html).join('')}</main>`));
+    const all = () =>
+      page.evaluate((ids) => ids.map((id) => {
+        const el = document.getElementById(id);
+        return ['', '::before', '::after'].flatMap((pseudo) => {
+          const s = getComputedStyle(el, pseudo || null);
+          return [...s].map((p) => `${pseudo}${p}: ${s.getPropertyValue(p)}`);
+        });
+      }), list.map(([id]) => id));
+    const rest = await all();
+    const hover = [];
+    for (const [id] of list) {
+      await page.hover(`#${CSS_ID(id)}`);
+      hover.push(
+        await page.evaluate((id) => {
+          const el = document.getElementById(id);
+          return ['', '::before', '::after'].flatMap((pseudo) => {
+            const s = getComputedStyle(el, pseudo || null);
+            return [...s].map((p) => `${pseudo}${p}: ${s.getPropertyValue(p)}`);
+          });
+        }, id),
+      );
+    }
+    return [...rest, ...hover];
+  };
+  const [now, then] = [await read(css), await read(before)];
+  const bad = now.flatMap((props, i) => {
+    const other = new Set(then[i]);
+    const first = props.find((p) => !other.has(p));
+    return first || props.length !== then[i].length ? [`${list[i % list.length][0]}${i < list.length ? '' : ':hover'} ${first}`] : [];
+  });
+  expect(list.length > 500 && bad.length === 0, `${theme}: ${list.length} other buttons compute at rest and hover as at ${values.against} (${bad.length}: ${bad.slice(0, 3).join('; ')})`);
+}
+
+/** eva-daisyui's CSS as committed at a ref, to compile in place of the checkout's. */
+function cssAt(ref) {
+  const src = 'packages/eva-daisyui/src';
+  const dir = mkdtempSync(join(tmpdir(), 'eva-css-'));
+  for (const file of execFileSync('git', ['ls-tree', '-r', '--name-only', ref, '--', src], { encoding: 'utf8' }).trim().split('\n')) {
+    const to = join(dir, relative(src, file));
+    mkdirSync(dirname(to), { recursive: true });
+    writeFileSync(to, execFileSync('git', ['show', `${ref}:${file}`]));
+  }
+  // for the @fontsource imports
+  symlinkSync(resolve('packages/eva-daisyui/node_modules'), join(dir, 'node_modules'));
+  return join(dir, 'index.css');
+}
+
 try {
   const block = await thePage();
   const page = await browser.newPage();
@@ -287,7 +418,8 @@ try {
   const eva = await compile('@import "eva-daisyui";', '');
   const both = await compile('@import "eva-daisyui";', block);
   const coloured = [...STYLED.flatMap((g) => g.names), ...REPORTED];
-  const styled = await compile('@import "eva-daisyui";', '', ['btn', ...coloured, ...STYLES]);
+  const candidates = ['btn', 'btn-secondary', ...coloured, ...STYLES, 'btn-active', 'btn-disabled', 'join', 'join-item'];
+  const styled = await compile('@import "eva-daisyui";', '', candidates);
   for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) {
     await load(page, eva, theme);
     const without = await styles(page);
@@ -311,7 +443,12 @@ try {
     }
     expect(!seen.some((d) => d.endsWith(' plain')), `${theme}: a plain alias looks like its daisyUI class`);
   }
-  for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) await buttonStyles(page, styled, theme);
+  const before = values.against && (await compile(`@import "${cssAt(values.against)}";`, '', candidates));
+  for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) {
+    await buttonStyles(page, styled, theme);
+    await toggledLinks(page, styled, theme);
+    if (before) await unchanged(page, styled, before, theme);
+  }
 } finally {
   await browser.close();
   server.close();
