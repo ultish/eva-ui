@@ -3,11 +3,12 @@
 // optimising a dependency), and what was read across a reload says nothing: the
 // guard drops it and runs those checks again. A slow page load is no fault, so
 // no navigation has a limit of its own: the script's deadline bounds the run.
+// What vite printed since the page was opened goes out with the line that says so.
 // Used by popups.mjs, theme-switcher.mjs and a11y.mjs.
 
 const ATTEMPTS = 3;
 
-export function reloadGuard(page) {
+export function reloadGuard(page, demo) {
   // a session for each document: detaching it rejects whatever it still waits on
   let cdp;
   // set while the checks rely on the document in the tab
@@ -15,6 +16,18 @@ export function reloadGuard(page) {
   // what the attempt under way knows about the pages it has read
   let loaded = false;
   let replaced = false;
+  // where vite's log stood when the page in the tab was opened, and when the
+  // first page the attempt under way has read was
+  let opened = demo.logMark();
+  let since;
+  /** What vite printed since then: the reason for a reload, if it was vite's. */
+  const tell = async (log) => {
+    // the browser can see the reload before vite's line has come down the pipe
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const lines = demo.logSince(since ?? opened);
+    if (!lines.length) log('     vite logged nothing since the page was opened');
+    for (const line of lines) log(`     vite: ${line}`);
+  };
   const detach = () => cdp?.detach().catch(() => {});
   /**
    * False once the marked document is gone. Not enough by itself: a reload that
@@ -38,6 +51,8 @@ export function reloadGuard(page) {
       // the page this attempt has been reading, before it is navigated away
       if (loaded && !(await intact())) replaced = true;
       armed = false;
+      opened = demo.logMark();
+      since ??= opened;
       await page.goto(url, { ...options, timeout: 0 });
       // from here on, a new document is not the one goto() saw load
       armed = true;
@@ -75,6 +90,7 @@ export function reloadGuard(page) {
         let error;
         loaded = false;
         replaced = false;
+        since = undefined;
         cdp = await page.createCDPSession();
         if (tries > 1) {
           // a check cut short can leave a button or Shift held down
@@ -95,9 +111,11 @@ export function reloadGuard(page) {
         if (tries === ATTEMPTS) {
           const line = `${where}: the page reloaded under all ${tries} attempts${error ? `, last: ${error.message}` : ''}`;
           log(`FAIL ${line}`);
+          await tell(log);
           return [line];
         }
         log(`     ${where}: the page reloaded under the check, checking it again`);
+        await tell(log);
       }
     },
   };

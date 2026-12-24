@@ -43,7 +43,7 @@ Without `--no-shots`, the directory holds `<theme>-page-<route>.png` for every g
 
 ## A reloading dev server and a slow machine
 
-`popups.mjs`, `theme-switcher.mjs` and `a11y.mjs` share `scripts/reload-guard.mjs`. A dev server can reload every open page at any time (Vite does after optimising a dependency). The script then prints `<theme> <where> (/<page>): the page reloaded under the check, checking it again`, drops what it read and runs that step again from its own page load. After three reloaded attempts it prints `FAIL …: the page reloaded under all 3 attempts` and exits 1. A page load has no time limit of its own: a page that never loads ends at `--deadline` (popups 240s, theme-switcher 200s), naming the step. A loaded machine may need a longer one.
+`popups.mjs`, `theme-switcher.mjs` and `a11y.mjs` share `scripts/reload-guard.mjs`. A dev server can reload every open page at any time (Vite does after optimising a dependency). The script then prints `<theme> <where> (/<page>): the page reloaded under the check, checking it again`, then what Vite printed since that page was opened (a `     vite: …` line for each, or `     vite logged nothing since the page was opened`), drops what it read and runs that step again from its own page load. After three reloaded attempts it prints `FAIL …: the page reloaded under all 3 attempts`, the same Vite lines, and exits 1. A page load has no time limit of its own: a page that never loads ends at `--deadline` (popups 240s, theme-switcher 200s), naming the step. A loaded machine may need a longer one.
 
 Prove that in a throwaway copy of `HEAD`, one case at a time:
 
@@ -68,6 +68,17 @@ sh scripts/demo-check-mutation.sh switcher-never               # the same
 ```
 
 Each ends `demo-check-mutation <case>: ok` with exit 0. A case that must fail also needs the script's own closing line (`popups: <n> failed` or `theme-switcher: <n> failure(s)`), so a crash does not count, and the `reload-always` cases need a give-up line for every theme and, in the switcher, every width. The two `never` cases run past Puppeteer's 180s protocol limit, which both scripts lift (`protocolTimeout: 0`), and also fail if the output says a page reloaded: `popups-never` takes about 11 minutes and `switcher-never` about 8, so give a recorded run `--timeout 900`. A second argument names a ref whose script and reload guard run against the same demo first; where the current one must pass, that one must fail. `623665b` is the last commit before the guard, and `d38b631` the last whose guard let a reload between a page's load and its marker through.
+
+## The dev server leaves open pages alone
+
+```sh
+sh scripts/dev-reload-cold.sh            # this commit
+sh scripts/dev-reload-cold.sh 5276e6e    # before the fix: must fail
+```
+
+In a throwaway copy, so with an empty Vite dependency cache, it opens every gallery page and `/components/button` in tabs that stay open, builds the four addons again (as `install`, `start`, `build`, `test` and `lint:types` do), then changes one `dist` file for real. Expect exit status 0, seven `ok   /<page>: 1 page load(s)` lines, nothing under `vite logged during the build:`, `ok   a changed dist file reloads an open page` and `dev-reload: ok` last, in about a minute. On `5276e6e` each page reads 2 or more loads, Vite logs `page reload …/packages/eva-ember/dist/index.js`, and it ends `dev-reload: <n> failed` with exit 1.
+
+The cause: the build rewrites every `packages/*/dist` file, mostly with the content it had, and Vite reloads every page for the write. `demo-app/config/unchanged-dist.mjs` drops the update for a file whose content did not change.
 
 ## Theme switcher focus ring
 

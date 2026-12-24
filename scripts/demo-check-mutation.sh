@@ -251,6 +251,8 @@ fi
 if [ -n "$reloads" ]; then
   printf '%s\n' "$out" | grep -q 'the page reloaded under the check' ||
     { echo "NOT PROVEN: no reload reached the check"; failed=1; }
+  printf '%s\n' "$out" | grep -q -e '^     vite: ' -e '^     vite logged nothing since the page was opened$' ||
+    { echo "NOT PROVEN: the check does not say what vite logged"; failed=1; }
 fi
 # a page that is still loading has not been reloaded
 if [ -n "$never" ] && printf '%s\n' "$out" | grep -q 'the page reloaded'; then
