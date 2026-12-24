@@ -6,7 +6,8 @@
 # Pass (a busy machine or a reloading dev server): popups-reload,
 # popups-reload-tooltip, popups-reload-widgets, popups-reload-on-screenshot,
 # switcher-slow, switcher-reload, switcher-reload-on-screenshot.
-# Fail: popups-stuck (a dialog that never opens), switcher-ring (no focus ring),
+# Fail: popups-stuck and popups-stuck-dropdown (a popup that never opens),
+# switcher-ring (no focus ring),
 # popups-reload-always and switcher-reload-always (every attempt is reloaded
 # under), popups-never and switcher-never (a page that never loads).
 # With <ref>, that ref's script is run against the same demo first; on the
@@ -61,9 +62,9 @@ message=
 reloads=
 case $case_ in
   popups-reload)
-    args='dropdown --no-shots'
+    args='modal --no-shots'
     reloads=1
-    reload_on click "e.target.closest?.('.dropdown > [role=button]')"
+    reload_on click "e.target.closest?.('[data-open=dialog]')"
     ;;
   popups-reload-tooltip)
     # the tooltip step starts on the page the modal step left open
@@ -86,6 +87,12 @@ case $case_ in
     expect=fail
     message='^FAIL eva-original modal title: shown=false'
     inject "HTMLDialogElement.prototype.showModal = function () {};"
+    ;;
+  popups-stuck-dropdown)
+    args='dropdown --no-shots'
+    expect=fail
+    message='^FAIL eva-original dropdown: shown=false'
+    inject "addEventListener('DOMContentLoaded', () => { const style = document.createElement('style'); style.textContent = '.dropdown-content { display: none !important; }'; document.head.append(style); });"
     ;;
   popups-reload-always)
     args='dropdown --no-shots'
