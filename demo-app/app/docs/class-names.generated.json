@@ -22,7 +22,7 @@
     {
       "name": "btn-monolith",
       "daisy": "btn-neutral",
-      "differs": "The solid button looks the same. With `btn-outline` or `btn-soft`, `btn-monolith` draws its label in near-black, while `btn-neutral` uses the theme's `--color-neutral`.",
+      "differs": "Nothing visible.",
       "description": "The black monolith button, in the serif or wide face."
     },
     {
