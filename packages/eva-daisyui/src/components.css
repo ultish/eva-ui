@@ -813,8 +813,13 @@
     .btn-emergency { --btn-color: var(--eu-alert); --btn-bg: var(--eu-alert); --btn-fg: var(--eu-alert-lift); --btn-border: var(--eu-alert); --btn-shadow: var(--eu-alert-glow); }
     .btn-monolith { --btn-color: #050505; --btn-bg: #050505; --btn-fg: #f4f1ea; --btn-border: #f4f1ea; font-family: var(--eva-serif); }
     /* daisyUI letters these styles in --btn-color, which is near-black on the neutral
-       pair: use the ink of the plain button, which follows each theme and toggled state */
-    .btn:is(.btn-neutral, .btn-monolith):is(.btn-outline, .btn-soft, .btn-dash, .btn-ghost, .btn-link) {
+       pair and the colour of the fill on primary and error: use the ink of the plain
+       button, which follows each theme. A toggled or disabled primary or error
+       button, and a Toggle button, keep their own look. */
+    .btn:is(.btn-neutral, .btn-monolith):is(.btn-outline, .btn-soft, .btn-dash, .btn-ghost, .btn-link),
+    .btn:is(.btn-primary, .btn-error, .btn-emergency):is(.btn-outline, .btn-soft, .btn-dash, .btn-ghost, .btn-link):not(
+        [aria-pressed]:not(.join-item), [aria-pressed="true"], .btn-active, :checked, :disabled, .btn-disabled
+      ) {
       --btn-color: var(--btn-fg);
     }
   }
