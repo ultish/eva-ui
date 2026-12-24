@@ -29,15 +29,35 @@ export async function startDemo() {
       '--strictPort',
       '--bypass-lock',
     ],
-    { cwd: DEMO, env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' } },
+    // detached: its own process group, so that stopping it also reaches what
+    // vite spawns (embroider's `ember build --watch` outlives a lone vite)
+    { cwd: DEMO, env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' }, detached: true },
   );
+  let stopped = false;
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    try {
+      process.kill(-server.pid, 'SIGTERM');
+    } catch {
+      // the whole group has already exited
+    }
+  };
   // also covers an exit that skips stop(), such as a passed deadline
-  process.on('exit', () => server.kill());
+  process.on('exit', stop);
+  // that group misses the terminal's Ctrl-C, and a signal skips 'exit'
+  for (const signal of ['SIGHUP', 'SIGINT', 'SIGTERM']) {
+    process.once(signal, () => {
+      stop();
+      // puppeteer's handlers close its browsers; with none, die of the signal
+      if (!process.listenerCount(signal)) process.kill(process.pid, signal);
+    });
+  }
   let log = '';
   await new Promise((resolve, reject) => {
     const fail = (reason) => {
       clearTimeout(timer);
-      server.kill();
+      stop();
       reject(new Error(`demo server ${reason}:\n${log}`));
     };
     const timer = setTimeout(() => fail('did not start'), 60_000);
@@ -52,5 +72,5 @@ export async function startDemo() {
     server.stderr.on('data', read);
     server.on('exit', () => fail('exited'));
   });
-  return { url: `http://127.0.0.1:${port}`, stop: () => server.kill() };
+  return { url: `http://127.0.0.1:${port}`, stop };
 }
