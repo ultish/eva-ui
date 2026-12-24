@@ -23,7 +23,7 @@
       "name": "btn-monolith",
       "daisy": "btn-neutral",
       "from": "button",
-      "differs": "The solid button looks the same. With `btn-outline` or `btn-soft`, `btn-monolith` draws its label in near-black, while `btn-neutral` uses the theme's `--color-neutral`."
+      "differs": "Nothing visible."
     },
     {
       "name": "badge-nominal",

@@ -194,6 +194,8 @@ Sync parts (Scope, Phase Plot, Offset Strips, Sync Block; 2026-12-16), `pnpm scr
 
 Button and dialog motion (`node scripts/motion.mjs`): both dialogs animate for 140ms like live, demo buttons press to 0.97 as live's do, and they drop their transition under reduced motion, where the press is instant. Without reduced motion the demo's buttons also ease colour, which live's button does not. Not compared: the reference also drops the transition under reduced motion on the accordion chevron, progress fill, popover and tooltip.
 
+daisyUI's button styles on Eva's colours (`btn-outline`, `btn-soft`, `btn-dash`, `btn-ghost`, `btn-link`; Eva has none of them, so there is nothing to compare). `btn-neutral` and `btn-monolith` letter them in the plain button's ink (`scripts/class-names.mjs`), and they keep the plain button's fill and solid border, so `btn-dash` is not dashed and `btn-ghost` is not bare. Known gap (seen in Original): on `btn-primary` and `btn-error` the label of each of the five is the colour of the fill, so it cannot be read.
+
 ## F. Local style check: form controls and the button join (2026-12-17)
 
 The rows for `button` and `badge` are here because this check's added properties print them too.
