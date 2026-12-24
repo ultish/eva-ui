@@ -205,6 +205,8 @@ const OPENED = [
   ['instruments', '.eu-tm-fs-btn', 'dialog.eu-tm-fs-dialog[open]'],
 ];
 
+const VIEWPORT = { width: 1440, height: 900 };
+
 /** Waits until lazy widgets have mounted: no control added or removed for a while. */
 const settled = (page) => page.waitForFunction((controls) => {
   const count = document.querySelectorAll(controls).length;
@@ -241,7 +243,6 @@ try {
     run.watch(browser);
     browsers.push(browser);
     const page = await browser.newPage();
-    await page.setViewport({ width: 1440, height: 900 });
     // a still page, so that only the ring differs between the two pixel reads
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     page.setDefaultTimeout(20_000);
@@ -296,6 +297,8 @@ try {
         failed = [];
         let error;
         cdp = await page.createCDPSession();
+        // every time: a reload that lands on a screenshot leaves the tab at the window's own size
+        await page.setViewport(VIEWPORT);
         await checks().catch((e) => (error = e));
         onReplaced = null;
         await cdp.detach().catch(() => {});
