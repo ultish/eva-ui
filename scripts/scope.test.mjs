@@ -1,8 +1,10 @@
 // Tests of the selection logic: what changes make prove.sh run which Chrome steps.
 //   node --test scripts/scope.test.mjs
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { plan } from './scope.mjs';
 
 const CSS = 'packages/eva-daisyui/src/components.css';
@@ -127,4 +129,13 @@ test('prove.sh evals the plan and runs every step of the base commit', () => {
   for (const needle of ['pnpm install --frozen-lockfile', 'lint:types', 'check-contract.mjs', 'pnpm check:styles', 'scripts/popups.mjs', 'scripts/phone.mjs', 'demo-app test']) {
     assert.ok(sh.includes(needle), needle);
   }
+});
+
+test('the printed plan names every check that always runs', () => {
+  const cli = fileURLToPath(new URL('./scope.mjs', import.meta.url));
+  const { stderr } = spawnSync(process.execPath, [cli, '--components', 'button'], { encoding: 'utf8' });
+  assert.equal(
+    stderr.split('\n').find((line) => line.includes('always runs:')),
+    '  always runs: install, scope test, gap tests, lint, types, contract, gap check, docs tests, docs check',
+  );
 });

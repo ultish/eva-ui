@@ -1,17 +1,91 @@
 #!/bin/sh
-# Proves that scripts/a11y.mjs notices a missing focus rule: in a throwaway copy
-# of HEAD it removes Original's ring, then expects the check to fail on it.
-#   sh scripts/a11y-mutation.sh
+# Proves what scripts/a11y.mjs notices, and what it puts up with: in a throwaway
+# copy of HEAD it breaks or slows the demo, then expects the check to fail or pass.
+#   sh scripts/a11y-mutation.sh [ring|deaf-list|reload|reload-on-list|slow-list] [ref]
+# ring (the default) removes Original's focus ring and deaf-list makes the Choices
+# list ignore the arrow keys: the check must fail. The others are what a busy
+# machine or a reloading dev server does: the check must pass. With <ref>, that
+# ref's a11y.mjs is run against the same demo too, and must fail on it.
+case_=${1:-ring}
+ref=$2
 dir=$(mktemp -d) || exit 2
+trap 'rm -rf "$dir"' EXIT
 git archive HEAD | tar -x -C "$dir" || exit 2
+if [ -n "$ref" ]; then git show "$ref:scripts/a11y.mjs" >"$dir/scripts/a11y-ref.mjs" || exit 2; fi
 cd "$dir" || exit 2
 pnpm install --offline --frozen-lockfile >/dev/null || exit 2
-rule=':focus-visible { outline: 2px solid var(--eu-ink); outline-offset: 2px; }'
-css=packages/eva-daisyui/src/components.css
-grep -qF "    $rule" "$css" || { echo "the rule to remove is not in $css"; exit 2; }
-grep -vxF "    $rule" "$css" >"$css.cut" && mv "$css.cut" "$css"
-out=$(node scripts/a11y.mjs navigation)
-status=$?
-printf '%s\n' "$out" | grep -v '^step' | head -20
-echo "a11y.mjs without the rule exited $status"
-[ "$status" -eq 1 ] && printf '%s\n' "$out" | grep -q '^FAIL eva-original .*ring is'
+
+# adds a script to the demo's page, ahead of the app
+inject() {
+  SCRIPT=$1 node -e '
+    const fs = require("node:fs");
+    const file = "demo-app/index.html";
+    const html = fs.readFileSync(file, "utf8");
+    if (!html.includes("<head>")) process.exit(2);
+    fs.writeFileSync(file, html.replace("<head>", () => `<head><script>${process.env.SCRIPT}</script>`));
+  ' || { echo "cannot add a script to demo-app/index.html"; exit 2; }
+}
+list_key='e.target.closest?.(".choices") && e.key.startsWith("Arrow")'
+
+case $case_ in
+  ring)
+    page=navigation
+    message='^FAIL eva-original .*ring is'
+    rule=':focus-visible { outline: 2px solid var(--eu-ink); outline-offset: 2px; }'
+    css=packages/eva-daisyui/src/components.css
+    grep -qF "    $rule" "$css" || { echo "the rule to remove is not in $css"; exit 2; }
+    grep -vxF "    $rule" "$css" >"$css.cut" && mv "$css.cut" "$css"
+    ;;
+  deaf-list)
+    page=forms
+    message='^FAIL .*arrows highlight no option'
+    inject "addEventListener('keydown', (e) => { if ($list_key) e.stopImmediatePropagation(); }, true);"
+    ;;
+  reload)
+    # once in each tab, shortly after its first load
+    page=forms
+    message='Execution context was destroyed'
+    inject "if (!sessionStorage.reloaded) addEventListener('load', () => setTimeout(() => { sessionStorage.reloaded = 1; location.reload(); }, 850));"
+    ;;
+  reload-on-list)
+    # once in each tab, as the Choices list is being walked
+    page=forms
+    message='arrows highlight no option'
+    inject "addEventListener('keydown', (e) => { if ($list_key && !sessionStorage.reloaded) { sessionStorage.reloaded = 1; location.reload(); } }, true);"
+    ;;
+  slow-list)
+    # the list gets each arrow key two seconds late: it opens and highlights late
+    page=forms
+    message='arrows highlight no option'
+    inject "addEventListener('keydown', (e) => { if (!($list_key) || !e.isTrusted) return; e.stopImmediatePropagation(); e.preventDefault(); const { target, key, keyCode } = e; setTimeout(() => target.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true })), 2000); }, true);"
+    ;;
+  *) echo "unknown case: $case_"; exit 2 ;;
+esac
+
+# runs one version of the check, prints what it said and leaves it in $out
+check() {
+  out=$(node "scripts/$1" $page 2>&1)
+  status=$?
+  printf '%s\n' "$out" | grep -v '^step' | head -40
+  echo "$1 on $page under $case_ exited $status"
+}
+
+failed=0
+if [ -n "$ref" ]; then
+  check a11y-ref.mjs
+  { [ "$status" -ne 0 ] && printf '%s\n' "$out" | grep -q "$message"; } ||
+    { echo "NOT PROVEN: $ref's check does not fail with: $message"; failed=1; }
+fi
+check a11y.mjs
+case $case_ in
+  ring | deaf-list)
+    { [ "$status" -eq 1 ] && printf '%s\n' "$out" | grep -q "$message"; } ||
+      { echo "NOT PROVEN: the check does not fail with: $message"; failed=1; }
+    ;;
+  *)
+    { [ "$status" -eq 0 ] && printf '%s\n' "$out" | grep -qx 'a11y: ok'; } ||
+      { echo "NOT PROVEN: the check does not pass"; failed=1; }
+    ;;
+esac
+[ "$failed" -eq 0 ] && echo "a11y-mutation $case_: ok"
+exit "$failed"
