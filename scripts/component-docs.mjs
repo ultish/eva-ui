@@ -207,9 +207,11 @@ async function walk({ page, expect }) {
 }
 
 /**
- * The code blocks of the page shown. Each needs an edge and a fill a reader can
- * tell from what is behind it, readable text on that fill, and, when a line is
- * too long, its own sideways scroll inside the screen.
+ * The code blocks and live example boxes of the page shown. Each needs an edge
+ * a reader can tell from what is behind it. A code block also needs such a fill,
+ * readable text on it, and, when a line is too long, its own sideways scroll
+ * inside the screen. An example box keeps the page's fill, and its edge has the
+ * code blocks' colour.
  */
 const codeBlocks = (page) =>
   page.evaluate(() => {
@@ -230,18 +232,28 @@ const codeBlocks = (page) =>
     const blocks = [...document.querySelectorAll('main pre')];
     const bad = [];
     let scrolled = 0;
-    blocks.forEach((pre, i) => {
+    const backdrop = (node) => {
       const behind = [];
-      for (let el = pre.parentElement; el; el = el.parentElement) behind.unshift(getComputedStyle(el).backgroundColor);
+      for (let el = node.parentElement; el; el = el.parentElement) behind.unshift(getComputedStyle(el).backgroundColor);
+      return behind;
+    };
+    const faintEdges = (name, node) => {
+      const behind = backdrop(node);
+      const style = getComputedStyle(node);
+      const around = paint(behind);
+      return ['Top', 'Right', 'Bottom', 'Left'].flatMap((side) => {
+        const edge = paint([...behind, style.backgroundColor, style[`border${side}Color`]]);
+        const seen = parseFloat(style[`border${side}Width`]) >= 1 && style[`border${side}Style`] !== 'none' && contrast(edge, around) >= 1.3;
+        return seen ? [] : [`${name}: no visible ${side.toLowerCase()} edge (${contrast(edge, around).toFixed(2)}:1)`];
+      });
+    };
+    blocks.forEach((pre, i) => {
+      const behind = backdrop(pre);
       const style = getComputedStyle(pre);
       const around = paint(behind);
       const fill = paint([...behind, style.backgroundColor]);
       if (fill.join() === around.join()) bad.push(`block ${i}: fill ${fill} is the page's`);
-      for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
-        const edge = paint([...behind, style.backgroundColor, style[`border${side}Color`]]);
-        const seen = parseFloat(style[`border${side}Width`]) >= 1 && style[`border${side}Style`] !== 'none' && contrast(edge, around) >= 1.3;
-        if (!seen) bad.push(`block ${i}: no visible ${side.toLowerCase()} edge (${contrast(edge, around).toFixed(2)}:1)`);
-      }
+      bad.push(...faintEdges(`block ${i}`, pre));
       const text = contrast(paint([...behind, style.backgroundColor, getComputedStyle(pre.querySelector('code')).color]), fill);
       if (text < 4.5) bad.push(`block ${i}: text ${text.toFixed(2)}:1`);
       // a block behind the Code tab has no box
@@ -254,8 +266,34 @@ const codeBlocks = (page) =>
       else bad.push(`block ${i}: a long line does not scroll`);
       pre.scrollLeft = 0;
     });
-    return { count: blocks.length, scrolled, bad };
+    const sides = (node) => ['Top', 'Right', 'Bottom', 'Left'].map((side) => getComputedStyle(node)[`border${side}Color`]);
+    const codeEdges = [...new Set(blocks.flatMap(sides))];
+    const boxes = [...document.querySelectorAll('main [data-example-preview]')];
+    const boxBad = boxes.flatMap((box) => {
+      const own = [...new Set(sides(box))];
+      return [
+        ...(box.checkVisibility() ? [] : ['box: not shown']),
+        ...faintEdges('box', box),
+        ...(codeEdges.length === 1 && own.join() === codeEdges.join() ? [] : [`box: edge ${own.join(' ')}, code blocks ${codeEdges.join(' ')}`]),
+      ];
+    });
+    return { count: blocks.length, scrolled, bad, boxes: boxes.length, boxBad };
   });
+
+/** The box of every example on a component page, each example chosen in turn. */
+async function exampleBoxes(page) {
+  const tabs = await page.$$('[data-doc-tabs="examples"] [role="tab"]');
+  const examples = Math.max(tabs.length, 1);
+  let count = 0;
+  const bad = [];
+  for (let i = 0; i < examples; i++) {
+    if (tabs.length) await tabs[i].click();
+    const { boxes, boxBad } = await codeBlocks(page);
+    count += boxes;
+    bad.push(...boxBad.map((what) => `example ${i}, ${what}`));
+  }
+  return { count, examples, bad };
+}
 
 /** The docs pages with code blocks that no component has. */
 async function guides({ page, expect }) {
@@ -305,6 +343,8 @@ async function componentPage({ page, expect }, slug) {
       await page.screenshot({ path: join(out, `${slug}-${theme}-${width}.png`), fullPage: true });
       const code = await codeBlocks(page);
       expect(code.count > 0 && code.bad.length === 0, `${slug} ${theme} ${width}: ${code.count} code blocks stand out, ${code.scrolled} scroll (${code.bad.slice(0, 3).join('; ')})`);
+      const box = await exampleBoxes(page);
+      expect(box.count === box.examples && box.bad.length === 0, `${slug} ${theme} ${width}: ${box.count} of ${box.examples} example boxes have the code blocks' edge (${box.bad.slice(0, 3).join('; ')})`);
 
       // every other page is one click away: in the sidebar, or through the picker
       const reach = () =>
