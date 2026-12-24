@@ -11,7 +11,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { after, test } from 'node:test';
+import { after, afterEach, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -62,9 +62,22 @@ async function until(what, check) {
   assert.fail(`timed out waiting for ${what}`);
 }
 
+// a case that fails part way must not leave its run waiting
+const groups = [];
+afterEach(() => {
+  for (const pid of groups.splice(0)) {
+    try {
+      process.kill(-pid, 'SIGKILL');
+    } catch {
+      // already gone
+    }
+  }
+});
+
 /** A process in its own group, as a terminal's foreground job is. */
 function start(command, args, env) {
   const child = spawn(command, args, { cwd: ROOT, env: { ...process.env, ...env }, detached: true });
+  groups.push(child.pid);
   const run = { child, pid: child.pid, out: '', err: '' };
   child.stdout.on('data', (d) => (run.out += d));
   child.stderr.on('data', (d) => (run.err += d));
