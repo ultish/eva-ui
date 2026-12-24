@@ -4,13 +4,18 @@
 #   prove.sh --all               run every step in full
 #   prove.sh --components a,b    run those components, ignoring the diff
 #   prove.sh --base <ref>        diff against that ref instead of origin/main
-# Install, the scope test, the gap tests, lint, types, the contract check, the gap
+# Install, the scope test, the gap tests, the awake tests, lint, types, the contract check, the gap
 # check, the docs tests and the docs check always run. The plan, with the reason for
 # every skipped step, is printed after install, before every other step; every step
 # prints its time.
 set -eu
 cd "$(dirname "$0")/../../.."
 out=${YAGURA_EVIDENCE:-$(mktemp -d)}
+# A sleeping display stops headless Chrome drawing: on macOS hold it awake until
+# this shell ends, however it ends. Its output is closed off from the caller's pipe.
+if command -v caffeinate >/dev/null; then
+  caffeinate -d -w $$ </dev/null >/dev/null 2>&1 &
+fi
 
 scope=
 while [ $# -gt 0 ]; do
@@ -40,6 +45,7 @@ plan=$(node scripts/scope.mjs --sh $scope) || exit 1
 eval "$plan"
 step 'scope test' node --test scripts/scope.test.mjs
 step 'gap tests' node --test scripts/check-gaps.test.mjs
+step 'awake tests' node --test scripts/awake.test.mjs
 
 # the demo tests; TESTS_FILTER (a QUnit filter) limits them to some modules
 if [ "$RUN_TESTS" = 1 ]; then

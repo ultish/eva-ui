@@ -7,6 +7,9 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import puppeteer from 'puppeteer-core';
+import { holdAwake } from './awake.mjs';
+
+holdAwake();
 
 const DIST = 'demo-app/dist';
 const PAGES = ['actions', 'forms', 'feedback', 'data', 'navigation', 'instruments'];

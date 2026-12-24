@@ -11,6 +11,20 @@ Needs: Node 20.19+, pnpm, and Google Chrome (or `CHROME_PATH=/path/to/chrome`). 
 
 The one-command proof of the whole repo is `sh .claude/skills/verify-eva-ui/prove.sh`. Feature pages are in `features/`; start at `features/README.md`.
 
+## Keep the display awake
+
+On macOS, a display that goes to sleep mid-run stops headless Chrome drawing, and browser checks then fail on timeouts and frames that never come.
+
+These hold it awake themselves, with `caffeinate -d`, until they end (pass, fail, `--deadline`, Ctrl-C or kill): `prove.sh`, and the scripts in `scripts/` that serve the page they check (`a11y`, `bundle-size`, `canvases`, `check-styles` (`pnpm check:styles`), `class-names`, `component-docs`, `dev-reload`, `docs-nav`, `docs-width`, `emergency`, `first-visit`, `flow-interaction`, `fresh-app`, `motion`, `pages-check`, `phone`, `popups`, `post`, `progress`, `reduced-motion`, `screenshots` (`pnpm screenshots`), `states`, `theme-switcher`). Without `caffeinate` (CI is Linux) they run as before.
+
+Nothing else does: `pnpm --dir demo-app test` (only its last part, `progress.mjs`), `controls.mjs`, `flow-motion.mjs`, a browser you drive by hand, or a script that runs several of the commands above (`ci.sh`, `exits.sh`, `*-mutation.sh`), between them. Put `caffeinate -d` in front of the command, after `--` under `yagura evidence run`:
+
+```sh
+caffeinate -d pnpm --dir demo-app test
+```
+
+`pmset -g assertions` lists each hold as `PreventUserIdleDisplaySleep`, `on behalf of Process ID <pid>`. Do not change the machine's power settings.
+
 ## Launch
 
 The browser scripts that open the demo (`pnpm screenshots`, `node scripts/popups.mjs`, `phone.mjs`, `post.mjs` and the others that import `scripts/demo-server.mjs`) start their own dev server on a free port and stop it. `pnpm check:styles` starts neither a dev server nor a request to ff.bio. Launch nothing for them.

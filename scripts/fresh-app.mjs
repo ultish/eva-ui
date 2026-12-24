@@ -10,6 +10,9 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import puppeteer from 'puppeteer-core';
+import { holdAwake } from './awake.mjs';
+
+holdAwake();
 
 const PACKAGES = ['eva-daisyui', 'eva-ember', 'eva-ember-topo', 'eva-ember-flow', 'eva-ember-post'];
 const flag = process.argv.indexOf('--keep');

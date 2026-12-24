@@ -41,6 +41,35 @@ Without `--no-shots`, the directory holds `<theme>-page-<route>.png` for every g
 - Dropdown and tooltip have no scripted keyboard check yet.
 - Park the mouse before checking that a tooltip is hidden.
 
+## The display stays awake
+
+macOS only. A script that serves its own page holds the display awake while it runs ([SKILL.md](../SKILL.md), "Keep the display awake"). This drives three of them: popups to the end, popups past its deadline, and the style check.
+
+```sh
+sh <<'EOF'
+pnpm install --offline --frozen-lockfile >/dev/null || exit 1
+dir=$(mktemp -d)
+held() { pmset -g assertions | grep -q "on behalf of Process ID $1$"; }
+drive() { # drive <exit status> <command...>
+  want=$1; shift
+  "$@" >"$dir/log" 2>&1 &
+  pid=$!
+  until held $pid; do kill -0 $pid 2>/dev/null || { cat "$dir/log"; echo "FAIL no hold: $*"; exit 1; }; sleep 1; done
+  wait $pid; code=$?
+  sleep 1
+  held $pid && { echo "FAIL still held: $*"; exit 1; }
+  [ $code = $want ] || { cat "$dir/log"; echo "FAIL exit $code: $*"; exit 1; }
+  echo "ok   held, then released, exit $code, last line '$(tail -n 1 "$dir/log")': $*"
+}
+drive 0 node scripts/popups.mjs --no-shots --out "$dir/popups"
+drive 1 node scripts/popups.mjs --no-shots --out "$dir/popups" --deadline 8
+drive 0 node scripts/check-styles.mjs button
+echo 'awake: ok'
+EOF
+```
+
+Expect exit status 0, three `ok   held, then released` lines (the first ending `popups: ok`, the last `styles: ok`) and `awake: ok`. Ctrl-C, a kill, a failing exit and a `PATH` without `caffeinate` are in `node --test scripts/awake.test.mjs`, which `prove.sh` always runs ([eva-ui.md](eva-ui.md)).
+
 ## A reloading dev server and a slow machine
 
 `popups.mjs`, `theme-switcher.mjs` and `a11y.mjs` share `scripts/reload-guard.mjs`. A dev server can reload every open page at any time (Vite does after optimising a dependency). The script then prints `<theme> <where> (/<page>): the page reloaded under the check, checking it again`, then what Vite printed since that page was opened (a `     vite: …` line for each, or `     vite logged nothing since the page was opened`), drops what it read and runs that step again from its own page load. After three reloaded attempts it prints `FAIL …: the page reloaded under all 3 attempts`, the same Vite lines, and exits 1. A page load has no time limit of its own: a page that never loads ends at `--deadline` (popups 240s, theme-switcher 200s), naming the step. A loaded machine may need a longer one.

@@ -23,6 +23,9 @@ import { eachTheme, serial } from './themes.mjs';
 import { styleCheckLimit } from './style-limit.mjs';
 import { reportsGap } from './gap-props.mjs';
 import { COMPONENTS, THEMES, fixtureHtml } from '../fixtures/style/parts.mjs';
+import { holdAwake } from './awake.mjs';
+
+holdAwake();
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DEMO = path.join(ROOT, 'demo-app');

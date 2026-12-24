@@ -3,6 +3,7 @@
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
+import { holdAwake } from './awake.mjs';
 
 const DEMO = fileURLToPath(new URL('../demo-app', import.meta.url));
 
@@ -16,6 +17,7 @@ const freePort = () =>
   });
 
 export async function startDemo() {
+  holdAwake();
   const port = await freePort();
   const server = spawn(
     'node_modules/.bin/vite',

@@ -9,6 +9,9 @@ import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
+import { holdAwake } from './awake.mjs';
+
+holdAwake();
 
 const DIST = 'demo-app/dist';
 const { values } = parseArgs({ options: { out: { type: 'string' } } });
