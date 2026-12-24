@@ -4,7 +4,7 @@ import DocsIndex from '../../components/docs-index.gts';
 
 <template>
   {{pageTitle "Docs"}}
-  <div class="max-w-prose space-y-4" data-docs-landing>
+  <div class="space-y-4 [&_p]:max-w-2xl" data-docs-landing>
     <section class="card card-border">
       <div class="card-body">
         <h2 class="card-title">New here? Start here</h2>

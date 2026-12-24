@@ -47,9 +47,9 @@ export default class DocsIndex extends Component {
       {{on "keydown" this.key}}
     />
     <p role="status">{{this.found.length}} components</p>
-    <ul class="space-y-2" data-index>
+    <ul class="columns-2xs gap-8 space-y-2" data-index>
       {{#each this.found key="slug" as |page|}}
-        <li>
+        <li class="break-inside-avoid">
           <LinkTo
             @route="docs.component"
             @model={{page.slug}}
