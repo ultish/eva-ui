@@ -161,7 +161,7 @@ if (kind === 'late') {
     '$1var(--wrong-strike,var(--eu-flow-strike))');
   fs.appendFileSync(file, `html[data-theme="${theme}"] *{--wrong-strike:#f00}`);
 } else if (kind === 'removed') {
-  edit(css(), /animation:\s*(50ms steps\(1,\s*(end|jump-end)\)\s*eu-flow-strike|eu-flow-strike 50ms steps\(1,\s*(end|jump-end)\)|\.05s steps\(1,\s*(end|jump-end)\)\s*eu-flow-strike)/,
+  edit(css(), /animation:[^;{}]*[ :]eu-flow-strike(?![-\w])[^;{}]*/,
     'animation:none');
 } else {
   throw new Error(`unknown kind ${kind}`);
