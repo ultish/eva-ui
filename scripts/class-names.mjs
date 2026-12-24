@@ -152,8 +152,15 @@ const CSS_ID = (id) => id.replace(/[^\w-]/g, '\\$&');
 
 const differing = (a, b, props = Object.keys(a)) => props.filter((p) => a[p] !== b[p]).map((p) => `${p}: ${a[p]} != ${b[p]}`);
 
-// eva-daisyui's btn-neutral and btn-monolith with daisyUI's button styles
-const NAMES = ['btn-neutral', 'btn-monolith'];
+// eva-daisyui's coloured buttons with daisyUI's button styles. Names in one group
+// are aliases and must look alike; `floor` is a contrast the group also has to reach.
+const STYLED = [
+  { names: ['btn-neutral', 'btn-monolith'], floor: 4.5 },
+  { names: ['btn-error', 'btn-emergency'], floor: 0 },
+  { names: ['btn-primary'], floor: 0 },
+];
+// looked at and reported, not required: docs/COVERAGE.md records what they lack
+const REPORTED = ['btn-success', 'btn-nominal', 'btn-info'];
 const STYLES = ['btn-outline', 'btn-soft', 'btn-dash', 'btn-ghost', 'btn-link'];
 const SIDES = ['top', 'right', 'bottom', 'left'];
 const SAME = [
@@ -200,31 +207,54 @@ const contrast = (a, b) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-/** btn-neutral and btn-monolith: a readable label, and one look for both names. */
-async function neutralStyles(page, css, theme) {
-  const buttons = NAMES.flatMap((name) => STYLES.map((style) => `<div><button id="${name}--${style}" class="btn ${name} ${style}">${name} ${style}</button></div>`));
-  // the far corner: a button sits at (0, 0)
+/** Each coloured button in each daisyUI style keeps the plain button's label ink
+ * and contrast, and aliases share one look. */
+async function buttonStyles(page, css, theme) {
+  const button = (name, style) => `<button id="${name}--${style || 'plain'}" class="btn ${name} ${style}">${style || name}</button>`;
+  const rows = [...STYLED.flatMap((g) => g.names), ...REPORTED].map(
+    (name) => `<div style="display:flex;gap:12px;padding:8px">${['', ...STYLES].map((style) => button(name, style)).join('')}</div>`,
+  );
+  // below the rows, where no button is
   const away = () => page.mouse.move(790, 890);
   await away();
-  await page.setContent(`<!doctype html><html data-theme="${theme}"><head><style>${css}</style><style>*{transition:none!important;animation:none!important}</style></head><body>${buttons.join('')}</body></html>`);
-  await page.screenshot({ path: join(out, `neutral-${theme}.png`) });
-  for (const style of STYLES) {
-    for (const state of ['rest', 'hover']) {
-      const got = [];
-      for (const name of NAMES) {
-        const id = `${name}--${style}`;
-        await away();
-        if (state === 'hover') await page.hover(`#${id}`);
-        const seen = await painted(page, id);
-        const ratio = contrast(seen.label, seen.behind);
-        expect(
-          ratio >= 4.5 && seen.opacity === '1' && seen.hovered === (state === 'hover'),
-          `${theme}: ${name} ${style} ${state}: label rgb(${seen.label}) on rgb(${seen.behind}), ${ratio.toFixed(2)}:1`,
-        );
-        got.push(seen.same);
+  await page.setContent(`<!doctype html><html data-theme="${theme}"><head><style>${css}</style><style>*{transition:none!important;animation:none!important}</style></head><body>${rows.join('')}</body></html>`);
+  await page.screenshot({ path: join(out, `buttons-${theme}.png`) });
+
+  const look = async (id, state) => {
+    await away();
+    if (state === 'hover') await page.hover(`#${id}`);
+    const seen = await painted(page, id);
+    return { ...seen, ratio: contrast(seen.label, seen.behind) };
+  };
+  const says = (seen) => `label rgb(${seen.label}) on rgb(${seen.behind}), ${seen.ratio.toFixed(2)}:1`;
+
+  for (const state of ['rest', 'hover']) {
+    for (const { names, floor } of STYLED) {
+      const plain = {};
+      for (const name of names) plain[name] = await look(`${name}--plain`, state);
+      for (const style of STYLES) {
+        const got = [];
+        for (const name of names) {
+          const seen = await look(`${name}--${style}`, state);
+          const base = plain[name];
+          expect(
+            seen.same.color === base.same.color && seen.ratio >= base.ratio && seen.ratio >= floor &&
+              seen.opacity === '1' && seen.hovered === (state === 'hover'),
+            `${theme}: ${name} ${style} ${state}: ${says(seen)}; plain ${says(base)}`,
+          );
+          got.push(seen.same);
+        }
+        if (names.length < 2) continue;
+        const bad = differing(got[0], got[1]);
+        expect(bad.length === 0, `${theme}: ${style} ${state}: ${names.join(' and ')} look the same ${bad.slice(0, 3).join('; ')}`);
       }
-      const bad = differing(got[0], got[1]);
-      expect(bad.length === 0, `${theme}: ${style} ${state}: btn-neutral and btn-monolith look the same ${bad.slice(0, 3).join('; ')}`);
+    }
+    for (const name of REPORTED) {
+      const plain = await look(`${name}--plain`, state);
+      for (const style of STYLES) {
+        const seen = await look(`${name}--${style}`, state);
+        console.log(`note ${theme}: ${name} ${style} ${state}: ${says(seen)}; plain ${says(plain)}`);
+      }
     }
   }
 }
@@ -256,7 +286,8 @@ try {
 
   const eva = await compile('@import "eva-daisyui";', '');
   const both = await compile('@import "eva-daisyui";', block);
-  const styled = await compile('@import "eva-daisyui";', '', ['btn', ...NAMES, ...STYLES]);
+  const coloured = [...STYLED.flatMap((g) => g.names), ...REPORTED];
+  const styled = await compile('@import "eva-daisyui";', '', ['btn', ...coloured, ...STYLES]);
   for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) {
     await load(page, eva, theme);
     const without = await styles(page);
@@ -280,7 +311,7 @@ try {
     }
     expect(!seen.some((d) => d.endsWith(' plain')), `${theme}: a plain alias looks like its daisyUI class`);
   }
-  for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) await neutralStyles(page, styled, theme);
+  for (const theme of ['eva-original', 'eva-modern', 'eva-mono']) await buttonStyles(page, styled, theme);
 } finally {
   await browser.close();
   server.close();
