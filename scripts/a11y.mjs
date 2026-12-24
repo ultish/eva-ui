@@ -126,7 +126,7 @@ function inspect({ rings, fui, ink, yellow, tags }) {
  * that a canvas or a later box paints over. Compare the pixels around its host
  * with the outline there and with it made transparent.
  */
-async function painted(page) {
+async function painted(page, cdp) {
   const clip = await page.evaluate(() => {
     const host = document.querySelector('[data-a11y-ring]');
     const box = host.getBoundingClientRect();
@@ -139,7 +139,10 @@ async function painted(page) {
     return width > 0 && height > 0 ? { x: left + scrollX, y: top + scrollY, width, height } : null;
   });
   if (!clip) return false;
-  const shot = () => page.screenshot({ clip, encoding: 'base64', captureBeyondViewport: false });
+  // Not page.screenshot(): Chrome never answers a capture that a reload lands on,
+  // and puppeteer would hold its screenshot lock for it. attempt() ends this one.
+  const shot = async () => (await cdp.send('Page.captureScreenshot',
+    { format: 'png', clip: { ...clip, scale: 1 }, captureBeyondViewport: false })).data;
   const shown = await shot();
   await page.evaluate(() => document.querySelector('[data-a11y-ring]').style.setProperty('outline-color', 'transparent', 'important'));
   const hidden = await shot();
@@ -242,7 +245,11 @@ try {
     // a still page, so that only the ring differs between the two pixel reads
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     page.setDefaultTimeout(20_000);
-    const cdp = await page.createCDPSession();
+    // a session for each attempt: detaching it rejects whatever it still waits on
+    let cdp;
+    // set while an attempt has its page loaded: what a new document means then
+    let onReplaced;
+    page.on('domcontentloaded', () => onReplaced?.());
     // what the attempt under way has to say, kept until it proves to count
     let lines = [];
     let failed = [];
@@ -261,13 +268,14 @@ try {
       if (!name) fail(`${label} [${role}]: no accessible name`);
       if (!looked.has(label)) {
         looked.add(label);
-        if (!(await painted(page))) found.problems.push('no ring pixels on screen');
+        if (!(await painted(page, cdp))) found.problems.push('no ring pixels on screen');
       }
       for (const problem of found.problems) fail(`${label} "${name}": ${problem}`);
     };
     const open = async (route) => {
       // no limit of their own: a slow load is not a fault, and the deadline bounds it
       await page.goto(`${demo.url}/${route}?theme=${theme}&post=0`, { waitUntil: 'networkidle0', timeout: 0 });
+      onReplaced = () => cdp.detach().catch(() => {});
       // lost with the document, so attempt() can tell that the page reloaded
       await page.evaluate(() => (window.__a11yLoaded = true));
       await page.waitForSelector(`html[data-theme="${theme}"]`, { timeout: 0 });
@@ -287,7 +295,10 @@ try {
         lines = [];
         failed = [];
         let error;
+        cdp = await page.createCDPSession();
         await checks().catch((e) => (error = e));
+        onReplaced = null;
+        await cdp.detach().catch(() => {});
         if (await page.evaluate(() => window.__a11yLoaded === true).catch(() => false)) {
           if (error) throw error;
           break;
