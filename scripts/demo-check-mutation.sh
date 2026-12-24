@@ -102,10 +102,11 @@ case $case_ in
     inject "$reload_always"
     ;;
   popups-never)
-    # past 180s, Puppeteer's own limit on a command, which must not end it first
-    args='dropdown --no-shots --deadline 300'
+    # past three times 180s, Puppeteer's own limit on a command: a theme's lines
+    # come out only when it ends, which three attempts cut short at that limit would
+    args='dropdown --no-shots --deadline 660'
     expect=fail
-    message='deadline of 300s passed during step: eva-.* dropdown'
+    message='deadline of 660s passed during step: eva-.* dropdown'
     never=1
     serve "(req, res, next) => { if (!req.url.startsWith('/navigation')) next(); }"
     ;;
