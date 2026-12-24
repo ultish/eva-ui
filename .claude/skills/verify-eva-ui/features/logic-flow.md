@@ -113,7 +113,8 @@ test "$(tail -n 1 "$out/flow-motion.log")" = 'flow motion: ok'
 Expect one passing line per theme, width, and motion preference. Chrome checks
 both examples at 1440px and 390px with touch, then raises INTRUDE. The check
 requires actual CSS animation events for the packet, strike, scan, and
-line-fall. It checks the strike colour and confirms that Q-prog retains its
+line-fall. It holds each struck cell on the strike's first frame, so the colour
+it reads does not depend on how soon its handler runs. It checks that colour and confirms that Q-prog retains its
 line elements. At 390px it also checks that `sync` is framed on the first view and that both
 FIT buttons return to it. With reduced motion, Q-prog still breaches and all four
 animations are disabled. With `YAGURA_EVIDENCE` set, the check saves the
