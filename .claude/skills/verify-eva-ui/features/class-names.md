@@ -22,10 +22,22 @@ Under yagura: `yagura evidence run --page class-names --timeout 900 -- sh -c '�
 - `docs: ok`.
 - `class-names: ok`, with no `FAIL` line. The page is reached from the docs landing page and from Getting started, and by its address, at 1440 and 390 with no sideways scroll. The CSS block read off the page, compiled with Tailwind and daisyUI alone, gives each alias the background, text and border colours of its daisyUI class under `light` and `dark` (plain, outline, soft, disabled and hover), and each variant differs from the plain component. Compiled with `eva-daisyui`, adding the block changes no computed style in the three Eva themes.
 - In the three Eva themes, `btn-primary`, `btn-error`, `btn-emergency`, `btn-neutral` and `btn-monolith` with each of `btn-outline`, `btn-soft`, `btn-dash`, `btn-ghost` and `btn-link` have the computed label colour of the plain button of the same name, and no lower contrast, at rest and under a real mouse hover. `btn-neutral` and `btn-monolith` also reach 4.5:1. The two names of each pair (error and emergency, neutral and monolith) compute the same label colour, fill, border and font. Each line prints the colours and the ratio of the styled and the plain button. `buttons-<theme>.png` in the output directory shows the buttons.
+- A toggled `btn-link` on `btn-primary`, `btn-error` and `btn-emergency` (`btn-active`, `aria-pressed="true"` in a join, a checked checkbox) has the computed label colour of the plain button of the same role, and the label is not the colour of its fill, at rest and under a real mouse hover. Each line prints both contrast ratios. `toggled-links-<theme>.png` shows them.
+- `note <theme>: standalone Toggle …` lines print the label and contrast of a `btn-link` with `aria-pressed` outside a join. Nothing is required of them.
 - `note <theme>: btn-success|btn-nominal|btn-info …` lines print the same measurements for the other coloured names. Nothing is required of them; `docs/COVERAGE.md` says where they differ from the plain button.
 - `note` lines say where an Eva alias and its daisyUI class differ in an Eva theme. The page must say the same.
 - Screenshots of the page and of the block under `light` and `dark` are in the output directory. Look at them.
 - `node scripts/component-docs.mjs --nav` also checks that `pnpm pack` of `eva-daisyui` lists `class-names.md` (features/component-docs.md), and `node scripts/pages-check.mjs` opens the page under `/eva-ui/` (features/pages.md).
+
+## Nothing else changes
+
+After a change to the button CSS, compare with the CSS of the base branch (build first, as in Run):
+
+```sh
+node scripts/class-names.mjs --against origin/main --out "${YAGURA_EVIDENCE:-$(mktemp -d)}"
+```
+
+Expect `class-names: ok`, and for each Eva theme `ok … other buttons compute at rest and hover as at origin/main (0: )`: untoggled, disabled and standalone Toggle buttons in every role and style, and toggled ones except the `btn-link` of the three roles above, have every computed style they have with that ref's CSS.
 
 ## The tarball holds the markdown
 
