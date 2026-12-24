@@ -103,9 +103,9 @@ case $case_ in
     ;;
   popups-never)
     # past 180s, Puppeteer's own limit on a command, which must not end it first
-    args='dropdown --no-shots --deadline 200'
+    args='dropdown --no-shots --deadline 300'
     expect=fail
-    message='deadline of 200s passed during step: eva-.* dropdown'
+    message='deadline of 300s passed during step: eva-.* dropdown'
     never=1
     serve "(req, res, next) => { if (!req.url.startsWith('/navigation')) next(); }"
     ;;
@@ -137,9 +137,9 @@ case $case_ in
     inject "$reload_always"
     ;;
   switcher-never)
-    args='--deadline 200'
+    args='--deadline 300'
     expect=fail
-    message='deadline of 200s passed during step: eva-original 1440'
+    message='deadline of 300s passed during step: eva-original 1440'
     never=1
     serve "(req, res, next) => { if (!req.url.startsWith('/actions')) next(); }"
     ;;
