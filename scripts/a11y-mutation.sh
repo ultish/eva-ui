@@ -112,6 +112,8 @@ case $case_ in
   reload*)
     printf '%s\n' "$out" | grep -q 'the page reloaded under the check' ||
       { echo "NOT PROVEN: no reload reached the check"; failed=1; }
+    printf '%s\n' "$out" | grep -q -e '^     vite: ' -e '^     vite logged nothing since the page was opened$' ||
+      { echo "NOT PROVEN: the check does not say what vite logged"; failed=1; }
     ;;
 esac
 [ "$failed" -eq 0 ] && echo "a11y-mutation $case_: ok"
