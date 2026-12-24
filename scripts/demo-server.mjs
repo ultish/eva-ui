@@ -72,5 +72,12 @@ export async function startDemo() {
     server.stderr.on('data', read);
     server.on('exit', () => fail('exited'));
   });
-  return { url: `http://127.0.0.1:${port}`, stop };
+  return {
+    url: `http://127.0.0.1:${port}`,
+    stop,
+    /** A place in what vite has printed, for logSince(). */
+    logMark: () => log.length,
+    /** The lines vite has printed since that place. */
+    logSince: (mark) => log.slice(mark).split('\n').filter((line) => line.trim()),
+  };
 }

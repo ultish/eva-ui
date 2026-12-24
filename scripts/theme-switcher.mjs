@@ -82,7 +82,7 @@ try {
   });
   watchdog.watch(browser);
   const page = await browser.newPage();
-  const guard = reloadGuard(page);
+  const guard = reloadGuard(page, demo);
   const open = async (route, theme) => {
     await guard.load(`${demo.url}${route}?theme=${theme}`, { waitUntil: 'load' });
     await page.waitForSelector(`html[data-theme="${theme}"] nav[aria-label="Component groups"]`, { timeout: 0 });

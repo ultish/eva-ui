@@ -94,7 +94,7 @@ popups() {
   node scripts/popups.mjs $POPUPS_ARGS --no-shots --out "$out/popups" | tee "$out/popups.txt"
   [ "$(tail -n 1 "$out/popups.txt")" = 'popups: ok' ] || return 1
   # only check lines, step lines, the output directory and the verdict
-  other=$(grep -v -e '^ok ' -e '^step: ' -e '^popups: ok$' -e 'the page reloaded under the check, checking it again$' "$out/popups.txt" || true)
+  other=$(grep -v -e '^ok ' -e '^step: ' -e '^popups: ok$' -e 'the page reloaded under the check, checking it again$' -e '^     vite[ :]' "$out/popups.txt" || true)
   [ "$other" = "$out/popups" ] || { echo "popups printed: $other"; return 1; }
 }
 if [ "$RUN_POPUPS" = 1 ]; then step popups popups; else echo "== skipped popups"; fi

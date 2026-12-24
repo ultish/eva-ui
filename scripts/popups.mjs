@@ -431,7 +431,7 @@ try {
   browsers.push(browser);
   const page = await browser.newPage();
   page.setDefaultTimeout(20_000);
-  const guard = reloadGuard(page);
+  const guard = reloadGuard(page, demo);
   const viewport = { width: 1100, height: 800, deviceScaleFactor: 1 };
 
   const open = async (route, theme) => {

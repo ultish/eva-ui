@@ -247,7 +247,7 @@ try {
     // a still page, so that only the ring differs between the two pixel reads
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     page.setDefaultTimeout(20_000);
-    const guard = reloadGuard(page);
+    const guard = reloadGuard(page, demo);
     // what the attempt under way has to say, kept until it proves to count
     let lines = [];
     let failed = [];
