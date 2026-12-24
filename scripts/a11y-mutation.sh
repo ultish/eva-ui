@@ -1,11 +1,11 @@
 #!/bin/sh
 # Proves what scripts/a11y.mjs notices, and what it puts up with: in a throwaway
 # copy of HEAD it breaks or slows the demo, then expects the check to fail or pass.
-#   sh scripts/a11y-mutation.sh [ring|deaf-list|reload|reload-on-list|slow-list] [ref]
+#   sh scripts/a11y-mutation.sh [ring|deaf-list|reload|reload-on-list|reload-on-screenshot|slow-list] [ref]
 # ring (the default) removes Original's focus ring and deaf-list makes the Choices
 # list ignore the arrow keys: the check must fail. The others are what a busy
 # machine or a reloading dev server does: the check must pass. With <ref>, that
-# ref's a11y.mjs is run against the same demo first; on the two reload cases it
+# ref's a11y.mjs is run against the same demo first; on the reload cases it
 # must fail. (The check before U216 passes deaf-list and slow-list: it counted the
 # highlight that the page's other Choices list has from the start.)
 case_=${1:-ring}
@@ -56,6 +56,14 @@ case $case_ in
     message='arrows highlight no option'
     inject "addEventListener('keydown', (e) => { if ($list_key && !sessionStorage.reloaded) { sessionStorage.reloaded = 1; location.reload(); } }, true); if (sessionStorage.reloaded === '1') { sessionStorage.reloaded = 2; window.stop(); }"
     ;;
+  reload-on-screenshot)
+    # on three pages, once each in a tab: within 25ms of the ring being made
+    # transparent, so the reload lands as the second screenshot is being taken,
+    # which Chrome then never answers. The deadline bounds a check that waits on it.
+    page='actions forms feedback --deadline 200'
+    message='deadline of 200s passed'
+    inject "const armed = 'reloaded' + location.pathname; let due; new MutationObserver((changes) => { if (due || sessionStorage[armed] || !changes.some((c) => c.target.style.outlineColor === 'transparent')) return; due = setTimeout(() => { sessionStorage[armed] = 1; location.reload(); }, Math.random() * 25); }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['style'] });"
+    ;;
   slow-list)
     # the list gets each arrow key two seconds late: it opens and highlights late
     page=forms
@@ -77,7 +85,7 @@ failed=0
 if [ -n "$ref" ]; then
   check a11y-ref.mjs
   case $case_ in
-    reload | reload-on-list)
+    reload | reload-on-list | reload-on-screenshot)
       { [ "$status" -ne 0 ] && printf '%s\n' "$out" | grep -q "$message"; } ||
         { echo "NOT PROVEN: $ref's check does not fail with: $message"; failed=1; }
       ;;
