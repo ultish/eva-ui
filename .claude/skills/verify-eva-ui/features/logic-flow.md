@@ -135,7 +135,7 @@ servers=
 trap 'kill $servers 2>/dev/null || true; rm -rf "$work"' EXIT
 cat >"$work/mutate.js" <<'JS'
 const fs = require('fs');
-const [dist, kind, theme] = process.argv.slice(1);
+const [dist, kind, theme] = process.argv.slice(2);
 const edit = (file, from, to) => {
   const before = fs.readFileSync(file, 'utf8');
   const after = before.replace(from, to);
@@ -162,15 +162,20 @@ if (kind === 'late') {
 } else if (kind === 'removed') {
   edit(css(), /animation:\s*(50ms steps\(1,\s*(end|jump-end)\)\s*eu-flow-strike|eu-flow-strike 50ms steps\(1,\s*(end|jump-end)\)|\.05s steps\(1,\s*(end|jump-end)\)\s*eu-flow-strike)/,
     'animation:none');
+} else {
+  throw new Error(`unknown kind ${kind}`);
 }
 JS
 drive() { # <log name> <wanted exit> <kind> [theme]
   cp -R demo-app/dist "$work/$1"
   node "$work/mutate.js" "$work/$1" "$3" "${4:-}"
   port=$(node -e "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")
-  (cd demo-app && exec node_modules/.bin/vite preview --outDir "$work/$1" --host 127.0.0.1 --port "$port" --strictPort) >"$work/$1-preview.log" 2>&1 &
+  (cd demo-app && exec node_modules/.bin/vite preview --outDir "$work/$1" --host 127.0.0.1 --port "$port" --strictPort --bypass-lock) >"$work/$1-preview.log" 2>&1 &
   servers="$servers $!"
-  until curl -fsS "http://127.0.0.1:$port/instruments" >/dev/null 2>&1; do sleep 1; done
+  until curl -fsS "http://127.0.0.1:$port/instruments" >/dev/null 2>&1; do
+    kill -0 $! || { cat "$work/$1-preview.log"; exit 1; }
+    sleep 1
+  done
   code=0
   node scripts/flow-motion.mjs "http://127.0.0.1:$port" >"$out/strike-$1.log" 2>&1 || code=$?
   echo "== $1: exit $code"
