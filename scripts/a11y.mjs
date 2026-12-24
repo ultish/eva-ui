@@ -49,6 +49,10 @@ const RINGS = [
   ['.card.eva-card-chamber', null, { outline: '2px solid currentColor -8px' }],
 ];
 
+// what a Tab key or a mouse can be expected to land on
+const CONTROLS = 'button, a[href], input, select, textarea, summary, [tabindex], [contenteditable="true"], ' +
+  '[role="button"], [role="switch"], [role="checkbox"], [role="radio"], [role="tab"], [role="menuitem"], [role="slider"]';
+
 /** Runs in the page: the focused element, what it looks like, and what it should. */
 function inspect({ rings, fui, ink, yellow, tags }) {
   const el = document.activeElement;
@@ -122,7 +126,7 @@ function inspect({ rings, fui, ink, yellow, tags }) {
  * that a canvas or a later box paints over. Compare the pixels around its host
  * with the outline there and with it made transparent.
  */
-async function painted(page) {
+async function painted(page, cdp) {
   const clip = await page.evaluate(() => {
     const host = document.querySelector('[data-a11y-ring]');
     const box = host.getBoundingClientRect();
@@ -135,7 +139,10 @@ async function painted(page) {
     return width > 0 && height > 0 ? { x: left + scrollX, y: top + scrollY, width, height } : null;
   });
   if (!clip) return false;
-  const shot = () => page.screenshot({ clip, encoding: 'base64', captureBeyondViewport: false });
+  // Not page.screenshot(): Chrome never answers a capture that a reload lands on,
+  // and puppeteer would hold its screenshot lock for it. attempt() ends this one.
+  const shot = async () => (await cdp.send('Page.captureScreenshot',
+    { format: 'png', clip: { ...clip, scale: 1 }, captureBeyondViewport: false })).data;
   const shown = await shot();
   await page.evaluate(() => document.querySelector('[data-a11y-ring]').style.setProperty('outline-color', 'transparent', 'important'));
   const hidden = await shot();
@@ -155,9 +162,7 @@ async function accessibleName(cdp) {
  * Runs in the page after tabbing: controls the Tab key never reached. A roving
  * group (radios, toggle group, lamps, tabs) counts as reached through one member.
  */
-function unreached() {
-  const native = 'button, a[href], input, select, textarea, summary, [tabindex], [contenteditable="true"], ' +
-    '[role="button"], [role="switch"], [role="checkbox"], [role="radio"], [role="tab"], [role="menuitem"], [role="slider"]';
+function unreached(native) {
   const visible = (el) => el.checkVisibility({ visibilityProperty: true }) && el.getClientRects().length > 0;
   const seen = (el) => !!el.__a11yStop;
   const groupSeen = (el) => {
@@ -188,19 +193,37 @@ function unreached() {
   return out;
 }
 
-// What only exists once opened: [page, the opener, how many openers to try]
+// What only exists once opened: [page, the opener, what shows once it is open]
 const OPENED = [
-  ['feedback', '[data-open="dialog"]'],
-  ['feedback', '[data-open="alert-dialog"]'],
-  ['feedback', '[data-component="toast"] button'],
-  ['navigation', '[data-component="dropdown"] [role="button"]'],
-  ['navigation', '[data-open="popover"]'],
-  ['forms', '.choices[role="listbox"]'],
-  ['instruments', '[data-component="emergency"] button'],
-  ['instruments', '.eu-tm-fs-btn'],
+  ['feedback', '[data-open="dialog"]', '#dialog[open]'],
+  ['feedback', '[data-open="alert-dialog"]', 'dialog[role="alertdialog"][open]'],
+  ['feedback', '[data-component="toast"] button', '.eva-toast[data-variant="mint"]'],
+  ['navigation', '[data-component="dropdown"] [role="button"]', '[data-component="dropdown"] .dropdown-content'],
+  ['navigation', '[data-open="popover"]', '.eva-popover'],
+  ['forms', '.choices[role="listbox"]', '.choices__list--dropdown.is-active'],
+  ['instruments', '[data-component="emergency"] button', 'dialog[role="alertdialog"][open]'],
+  ['instruments', '.eu-tm-fs-btn', 'dialog.eu-tm-fs-dialog[open]'],
 ];
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const VIEWPORT = { width: 1440, height: 900 };
+
+/** Waits until lazy widgets have mounted: no control added or removed for a while. */
+const settled = (page) => page.waitForFunction((controls) => {
+  const count = document.querySelectorAll(controls).length;
+  const last = window.__a11ySettle;
+  if (last?.count !== count) window.__a11ySettle = { count, since: performance.now() };
+  return last?.count === count && performance.now() - last.since >= 800;
+}, { polling: 100, timeout: 0 }, CONTROLS);
+
+/**
+ * Runs in the page: the highlighted option of the focused Choices list once it
+ * is open. Only that list: the page's other one keeps a highlight of its own.
+ */
+function highlighted(previous) {
+  const option = document.activeElement.closest('.choices')
+    ?.querySelector('.choices__list--dropdown.is-active .is-highlighted');
+  return option && option.dataset.id !== previous ? option.dataset.id : false;
+}
 const run = deadline('a11y', Number(values.deadline));
 run.step('start the demo server');
 const demo = await startDemo();
@@ -211,21 +234,30 @@ try {
   run.step('tab through the gallery');
   await eachTheme(THEMES, async (theme, log) => {
     const browser = await puppeteer.launch(
-      process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
+      {
+        ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
+        // no limit of its own on a slow machine: the deadline bounds the run
+        protocolTimeout: 0,
+      },
     );
     run.watch(browser);
     browsers.push(browser);
     const page = await browser.newPage();
-    await page.setViewport({ width: 1440, height: 900 });
     // a still page, so that only the ring differs between the two pixel reads
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     page.setDefaultTimeout(20_000);
-    // a cold dev server optimises dependencies on the first visit
-    page.setDefaultNavigationTimeout(90_000);
-    const cdp = await page.createCDPSession();
+    // a session for each attempt: detaching it rejects whatever it still waits on
+    let cdp;
+    // set while an attempt has its page loaded: what a new document means then
+    let onReplaced;
+    page.on('domcontentloaded', () => onReplaced?.());
+    // what the attempt under way has to say, kept until it proves to count
+    let lines = [];
+    let failed = [];
+    const say = (line) => lines.push(line);
     const fail = (line) => {
-      log(`FAIL ${theme} ${line}`);
-      failures.push(line);
+      say(`FAIL ${theme} ${line}`);
+      failed.push(line);
     };
     const focused = () => page.evaluate(inspect, {
       rings: RINGS, fui: theme !== 'eva-original', ink, yellow, tags: TAGS,
@@ -233,23 +265,59 @@ try {
     const check = async (where, found, looked) => {
       const { name, role } = await accessibleName(cdp);
       const label = `${where} ${found.section} ${found.what}`;
-      if (values.list) log(`     ${theme} ${label} [${role}] "${name}"`);
+      if (values.list) say(`     ${theme} ${label} [${role}] "${name}"`);
       if (!name) fail(`${label} [${role}]: no accessible name`);
       if (!looked.has(label)) {
         looked.add(label);
-        if (!(await painted(page))) found.problems.push('no ring pixels on screen');
+        if (!(await painted(page, cdp))) found.problems.push('no ring pixels on screen');
       }
       for (const problem of found.problems) fail(`${label} "${name}": ${problem}`);
     };
     const open = async (route) => {
-      await page.goto(`${demo.url}/${route}?theme=${theme}&post=0`);
-      await page.waitForSelector(`html[data-theme="${theme}"]`);
-      await page.waitForSelector('nav[aria-label="Component groups"]');
-      await sleep(800);
+      // no limit of their own: a slow load is not a fault, and the deadline bounds it
+      await page.goto(`${demo.url}/${route}?theme=${theme}&post=0`, { waitUntil: 'networkidle0', timeout: 0 });
+      onReplaced = () => cdp.detach().catch(() => {});
+      // lost with the document, so attempt() can tell that the page reloaded
+      await page.evaluate(() => (window.__a11yLoaded = true));
+      await page.waitForSelector(`html[data-theme="${theme}"]`, { timeout: 0 });
+      await page.waitForSelector('nav[aria-label="Component groups"]', { timeout: 0 });
+      await page.evaluate(() => document.fonts.ready);
+      await settled(page);
       // read the ring's end state, not a frame of its transition
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
     };
-    for (const route of pages) {
+    /**
+     * Runs one page's checks. The dev server can reload every page it serves at
+     * any time (Vite does after optimising a dependency), and what was read
+     * across a reload says nothing: drop it and check that page again.
+     */
+    const attempt = async (where, checks) => {
+      for (let tries = 1; ; tries++) {
+        lines = [];
+        failed = [];
+        let error;
+        cdp = await page.createCDPSession();
+        // every time: a reload that lands on a screenshot leaves the tab at the window's own size
+        await page.setViewport(VIEWPORT);
+        await checks().catch((e) => (error = e));
+        onReplaced = null;
+        await cdp.detach().catch(() => {});
+        if (await page.evaluate(() => window.__a11yLoaded === true).catch(() => false)) {
+          if (error) throw error;
+          break;
+        }
+        if (tries === 3) {
+          lines = [];
+          failed = [];
+          fail(`${where}: the page reloaded under all ${tries} attempts${error ? `, last: ${error.message}` : ''}`);
+          break;
+        }
+        log(`     ${theme} ${where}: the page reloaded under the check, checking it again`);
+      }
+      lines.forEach(log);
+      failures.push(...failed);
+    };
+    const walk = async (route) => {
       await open(route);
       let count = 0;
       const visited = new Set();
@@ -270,12 +338,13 @@ try {
         if (await page.evaluate(() => !!document.activeElement.parentElement?.closest('.ProseMirror'))) continue;
         await check(route, found, looked);
       }
-      for (const control of await page.evaluate(unreached)) fail(`${route} not reached with Tab: ${control}`);
-      log(`${count ? 'ok  ' : 'FAIL'} ${theme} ${route}: ${count} tab stops`);
-      if (!count) failures.push(`${route} has no tab stops`);
-    }
-    for (const [route, opener] of OPENED.filter(([route]) => pages.includes(route))) {
+      for (const control of await page.evaluate(unreached, CONTROLS)) fail(`${route} not reached with Tab: ${control}`);
+      say(`${count ? 'ok  ' : 'FAIL'} ${theme} ${route}: ${count} tab stops`);
+      if (!count) failed.push(`${route} has no tab stops`);
+    };
+    const opened = async (route, opener, shows) => {
       await open(route);
+      await page.waitForSelector(opener).catch(() => {});
       let there = false;
       for (let i = 0; i < 600 && !there; i++) {
         await page.keyboard.press('Tab');
@@ -283,29 +352,41 @@ try {
       }
       if (!there) {
         fail(`${route} ${opener}: Tab never reaches the opener`);
-        continue;
+        return;
       }
+      const list = opener.startsWith('.choices');
       // Enter does not open a Choices list; ArrowDown does
-      await page.keyboard.press(opener.startsWith('.choices') ? 'ArrowDown' : 'Enter');
-      await sleep(900);
-      // focus the script moved inside matched no key press of its own, so Tab on
+      await page.keyboard.press(list ? 'ArrowDown' : 'Enter');
+      const shown = await page.waitForSelector(shows, { visible: true }).catch(() => null);
       const looked = new Set();
       const visited = new Set();
-      const key = opener.startsWith('.choices') || opener.includes('dropdown') ? null : 'Tab';
-      // the dropdown's items follow its button; a listbox is walked with arrows
-      for (let i = 0; i < 8; i++) {
-        await page.keyboard.press(key ?? (opener.includes('dropdown') ? 'Tab' : 'ArrowDown'));
-        if (opener.startsWith('.choices')) continue;
-        const found = await focused();
-        if (!found || visited.has(found.stop)) continue;
-        visited.add(found.stop);
-        await check(`${route} opened`, found, looked);
+      if (list) {
+        // a listbox is walked with arrows: the next one has to move the highlight
+        const moved = shown && await page.waitForFunction(highlighted, {}, null)
+          .then(async (first) => {
+            const previous = await first.jsonValue();
+            await page.keyboard.press('ArrowDown');
+            return page.waitForFunction(highlighted, {}, previous);
+          })
+          .catch(() => null);
+        if (!moved) fail(`${route} ${opener}: arrows highlight no option`);
+      } else {
+        if (!shown) fail(`${route} ${opener}: ${shows} never shows`);
+        // focus the script moved inside matched no key press of its own, so Tab
+        // on; the dropdown's items follow its button
+        for (let i = 0; i < 8; i++) {
+          await page.keyboard.press('Tab');
+          const found = await focused();
+          if (!found || visited.has(found.stop)) continue;
+          visited.add(found.stop);
+          await check(`${route} opened`, found, looked);
+        }
       }
-      if (opener.startsWith('.choices')) {
-        const picked = await page.$$eval('.choices__list--dropdown .is-highlighted', (all) => all.length);
-        if (!picked) fail(`${route} ${opener}: arrows highlight no option`);
-      }
-      log(`     ${theme} ${route} ${opener}: ${visited.size} stops opened`);
+      say(`     ${theme} ${route} ${opener}: ${visited.size} stops opened`);
+    };
+    for (const route of pages) await attempt(route, () => walk(route));
+    for (const [route, opener, shows] of OPENED.filter(([route]) => pages.includes(route))) {
+      await attempt(`${route} ${opener}`, () => opened(route, opener, shows));
     }
   }, { serial: values.serial });
 } finally {
