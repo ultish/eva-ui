@@ -16,9 +16,16 @@ export function reloadGuard(page) {
   let loaded = false;
   let replaced = false;
   const detach = () => cdp?.detach().catch(() => {});
-  /** False once the document the guard loaded is gone: the marker went with it. */
+  /**
+   * False once the marked document is gone. Not enough by itself: a reload that
+   * lands before load() sets the marker puts it on a document goto() never saw.
+   */
   const intact = () => page.evaluate(() => window.__checkLoaded === true).catch(() => false);
-  page.on('domcontentloaded', () => armed && detach());
+  page.on('domcontentloaded', () => {
+    if (!armed) return;
+    replaced = true;
+    detach();
+  });
   // also covers the reload that setViewport makes for a touch screen
   page.setDefaultNavigationTimeout(0);
 
@@ -32,9 +39,10 @@ export function reloadGuard(page) {
       if (loaded && !(await intact())) replaced = true;
       armed = false;
       await page.goto(url, { ...options, timeout: 0 });
+      // from here on, a new document is not the one goto() saw load
+      armed = true;
       await detach();
       cdp = await page.createCDPSession();
-      armed = true;
       await page.evaluate(() => (window.__checkLoaded = true));
       loaded = true;
     },

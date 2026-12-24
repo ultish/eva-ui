@@ -55,6 +55,9 @@ sh scripts/demo-check-mutation.sh popups-reload-on-screenshot  # as a screenshot
 sh scripts/demo-check-mutation.sh switcher-slow                # the first page takes 35s: must pass
 sh scripts/demo-check-mutation.sh switcher-reload              # a reload as Tab is pressed: must pass
 sh scripts/demo-check-mutation.sh switcher-reload-on-screenshot  # must pass
+sh scripts/demo-check-mutation.sh popups-reload-in-load        # after a page's load, before the guard has marked it: must pass
+sh scripts/demo-check-mutation.sh switcher-reload-in-load      # the same
+sh scripts/demo-check-mutation.sh a11y-reload-in-load          # the same, for a11y.mjs
 sh scripts/demo-check-mutation.sh popups-stuck                 # the dialog never opens: the check must fail
 sh scripts/demo-check-mutation.sh popups-stuck-dropdown        # the dropdown never shows: it must fail
 sh scripts/demo-check-mutation.sh switcher-ring                # no focus ring: it must fail
@@ -64,7 +67,7 @@ sh scripts/demo-check-mutation.sh popups-never                 # a page that nev
 sh scripts/demo-check-mutation.sh switcher-never               # the same
 ```
 
-Each ends `demo-check-mutation <case>: ok` with exit 0. The two `never` cases run past Puppeteer's 180s protocol limit, which both scripts lift (`protocolTimeout: 0`), and also fail if the output says a page reloaded: `popups-never` takes about 11 minutes and `switcher-never` about 8, so give a recorded run `--timeout 900`. A second argument names a ref whose script runs against the same demo first; where the current one must pass, that one must fail. `623665b` is the last commit before the guard.
+Each ends `demo-check-mutation <case>: ok` with exit 0. A case that must fail also needs the script's own closing line (`popups: <n> failed` or `theme-switcher: <n> failure(s)`), so a crash does not count, and the `reload-always` cases need a give-up line for every theme, width and page. The two `never` cases run past Puppeteer's 180s protocol limit, which both scripts lift (`protocolTimeout: 0`), and also fail if the output says a page reloaded: `popups-never` takes about 11 minutes and `switcher-never` about 8, so give a recorded run `--timeout 900`. A second argument names a ref whose script and reload guard run against the same demo first; where the current one must pass, that one must fail. `623665b` is the last commit before the guard, and `d38b631` the last whose guard let a reload between a page's load and its marker through.
 
 ## Theme switcher focus ring
 
@@ -97,7 +100,7 @@ sh scripts/a11y-mutation.sh slow-list        # each arrow key arrives 2s late: i
 sh scripts/a11y-mutation.sh ring             # no focus ring in Original: it must fail
 ```
 
-Each ends `a11y-mutation <case>: ok` with exit 0. A second argument names a ref whose `a11y.mjs` runs against the same demo first; on the reload cases it must fail, so `reload 73cffcd` and `reload-on-list 73cffcd` show the old script failing. The `reload` case reloads while the script's style sheet is loading, so `73cffcd` throws `Execution context was destroyed`. The three reload cases also need the new script to print that the page reloaded. `reload-on-screenshot 4f45bd1` shows a script that waits on the unanswered screenshot until its deadline, and takes about four minutes.
+Each ends `a11y-mutation <case>: ok` with exit 0. The cases that must fail also need the closing `a11y: <n> failures`. A second argument names a ref whose `a11y.mjs` runs against the same demo first; on the reload cases it must fail, so `reload 73cffcd` and `reload-on-list 73cffcd` show the old script failing. The `reload` case reloads while the script's style sheet is loading, so `73cffcd` throws `Execution context was destroyed`. The three reload cases also need the new script to print that the page reloaded. `reload-on-screenshot 4f45bd1` shows a script that waits on the unanswered screenshot until its deadline, and takes about four minutes.
 
 ## Reduced motion
 
