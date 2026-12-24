@@ -30,6 +30,8 @@ Expect exit status 0 and, on stdout:
 - one line per check, starting `ok` or `FAIL`, all of them `ok`, including `ok   <theme> select rows: gap 2, list 230` (the open list under a 120px trigger), `ok   <theme> modal keyboard: …` `ok   <theme> select keyboard: …` and six `ok   <theme> editor … from a …` lines;
 - the output directory on its own line, then `popups: ok` last.
 
+`ok` needs the popup and every box around it to be visible, so a popup that stays closed fails with `shown=false`. A step that breaks off prints `FAIL <theme> <step>: <error>`, and the other steps still run.
+
 Without `--no-shots`, the directory holds `<theme>-page-<route>.png` for every gallery page, and `<theme>-{modal,tooltip,dropdown,select,popover,alert-dialog,toast,segmented,toggle-group,input-group,topo-fullscreen,topo-region}.png`.
 
 ## Gotchas
@@ -38,6 +40,34 @@ Without `--no-shots`, the directory holds `<theme>-page-<route>.png` for every g
 - Chrome does not open a closed select with Enter.
 - Dropdown and tooltip have no scripted keyboard check yet.
 - Park the mouse before checking that a tooltip is hidden.
+
+## A reloading dev server and a slow machine
+
+`popups.mjs`, `theme-switcher.mjs` and `a11y.mjs` share `scripts/reload-guard.mjs`. A dev server can reload every open page at any time (Vite does after optimising a dependency). The script then prints `<theme> <where> (/<page>): the page reloaded under the check, checking it again`, drops what it read and runs that step again from its own page load. After three reloaded attempts it prints `FAIL …: the page reloaded under all 3 attempts` and exits 1. A page load has no time limit of its own: a page that never loads ends at `--deadline` (popups 240s, theme-switcher 200s), naming the step. A loaded machine may need a longer one.
+
+Prove that in a throwaway copy of `HEAD`, one case at a time:
+
+```sh
+sh scripts/demo-check-mutation.sh popups-reload                # a reload as the modal opens: must pass
+sh scripts/demo-check-mutation.sh popups-reload-tooltip        # between the modal and tooltip steps: must pass
+sh scripts/demo-check-mutation.sh popups-reload-widgets        # in the widgets step: must pass
+sh scripts/demo-check-mutation.sh popups-reload-on-screenshot  # as a screenshot is taken: must pass
+sh scripts/demo-check-mutation.sh switcher-slow                # the first page takes 35s: must pass
+sh scripts/demo-check-mutation.sh switcher-reload              # a reload as Tab is pressed: must pass
+sh scripts/demo-check-mutation.sh switcher-reload-on-screenshot  # must pass
+sh scripts/demo-check-mutation.sh popups-reload-in-load        # after a page's load, before the guard has marked it: must pass
+sh scripts/demo-check-mutation.sh switcher-reload-in-load      # the same
+sh scripts/demo-check-mutation.sh a11y-reload-in-load          # the same, for a11y.mjs
+sh scripts/demo-check-mutation.sh popups-stuck                 # the dialog never opens: the check must fail
+sh scripts/demo-check-mutation.sh popups-stuck-dropdown        # the dropdown never shows: it must fail
+sh scripts/demo-check-mutation.sh switcher-ring                # no focus ring: it must fail
+sh scripts/demo-check-mutation.sh popups-reload-always         # reloaded on every attempt: it must fail
+sh scripts/demo-check-mutation.sh switcher-reload-always       # the same
+sh scripts/demo-check-mutation.sh popups-never                 # a page that never loads: fails at --deadline
+sh scripts/demo-check-mutation.sh switcher-never               # the same
+```
+
+Each ends `demo-check-mutation <case>: ok` with exit 0. A case that must fail also needs the script's own closing line (`popups: <n> failed` or `theme-switcher: <n> failure(s)`), so a crash does not count, and the `reload-always` cases need a give-up line for every theme and, in the switcher, every width. The two `never` cases run past Puppeteer's 180s protocol limit, which both scripts lift (`protocolTimeout: 0`), and also fail if the output says a page reloaded: `popups-never` takes about 11 minutes and `switcher-never` about 8, so give a recorded run `--timeout 900`. A second argument names a ref whose script and reload guard run against the same demo first; where the current one must pass, that one must fail. `623665b` is the last commit before the guard, and `d38b631` the last whose guard let a reload between a page's load and its marker through.
 
 ## Theme switcher focus ring
 
@@ -57,7 +87,7 @@ node scripts/a11y.mjs
 
 Expect exit status 0 and `a11y: ok` last, in about a minute. It fails, with a `FAIL` line naming theme, page, component and element, when a tab stop has no accessible name, when its ring is not the one in `docs/COVERAGE.md` §I or paints no pixels, or when a control or a pointer-cursor element cannot be reached with Tab. `--list` prints every stop. Name pages to run only those.
 
-On a slow machine it waits for each state it checks, within the run's `--deadline`. A dev server can reload every open page at any time (Vite does after optimising a dependency); the script then prints `<theme> <page>: the page reloaded under the check, checking it again`, drops what it read and checks that page once more, three attempts at most. `arrows highlight no option` means that in the focused Choices list ArrowDown opened nothing, or a second ArrowDown did not move the highlight.
+On a slow machine it waits for each state it checks, within the run's `--deadline`. A reloaded page is checked again, as above (`<theme> <page>: the page reloaded under the check, checking it again`, three attempts at most). `arrows highlight no option` means that in the focused Choices list ArrowDown opened nothing, or a second ArrowDown did not move the highlight.
 
 Prove that in a throwaway copy of `HEAD`, one case at a time:
 
@@ -70,7 +100,7 @@ sh scripts/a11y-mutation.sh slow-list        # each arrow key arrives 2s late: i
 sh scripts/a11y-mutation.sh ring             # no focus ring in Original: it must fail
 ```
 
-Each ends `a11y-mutation <case>: ok` with exit 0. A second argument names a ref whose `a11y.mjs` runs against the same demo first; on the reload cases it must fail, so `reload 73cffcd` and `reload-on-list 73cffcd` show the old script failing. The `reload` case reloads while the script's style sheet is loading, so `73cffcd` throws `Execution context was destroyed`. The three reload cases also need the new script to print that the page reloaded. `reload-on-screenshot 4f45bd1` shows a script that waits on the unanswered screenshot until its deadline, and takes about four minutes.
+Each ends `a11y-mutation <case>: ok` with exit 0. The cases that must fail also need the closing `a11y: <n> failures`. A second argument names a ref whose `a11y.mjs` runs against the same demo first; on the reload cases it must fail, so `reload 73cffcd` and `reload-on-list 73cffcd` show the old script failing. The `reload` case reloads while the script's style sheet is loading, so `73cffcd` throws `Execution context was destroyed`. The three reload cases also need the new script to print that the page reloaded. `reload-on-screenshot 4f45bd1` shows a script that waits on the unanswered screenshot until its deadline, and takes about four minutes.
 
 ## Reduced motion
 

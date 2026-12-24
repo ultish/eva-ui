@@ -5,13 +5,15 @@
 // input, so the Ember tests cannot cover them. `--no-shots` skips every screenshot, including the full-page gallery pass.
 //   node scripts/popups.mjs [--out <dir>] [--no-shots] [--deadline <seconds>] [--serial]
 // The themes run at once, one Chrome each; --serial runs them one at a time.
-import { mkdir } from 'node:fs/promises';
+// A step whose page the dev server reloads is run again (reload-guard.mjs).
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
+import { reloadGuard } from './reload-guard.mjs';
 import { eachTheme } from './themes.mjs';
 import { POPUP_COMPONENT, POPUP_STEPS } from './scope-map.mjs';
 
@@ -104,6 +106,8 @@ async function widgets(page, theme, open, shot, equal) {
     page.evaluate(() => document.activeElement.textContent.trim());
   const count = (selector) => page.$$eval(selector, (all) => all.length);
 
+  // a step that is run again must not inherit the motion it was cut short in
+  await page.emulateMediaFeatures([]);
   await open('navigation', theme);
   const trigger = '[data-open="popover"]';
   await reach('popover', trigger);
@@ -342,6 +346,8 @@ function inspect(selector, pseudo) {
   const b = luminance(background);
   return {
     shown:
+      // a closed popup hides its parent, which the element's own style does not say
+      element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
       style.visibility === 'visible' &&
       style.display !== 'none' &&
       Number(style.opacity) === 1,
@@ -351,24 +357,29 @@ function inspect(selector, pseudo) {
 }
 
 const failures = [];
-/** check and equal for one theme: lines go to its `log`, failures to the shared list. */
-function reporter(log) {
+/** check, equal and fail for one try of a step: all go to its record (reload-guard.mjs). */
+function reporter({ lines, failed }) {
+  const log = (line) => lines.push(line);
+  const fail = (name, why) => {
+    log(`FAIL ${name}: ${why}`);
+    failed.push(name);
+  };
   const check = async (page, name, selector, pseudo) => {
     const result = await page.evaluate(inspect, selector, pseudo);
     const ok = result.shown && result.contrast >= 4.5;
     log(
       `${ok ? 'ok  ' : 'FAIL'} ${name}: shown=${result.shown} contrast=${result.contrast.toFixed(1)} border=${result.border}`,
     );
-    if (!ok) failures.push(name);
+    if (!ok) failed.push(name);
   };
   const equal = (name, actual, expected) => {
     const ok = actual === expected;
     log(
       `${ok ? 'ok  ' : 'FAIL'} ${name}: ${actual}${ok ? '' : ` (expected ${expected})`}`,
     );
-    if (!ok) failures.push(name);
+    if (!ok) failed.push(name);
   };
-  return { check, equal };
+  return { check, equal, fail };
 }
 
 /** Presses Tab until the element has focus, so it gets :focus-visible. */
@@ -410,186 +421,205 @@ const browsers = [];
 try {
   run.step('start the browsers');
   await eachTheme(THEMES, async (theme, log) => {
-  const { check, equal } = reporter(log);
-  const browser = await puppeteer.launch(
-    process.env.CHROME_PATH
-      ? { executablePath: process.env.CHROME_PATH }
-      : { channel: 'chrome' },
-  );
+  const browser = await puppeteer.launch({
+    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
+    // the deadline bounds the run: a navigation is a protocol command too, which
+    // Puppeteer would otherwise end after 180s whatever goto was told
+    protocolTimeout: 0,
+  });
   run.watch(browser);
   browsers.push(browser);
   const page = await browser.newPage();
-  await page.setViewport({ width: 1100, height: 800, deviceScaleFactor: 1 });
   page.setDefaultTimeout(20_000);
-  // a cold dev server on a loaded machine takes longer to serve the first page
-  page.setDefaultNavigationTimeout(90_000);
+  const guard = reloadGuard(page);
+  const viewport = { width: 1100, height: 800, deviceScaleFactor: 1 };
 
   const open = async (route, theme) => {
-    await page.goto(`${demo.url}/${route}?theme=${theme}`);
-    await page.waitForSelector(`html[data-theme="${theme}"]`);
-    await page.waitForSelector('[data-component]');
+    await guard.load(`${demo.url}/${route}?theme=${theme}`);
+    // no limit on a slow page: the deadline bounds the run
+    await page.waitForSelector(`html[data-theme="${theme}"]`, { timeout: 0 });
+    await page.waitForSelector('[data-component]', { timeout: 0 });
     await page.evaluate(() => document.fonts.ready);
   };
-  const shot = (name, options) => {
+  const shot = async (name, options) => {
     if (values['no-shots']) return;
-    return page.screenshot({ path: path.join(values.out, `${name}.png`), ...options });
+    await writeFile(path.join(values.out, `${name}.png`), await guard.screenshot(options), 'base64');
+  };
+
+  /** Runs one step, again from its own page load if the page reloads under it. */
+  const step = async (name, route, checks) => {
+    const found = await guard.attempt(`${theme} ${name} (/${route})`, { viewport, log }, async (record, tries) => {
+      const report = reporter(record);
+      // a step that breaks off is a failure of its own, and the rest still run
+      await checks(report, tries).catch((error) => report.fail(`${theme} ${name}`, error.message));
+    });
+    failures.push(...found);
   };
 
   {
     if (!values['no-shots']) {
       for (const route of PAGES) {
-        run.step(`${theme} page ${route}`);
-        await open(route, theme);
-        await shot(`${theme}-page-${route}`, { fullPage: true });
+        await step(`page ${route}`, route, async () => {
+          run.step(`${theme} page ${route}`);
+          await open(route, theme);
+          await shot(`${theme}-page-${route}`, { fullPage: true });
+        });
       }
     }
 
     if (want('modal')) {
-      run.step(`${theme} modal`);
-      await open('feedback', theme);
-      await page.click('[data-open="dialog"]');
-      await sleep(500);
-      await check(page, `${theme} modal title`, '#dialog h3');
-      await check(page, `${theme} modal text`, '#dialog p');
-      equal(
-        `${theme} modal description`,
-        await page.$eval('#dialog p', (el) => {
-          const { fontFamily, color } = getComputedStyle(el);
-          return `${fontFamily.split(',')[0]} ${color}`;
-        }),
-        EVA[theme].description,
-      );
-      await shot(`${theme}-modal`);
-      await page.click('#dialog .modal-action button');
-      await sleep(500);
-
+      await step('modal', 'feedback', async ({ check, equal }) => {
+        run.step(`${theme} modal`);
+        await open('feedback', theme);
+        await page.click('[data-open="dialog"]');
+        await sleep(500);
+        await check(page, `${theme} modal title`, '#dialog h3');
+        await check(page, `${theme} modal text`, '#dialog p');
+        equal(
+          `${theme} modal description`,
+          await page.$eval('#dialog p', (el) => {
+            const { fontFamily, color } = getComputedStyle(el);
+            return `${fontFamily.split(',')[0]} ${color}`;
+          }),
+          EVA[theme].description,
+        );
+        await shot(`${theme}-modal`);
+        await page.click('#dialog .modal-action button');
+        await sleep(500);
+      });
     }
     if (want('tooltip')) {
-      if (!want('modal')) await open('feedback', theme);
-      run.step(`${theme} tooltip`);
-      // The mouse is still where the dialog was, so park it off the button.
-      await page.mouse.move(0, 0);
-      await sleep(500);
-      equal(
-        `${theme} tooltip opacity before hover`,
-        await page.$eval(
-          '.tooltip',
-          (el) => getComputedStyle(el, '::before').opacity,
-        ),
-        '0',
-      );
-      await page.hover('.tooltip button');
-      await sleep(500);
-      await check(page, `${theme} tooltip`, '.tooltip', '::before');
-      await shot(`${theme}-tooltip`);
-
+      await step('tooltip', 'feedback', async ({ check, equal }, tries) => {
+        // on the page the modal step left open, unless this is another try
+        if (!want('modal') || tries > 1) await open('feedback', theme);
+        run.step(`${theme} tooltip`);
+        // The mouse is still where the dialog was, so park it off the button.
+        await page.mouse.move(0, 0);
+        await sleep(500);
+        equal(
+          `${theme} tooltip opacity before hover`,
+          await page.$eval(
+            '.tooltip',
+            (el) => getComputedStyle(el, '::before').opacity,
+          ),
+          '0',
+        );
+        await page.hover('.tooltip button');
+        await sleep(500);
+        await check(page, `${theme} tooltip`, '.tooltip', '::before');
+        await shot(`${theme}-tooltip`);
+      });
     }
     if (want('modal')) {
-      run.step(`${theme} modal keyboard`);
-      await open('feedback', theme);
-      await keyboard(
-        page,
-        equal,
-        `${theme} modal`,
-        '[data-open="dialog"]',
-        'Enter',
-        () => document.querySelector('#dialog').open,
-      );
-
+      await step('modal keyboard', 'feedback', async ({ equal }) => {
+        run.step(`${theme} modal keyboard`);
+        await open('feedback', theme);
+        await keyboard(
+          page,
+          equal,
+          `${theme} modal`,
+          '[data-open="dialog"]',
+          'Enter',
+          () => document.querySelector('#dialog').open,
+        );
+      });
     }
     if (want('dropdown')) {
-      run.step(`${theme} dropdown`);
-      await open('navigation', theme);
-      await page.click('.dropdown > [role="button"]');
-      await sleep(500);
-      await check(page, `${theme} dropdown`, '.dropdown-content button');
-      await page.hover('.dropdown-content li:last-child button');
-      await sleep(300);
-      await check(
-        page,
-        `${theme} dropdown highlighted`,
-        '.dropdown-content li:last-child button',
-      );
-      await shot(`${theme}-dropdown`);
-
+      await step('dropdown', 'navigation', async ({ check }) => {
+        run.step(`${theme} dropdown`);
+        await open('navigation', theme);
+        await page.click('.dropdown > [role="button"]');
+        await sleep(500);
+        await check(page, `${theme} dropdown`, '.dropdown-content button');
+        await page.hover('.dropdown-content li:last-child button');
+        await sleep(300);
+        await check(
+          page,
+          `${theme} dropdown highlighted`,
+          '.dropdown-content li:last-child button',
+        );
+        await shot(`${theme}-dropdown`);
+      });
     }
     if (want('select')) {
-      run.step(`${theme} select`);
-      await open('forms', theme);
-      await page.click('select.select');
-      await sleep(500);
-      const isOpen = await page.$eval('select.select', (el) =>
-        el.matches(':open'),
-      );
-      if (!isOpen) failures.push(`${theme} select did not open`);
-      await check(page, `${theme} select selected`, 'select.select option');
-      await check(
-        page,
-        `${theme} select option`,
-        'select.select option:nth-child(2)',
-      );
-      await page.hover('select.select option:nth-child(2)');
-      await sleep(300);
-      await check(
-        page,
-        `${theme} select highlighted`,
-        'select.select option:nth-child(2)',
-      );
-      equal(
-        `${theme} select list frame`,
-        await page.$eval('select.select', (el) => {
-          const style = getComputedStyle(el, '::picker(select)');
-          return `${style.borderTopWidth} ${style.borderTopColor}`;
-        }),
-        EVA[theme].frame,
-      );
-      equal(
-        `${theme} select highlighted text`,
-        await page.$eval(
+      await step('select', 'forms', async ({ check, equal, fail }) => {
+        run.step(`${theme} select`);
+        await open('forms', theme);
+        await page.click('select.select');
+        await sleep(500);
+        const isOpen = await page.$eval('select.select', (el) =>
+          el.matches(':open'),
+        );
+        if (!isOpen) fail(`${theme} select did not open`, 'the list is closed');
+        await check(page, `${theme} select selected`, 'select.select option');
+        await check(
+          page,
+          `${theme} select option`,
           'select.select option:nth-child(2)',
-          (el) => getComputedStyle(el).color,
-        ),
-        EVA[theme].highlight,
-      );
-      equal(
-        `${theme} select marker`,
-        await page.$eval(
-          'select.select option',
-          (el) => getComputedStyle(el, '::checkmark').content,
-        ),
-        '"▶"',
-      );
-      await shot(`${theme}-select`);
-      // Eva's list: 2px between rows, and at least 230px however narrow the
-      // trigger is. The rows lose the 4px padding and the border on each side.
-      const rows = await page.$eval('select.select', (el) => {
-        el.style.width = '120px';
-        const [first, second] = [...el.options].map((o) => o.getBoundingClientRect());
-        const border = parseFloat(getComputedStyle(el, '::picker(select)').borderTopWidth);
-        return `gap ${Math.round(second.top - first.bottom)}, list ${Math.round(first.width + 8 + 2 * border)}`;
+        );
+        await page.hover('select.select option:nth-child(2)');
+        await sleep(300);
+        await check(
+          page,
+          `${theme} select highlighted`,
+          'select.select option:nth-child(2)',
+        );
+        equal(
+          `${theme} select list frame`,
+          await page.$eval('select.select', (el) => {
+            const style = getComputedStyle(el, '::picker(select)');
+            return `${style.borderTopWidth} ${style.borderTopColor}`;
+          }),
+          EVA[theme].frame,
+        );
+        equal(
+          `${theme} select highlighted text`,
+          await page.$eval(
+            'select.select option:nth-child(2)',
+            (el) => getComputedStyle(el).color,
+          ),
+          EVA[theme].highlight,
+        );
+        equal(
+          `${theme} select marker`,
+          await page.$eval(
+            'select.select option',
+            (el) => getComputedStyle(el, '::checkmark').content,
+          ),
+          '"▶"',
+        );
+        await shot(`${theme}-select`);
+        // Eva's list: 2px between rows, and at least 230px however narrow the
+        // trigger is. The rows lose the 4px padding and the border on each side.
+        const rows = await page.$eval('select.select', (el) => {
+          el.style.width = '120px';
+          const [first, second] = [...el.options].map((o) => o.getBoundingClientRect());
+          const border = parseFloat(getComputedStyle(el, '::picker(select)').borderTopWidth);
+          return `gap ${Math.round(second.top - first.bottom)}, list ${Math.round(first.width + 8 + 2 * border)}`;
       });
       equal(`${theme} select rows`, rows, 'gap 2, list 230');
-
-      run.step(`${theme} select keyboard`);
-      await open('forms', theme);
-      // Chrome opens a closed select with Space; Enter does not.
-      await keyboard(page, equal, `${theme} select`, 'select.select', 'Space', () =>
-        document.querySelector('select.select').matches(':open'),
-      );
-
+      });
+      await step('select keyboard', 'forms', async ({ equal }) => {
+        run.step(`${theme} select keyboard`);
+        await open('forms', theme);
+        // Chrome opens a closed select with Space; Enter does not.
+        await keyboard(page, equal, `${theme} select`, 'select.select', 'Space', () =>
+          document.querySelector('select.select').matches(':open'),
+        );
+      });
     }
     if (want('editor')) {
-      run.step(`${theme} editor keyboard`);
-      await editor(page, theme, open, equal);
+      await step('editor keyboard', 'forms', async ({ equal }) => {
+        run.step(`${theme} editor keyboard`);
+        await editor(page, theme, open, equal);
+      });
     }
     if (want('widgets')) {
-      run.step(`${theme} widgets keyboard`);
-      try {
+      // the step goes from page to page; each load is one of its own
+      await step('widgets keyboard', 'navigation, feedback, actions, forms, instruments', async ({ equal }) => {
+        run.step(`${theme} widgets keyboard`);
         await widgets(page, theme, open, shot, equal);
-      } catch (error) {
-        failures.push(`${theme} widgets: ${error.message}`);
-        log(`FAIL ${theme} widgets: ${error.message}`);
-      }
+      });
     }
   }
   await browser.close();

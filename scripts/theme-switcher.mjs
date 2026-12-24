@@ -3,12 +3,14 @@
 // touch, and fails when any ancestor or the viewport cuts off part of its focus
 // ring, or when /actions or /instruments scrolls sideways. Writes sheet-*.png,
 // a contact sheet of the focused buttons to look at. Exits 1 on any failure.
+// A page the dev server reloads is checked again (reload-guard.mjs).
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer-core';
 import { deadline } from './deadline.mjs';
 import { startDemo } from './demo-server.mjs';
+import { reloadGuard } from './reload-guard.mjs';
 
 const { values } = parseArgs({
   options: { out: { type: 'string', default: 'screenshots' }, deadline: { type: 'string', default: '200' } },
@@ -20,9 +22,10 @@ const VIEWPORTS = [
 ];
 const out = path.resolve(values.out, 'theme-switcher');
 const failures = [];
-const check = (ok, message) => {
-  if (!ok) failures.push(message);
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${message}`);
+/** check() for one try of a page: it goes to that try's record (reload-guard.mjs). */
+const checker = ({ lines, failed }) => (ok, message) => {
+  if (!ok) failed.push(message);
+  lines.push(`${ok ? 'ok  ' : 'FAIL'} ${message}`);
 };
 
 /** The focused element's outline box, and whatever cuts it off. */
@@ -71,44 +74,58 @@ try {
   watchdog.step('start the demo server');
   demo = await startDemo();
   watchdog.step('start the browser');
-  browser = await puppeteer.launch(
-    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
-  );
+  browser = await puppeteer.launch({
+    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
+    // the deadline bounds the run: a navigation is a protocol command too, which
+    // Puppeteer would otherwise end after 180s whatever goto was told
+    protocolTimeout: 0,
+  });
   watchdog.watch(browser);
   const page = await browser.newPage();
+  const guard = reloadGuard(page);
   const open = async (route, theme) => {
-    await page.goto(`${demo.url}${route}?theme=${theme}`, { waitUntil: 'load' });
-    await page.waitForSelector(`html[data-theme="${theme}"] nav[aria-label="Component groups"]`, { timeout: 60_000 });
+    await guard.load(`${demo.url}${route}?theme=${theme}`, { waitUntil: 'load' });
+    await page.waitForSelector(`html[data-theme="${theme}"] nav[aria-label="Component groups"]`, { timeout: 0 });
     await page.evaluate(() => document.fonts.ready);
   };
 
   for (const viewport of VIEWPORTS) {
-    await page.setViewport(viewport);
     const shots = [];
+    const attempt = async (where, checks) => {
+      failures.push(...(await guard.attempt(where, { viewport, log: console.log }, checks)));
+    };
     for (const theme of THEMES) {
       watchdog.step(`${theme} ${viewport.width}`);
-      await open('/actions', theme);
-      // forward from the top of the page, then back again, so the switcher is
-      // also checked at whatever scroll position the last button left it
-      const moves = [[0, false], [1, false], [2, false], [1, true], [0, true]];
-      for (const [index, back] of moves) {
-        if (back) await page.keyboard.down('Shift');
-        await page.keyboard.press('Tab');
-        if (back) await page.keyboard.up('Shift');
-        await new Promise((resolve) => setTimeout(resolve, 250));
-        const state = await page.evaluate(ring);
-        const at = `${theme} ${viewport.width} ${back ? 'shift-tab' : 'tab'} ${THEMES[index]}`;
-        check(state.text === THEMES[index], `${at}: focus is on "${state.text}"`);
-        check(state.visible, `${at}: ring drawn, reaching ${state.reach}px`);
-        check(state.cut.length === 0, `${at}: ring whole${state.cut.length ? `, cut off ${state.cut.join(', ')}` : ''}`);
-        if (!back) {
-          shots.push({ label: at, width: state.clip.width, data: await page.screenshot({ clip: state.clip, encoding: 'base64' }) });
+      let taken = [];
+      await attempt(`${theme} ${viewport.width} /actions`, async (record) => {
+        const check = checker(record);
+        taken = [];
+        await open('/actions', theme);
+        // forward from the top of the page, then back again, so the switcher is
+        // also checked at whatever scroll position the last button left it
+        const moves = [[0, false], [1, false], [2, false], [1, true], [0, true]];
+        for (const [index, back] of moves) {
+          if (back) await page.keyboard.down('Shift');
+          await page.keyboard.press('Tab');
+          if (back) await page.keyboard.up('Shift');
+          await new Promise((resolve) => setTimeout(resolve, 250));
+          const state = await page.evaluate(ring);
+          const at = `${theme} ${viewport.width} ${back ? 'shift-tab' : 'tab'} ${THEMES[index]}`;
+          check(state.text === THEMES[index], `${at}: focus is on "${state.text}"`);
+          check(state.visible, `${at}: ring drawn, reaching ${state.reach}px`);
+          check(state.cut.length === 0, `${at}: ring whole${state.cut.length ? `, cut off ${state.cut.join(', ')}` : ''}`);
+          if (!back) {
+            taken.push({ label: at, width: state.clip.width, data: await guard.screenshot({ clip: state.clip }) });
+          }
         }
-      }
+      });
+      shots.push(...taken);
       for (const route of ['/actions', '/instruments']) {
-        await open(route, theme);
-        const wide = await page.evaluate(() => document.documentElement.scrollWidth);
-        check(wide <= viewport.width, `${theme} ${viewport.width} ${route}: page is ${wide}px wide`);
+        await attempt(`${theme} ${viewport.width} ${route}`, async (record) => {
+          await open(route, theme);
+          const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+          checker(record)(wide <= viewport.width, `${theme} ${viewport.width} ${route}: page is ${wide}px wide`);
+        });
       }
     }
     const sheet = await browser.newPage();

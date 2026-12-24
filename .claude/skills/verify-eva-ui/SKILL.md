@@ -65,7 +65,7 @@ yagura evidence run --page eva-ui --timeout 1500 -- sh .claude/skills/verify-eva
 
 ## When a script hangs
 
-`check-styles.mjs`, `screenshots.mjs` (default 240s) and `popups.mjs` (default 240s) print `step: …` before each step. The `check-styles.mjs` default grows with the number of components and is three times as long with `--serial` (features/compare-with-live.md). `--deadline <seconds>` changes each. So do `post.mjs` (default 400s, `--deadline`) and `phone.mjs` (200s, fixed); neither has a time limit on a page load. Past the deadline the script exits 1 with `deadline of <n>s passed during step: <step>` and stops its own browser and server. Report that line. The live screenshot steps depend on the network and `www.ff.bio`.
+`check-styles.mjs`, `screenshots.mjs` (default 240s) and `popups.mjs` (default 240s) print `step: …` before each step. The `check-styles.mjs` default grows with the number of components and is three times as long with `--serial` (features/compare-with-live.md). `--deadline <seconds>` changes each. So do `post.mjs` (default 400s, `--deadline`) and `phone.mjs` (200s, fixed); neither has a time limit on a page load, and neither have `popups.mjs`, `theme-switcher.mjs` and `a11y.mjs`, which also check a reloaded page again (features/popups-and-keyboard.md). Past the deadline the script exits 1 with `deadline of <n>s passed during step: <step>` and stops its own browser and server. Report that line. The live screenshot steps depend on the network and `www.ff.bio`.
 
 ## Cleanup
 

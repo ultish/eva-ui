@@ -98,6 +98,9 @@ case $case_ in
   ring | deaf-list)
     { [ "$status" -eq 1 ] && printf '%s\n' "$out" | grep -q "$message"; } ||
       { echo "NOT PROVEN: the check does not fail with: $message"; failed=1; }
+    # exit 1 is also what a crash gives: the check must reach its own last line
+    printf '%s\n' "$out" | grep -q '^a11y: [1-9][0-9]* failures$' ||
+      { echo "NOT PROVEN: the check does not end with its count of failures"; failed=1; }
     ;;
   *)
     { [ "$status" -eq 0 ] && printf '%s\n' "$out" | grep -qx 'a11y: ok'; } ||
