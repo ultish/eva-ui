@@ -7,7 +7,7 @@
 // Build first: pnpm --dir demo-app build. See
 // .claude/skills/verify-eva-ui/features/class-names.md.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -385,6 +385,8 @@ function cssAt(ref) {
     mkdirSync(dirname(to), { recursive: true });
     writeFileSync(to, execFileSync('git', ['show', `${ref}:${file}`]));
   }
+  // for the @fontsource imports
+  symlinkSync(resolve('packages/eva-daisyui/node_modules'), join(dir, 'node_modules'));
   return join(dir, 'index.css');
 }
 
