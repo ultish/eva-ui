@@ -196,9 +196,10 @@ case $case_ in
     args=
     expect=fail
     message='^FAIL eva-original 1440 /actions: the page reloaded under all 3 attempts'
-    also=$(for width in 1440 390; do for theme in original modern mono; do for route in actions instruments; do
-      echo "^FAIL eva-$theme $width /$route: the page reloaded under all 3 attempts"
-    done; done; done)
+    # not /instruments: its one read is over before the page reloads
+    also=$(for width in 1440 390; do for theme in original modern mono; do
+      echo "^FAIL eva-$theme $width /actions: the page reloaded under all 3 attempts"
+    done; done)
     inject "$reload_always"
     ;;
   switcher-never)
