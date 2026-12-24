@@ -5,7 +5,9 @@
 # ring (the default) removes Original's focus ring and deaf-list makes the Choices
 # list ignore the arrow keys: the check must fail. The others are what a busy
 # machine or a reloading dev server does: the check must pass. With <ref>, that
-# ref's a11y.mjs is run against the same demo too, and must fail on it.
+# ref's a11y.mjs is run against the same demo first; on the two reload cases it
+# must fail. (The check before U216 passes deaf-list and slow-list: it counted the
+# highlight that the page's other Choices list has from the start.)
 case_=${1:-ring}
 ref=$2
 dir=$(mktemp -d) || exit 2
@@ -48,10 +50,11 @@ case $case_ in
     inject "if (!sessionStorage.reloaded) addEventListener('load', () => setTimeout(() => { sessionStorage.reloaded = 1; location.reload(); }, 850));"
     ;;
   reload-on-list)
-    # once in each tab, as the Choices list is being walked
+    # once in each tab, as the Choices list is being walked, to a page that has
+    # not rendered yet when the check next looks, as on a busy machine
     page=forms
     message='arrows highlight no option'
-    inject "addEventListener('keydown', (e) => { if ($list_key && !sessionStorage.reloaded) { sessionStorage.reloaded = 1; location.reload(); } }, true);"
+    inject "addEventListener('keydown', (e) => { if ($list_key && !sessionStorage.reloaded) { sessionStorage.reloaded = 1; location.reload(); } }, true); if (sessionStorage.reloaded === '1') { sessionStorage.reloaded = 2; window.stop(); }"
     ;;
   slow-list)
     # the list gets each arrow key two seconds late: it opens and highlights late
@@ -73,8 +76,12 @@ check() {
 failed=0
 if [ -n "$ref" ]; then
   check a11y-ref.mjs
-  { [ "$status" -ne 0 ] && printf '%s\n' "$out" | grep -q "$message"; } ||
-    { echo "NOT PROVEN: $ref's check does not fail with: $message"; failed=1; }
+  case $case_ in
+    reload | reload-on-list)
+      { [ "$status" -ne 0 ] && printf '%s\n' "$out" | grep -q "$message"; } ||
+        { echo "NOT PROVEN: $ref's check does not fail with: $message"; failed=1; }
+      ;;
+  esac
 fi
 check a11y.mjs
 case $case_ in
