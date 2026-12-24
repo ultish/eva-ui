@@ -257,7 +257,7 @@ function report(result, heading) {
   const lines = [heading];
   for (const s of result.selection) lines.push(`  change: ${s}`);
   if (result.reason) lines.push(`  everything runs: ${result.reason}`);
-  lines.push('  always runs: install, scope test, gap tests, lint, types, contract, gap check, docs tests, docs check');
+  lines.push('  always runs: install, scope test, gap tests, awake tests, lint, types, contract, gap check, docs tests, docs check');
   for (const [name, s] of Object.entries(result.steps)) {
     lines.push(`  ${s.run ? 'RUN ' : 'SKIP'} ${name}: ${s.why}`);
   }
