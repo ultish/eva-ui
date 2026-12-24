@@ -60,6 +60,7 @@ reload_always="addEventListener('load', () => setTimeout(() => location.reload()
 expect=pass
 message=
 reloads=
+never=
 case $case_ in
   popups-reload)
     args='modal --no-shots'
@@ -101,9 +102,11 @@ case $case_ in
     inject "$reload_always"
     ;;
   popups-never)
-    args='dropdown --no-shots --deadline 60'
+    # past 180s, Puppeteer's own limit on a command, which must not end it first
+    args='dropdown --no-shots --deadline 200'
     expect=fail
-    message='deadline of 60s passed during step: eva-.* dropdown'
+    message='deadline of 200s passed during step: eva-.* dropdown'
+    never=1
     serve "(req, res, next) => { if (!req.url.startsWith('/navigation')) next(); }"
     ;;
   switcher-slow)
@@ -134,9 +137,10 @@ case $case_ in
     inject "$reload_always"
     ;;
   switcher-never)
-    args='--deadline 60'
+    args='--deadline 200'
     expect=fail
-    message='deadline of 60s passed during step: eva-original 1440'
+    message='deadline of 200s passed during step: eva-original 1440'
+    never=1
     serve "(req, res, next) => { if (!req.url.startsWith('/actions')) next(); }"
     ;;
   *) echo "unknown case: $case_"; exit 2 ;;
@@ -167,6 +171,10 @@ fi
 if [ -n "$reloads" ]; then
   printf '%s\n' "$out" | grep -q 'the page reloaded under the check' ||
     { echo "NOT PROVEN: no reload reached the check"; failed=1; }
+fi
+# a page that is still loading has not been reloaded
+if [ -n "$never" ] && printf '%s\n' "$out" | grep -q 'the page reloaded'; then
+  echo "NOT PROVEN: the check takes a page that never loads for a reloaded one"; failed=1
 fi
 [ "$failed" -eq 0 ] && echo "demo-check-mutation $case_: ok"
 exit "$failed"
