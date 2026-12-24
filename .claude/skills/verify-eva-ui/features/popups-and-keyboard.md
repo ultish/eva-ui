@@ -70,7 +70,7 @@ sh scripts/a11y-mutation.sh slow-list        # each arrow key arrives 2s late: i
 sh scripts/a11y-mutation.sh ring             # no focus ring in Original: it must fail
 ```
 
-Each ends `a11y-mutation <case>: ok` with exit 0. A second argument names a ref whose `a11y.mjs` runs against the same demo first; on the reload cases it must fail, so `reload 73cffcd` and `reload-on-list 73cffcd` show the old script failing. The `reload` case times its reload by the clock, so `73cffcd` throws whatever it lands on: `Execution context was destroyed`, `Node with given id does not belong to the document`, or, after three minutes, `Page.captureScreenshot timed out`. `reload-on-screenshot 4f45bd1` shows a script that waits on the unanswered screenshot until its deadline, and takes about four minutes.
+Each ends `a11y-mutation <case>: ok` with exit 0. A second argument names a ref whose `a11y.mjs` runs against the same demo first; on the reload cases it must fail, so `reload 73cffcd` and `reload-on-list 73cffcd` show the old script failing. The `reload` case reloads while the script's style sheet is loading, so `73cffcd` throws `Execution context was destroyed`. The three reload cases also need the new script to print that the page reloaded. `reload-on-screenshot 4f45bd1` shows a script that waits on the unanswered screenshot until its deadline, and takes about four minutes.
 
 ## Reduced motion
 

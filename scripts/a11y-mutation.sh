@@ -44,12 +44,12 @@ case $case_ in
     inject "addEventListener('keydown', (e) => { if ($list_key) e.stopImmediatePropagation(); }, true);"
     ;;
   reload)
-    # once in each tab, shortly after its first load
+    # once in each tab, while the check's own style sheet is still loading: the
+    # page holds back the sheet's load event and reloads, so the check is left
+    # waiting on a document that goes away, on any machine
     page=forms
-    # the old check throws whatever the reload lands on: an evaluate, a node
-    # handle or a screenshot (the last after three minutes)
-    message='Execution context was destroyed|does not belong to the document|captureScreenshot timed out'
-    inject "if (!sessionStorage.reloaded) addEventListener('load', () => setTimeout(() => { sessionStorage.reloaded = 1; location.reload(); }, 850));"
+    message='Execution context was destroyed'
+    inject "if (!sessionStorage.reloaded) new MutationObserver((changes, observer) => { if (!changes.some((c) => [...c.addedNodes].some((n) => n.textContent === '*, *::before, *::after { transition: none !important; }'))) return; observer.disconnect(); sessionStorage.reloaded = 1; document.addEventListener('load', (e) => e.stopImmediatePropagation(), true); location.reload(); }).observe(document, { subtree: true, childList: true });"
     ;;
   reload-on-list)
     # once in each tab, as the Choices list is being walked, to a page that has
@@ -88,7 +88,7 @@ if [ -n "$ref" ]; then
   check a11y-ref.mjs
   case $case_ in
     reload | reload-on-list | reload-on-screenshot)
-      { [ "$status" -ne 0 ] && printf '%s\n' "$out" | grep -qE "$message"; } ||
+      { [ "$status" -ne 0 ] && printf '%s\n' "$out" | grep -q "$message"; } ||
         { echo "NOT PROVEN: $ref's check does not fail with: $message"; failed=1; }
       ;;
   esac
@@ -102,6 +102,13 @@ case $case_ in
   *)
     { [ "$status" -eq 0 ] && printf '%s\n' "$out" | grep -qx 'a11y: ok'; } ||
       { echo "NOT PROVEN: the check does not pass"; failed=1; }
+    ;;
+esac
+# a pass says nothing about reloads unless one happened
+case $case_ in
+  reload*)
+    printf '%s\n' "$out" | grep -q 'the page reloaded under the check' ||
+      { echo "NOT PROVEN: no reload reached the check"; failed=1; }
     ;;
 esac
 [ "$failed" -eq 0 ] && echo "a11y-mutation $case_: ok"
