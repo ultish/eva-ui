@@ -82,6 +82,10 @@ try {
           window.flowProof = { events, lines };
         }, demo, listing);
 
+        // the strike lasts 50ms and a busy machine can run the handler above after
+        // it: held on its first frame, the cell keeps the strike colour until read
+        await page.addStyleTag({ content: '.eu-flow-cell { animation-play-state: paused !important; }' });
+
         const intrude = '[data-flow="intrusion"]';
         if (width === 390) await page.tap(intrude);
         else await page.click(intrude);
@@ -132,7 +136,7 @@ try {
             probe.remove();
             return color;
           }, white);
-          assert.equal(evidence.strike, strikeColor);
+          assert.equal(evidence.strike, strikeColor, `${theme} ${width}: strike colour`);
         }
         console.log(`ok ${theme} ${width} ${preference}`);
       }

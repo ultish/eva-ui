@@ -113,11 +113,93 @@ test "$(tail -n 1 "$out/flow-motion.log")" = 'flow motion: ok'
 Expect one passing line per theme, width, and motion preference. Chrome checks
 both examples at 1440px and 390px with touch, then raises INTRUDE. The check
 requires actual CSS animation events for the packet, strike, scan, and
-line-fall. It checks the strike colour and confirms that Q-prog retains its
+line-fall. It holds each struck cell on the strike's first frame, so the colour
+it reads does not depend on how soon its handler runs. It checks that colour and confirms that Q-prog retains its
 line elements. At 390px it also checks that `sync` is framed on the first view and that both
 FIT buttons return to it. With reduced motion, Q-prog still breaches and all four
 animations are disabled. With `YAGURA_EVIDENCE` set, the check saves the
 settled gallery section for each theme and width.
+
+## The strike colour, however late the handler runs
+
+The strike lasts 50ms, so a busy machine can run the check's `animationstart`
+handler after it has ended. This drive forces that, and also breaks the strike,
+in copies of the built demo. It never edits the product.
+
+```sh
+set -eu
+pnpm install --offline --frozen-lockfile
+pnpm --dir demo-app build
+out=${YAGURA_EVIDENCE:-$(mktemp -d)}
+work=$(mktemp -d)
+servers=
+trap 'kill $servers 2>/dev/null || true; rm -rf "$work"' EXIT
+cat >"$work/mutate.js" <<'JS'
+const fs = require('fs');
+const [dist, kind, theme] = process.argv.slice(2);
+const edit = (file, from, to) => {
+  const before = fs.readFileSync(file, 'utf8');
+  const after = before.replace(from, to);
+  if (after === before) throw new Error(`${kind}: nothing to change in ${file}`);
+  fs.writeFileSync(file, after);
+};
+const assets = `${dist}/assets/`;
+const css = () => assets + fs.readdirSync(assets).find((name) =>
+  name.endsWith('.css') && fs.readFileSync(assets + name, 'utf8').includes('@keyframes eu-flow-strike'));
+if (kind === 'late') {
+  // every animationstart listener runs 200ms after the event
+  edit(`${dist}/index.html`, '<head>', `<head><script>{
+    const add = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type, listener, options) {
+      return add.call(this, type, type !== 'animationstart' ? listener
+        : (event) => setTimeout(() => listener.call(this, event), 200), options);
+    };
+  }</script>`);
+} else if (kind === 'wrong') {
+  const file = css();
+  edit(file, /(@keyframes eu-flow-strike\s*\{[^{}]*\{\s*background:\s*)var\(--eu-flow-strike\)/,
+    '$1var(--wrong-strike,var(--eu-flow-strike))');
+  fs.appendFileSync(file, `html[data-theme="${theme}"] *{--wrong-strike:#f00}`);
+} else if (kind === 'removed') {
+  edit(css(), /animation:[^;{}]*[ :]eu-flow-strike(?![-\w])[^;{}]*/,
+    'animation:none');
+} else {
+  throw new Error(`unknown kind ${kind}`);
+}
+JS
+drive() { # <log name> <wanted exit> <kind> [theme]
+  cp -R demo-app/dist "$work/$1"
+  node "$work/mutate.js" "$work/$1" "$3" "${4:-}"
+  port=$(node -e "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")
+  (cd demo-app && exec node_modules/.bin/vite preview --outDir "$work/$1" --host 127.0.0.1 --port "$port" --strictPort --bypass-lock) >"$work/$1-preview.log" 2>&1 &
+  servers="$servers $!"
+  until curl -fsS "http://127.0.0.1:$port/instruments" >/dev/null 2>&1; do
+    kill -0 $! || { cat "$work/$1-preview.log"; exit 1; }
+    sleep 1
+  done
+  code=0
+  node scripts/flow-motion.mjs "http://127.0.0.1:$port" >"$out/strike-$1.log" 2>&1 || code=$?
+  echo "== $1: exit $code"
+  cat "$out/strike-$1.log"
+  test "$code" -eq "$2"
+}
+drive late 0 late
+test "$(grep -c '^ok eva-' "$out/strike-late.log")" -eq 12
+test "$(tail -n 1 "$out/strike-late.log")" = 'flow motion: ok'
+for theme in eva-original eva-modern eva-mono; do
+  drive "wrong-$theme" 1 wrong "$theme"
+  grep -Fq "$theme 1440: strike colour" "$out/strike-wrong-$theme.log"
+  grep -Fq "'rgb(255, 0, 0)'" "$out/strike-wrong-$theme.log"
+done
+drive removed 1 removed
+grep -Fq "includes('eu-flow-strike')" "$out/strike-removed.log"
+echo 'strike: ok'
+```
+
+Expect exit 0 and `strike: ok` as the last line. The late copy passes all 12
+lines. Each wrong copy passes the themes before its own, then fails on
+`<theme> 1440: strike colour` with `rgb(255, 0, 0)`. The removed copy fails
+because no `eu-flow-strike` animation starts.
 
 ## The browser checks exit at once
 
