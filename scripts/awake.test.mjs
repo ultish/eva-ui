@@ -28,7 +28,10 @@ const script = (file, body) => {
 // `pnpm` waits to be told how to exit, so a run can be looked at while it is up
 const stubs = path.join(tmp, 'stubs');
 mkdirSync(stubs);
-script(path.join(stubs, 'pnpm'), `[ "$1" = install ] || exit 0
+// The trap: macOS /bin/sh drops a Ctrl-C that lands as a \`sleep\` ends normally,
+// and the loop would keep prove.sh waiting.
+script(path.join(stubs, 'pnpm'), `trap 'trap - INT; kill -INT $$' INT
+[ "$1" = install ] || exit 0
 while [ ! -s "$AWAKE_GATE" ]; do sleep 0.1; done
 exit "$(cat "$AWAKE_GATE")"`);
 script(path.join(stubs, 'node'), `case "$1" in
@@ -54,8 +57,8 @@ const held = (pid) =>
       /\(caffeinate\).*PreventUserIdleDisplaySleep/.test(entry) &&
       new RegExp(`on behalf of Process ID ${pid}\\b`).test(entry));
 
-async function until(what, check) {
-  for (let i = 0; i < 300; i++) {
+async function until(what, check, seconds = 30) {
+  for (const end = Date.now() + seconds * 1000; Date.now() < end; ) {
     if (check()) return;
     await sleep(100);
   }
@@ -107,8 +110,9 @@ function prove(PATH = `${stubs}:${process.env.PATH}`) {
 const DEMO_SCRIPT = `
   import { startDemo } from './scripts/demo-server.mjs';
   import { deadline } from './scripts/deadline.mjs';
-  const run = deadline('demo', Number(process.env.AWAKE_DEADLINE ?? 120));
   const demo = await startDemo();
+  // from here, so a slow server start on a loaded machine does not count
+  const run = deadline('demo', Number(process.env.AWAKE_DEADLINE ?? 120));
   console.log('demo: up');
   process.stdin.once('data', (d) => {
     run.done();
@@ -119,7 +123,7 @@ const DEMO_SCRIPT = `
 const demo = async (env) => {
   const run = start(process.execPath, ['--input-type=module', '-e', DEMO_SCRIPT], env);
   run.finish = (code) => run.child.stdin.write(`${code}\n`);
-  await until('the demo server', () => run.out.includes('demo: up') || run.child.exitCode !== null);
+  await until('the demo server', () => run.out.includes('demo: up') || run.child.exitCode !== null, 70);
   assert.match(run.out, /demo: up/, run.err);
   return run;
 };
@@ -160,22 +164,36 @@ for (const code of [0, 1]) {
 }
 
 test('such a script releases the display when its deadline passes', macOnly, async () => {
-  const run = await demo({ AWAKE_DEADLINE: '8' });
+  const run = await demo({ AWAKE_DEADLINE: '5' });
   await until('the hold', () => held(run.pid));
   assert.equal(await run.ended(), 1);
-  assert.match(run.err, /demo: deadline of 8s passed/);
+  assert.match(run.err, /demo: deadline of 5s passed/);
   await until('the hold to end', () => !held(run.pid));
 });
 
-for (const [how, signal] of [['on Ctrl-C', 'SIGINT'], ['when it is killed outright', 'SIGKILL']]) {
-  test(`such a script releases the display ${how}`, macOnly, async () => {
-    const run = await demo();
-    await until('the hold', () => held(run.pid));
-    process.kill(-run.pid, signal);
-    assert.equal(await run.ended(), signal);
+test('such a script releases the display on Ctrl-C', macOnly, async () => {
+  const run = await demo();
+  await until('the hold', () => held(run.pid));
+  run.ctrlC();
+  assert.equal(await run.ended(), 'SIGINT');
+  await until('the hold to end', () => !held(run.pid));
+});
+
+test('such a script releases the display when it is killed outright', macOnly, async () => {
+  const run = await demo();
+  await until('the hold', () => held(run.pid));
+  // the script alone, so that nothing but its exit can end caffeinate
+  const children = execFileSync('/usr/bin/pgrep', ['-lP', String(run.pid)], { encoding: 'utf8' })
+    .trim().split('\n').filter((line) => !line.endsWith(' caffeinate'));
+  process.kill(run.pid, 'SIGKILL');
+  try {
     await until('the hold to end', () => !held(run.pid));
-  });
-}
+  } finally {
+    // the dev server it can no longer stop, in its own group
+    for (const line of children) process.kill(-parseInt(line, 10), 'SIGTERM');
+  }
+  assert.equal(await run.ended(), 'SIGKILL');
+});
 
 test('without caffeinate, prove.sh runs and exits the same, and says nothing of it', async () => {
   for (const code of [0, 1]) {
