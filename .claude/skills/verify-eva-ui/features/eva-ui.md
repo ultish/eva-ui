@@ -168,7 +168,7 @@ sh .claude/skills/verify-eva-ui/exits.sh all
 
 Expect exit 0, one `10s after the last line:` line per run, and `exits: ok` last. Needs Chrome and the npm registry. `screenshots.mjs`, `controls.mjs`, `canvases.mjs`, `emergency.mjs` and `motion.mjs` load the live page and are not driven: read their last lines.
 
-The other scripts that need only this checkout (about 15 minutes; `reduced-motion.mjs` alone takes 8):
+The other scripts that need only this checkout (about 10 minutes, set by `reduced-motion.mjs`, which runs beside the others; 566 s measured at a load average of 4 to 14):
 
 ```sh
 sh <<'EOF'
@@ -191,9 +191,11 @@ one states
 one theme-switcher --out "$logs/shots"
 one a11y
 one class-names --out "$logs/class-names-shots"
+one docs-nav --out "$logs/docs-nav-shots"
+one docs-width --out "$logs/docs-width-shots"
 wait $slow
 test ! -e "$logs/failed" && echo 'rest: ok'
 EOF
 ```
 
-Expect exit 0, a `pass` line for each of the eight scripts, and `rest: ok` last.
+Expect exit 0, a `pass` line for each of the ten scripts, and `rest: ok` last.
