@@ -1,6 +1,6 @@
 {
   "name": "eva-ember",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Evangelion (EVA-UI) components, theme service and modifiers for Ember, styled by eva-daisyui.",
   "keywords": [
     "ember-addon",
