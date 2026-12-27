@@ -4,12 +4,9 @@ Optional. Eva's post layer for the Modern and Mono themes: WebGPU bloom, film gr
 
 ## Install
 
-Not published to a registry yet. Build a tarball in a checkout of this repo, then add it to your app:
-
 ```sh
-pnpm install
-cd packages/eva-ember-post && pnpm pack --pack-destination /tmp
-cd /path/to/your-app && pnpm add /tmp/eva-ember-post-0.0.1.tgz
+pnpm add eva-ember-post eva-daisyui
+pnpm add -D tailwindcss daisyui
 ```
 
 ## Setup

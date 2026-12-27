@@ -4,12 +4,9 @@ Topology components for the Eva port: System Map (a status graph of nodes and li
 
 ## Install
 
-Not published to a registry yet. Build a tarball in a checkout of this repo, then add it to your app:
-
 ```sh
-pnpm install
-cd packages/eva-ember-topo && pnpm pack --pack-destination /tmp
-cd /path/to/your-app && pnpm add /tmp/eva-ember-topo-0.0.1.tgz
+pnpm add eva-ember-topo eva-daisyui
+pnpm add -D tailwindcss daisyui
 ```
 
 ## Setup

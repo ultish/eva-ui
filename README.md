@@ -25,7 +25,7 @@ The design and the React components this repo is ported from are EVA-UI's, relea
 | [`eva-ember-topo`](packages/eva-ember-topo/README.md) | System Map and Topo Map |
 | [`eva-ember-post`](packages/eva-ember-post/README.md) | Optional WebGPU bloom, grain and vignette |
 
-The packages are not published to a registry yet. Each README shows how to build and install a tarball.
+Each README shows how to install its package from npm.
 
 ## Development
 
@@ -37,6 +37,16 @@ cd demo-app && pnpm start
 ```
 
 The demo runs at <http://localhost:4200>. [`PLAN.md`](PLAN.md) is the task list, and [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) covers the tokens and styling rules.
+
+### Releasing
+
+All five packages share one version. Set it in each `packages/*/package.json`, merge to `main`, then push a matching tag from `main`:
+
+```sh
+git tag vX.Y.Z && git push origin vX.Y.Z
+```
+
+[`release.yml`](.github/workflows/release.yml) checks the packages and publishes them to npm.
 
 ## License
 

@@ -1,6 +1,6 @@
 # Packages and bundle size
 
-Each of the five packages can be packed and understood on its own, and `docs/BUNDLE-SIZE.md` records what the built demo weighs. Nothing is published.
+Each of the five packages can be packed and understood on its own, and `docs/BUNDLE-SIZE.md` records what the built demo weighs. The checks here publish nothing; `.github/workflows/release.yml` does, on a version tag.
 
 ## Run
 

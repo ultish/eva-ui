@@ -18,6 +18,11 @@
     "url": "git+https://github.com/ultish/eva-ui.git",
     "directory": "packages/eva-ember-flow"
   },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/",
+    "provenance": true
+  },
   "imports": {
     "#src/*": "./src/*"
   },

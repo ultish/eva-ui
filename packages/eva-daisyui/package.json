@@ -12,6 +12,11 @@
     "url": "git+https://github.com/ultish/eva-ui.git",
     "directory": "packages/eva-daisyui"
   },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/",
+    "provenance": true
+  },
   "type": "module",
   "keywords": [
     "daisyui",

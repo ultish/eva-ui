@@ -104,7 +104,7 @@ For each: port markup/animation, local vars default to Eva tokens (no literals),
 - [x] The `/eva-ui/` subpath check (`scripts/pages-check.mjs`) runs on every pull request, and the Pages workflow runs it on the build before uploading it
 - [x] Accessibility pass (keyboard, focus, reduced motion): `scripts/a11y.mjs`, `scripts/reduced-motion.mjs`, `docs/COVERAGE.md` §I
 - [x] READMEs, licence notices (Eva is MIT; credit it)
-- [ ] Publish setup. Open: no registry is set up yet; the developer has to choose one (see the `publish` entry below)
+- [ ] Publish setup: public npm, from `.github/workflows/release.yml` on a `v*` tag. 0.0.1 of all five was published by hand. Open: add the trusted publisher of each package on npmjs.com. Owner: the developer
 - [x] Bundle size check (Shippori Mincho kanji chunks): `docs/BUNDLE-SIZE.md`
 
 ## Housekeeping

@@ -2,19 +2,13 @@
 
 Install the packages in an Ember app, import the CSS and fonts, choose a theme and work offline.
 
-## 1. Pack and install the packages
+## 1. Install the packages
 
-Nothing is published to a registry yet. In a checkout of eva-ui, build a tarball of each package you want. `eva-daisyui` is the CSS; `eva-ember` has most components. `eva-ember-topo` (System Map, Topo Map), `eva-ember-flow` (Logic Flow) and `eva-ember-post` (post layer) are optional.
+Add the packages you want from npm. `eva-daisyui` is the CSS; `eva-ember` has most components. `eva-ember-topo` (System Map, Topo Map), `eva-ember-flow` (Logic Flow) and `eva-ember-post` (post layer) are optional.
 
 ```
-# in the eva-ui checkout
-pnpm install
-for p in eva-daisyui eva-ember eva-ember-topo eva-ember-flow eva-ember-post; do
-  (cd packages/$p && pnpm pack --pack-destination /tmp/eva)
-done
-
 # in your Ember app (Vite, Ember 6 or later)
-pnpm add /tmp/eva/eva-*.tgz
+pnpm add eva-daisyui eva-ember eva-ember-topo eva-ember-flow eva-ember-post
 pnpm add -D tailwindcss @tailwindcss/vite daisyui
 ```
 
@@ -118,7 +112,7 @@ import { EvaMeter } from 'eva-ember';
 
 ## Offline use
 
-Every dependency comes from npm and is bundled; nothing loads from a CDN or another host at run time. For an air-gapped build, fill the pnpm store (or a private registry) on a connected machine, copy it with the tarballs, and run `pnpm install --offline`. The one thing you may have to supply is Topo Map's image assets: it has no default tile URL, so geo, tiles and heightmap surfaces need files your app serves.
+Every dependency comes from npm and is bundled; nothing loads from a CDN or another host at run time. For an air-gapped build, fill the pnpm store (or a private registry) on a connected machine, copy it across, and run `pnpm install --offline`. The one thing you may have to supply is Topo Map's image assets: it has no default tile URL, so geo, tiles and heightmap surfaces need files your app serves.
 
 ```
 pnpm install --offline
