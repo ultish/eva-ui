@@ -4,12 +4,9 @@ Logic Flow for Ember: the Evangelion program-logic screen, a pannable and zoomab
 
 ## Install
 
-Not published to a registry yet. Build a tarball in a checkout of this repo, then add it to your app:
-
 ```sh
-pnpm install
-cd packages/eva-ember-flow && pnpm pack --pack-destination /tmp
-cd /path/to/your-app && pnpm add /tmp/eva-ember-flow-0.0.1.tgz
+pnpm add eva-ember-flow eva-daisyui
+pnpm add -D tailwindcss daisyui
 ```
 
 ## Setup

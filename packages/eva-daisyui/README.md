@@ -4,12 +4,9 @@ The Evangelion (EVA-UI) look for daisyUI v5, as three themes: `eva-original`, `e
 
 ## Install
 
-Not published to a registry yet. Build a tarball in a checkout of this repo, then add it to your app:
-
 ```sh
-pnpm install
-cd packages/eva-daisyui && pnpm pack --pack-destination /tmp
-cd /path/to/your-app && pnpm add /tmp/eva-daisyui-0.0.1.tgz
+pnpm add eva-daisyui
+pnpm add -D tailwindcss daisyui
 ```
 
 ## Setup

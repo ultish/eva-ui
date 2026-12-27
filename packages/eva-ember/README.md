@@ -4,12 +4,9 @@ Ember v2 addon for the Eva port: EVA-UI's components (alarms, instruments, chart
 
 ## Install
 
-Not published to a registry yet. Build a tarball in a checkout of this repo, then add it to your app:
-
 ```sh
-pnpm install
-cd packages/eva-ember && pnpm pack --pack-destination /tmp
-cd /path/to/your-app && pnpm add /tmp/eva-ember-0.0.1.tgz
+pnpm add eva-ember eva-daisyui
+pnpm add -D tailwindcss daisyui
 ```
 
 ## Setup

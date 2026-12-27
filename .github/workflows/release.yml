@@ -1,0 +1,106 @@
+# Publish the five packages to npm when a version tag is pushed.
+#
+# Auth: npm Trusted Publishing (OIDC). No NPM_TOKEN, no OTP in CI.
+#
+# Once for each package, after its first manual publish (npmjs.com, package
+# Settings, Trusted Publisher, GitHub Actions):
+#   Organization or user:  ultish
+#   Repository:            eva-ui
+#   Workflow filename:     release.yml
+#   Allowed actions:       npm publish
+#
+# Release: set the same version in every packages/*/package.json, merge, then:
+#   git tag vX.Y.Z && git push origin vX.Y.Z
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Check and pack only, do not publish to npm'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # eva-daisyui first: the others are styled by it
+  PACKAGES: eva-daisyui eva-ember eva-ember-flow eva-ember-topo eva-ember-post
+
+jobs:
+  release:
+    name: Publish packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+      # the pnpm version is the root package.json's packageManager field
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+          cache: pnpm
+      - name: Check versions
+        run: |
+          set -euo pipefail
+          want="$(node -p "require('./packages/eva-daisyui/package.json').version")"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then want="${GITHUB_REF_NAME#v}"; fi
+          for p in $PACKAGES; do
+            have="$(node -p "require('./packages/$p/package.json').version")"
+            echo "$p $have"
+            if [ "$have" != "$want" ]; then
+              echo "::error::$p is $have, expected $want"
+              exit 1
+            fi
+          done
+      - name: Ensure modern npm (OIDC trusted publishing)
+        run: npm install -g npm@latest
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm --dir demo-app lint
+      - name: Types
+        run: pnpm -r lint:types
+      - name: Token contract
+        run: pnpm check:contract
+      - name: Gap check
+        run: pnpm check:gaps
+      - name: Docs check
+        run: node --test scripts/docs.test.mjs && pnpm check:docs
+      # Chrome comes with the runner image
+      - name: Demo tests
+        run: pnpm --dir demo-app test
+      - name: Package check
+        run: node scripts/check-packages.mjs
+      - name: Pack (inspect contents)
+        run: |
+          set -euo pipefail
+          for p in $PACKAGES; do
+            (cd "packages/$p" && npm pack --dry-run)
+          done
+      # A version already on npm is skipped, so a half-finished release can be re-run.
+      - name: Publish to npm (OIDC trusted publishing)
+        if: github.event_name == 'push' || inputs.dry_run == false
+        run: |
+          set -euo pipefail
+          for p in $PACKAGES; do
+            v="$(node -p "require('./packages/$p/package.json').version")"
+            if npm view "$p@$v" version 2>/dev/null | grep -q .; then
+              echo "$p@$v is already on npm"
+            else
+              (cd "packages/$p" && npm publish)
+            fi
+          done

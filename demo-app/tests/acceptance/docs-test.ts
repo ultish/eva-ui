@@ -482,7 +482,7 @@ module('Acceptance | component index and getting started', function (hooks) {
     await click('[data-docs-landing] a[href="/components/getting-started"]');
     const text = find('[data-guide]')!.textContent;
     for (const needle of [
-      'pnpm pack',
+      'pnpm add eva-daisyui',
       '@import "eva-daisyui";',
       '@source',
       '@fontsource',
