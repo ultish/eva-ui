@@ -1,6 +1,6 @@
 {
   "name": "eva-ember-post",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Optional Evangelion (EVA-UI) post layer for Ember: WebGPU bloom, film grain and vignette.",
   "keywords": [
     "ember-addon",

@@ -1,6 +1,6 @@
 {
   "name": "eva-ember-flow",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Logic Flow (EvaFlow) for Ember: the Evangelion program-logic screen, built on @xyflow/system.",
   "keywords": [
     "ember-addon",
